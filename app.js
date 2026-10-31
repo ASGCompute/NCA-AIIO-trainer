@@ -416,6 +416,7 @@ try { history.scrollRestoration = 'manual'; } catch (e) {}
 function navRoot() { if (navDepth) { navDepth = 0; ignorePop = true; try { history.back(); } catch (e) { ignorePop = false; } } }
 window.addEventListener('popstate', () => {
   if (window.FIGV && FIGV.popped()) return;
+  if (window.NVL3D && NVL3D.popped()) return;
   if (ignorePop) { ignorePop = false; return; }
   navDepth = 0;
   if (view === 'lesson' && L) { storeLesson(); L = null; toast(tr('Урок сохранён. Продолжишь с того же места')); tab = 'learn'; return home(); }
@@ -595,9 +596,17 @@ function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIG
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
 function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
+let fig3d = null;
+function hasWebGL() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
 function openFigure(id, node) {
   if (typeof FIGS === 'undefined' || !FIGS[id]) return;
   const add = (tag, attrs) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  // the NVL72 rack opens as a real 3D model; without WebGL it falls back to the flat diagram
+  if (id === 't2-2b' && !node && hasWebGL()) {
+    fig3d = fig3d || Promise.all([add('link', { rel: 'stylesheet', href: 'figs/3d/nvl72.css' }), add('script', { src: 'figs/3d/three.min.js' }).then(() => add('script', { src: 'figs/3d/OrbitControls.js' })).then(() => add('script', { src: 'figs/3d/nvl72.js' }))]).catch((e) => { fig3d = null; throw e; });
+    fig3d.then(() => NVL3D.open({ onSeen: () => figSeen(id) })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
+    return;
+  }
   figCss = figCss || add('link', { rel: 'stylesheet', href: 'figs/view.css' }).catch(() => { figCss = null; });
   figJs = figJs || (window.FIGV ? Promise.resolve() : add('script', { src: 'figs/view.js' }).catch(e => { figJs = null; throw e; }));
   Promise.all([figCss, figJs]).then(() => FIGV.open(id, { node, onSeen: figSeen })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
@@ -1523,7 +1532,7 @@ window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadSW = !!navigator.serviceWorker.controller;
   // A new version took over: reload now if nothing is in progress, otherwise on the next tab change.
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return; if (view !== 'lesson' && view !== 'examrun' && !(window.FIGV && FIGV.isOpen())) location.reload(); else updateReady = true; });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return; if (view !== 'lesson' && view !== 'examrun' && !(window.FIGV && FIGV.isOpen()) && !(window.NVL3D && NVL3D.isOpen())) location.reload(); else updateReady = true; });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });

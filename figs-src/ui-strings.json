@@ -138,5 +138,140 @@
   "ru": "Новое",
   "en": "New",
   "es": "Nuevo"
+ },
+ {
+  "ru": "Стойка GB200 NVL72 в 3D",
+  "en": "The GB200 NVL72 rack in 3D",
+  "es": "El rack GB200 NVL72 en 3D"
+ },
+ {
+  "ru": "3D-модель стойки GB200 NVL72",
+  "en": "3D model of the GB200 NVL72 rack",
+  "es": "Modelo 3D del rack GB200 NVL72"
+ },
+ {
+  "ru": "Общий вид",
+  "en": "Full view",
+  "es": "Vista general"
+ },
+ {
+  "ru": "Разборка лотка",
+  "en": "Take the tray apart",
+  "es": "Desmontar la bandeja"
+ },
+ {
+  "ru": "Модель упрощена и построена по открытым спецификациям GB200 NVL72. Это не официальная модель NVIDIA. Подача — по образцу открытой библиотеки 3D-ассетов NVIDIA SimReady.",
+  "en": "A simplified model built from public GB200 NVL72 specs. Not an official NVIDIA model. Presented in the style of NVIDIA's open SimReady 3D asset library.",
+  "es": "Modelo simplificado a partir de especificaciones públicas del GB200 NVL72. No es un modelo oficial de NVIDIA. Presentado al estilo de la biblioteca abierta de recursos 3D SimReady de NVIDIA."
+ },
+ {
+  "ru": "Не удалось запустить 3D на этом устройстве.",
+  "en": "3D couldn't start on this device.",
+  "es": "No se pudo iniciar el 3D en este dispositivo."
+ },
+ {
+  "ru": "72 GPU + 36 CPU · ~120 кВт · ~1,4 т · 48U · GB300: Blackwell Ultra, 288 ГБ HBM3e на GPU",
+  "en": "72 GPUs + 36 CPUs · ~120 kW · ~1.4 t · 48U · GB300: Blackwell Ultra, 288 GB HBM3e per GPU",
+  "es": "72 GPU + 36 CPU · ~120 kW · ~1,4 t · 48U · GB300: Blackwell Ultra, 288 GB HBM3e por GPU"
+ },
+ {
+  "ru": "18 лотков по 1U · в каждом 2 суперчипа GB200 = 2 Grace + 4 Blackwell",
+  "en": "18 trays of 1U · each holds 2 GB200 superchips = 2 Grace + 4 Blackwell",
+  "es": "18 bandejas de 1U · cada una con 2 superchips GB200 = 2 Grace + 4 Blackwell"
+ },
+ {
+  "ru": "Cold plates на каждом чипе · быстросъёмные разъёмы · коллекторы сзади · CDU",
+  "en": "Cold plates on every chip · quick-disconnects · manifolds at the back · CDU",
+  "es": "Cold plates en cada chip · conectores rápidos · colectores atrás · CDU"
+ },
+ {
+  "ru": "Два кристалла в одном корпусе · 8 стеков HBM3e · 186 ГБ (GB200), 288 ГБ (GB300)",
+  "en": "Two dies in one package · 8 HBM3e stacks · 186 GB (GB200), 288 GB (GB300)",
+  "es": "Dos chips en un encapsulado · 8 pilas HBM3e · 186 GB (GB200), 288 GB (GB300)"
+ },
+ {
+  "ru": "72 ядра Arm Neoverse V2 · 480 ГБ LPDDR5X · NVLink-C2C с GPU: 900 ГБ/с",
+  "en": "72 Arm Neoverse V2 cores · 480 GB LPDDR5X · NVLink-C2C to the GPUs: 900 GB/s",
+  "es": "72 núcleos Arm Neoverse V2 · 480 GB LPDDR5X · NVLink-C2C con las GPU: 900 GB/s"
+ },
+ {
+  "ru": "Тысячи медных пар сзади стойки: все 72 GPU со всеми, без оптики и трансиверов",
+  "en": "Thousands of copper pairs at the back: all 72 GPUs to all, no optics or transceivers",
+  "es": "Miles de pares de cobre atrás: las 72 GPU con todas, sin óptica ni transceptores"
+ },
+ {
+  "ru": "Силовые полки по 33 кВт сверху и снизу · общая шина 54 В DC сзади",
+  "en": "33 kW power shelves top and bottom · a shared 54 V DC busbar at the back",
+  "es": "Estantes de 33 kW arriba y abajo · barra común de 54 V CC atrás"
+ },
+ {
+  "ru": "Свой порт на каждый GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3",
+  "en": "One port per GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3",
+  "es": "Un puerto por GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3"
+ },
+ {
+  "ru": "Это GB200 NVL72: одна стойка, 72 GPU Blackwell и 36 CPU Grace, связанные NVLink в один домен. Около 120 кВт, ~1,4 тонны, охлаждение только жидкостью.",
+  "en": "This is the GB200 NVL72: one rack, 72 Blackwell GPUs and 36 Grace CPUs joined by NVLink into one domain. About 120 kW, ~1.4 tonnes, liquid cooling only.",
+  "es": "Este es el GB200 NVL72: un rack, 72 GPU Blackwell y 36 CPU Grace unidas por NVLink en un dominio. Unos 120 kW, ~1,4 toneladas, solo refrigeración líquida."
+ },
+ {
+  "ru": "В стойке 18 вычислительных лотков по 1U. Выдвигаем один на рельсах — внутри два суперчипа GB200.",
+  "en": "The rack holds 18 compute trays of 1U. Slide one out on its rails: inside are two GB200 superchips.",
+  "es": "El rack tiene 18 bandejas de cómputo de 1U. Sacamos una por sus guías: dentro hay dos superchips GB200."
+ },
+ {
+  "ru": "Снимаем крышку. Каждый суперчип — 1 Grace и 2 Blackwell на одной плате. Сверху на чипах стоят медные cold plates со шлангами.",
+  "en": "Lid off. Each superchip is 1 Grace and 2 Blackwell on one board. Copper cold plates with hoses sit on top of the chips.",
+  "es": "Quitamos la tapa. Cada superchip son 1 Grace y 2 Blackwell en una placa. Encima de los chips van cold plates de cobre con mangueras."
+ },
+ {
+  "ru": "Поднимаем пластины: по шлангам к каждому чипу идёт жидкость. Сзади лоток подключается к коллекторам стойки быстросъёмными разъёмами без капель.",
+  "en": "Lift the plates: coolant runs to every chip through the hoses. At the back the tray plugs into the rack manifolds with drip-free quick-disconnects.",
+  "es": "Levantamos las placas: el líquido llega a cada chip por las mangueras. Atrás la bandeja se conecta a los colectores del rack con conectores rápidos sin goteo."
+ },
+ {
+  "ru": "Под пластиной — GPU Blackwell: два кристалла в одном корпусе работают как один GPU, по бокам 8 стеков HBM3e — 186 ГБ в GB200, 288 ГБ в GB300.",
+  "en": "Under the plate is a Blackwell GPU: two dies in one package act as one GPU, with 8 HBM3e stacks alongside — 186 GB in GB200, 288 GB in GB300.",
+  "es": "Bajo la placa está la GPU Blackwell: dos chips en un encapsulado actúan como una GPU, con 8 pilas HBM3e a los lados: 186 GB en GB200, 288 GB en GB300."
+ },
+ {
+  "ru": "Рядом CPU Grace: 72 ядра Arm и 480 ГБ памяти LPDDR5X. С двумя своими GPU он связан NVLink-C2C на 900 ГБ/с.",
+  "en": "Next to it, the Grace CPU: 72 Arm cores and 480 GB of LPDDR5X. It links to its two GPUs over NVLink-C2C at 900 GB/s.",
+  "es": "Al lado, la CPU Grace: 72 núcleos Arm y 480 GB de LPDDR5X. Se une a sus dos GPU por NVLink-C2C a 900 GB/s."
+ },
+ {
+  "ru": "Задвигаем лоток. В середине стойки 9 лотков NVLink Switch, по 2 чипа в каждом: 1,8 ТБ/с на каждый GPU, 130 ТБ/с на стойку.",
+  "en": "Slide the tray back. Nine NVLink Switch trays sit mid-rack, 2 chips each: 1.8 TB/s per GPU, 130 TB/s per rack.",
+  "es": "Metemos la bandeja. En medio del rack hay 9 bandejas NVLink Switch, con 2 chips cada una: 1,8 TB/s por GPU, 130 TB/s por rack."
+ },
+ {
+  "ru": "Сзади — медный NVLink-spine: тысячи пар проводов соединяют все лотки со всеми коммутаторами. Без оптики: медь дешевле и не тратит энергию на трансиверы.",
+  "en": "At the back is the copper NVLink spine: thousands of wire pairs link every tray to every switch. No optics: copper is cheaper and spends no power on transceivers.",
+  "es": "Atrás está el spine NVLink de cobre: miles de pares de cables unen cada bandeja con cada switch. Sin óptica: el cobre es más barato y no gasta energía en transceptores."
+ },
+ {
+  "ru": "Там же коллекторы: холодная жидкость идёт вниз к лоткам, горячая поднимается и уходит в CDU, а тот отдаёт тепло контуру здания.",
+  "en": "The manifolds are there too: cold coolant runs down to the trays, hot coolant rises and goes to the CDU, which hands the heat to the building loop.",
+  "es": "Ahí están también los colectores: el líquido frío baja a las bandejas, el caliente sube y va a la CDU, que pasa el calor al circuito del edificio."
+ },
+ {
+  "ru": "Питание: силовые полки по 33 кВт сверху и снизу. Ток идёт по медной шине 54 В постоянного тока вдоль задней стенки.",
+  "en": "Power: 33 kW shelves top and bottom. Current runs along a 54 V DC copper busbar down the back.",
+  "es": "Energía: estantes de 33 kW arriba y abajo. La corriente va por una barra de cobre de 54 V CC a lo largo de la parte trasera."
+ },
+ {
+  "ru": "Итог: в DGX H100 NVLink-домен — 8 GPU в сервере, здесь — 72 GPU в стойке. Tensor parallelism помещается в стойку, и она работает как один огромный GPU.",
+  "en": "So: in a DGX H100 the NVLink domain is 8 GPUs in a server; here it is 72 GPUs in a rack. Tensor parallelism fits in the rack, which works like one giant GPU.",
+  "es": "En resumen: en un DGX H100 el dominio NVLink son 8 GPU en un servidor; aquí son 72 GPU en un rack. El paralelismo de tensores cabe en el rack, que funciona como una GPU gigante."
+ },
+ {
+  "ru": "Вся стойка",
+  "en": "The whole rack",
+  "es": "Todo el rack"
+ },
+ {
+  "ru": "Нажмите на деталь, номер или шаг процесса",
+  "en": "Tap a part, a number or a step",
+  "es": "Toca una pieza, un número o un paso"
  }
 ]
