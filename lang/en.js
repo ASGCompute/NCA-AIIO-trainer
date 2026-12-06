@@ -1666,3 +1666,27 @@ Object.assign(DICT, {
 "Один полный проход по всему набору данных.": "One full pass over the whole dataset.",
 });
 // END FIGS
+// course picker keys
+Object.assign(DICT, {
+"Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.": "Hi, I'm <b>Tensor</b>! Let's walk the path to the {0} certificate together. Tap the first lesson.",
+"SUMMARY:{0}: урок дня": "SUMMARY:{0}: daily lesson",
+"DESCRIPTION:Пора на урок {0}": "DESCRIPTION:Time for your {0} lesson",
+"{0} вопросов · {1} минут": "{0} questions · {1} minutes",
+"Ответы и разбор только в конце. Сердца не тратятся.": "Answers and explanations only at the end. No hearts spent.",
+"Сам экзамен {0}": "The real {0} exam",
+"Неофициальный тренажёр по открытой программе экзамена NVIDIA {0}. Не связан с NVIDIA.": "Unofficial trainer based on the public NVIDIA {0} exam blueprint. Not affiliated with NVIDIA.",
+"Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.": "I'll help you prepare for the NVIDIA {0} Associate exam. 5–10 minutes a day: short lessons, reviews at just the right moment and a mock exam that feels like the real thing.",
+"Здание {0}": "Building {0}",
+"Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.": "Buildings that have a course in the app open right away: tap one to switch. The other NVIDIA certifications will come later.",
+"{0} — подготовка к NVIDIA {1} (неофициально)": "{0} — unofficial NVIDIA {1} exam prep",
+"Контрольная раздела {0}": "Unit {0} checkpoint",
+"Открыть": "Open",
+"Переключиться на курс {0}": "Switch to the {0} course",
+"{0} XP · уроков: {1}": "{0} XP · lessons: {1}",
+"Ещё не начат": "Not started yet",
+"Курс": "Course",
+"Основной курс": "Main course",
+"У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.": "Each course has its own progress, streak and gems. Switch any time, nothing gets lost.",
+"Какой экзамен готовим?": "Which exam are we preparing for?",
+"Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.": "{0} course: its own progress starts from zero. Your other course progress is kept.",
+});

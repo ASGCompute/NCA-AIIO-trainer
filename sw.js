@@ -1,10 +1,10 @@
 // Offline-first app shell. Bump VERSION on every deploy that changes files.
-const VERSION = 'aiio-path-v26';
-const SHELL = ['./', './index.html', './style.css', './fonts.css', './app.js', './data.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './manifest.webmanifest', './icons/icon.svg',
+const VERSION = 'aiio-path-v27';
+const SHELL = ['./', './index.html', './style.css', './fonts.css', './app.js', './data.js', './course.js', './mapart.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './manifest.webmanifest', './icons/icon.svg',
   './fonts/Exo2-cyrillic-46be12.woff2', './fonts/Exo2-latin-32270d.woff2', './fonts/Exo2-latin-ext-5a1f43.woff2', './fonts/JetBrainsMono-cyrillic-b1b041.woff2', './fonts/JetBrainsMono-latin-480c06.woff2', './fonts/JetBrainsMono-latin-ext-ba1653.woff2', './fonts/Manrope-cyrillic-ffb0f3.woff2', './fonts/Manrope-latin-cf48e3.woff2', './fonts/Manrope-latin-ext-b4290e.woff2'];
 // Spanish and the figures (incl. the 3D rack) are cached in the background right after install, so the whole app works offline
 // without making the first launch heavier. Add every new file under figs/ to this list.
-const LATER = ['./lang/es.js', './figs/3d/OrbitControls.js','./figs/3d/nvl72.css','./figs/3d/nvl72.js','./figs/3d/three.min.js','./figs/t1-1.js','./figs/t1-2.js','./figs/t1-3.js','./figs/t1-4.js','./figs/t1-5.js','./figs/t1-6.js','./figs/t1-7.js','./figs/t1-8.js','./figs/t2-1.js','./figs/t2-10.js','./figs/t2-1b.js','./figs/t2-2.js','./figs/t2-2b.js','./figs/t2-3.js','./figs/t2-4.js','./figs/t2-5.js','./figs/t2-5b.js','./figs/t2-6.js','./figs/t2-7.js','./figs/t2-8.js','./figs/t2-9.js','./figs/t3-1.js','./figs/t3-2.js','./figs/t3-3.js','./figs/t3-4.js','./figs/view.css','./figs/view.js'];
+const LATER = ['./lang/es.js', './amad/data.js', './amad/map.js', './amad/videos.js', './amad/lang-en.js', './amad/lang-es.js', './figs/3d/OrbitControls.js','./figs/3d/nvl72.css','./figs/3d/nvl72.js','./figs/3d/three.min.js','./figs/t1-1.js','./figs/t1-2.js','./figs/t1-3.js','./figs/t1-4.js','./figs/t1-5.js','./figs/t1-6.js','./figs/t1-7.js','./figs/t1-8.js','./figs/t2-1.js','./figs/t2-10.js','./figs/t2-1b.js','./figs/t2-2.js','./figs/t2-2b.js','./figs/t2-3.js','./figs/t2-4.js','./figs/t2-5.js','./figs/t2-5b.js','./figs/t2-6.js','./figs/t2-7.js','./figs/t2-8.js','./figs/t2-9.js','./figs/t3-1.js','./figs/t3-2.js','./figs/t3-3.js','./figs/t3-4.js','./figs/view.css','./figs/view.js'];
 // Icon URLs carry ?v= so phones that cached a failed icon fetch ask again.
 const ICONS = ['./icons/icon-180.png?v=2', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/maskable-512.png?v=2'];
 

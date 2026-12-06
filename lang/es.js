@@ -2705,3 +2705,27 @@ Object.assign(DICT, {
 "Один полный проход по всему набору данных.": "Una pasada completa por todo el conjunto de datos.",
 });
 // END FIGS
+// course picker keys
+Object.assign(DICT, {
+"Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.": "¡Hola, soy <b>Tensor</b>! Recorramos juntos el camino al certificado {0}. Toca la primera lección.",
+"SUMMARY:{0}: урок дня": "SUMMARY:{0}: lección del día",
+"DESCRIPTION:Пора на урок {0}": "DESCRIPTION:Hora de tu lección de {0}",
+"{0} вопросов · {1} минут": "{0} preguntas · {1} minutos",
+"Ответы и разбор только в конце. Сердца не тратятся.": "Respuestas y explicaciones solo al final. No gasta corazones.",
+"Сам экзамен {0}": "El examen {0} real",
+"Неофициальный тренажёр по открытой программе экзамена NVIDIA {0}. Не связан с NVIDIA.": "Entrenador no oficial basado en el temario público del examen NVIDIA {0}. Sin relación con NVIDIA.",
+"Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.": "Te ayudaré a preparar el examen NVIDIA {0} Associate. 5–10 minutos al día: lecciones cortas, repasos en el momento justo y un examen de prueba como el real.",
+"Здание {0}": "Edificio {0}",
+"Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.": "Los edificios con curso en la app se abren ya: tócalo para cambiar. Las demás certificaciones de NVIDIA llegarán después.",
+"{0} — подготовка к NVIDIA {1} (неофициально)": "{0} — preparación no oficial para NVIDIA {1}",
+"Контрольная раздела {0}": "Prueba de la unidad {0}",
+"Открыть": "Abrir",
+"Переключиться на курс {0}": "Cambiar al curso {0}",
+"{0} XP · уроков: {1}": "{0} XP · lecciones: {1}",
+"Ещё не начат": "Aún sin empezar",
+"Курс": "Curso",
+"Основной курс": "Curso principal",
+"У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.": "Cada curso tiene su propio progreso, racha y gemas. Cambia cuando quieras, no se pierde nada.",
+"Какой экзамен готовим?": "¿Qué examen preparamos?",
+"Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.": "Curso {0}: su propio progreso empieza de cero. El progreso del otro curso se conserva.",
+});
