@@ -207,6 +207,7 @@ p { margin: 0; }
 .prac .badge { font-family: var(--mono); font-size: 0.8125rem; padding: 2px 8px; border-radius: 10px; background: var(--red); color: #1a0402; font-weight: 700; }
 .prac:disabled { opacity: .5; }
 .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9375rem; align-items: center; }
+.kv > .mono:last-child { white-space: nowrap; flex-shrink: 0; }
 .meter { height: 12px; border-radius: 6px; background: var(--surface-3); position: relative; overflow: hidden; }
 .meter > i { position: absolute; inset: 0 auto 0 0; background: var(--green); border-radius: 6px; }
 .meter .pass { position: absolute; top: 0; bottom: 0; left: 70%; width: 3px; background: var(--ink); opacity: .7; }
@@ -703,3 +704,24 @@ button.resume-card { grid-template-columns: 40px 1fr; }
 .stat.gem .dot { position: absolute; top: 2px; right: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
 .built .figbtn { justify-self: center; margin: 4px auto 0; }
 .newtag { display: inline-block; vertical-align: 2px; margin-left: 6px; font: 800 .625rem/1 var(--f); letter-spacing: .04em; text-transform: uppercase; color: var(--on-green); background: var(--green); border-radius: 6px; padding: 3px 5px; }
+
+/* course picker */
+.ctop { display: flex; margin: 2px 0 10px; position: relative; z-index: 40; }
+.csel summary { max-width: 100%; }
+.csel .ccode { color: var(--green); font-weight: 800; font-size: 0.8125rem; }
+.csel .cnm { color: var(--muted); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+.csel .lmenu { left: 0; right: auto; min-width: 260px; z-index: 30; }
+.csel .lmenu button { grid-template-columns: 1fr 18px; }
+.csel .lmenu .cm { display: grid; gap: 1px; flex: 1; }
+.courses { display: grid; gap: 8px; width: 100%; }
+.course { position: relative; display: grid; gap: 3px; text-align: left; padding: 12px 40px 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); }
+.course .ccode { color: var(--green); font-weight: 800; font-size: 0.8125rem; }
+.course b { font-size: 0.9375rem; }
+.course.on { border: 2px solid var(--green); background: var(--green-soft); }
+.course .cchk { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--green); }
+.course .cchk svg { width: 20px; height: 20px; }
+.course:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.onb .courses { margin: 4px 0 6px; }
+.onb-q { font-weight: 800; margin: 8px 0 0; }
+button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(--green); cursor: pointer; }
+.cbadge.go { background: transparent; color: var(--green); border: 1px solid var(--green); }

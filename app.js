@@ -5,9 +5,12 @@ const MIN = 60e3, DAY = 864e5;
 const INTERVAL = [0, 10 * MIN, 1 * DAY, 3 * DAY, 7 * DAY, 16 * DAY];
 const P_BY_BOX = [0.25, 0.4, 0.6, 0.75, 0.85, 0.95];
 const MAX_HEARTS = 5, HEART_MS = 30 * MIN, NODE_LEVELS = 3, MAX_FREEZES = 2;
-const LS = 'aiio-path-v2', LS_OLD = 'aiio-path-v1', LS_EXAM = 'aiio-path-exam-v1';
+// Each course keeps its own progress; NCA-AIIO keeps the original keys, so nothing moves for existing learners.
+const LS = 'aiio-path-v2' + CM.ls, LS_OLD = 'aiio-path-v1', LS_EXAM = 'aiio-path-exam-v1' + CM.ls;
+// A course can bring its own level names, tips and map ranks (COURSE_UI in its data file).
+const CU = typeof COURSE_UI !== 'undefined' ? COURSE_UI : {};
 const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
-const LEVELS = [
+const LEVELS = CU.levels || [
   [0, tr('Один GPU')], [120, tr('PCIe-карта')], [300, tr('NVLink-пара')], [550, tr('Узел DGX')], [900, tr('Стойка')],
   [1350, 'Scalable Unit'], [1900, 'BasePOD'], [2600, 'SuperPOD'], [3500, 'AI Factory'], [4600, tr('Архитектор AI Factory')],
 ];
@@ -113,7 +116,7 @@ const arr = v => (Array.isArray(v) ? v : []);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const DAYRE = /^\d{4}-\d\d-\d\d$/;
 const pick = (o, ok, f) => { const r = {}; if (isObj(o)) Object.keys(o).forEach(k => { if (k !== '__proto__' && ok(k)) { const v = f(o[k]); if (v !== undefined) r[k] = v; } }); return r; };
-const codeSum = json => hash('aiio-path:' + json + ':' + json.length);
+const codeSum = json => hash('aiio-path' + CM.ls + ':' + json + ':' + json.length);
 // Older codes have no checksum: keep them working, but cap XP and gems at what the recorded activity could have earned.
 function plausible(o) {
   const st = isObj(o.stats) ? o.stats : {}, n = k => int(st[k], 0, 0, 1e7);
@@ -167,11 +170,19 @@ function loadState() {
     catch (e) { brokenRaw = raw; try { localStorage.setItem(LS + '-broken', raw); } catch (e2) {} return fresh(); }
   }
   try {
-    const old = localStorage.getItem(LS_OLD);
+    const old = COURSE === 'aiio' && localStorage.getItem(LS_OLD);
     if (old) {
       const o = JSON.parse(old), s = normalize({ xp: o.xp, cards: o.cards, nodes: o.nodes, units: o.units, goal: o.goal, exams: o.exams, badges: o.badges, unlockAll: o.unlockAll, introSeen: o.introSeen, stats: o.stats, onboarded: true });
       if (o.streak && typeof o.streak.day === 'string') { const [y, m, d] = o.streak.day.split('-').map(Number); if (y && m && d) { s.streak = { day: dayKey(new Date(y, m - 1, d).getTime()), count: int(o.streak.count, 0, 0, 1e5), best: int(o.streak.best || o.streak.count, 0, 0, 1e5) }; s.activeDays[s.streak.day] = 1; } }
       return s;
+    }
+  } catch (e) {}
+  // First visit to a course after another one: keep the learner's settings, skip the onboarding questions.
+  try {
+    for (const c of Object.keys(COURSES)) {
+      if (c === COURSE) continue;
+      const o = JSON.parse(localStorage.getItem('aiio-path-v2' + COURSES[c].ls) || 'null');
+      if (isObj(o) && o.onboarded) { const s = normalize({ goal: o.goal, streakGoal: o.streakGoal, sound: o.sound, remindAt: o.remindAt, legendSeen: o.legendSeen, onboarded: true }); s.newCourse = true; return s; }
     }
   } catch (e) {}
   return fresh();
@@ -362,9 +373,7 @@ const BADGES = [
   ['pweek', tr('Идеальная неделя'), tr('7 дней подряд без заморозок'), () => perfectWeek()],
   ['s30', tr('Месяц'), tr('Серия 30 дней'), () => (S.streak.best || 0) >= 30],
   ['q10', tr('Исполнитель'), tr('Выполни 10 заданий дня'), () => S.stats.quests >= 10],
-  ['u1', tr('Основы AI'), tr('Контрольная раздела 1'), () => !!S.units.d1],
-  ['u2', tr('Инфраструктура'), tr('Контрольная раздела 2'), () => !!S.units.d2],
-  ['u3', tr('Эксплуатация'), tr('Контрольная раздела 3'), () => !!S.units.d3],
+  ...UNITS.map((d, i) => ['u' + (i + 1), DOMAINS[d].ru, tr('Контрольная раздела {0}', i + 1), () => !!S.units[d]]),
   ['gold', tr('Золотой путь'), tr('Все уроки на максимум'), () => TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS)],
   ['exam1', tr('Первый экзамен'), tr('Пройди пробный экзамен'), () => S.exams.length >= 1],
   ['pass', tr('Сдано'), tr('70% на пробном экзамене'), () => S.exams.some(e => e.score >= 0.7)],
@@ -379,7 +388,7 @@ function statusBar() {
   regenHearts();
   const lv = levelInfo(), st = streakNow();
   return `<div class="status">
-    <span class="logo" title="AIIO Path">${DUCK}</span>
+    <span class="logo" title="${CM.app}">${DUCK}</span>
     <button class="stat fire ${st ? '' : 'off'} ${atRisk() ? 'risk' : ''}" data-streak aria-label="${tr('Серия дней')}">${I.fire}<span>${st}</span></button>
     <button class="stat gem" data-tab="quests" aria-label="${tr('Кристаллы')} · ${tr('Задания дня')}">${I.gem}<span>${S.gems}</span>${questsReady() > 0 ? '<span class="dot"></span>' : ''}</button>
     ${boostOn() ? `<span class="stat boost" title="${tr('Двойной XP')}">${I.bolt}<span>×2</span></span>` : `<span class="stat lvl" title="${tr('Уровень')}">${I.chip}<span>${lv.n}</span></span>`}
@@ -444,7 +453,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('.tilt'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
 
 // ── mascot lines ──
-const TIPS = [
+const TIPS = CU.tips || [
   tr('NVLink связывает GPU <b>внутри</b> узла или стойки NVL72, InfiniBand и Ethernet — <b>между</b> узлами.'),
   tr('PUE = вся мощность ЦОД / мощность IT. Идеал — <b>1,0</b>.'),
   tr('MIG делит GPU максимум на <b>7</b> изолированных частей.'),
@@ -462,7 +471,7 @@ function mascotLine() {
   const hot = svcList().length;
   if (hot) return ['sad', `${hotTxt(hot)}. ${tr('Нажми «Повтор дня», и мощность вернётся.')}`];
   if (atRisk()) return ['sad', `${tr('Серия в {0} под угрозой! Один урок, и огонь горит дальше.', days(S.streak.count))}`];
-  if (!S.stats.lessons) return ['idle', tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату NCA-AIIO вместе. Жми на первый урок.')];
+  if (!S.stats.lessons) return ['idle', tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.', CM.code)];
   if (doneToday() && todayXP() >= S.goal) return ['happy', `${tr('Цель дня выполнена, серия <b>{0}</b>. Ещё урок для закрепления?', days(S.streak.count))}`];
   const h = new Date().getHours();
   const tip = TIPS[(new Date().getDate() + h) % TIPS.length];
@@ -507,6 +516,7 @@ function renderLearn() {
   }).join('');
   const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
   page(`
+    <div class="ctop">${courseMenu()}</div>
     <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
     ${resumeCards()}${legendCard()}
     ${reviewCTA()}
@@ -636,7 +646,7 @@ function renderNotes(d) {
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Конспект')}</h2></div>
     <div class="row" style="margin-bottom:14px">${UNITS.map((u, i) => `<button class="btn sm ${u === d ? '' : 'dark'}" data-notes="${u}">${tr('Раздел')} ${i + 1}</button>`).join('')}</div>
     <h2>${esc(DOMAINS[d].name)} · ${DOMAINS[d].w}%</h2>
-    <div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${unitTopics(d).flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('')}</div>
+    ${unitTopics(d).some(t => figsFor(t).length) ? `<div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${unitTopics(d).flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('')}</div>` : ''}
     <div class="notes">${NOTES[d].map(([h, items]) => `<h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div>`);
 }
 
@@ -695,9 +705,9 @@ function downloadICS() {
   S.remindAt = v; save();
   const [h, m] = v.split(':');
   const d = new Date(); const dt = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AIIO Path//RU', 'BEGIN:VEVENT', 'UID:aiio-path-daily@asgcompute', 'DTSTAMP:' + dt + 'T000000Z',
-    'DTSTART:' + dt + 'T' + pad(h) + pad(m) + '00', 'DURATION:PT10M', 'RRULE:FREQ=DAILY', tr('SUMMARY:AIIO Path: урок дня'), tr('DESCRIPTION:Сохрани серию: ') + location.href,
-    'URL:' + location.href, 'BEGIN:VALARM', 'ACTION:DISPLAY', tr('DESCRIPTION:Пора на урок AIIO Path'), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + CM.app + '//RU', 'BEGIN:VEVENT', 'UID:aiio-path-daily' + CM.ls + '@asgcompute', 'DTSTAMP:' + dt + 'T000000Z',
+    'DTSTART:' + dt + 'T' + pad(h) + pad(m) + '00', 'DURATION:PT10M', 'RRULE:FREQ=DAILY', tr('SUMMARY:{0}: урок дня', CM.app), tr('DESCRIPTION:Сохрани серию: ') + location.href,
+    'URL:' + location.href, 'BEGIN:VALARM', 'ACTION:DISPLAY', tr('DESCRIPTION:Пора на урок {0}', CM.app), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'aiio-path-reminder.ics';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast(tr('Открой файл, чтобы добавить напоминание'));
@@ -1023,7 +1033,7 @@ function renderPractice() {
     <h2 class="sub-h">${tr('Материалы')}</h2>
     <div class="list">
       ${item('flash', 'var(--ice)', I.cards, tr('Карточки'), G.length + tr(' терминов и цифр') + (gDue ? ' · ' + gDue + tr(' к повторению') : ''), gDue || '', false)}
-      ${item('figs', 'var(--ice)', I.cube, tr('Схемы'), tr('{0} схемы · просмотрено {1}', Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false)}
+      ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), tr('{0} схемы · просмотрено {1}', Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
       ${item('notes', '#f2f2f2', I.book, tr('Конспект'), tr('Главное по каждому разделу'), '', false)}
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
       ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
@@ -1038,15 +1048,17 @@ function vlink(id, u, title, meta, kind) {
   const on = S.vids && S.vids[id];
   return `<a class="vid ${on ? 'seen' : ''}" href="${u}" target="_blank" rel="noopener" data-vid="${id}"><span class="vi ${kind || ''}">${on ? I.check : I.play}</span><span class="vt"><b>${esc(title)}</b><span class="muted small">${esc(meta)}</span></span><span class="vx">${on ? '' : '+5'}</span></a>`;
 }
+// every video of a unit: jumps into long videos plus exact videos for its topics
+const domVids = d => [...(VIDEOS.domain[d] || []).map(x => x[0]), ...unitTopics(d).flatMap(t => ((VIDEOS.topic[t] || {}).v || []).map(v => v[0]))];
 function renderVideos() {
-  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT('0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
+  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT(c.yt || '0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
   return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube. За первый просмотр каждого видео <b>+5 XP</b>.')}</div></div>
-    <h2 class="sub-h">${tr('С чего начать')}</h2>
-    <div class="list">${VIDEOS.courses.map(card).join('')}</div>
-    <h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
-    <div class="list">${VIDEOS.prep.map(card).join('')}</div>
-    ${UNITS.map(d => `<details class="vdom" ${d === 'd1' ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].ru)}</b> <span class="muted small">${esc(DOMAINS[d].name)} ${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span><span class="mono small">${VIDEOS.domain[d].filter(x => S.vids[x[0]]).length}/${VIDEOS.domain[d].length}</span></summary>
-      <div class="list">${VIDEOS.domain[d].map(([id, u, t, len]) => vlink(id, u, t, len, 'dom')).join('')}</div>
+    ${VIDEOS.courses.length ? `<h2 class="sub-h">${tr('С чего начать')}</h2>
+    <div class="list">${VIDEOS.courses.map(card).join('')}</div>` : ''}
+    ${VIDEOS.prep.length ? `<h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
+    <div class="list">${VIDEOS.prep.map(card).join('')}</div>` : ''}
+    ${UNITS.map(d => `<details class="vdom" ${d === 'd1' ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].ru)}</b> <span class="muted small">${esc(DOMAINS[d].name)} ${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span>${domVids(d).length ? `<span class="mono small">${domVids(d).filter(id => S.vids[id]).length}/${domVids(d).length}</span>` : ''}</summary>
+      ${(VIDEOS.domain[d] || []).length ? `<div class="list">${VIDEOS.domain[d].map(([id, u, t, len]) => vlink(id, u, t, len, 'dom')).join('')}</div>` : ''}
       <p class="muted small vlab">${tr('По темам')}</p>
       <div class="vtopics">${unitTopics(d).map(t => { const x = VIDEOS.topic[t]; return `<div class="vtopic"><span class="tnum mono">${t}</span><span class="tnm">${esc(TOPICS[t])}</span><a class="vsearch" href="${YTQ(x.q)}" target="_blank" rel="noopener" aria-label="${tr('Найти видео на YouTube: {0}', esc(TOPICS[t]))}">${I.search}<span>YouTube</span></a>${(x.v || []).map(([id, u, tt, ch, len]) => `<div class="vfull">${vlink(id, u, tt, ch + ' · ' + len)}</div>`).join('')}</div>`; }).join('')}</div>
     </details>`).join('')}
@@ -1120,7 +1132,7 @@ function loadExam() {
     const e = JSON.parse(localStorage.getItem(LS_EXAM) || 'null');
     if (!isObj(e) || !Array.isArray(e.items) || !e.items.length || !e.items.every(x => isObj(x) && has(QBY, x.id) && Array.isArray(x.order) && x.order.length === 4 && [0, 1, 2, 3].every(k => x.order.includes(k)))) return null;
     e.items.forEach(x => { x.a = x.a === null || x.a === undefined ? null : int(x.a, null, 0, 3); x.f = !!x.f; });
-    e.i = int(e.i, 0, 0, e.items.length - 1); e.end = num(e.end, 0, 0, Date.now() + 60 * MIN);
+    e.i = int(e.i, 0, 0, e.items.length - 1); e.end = num(e.end, 0, 0, Date.now() + CM.exam.min * MIN);
     return e;
   } catch (e) { return null; }
 }
@@ -1146,14 +1158,14 @@ function renderExamTab() {
     </div>
     <div class="card" style="margin-top:12px">
       <h3>${tr('Как на настоящем')}</h3>
-      <p class="muted small">${tr('50 вопросов · 60 минут · Domain 1: 19, Domain 2: 20, Domain 3: 11. Ответы и разбор только в конце. Сердца не тратятся.')}</p>
+      <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => tr('Раздел') + ' ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
       <p class="muted small">${tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.')}</p>
       <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? tr('Продолжить экзамен') : tr('Начать экзамен')}</button>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>${tr('Сам экзамен NCA-AIIO')}</h3>
+      <h3>${tr('Сам экзамен {0}', CM.code)}</h3>
       <p class="muted small">${tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.')}</p>
-      <div class="row"><a class="btn sm dark" href="https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a><a class="btn sm dark" href="https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15139841" target="_blank" rel="noopener">${tr('Курс NVIDIA')} ↗</a></div>
+      <div class="row"><a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a><a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${tr('Курс NVIDIA')} ↗</a></div>
     </div>
     ${hist ? `<h2 style="margin:22px 0 6px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
 }
@@ -1171,7 +1183,7 @@ function startExam() {
       while (more) { more = false; shuffle(Object.keys(byT)).forEach(t => { if (byT[t].length) { pool.push(byT[t].pop()); more = true; } }); }
       items = items.concat(pool.slice(0, DOMAINS[d].exam));
     });
-    exam = { items: shuffle(items).map(x => ({ id: x.id, order: shuffle([0, 1, 2, 3]), a: null, f: false })), i: 0, end: Date.now() + 60 * MIN, confirm: false, grid: false, w10: false, w1: false };
+    exam = { items: shuffle(items).map(x => ({ id: x.id, order: shuffle([0, 1, 2, 3]), a: null, f: false })), i: 0, end: Date.now() + CM.exam.min * MIN, confirm: false, grid: false, w10: false, w1: false };
     storeExam();
   }
   renderExam();
@@ -1200,7 +1212,7 @@ function renderExam() {
       <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${LANG === 'es' ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => `<button class="choice ${it.a === k ? 'sel' : ''}" data-xa="${k}" aria-pressed="${it.a === k}"><span class="n">${String.fromCharCode(65 + k)}</span><span>${esc(orig ? q.okeys[oi] : q.opts[oi])}</span></button>`).join('')}</div>
-      <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/50'}</button>
+      <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/' + exam.items.length}</button>
       ${exam.grid ? `<div class="grid50">${grid}</div>` : ''}
       ${exam.confirm ? `<div class="confirm" role="alert"><span>${exam.items.length - nAns ? tr('Без ответа: ') + (exam.items.length - nAns) + '. ' : ''}${tr('Завершить экзамен?')}</span><div class="row"><button class="btn red" data-fin-yes>${tr('Завершить')}</button><button class="btn dark" data-fin-no>${tr('Вернуться к экзамену')}</button></div></div>` : `<button class="btn sm dark" style="justify-self:start;color:var(--red)" data-fin>${tr('Завершить экзамен')}</button>`}
     </div>
@@ -1233,7 +1245,7 @@ function finishExam(timedOut) {
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Экзамен завершился сам через 60 минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.')}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
       <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира 70%') : tr('Ниже ориентира 70%')}</span><p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p><p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p></div>
-      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= 0.7 ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
+      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= 0.7 ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
@@ -1270,6 +1282,8 @@ function renderProfile() {
     ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span></div>`).join('')}</div>` : ''}
+    <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
+    <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.')}</p>
     <h2 style="margin:22px 0 10px">${tr('Язык')}</h2>${langPick()}
     <h2 style="margin:22px 0 10px">${tr('Настройки')}</h2>
     <div class="card">
@@ -1281,7 +1295,7 @@ function renderProfile() {
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
       ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве?')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
     </div>
-    <p class="muted small" style="margin-top:16px;text-align:center">${tr('Неофициальный тренажёр по открытой программе экзамена NVIDIA NCA-AIIO. Не связан с NVIDIA.')} ${tr('NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.')} ${tr('Прогресс хранится только в этом браузере и никуда не отправляется.')}</p>`);
+    <p class="muted small" style="margin-top:16px;text-align:center">${tr('Неофициальный тренажёр по открытой программе экзамена NVIDIA {0}. Не связан с NVIDIA.', CM.code)} ${tr('NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.')} ${tr('Прогресс хранится только в этом браузере и никуда не отправляется.')}</p>`);
 }
 
 // ── onboarding ──
@@ -1291,6 +1305,16 @@ const FLAG = {
   // Neutral badge: the Spanish translation targets Latin America (es-419), so no national flag.
   es: '<svg viewBox="0 0 30 20" class="flag" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#2F6FDE"/><text x="15" y="14.5" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">ES</text></svg>',
 };
+// Courses: a card list for Profile and onboarding, a compact menu at the top of the path.
+const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);
+function courseInfo(k) {
+  if (k === COURSE) return { xp: S.xp, lessons: S.stats.lessons };
+  try { const o = JSON.parse(localStorage.getItem('aiio-path-v2' + COURSES[k].ls) || 'null'); if (isObj(o)) return { xp: int(o.xp, 0, 0, 1e7), lessons: int(o.stats && o.stats.lessons, 0, 0, 1e6) }; } catch (e) {}
+  return null;
+}
+const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : tr('Ещё не начат'); };
+const coursePick = () => `<div class="courses" role="group" aria-label="${tr('Курс')}">${Object.entries(COURSES).map(([k, c]) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`).join('')}</div>`;
+const courseMenu = () => `<details class="lsel csel"><summary aria-label="${tr('Курс')}: ${CM.code}"><span class="ccode mono">${CM.code}</span><span class="cnm">${CM.name}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(COURSES).map(([k, c]) => `<button role="menuitemradio" aria-checked="${k === COURSE}" class="${k === COURSE ? 'on' : ''}" data-course="${k}"><span class="cm"><b class="mono">${c.code}</b><span class="muted small">${c.name}</span><span class="muted small">${courseMeta(k)}</span></span>${k === COURSE ? I.check : ''}</button>`).join('')}</div></details>`;
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
@@ -1298,7 +1322,7 @@ const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язы�
 function renderOnboarding() {
   view = 'onb';
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${tr('Помогу подготовиться к экзамену NVIDIA AI Infrastructure and Operations Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.')}</p>${LANG !== 'en' ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${tr('Неофициальный тренажёр, не связан с NVIDIA. NVIDIA и названия продуктов — товарные знаки NVIDIA Corporation.')}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name)}</p><p class="onb-q">${tr('Какой экзамен готовим?')}</p>${coursePick()}${LANG !== 'en' ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${tr('Неофициальный тренажёр, не связан с NVIDIA. NVIDIA и названия продуктов — товарные знаки NVIDIA Corporation.')}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
@@ -1316,7 +1340,7 @@ const pfOnline = () => TKEYS.reduce((s, t) => s + pfOf(t) * (lvOf(t) && svcDue(t
 const hotTxt = n => n + ' ' + plural(n, tr('объект ЦОД перегрелся'), tr('объекта ЦОД перегрелись'), tr('объектов ЦОД перегрелись'));
 const svcList = () => TKEYS.filter(t => lvOf(t) && svcDue(t));
 const pfMax = () => TKEYS.reduce((s, t) => s + OBJ[t].pf * 3, 0);
-const DC_RANKS = [[0, tr('Пустой ангар')], [1, tr('Гаражная стойка')], [5, tr('Серверная стартапа')], [10, tr('Корпоративный кластер')], [16, tr('Региональный ЦОД')], [22, 'AI Factory']];
+const DC_RANKS = CU.ranks || [[0, tr('Пустой ангар')], [1, tr('Гаражная стойка')], [5, tr('Серверная стартапа')], [10, tr('Корпоративный кластер')], [16, tr('Региональный ЦОД')], [22, 'AI Factory']];
 const dcRank = n => DC_RANKS.filter(([k]) => n >= k).pop()[1];
 let openObj = null, pendingBuild = null;
 
@@ -1327,7 +1351,7 @@ function renderMap() {
     const ts = unitTopics(r.d), lit = ts.some(t => lvOf(t) >= 1), cert = !!S.units[r.d];
     const tiles = ts.map(t => {
       const lv = lvOf(t), sv = lv ? svcDue(t) : 0;
-      return `<button class="tile tilt ${lv ? 'on' : ''} ${lv === 3 ? 'max' : ''} ${sv ? 'warn' : ''}" data-obj="${t}" aria-label="${esc(OBJ[t].name)}">${sv ? `<span class="svc">${sv}</span>` : ''}<span class="stage">${objSVG(OBJ[t].k, lv)}${lv ? '' : `<span class="lock">${I.lock}</span>`}</span><span class="hw mono">${esc(OBJ[t].hw)}</span><span class="tn">${esc(OBJ[t].name)}</span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></button>`;
+      return `<button class="tile tilt ${lv ? 'on' : ''} ${lv === 3 ? 'max' : ''} ${sv ? 'warn' : ''}" data-obj="${t}" aria-label="${esc(OBJ[t].name)}">${sv ? `<span class="svc">${sv}</span>` : ''}<span class="stage">${objSVG(OBJ[t].k, lv, OBJ[t].lb)}${lv ? '' : `<span class="lock">${I.lock}</span>`}</span><span class="hw mono">${esc(OBJ[t].hw)}</span><span class="tn">${esc(OBJ[t].name)}</span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></button>`;
     }).join('');
     return `<section class="room ${lit ? 'lit' : 'dark'} ${cert ? 'cert' : ''}">
       <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${tr('· {0}% экзамена', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
@@ -1335,21 +1359,23 @@ function renderMap() {
       <div class="tiles">${tiles}</div>
     </section>`;
   }).join('');
-  const certs = CERTS.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => `<div class="cert ${c.active ? 'active' : 'locked'}">
-      <div class="cert-top"><span class="ccode mono">${c.code}</span>${c.active ? `<span class="cbadge">${ready}%</span>` : I.lock}</div>
+  const certs = CERTS.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => {
+    const active = c.code === CM.code, other = !active && courseOf(c.code);
+    const inner = `<div class="cert-top"><span class="ccode mono">${c.code}</span>${active ? `<span class="cbadge">${ready}%</span>` : other ? `<span class="cbadge go">${tr('Открыть')}</span>` : I.lock}</div>
       <div class="cname">${c.name}</div><div class="cmeta">${c.lvl} · ${c.price} · ${c.dur}</div>
-      ${c.active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}
-    </div>`).join('')}</div></div>`).join('');
+      ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
+    return other ? `<button class="cert avail" data-course="${other}" aria-label="${tr('Переключиться на курс {0}', c.code)}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
+  }).join('')}</div></div>`).join('');
   page(`<div class="dc-hero">
       <div class="dc-top"><div><div class="eyebrow">${tr('Твой AI-ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>
       <div class="dc-stats"><div><b class="mono" data-count="${on}">0</b><span>${tr('PF онлайн')}</span></div><div><b class="mono">${built}/${TKEYS.length}</b><span>${tr('объектов')}</span></div><div><b class="mono" data-count="${ready}" data-suffix="%">0</b><span>${tr('готовность')}</span></div></div>
       <div class="meter dual"><i class="nom" style="width:${pf / max * 100}%"></i><i style="width:${on / max * 100}%"></i></div>
       ${svc.length ? `<div class="svc-bar"><div><b>${hotTxt(svc.length)}</b><span>${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : `<p class="muted sm">${tr('Каждый урок строит или прокачивает объект по своей теме. Если не повторять темы вовремя, объекты перегреваются и теряют половину мощности.')}</p>`}
     </div>
-    <div class="campus-h"><span class="bld">${tr('Здание 1')}</span> NCA-AIIO · AI Infrastructure and Operations</div>
+    <div class="campus-h"><span class="bld">${tr('Здание {0}', Object.keys(COURSES).indexOf(COURSE) + 1)}</span> ${CM.code} · ${CM.name}</div>
     ${rooms}
     <h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
-    <p class="muted sm">${tr('Следующие здания — остальные сертификации NVIDIA. Откроются, когда сдашь NCA-AIIO.')}</p>
+    <p class="muted sm">${tr('Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.')}</p>
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>
@@ -1360,7 +1386,7 @@ function objSheet(t) {
   const r = ROOMS.find(x => x.d === 'd' + t.split('.')[0]);
   const prev = TKEYS[TKEYS.indexOf(t) - 1];
   return `<button class="backdrop" data-objclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="objh"><div class="sheet-in">
-    <div class="os-pic">${objSVG(o.k, Math.max(1, lv))}</div><div><div class="eyebrow">${r.name} ${tr('· тема {0} ·', t)} ${esc(o.hw)}</div><h3 id="objh">${esc(o.name)}</h3><div class="muted sm">${esc(TOPICS[t])}${lv ? '' : tr(' · так он будет выглядеть после первого урока')}</div></div>
+    <div class="os-pic">${objSVG(o.k, Math.max(1, lv), o.lb)}</div><div><div class="eyebrow">${r.name} ${tr('· тема {0} ·', t)} ${esc(o.hw)}</div><h3 id="objh">${esc(o.name)}</h3><div class="muted sm">${esc(TOPICS[t])}${lv ? '' : tr(' · так он будет выглядеть после первого урока')}</div></div>
     <div class="fact">${o.fact}</div>
     ${figBtn(figFor(t), '', tr('Схема'))}
     <div class="kv"><span>${tr('Уровень')}</span><span class="mono">${lv}${tr('/3 · +{0} PFLOPS за уровень', o.pf)}</span></div>
@@ -1374,7 +1400,7 @@ function renderBuilt() {
   view = 'built';
   full(`<div class="done-screen built">
     <div class="eyebrow">${lv === 1 ? tr('Новый объект в ЦОД') : lv === 3 ? tr('Объект на максимуме') : tr('Апгрейд объекта')}</div>
-    <div class="reveal"><div class="rays"></div>${objSVG(o.k, lv)}</div>
+    <div class="reveal"><div class="rays"></div>${objSVG(o.k, lv, o.lb)}</div>
     <h1>${esc(o.name)}</h1>
     <p class="muted">${r.name} ${tr('· уровень {0}/3', lv)}</p>
     <div class="fact">${o.fact}</div>
@@ -1393,7 +1419,7 @@ function home() { if (updateReady) { location.reload(); return; } openNode = nul
 function refresh() { const y = window.scrollY; TABS()[tab](); window.scrollTo(0, y); }
 
 $app.addEventListener('click', e => {
-  const ls = $app.querySelector('details.lsel[open]'); if (ls && !e.target.closest('summary')) ls.open = false;
+  $app.querySelectorAll('details.lsel[open]').forEach(ls => { if (!e.target.closest('summary') || !ls.contains(e.target)) ls.open = false; });
   sync();
   const a = e.target.closest('a[data-vid]');
   if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
@@ -1411,6 +1437,7 @@ $app.addEventListener('click', e => {
     return home();
   }
   if (d.lang) { if (d.lang !== LANG) setLang(d.lang); return; }
+  if (d.course) { if (d.course !== COURSE) { if (L) storeLesson(); setCourse(d.course); } return; }
   if (d.seg) { learnSeg = d.seg; sfx.tap(); renderPractice(); window.scrollTo(0, 0); return; }
   if ('streak' in d) return renderStreak(false);
   if (d.chest) return openChest(d.chest);
@@ -1539,7 +1566,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }).catch(() => {});
 }
 
-document.title = tr('AIIO Path — подготовка к NVIDIA NCA-AIIO (неофициально)');
+document.title = tr('{0} — подготовка к NVIDIA {1} (неофициально)', CM.app, CM.code);
 // If anything in the saved data still breaks the first render, show a way out instead of a blank screen.
 function recovery(err) {
   let raw = brokenRaw; try { raw = raw || localStorage.getItem(LS); } catch (e) {}
@@ -1552,6 +1579,7 @@ try {
   settleStreak(); regenHearts(); ensureQuests(); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else renderLearn();
+  if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }
 })();
