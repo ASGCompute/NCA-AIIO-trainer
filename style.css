@@ -706,13 +706,6 @@ button.resume-card { grid-template-columns: 40px 1fr; }
 .newtag { display: inline-block; vertical-align: 2px; margin-left: 6px; font: 800 .625rem/1 var(--f); letter-spacing: .04em; text-transform: uppercase; color: var(--on-green); background: var(--green); border-radius: 6px; padding: 3px 5px; }
 
 /* course picker */
-.ctop { display: flex; margin: 2px 0 10px; position: relative; z-index: 40; }
-.csel summary { max-width: 100%; }
-.csel .ccode { color: var(--green); font-weight: 800; font-size: 0.8125rem; }
-.csel .cnm { color: var(--muted); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
-.csel .lmenu { left: 0; right: auto; min-width: 260px; z-index: 30; }
-.csel .lmenu button { grid-template-columns: 1fr 18px; }
-.csel .lmenu .cm { display: grid; gap: 1px; flex: 1; }
 .courses { display: grid; gap: 8px; width: 100%; }
 .course { position: relative; display: grid; gap: 3px; text-align: left; padding: 12px 40px 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); }
 .course .ccode { color: var(--green); font-weight: 800; font-size: 0.8125rem; }
@@ -725,3 +718,6 @@ button.resume-card { grid-template-columns: 40px 1fr; }
 .onb-q { font-weight: 800; margin: 8px 0 0; }
 button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(--green); cursor: pointer; }
 .cbadge.go { background: transparent; color: var(--green); border: 1px solid var(--green); }
+.next-course { width: 100%; display: grid; gap: 8px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.next-course h3 { margin: 0; }
+.next-course .courses { text-align: left; }
