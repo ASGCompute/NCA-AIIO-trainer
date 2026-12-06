@@ -1158,7 +1158,7 @@ function renderExamTab() {
     </div>
     <div class="card" style="margin-top:12px">
       <h3>${tr('Как на настоящем')}</h3>
-      <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => 'Domain ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
+      <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => tr('Раздел') + ' ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
       <p class="muted small">${tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.')}</p>
       <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? tr('Продолжить экзамен') : tr('Начать экзамен')}</button>
     </div>

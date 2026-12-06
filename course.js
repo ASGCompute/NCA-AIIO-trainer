@@ -8,7 +8,7 @@ const COURSES = {
   },
   amad: {
     code: 'NCA-AMAD', name: 'AI Model and Application Development', app: 'AMAD Path', ls: '-amad',
-    files: ['amad/data.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: true,
+    files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
 };
@@ -44,4 +44,4 @@ const CM = COURSES[COURSE];
 function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
-(CM.lang && LANG !== 'ru' ? ['amad/lang-' + LANG + '.js'] : []).concat(CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
+(CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
