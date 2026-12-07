@@ -166,7 +166,8 @@ function loadState() {
   let raw = null;
   try { raw = localStorage.getItem(LS); } catch (e) { return fresh(); }
   if (raw) {
-    try { lastRaw = raw; return normalize(JSON.parse(raw)); }
+    // A state saved before onboarding finished (e.g. the learner picked another course on the welcome screen) holds nothing worth keeping.
+    try { lastRaw = raw; const s = normalize(JSON.parse(raw)); if (s.onboarded || s.xp || s.stats.lessons) return s; }
     catch (e) { brokenRaw = raw; try { localStorage.setItem(LS + '-broken', raw); } catch (e2) {} return fresh(); }
   }
   try {
@@ -516,7 +517,6 @@ function renderLearn() {
   }).join('');
   const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
   page(`
-    <div class="ctop">${courseMenu()}</div>
     <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
     ${resumeCards()}${legendCard()}
     ${reviewCTA()}
@@ -562,7 +562,13 @@ function legendCard() {
 }
 function pathDone() {
   if (!TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS) || !UNITS.every(d => S.units[d])) return '';
-  return `<div class="card finale">${mascot('cheer', 96)}<h2>${tr('Путь пройден!')}</h2><p class="muted">${tr('Все темы на максимуме и все контрольные сданы. Теперь сдай пробный экзамен несколько раз подряд на 80% и выше, и можно записываться на настоящий.')}</p><button class="btn" data-tab="exam">${tr('К пробному экзамену')}</button></div>`;
+  return `<div class="card finale">${mascot('cheer', 96)}<h2>${tr('Путь пройден!')}</h2><p class="muted">${tr('Все темы на максимуме и все контрольные сданы. Теперь сдай пробный экзамен несколько раз подряд на 80% и выше, и можно записываться на настоящий.')}</p><button class="btn" data-tab="exam">${tr('К пробному экзамену')}</button>${nextCourse()}</div>`;
+}
+// After a finished path: offer the other courses. Progress of each course is kept apart.
+function nextCourse() {
+  const rest = Object.keys(COURSES).filter(k => k !== COURSE);
+  if (!rest.length) return '';
+  return `<div class="next-course"><h3>${tr('Следующий курс')}</h3><p class="muted small">${tr('Можно начать новый экзамен. Прогресс этого курса сохранится, вернуться можно в профиле.')}</p><div class="courses">${rest.map(k => `<button class="course" data-course="${k}"><span class="ccode mono">${COURSES[k].code}</span><b>${COURSES[k].name}</b><span class="muted small">${courseMeta(k)}</span></button>`).join('')}</div></div>`;
 }
 function reviewCTA() {
   const now = Date.now(), n = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length;
@@ -1305,7 +1311,7 @@ const FLAG = {
   // Neutral badge: the Spanish translation targets Latin America (es-419), so no national flag.
   es: '<svg viewBox="0 0 30 20" class="flag" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#2F6FDE"/><text x="15" y="14.5" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">ES</text></svg>',
 };
-// Courses: a card list for Profile and onboarding, a compact menu at the top of the path.
+// Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);
 function courseInfo(k) {
   if (k === COURSE) return { xp: S.xp, lessons: S.stats.lessons };
@@ -1314,7 +1320,6 @@ function courseInfo(k) {
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : tr('Ещё не начат'); };
 const coursePick = () => `<div class="courses" role="group" aria-label="${tr('Курс')}">${Object.entries(COURSES).map(([k, c]) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`).join('')}</div>`;
-const courseMenu = () => `<details class="lsel csel"><summary aria-label="${tr('Курс')}: ${CM.code}"><span class="ccode mono">${CM.code}</span><span class="cnm">${CM.name}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(COURSES).map(([k, c]) => `<button role="menuitemradio" aria-checked="${k === COURSE}" class="${k === COURSE ? 'on' : ''}" data-course="${k}"><span class="cm"><b class="mono">${c.code}</b><span class="muted small">${c.name}</span><span class="muted small">${courseMeta(k)}</span></span>${k === COURSE ? I.check : ''}</button>`).join('')}</div></details>`;
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
@@ -1361,10 +1366,10 @@ function renderMap() {
   }).join('');
   const certs = CERTS.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => {
     const active = c.code === CM.code, other = !active && courseOf(c.code);
-    const inner = `<div class="cert-top"><span class="ccode mono">${c.code}</span>${active ? `<span class="cbadge">${ready}%</span>` : other ? `<span class="cbadge go">${tr('Открыть')}</span>` : I.lock}</div>
+    const inner = `<div class="cert-top"><span class="ccode mono">${c.code}</span>${active ? `<span class="cbadge">${ready}%</span>` : other ? `<span class="cbadge go">${tr('В профиле')}</span>` : I.lock}</div>
       <div class="cname">${c.name}</div><div class="cmeta">${c.lvl} · ${c.price} · ${c.dur}</div>
       ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
-    return other ? `<button class="cert avail" data-course="${other}" aria-label="${tr('Переключиться на курс {0}', c.code)}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
+    return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
   page(`<div class="dc-hero">
       <div class="dc-top"><div><div class="eyebrow">${tr('Твой AI-ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>

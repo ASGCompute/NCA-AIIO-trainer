@@ -1689,4 +1689,8 @@ Object.assign(DICT, {
 "У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.": "Each course has its own progress, streak and gems. Switch any time, nothing gets lost.",
 "Какой экзамен готовим?": "Which exam are we preparing for?",
 "Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.": "{0} course: its own progress starts from zero. Your other course progress is kept.",
+"Следующий курс": "Next course",
+"Можно начать новый экзамен. Прогресс этого курса сохранится, вернуться можно в профиле.": "You can start a new exam. This course's progress is kept, and you can come back in Profile.",
+"Сменить курс можно в профиле": "You can change the course in Profile",
+"В профиле": "In Profile",
 });
