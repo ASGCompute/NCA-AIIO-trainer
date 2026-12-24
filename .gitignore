@@ -2,3 +2,6 @@ undefined/
 node_modules/
 .DS_Store
 figs-src/out-*
+# Generated in the Pages workflow by tools/agent-pack.mjs
+/ai/packs/
+/llms.txt

@@ -1,0 +1,10 @@
+.git
+shots
+figs
+figs-src
+fonts
+icons
+ai
+tests
+*.png
+node_modules
