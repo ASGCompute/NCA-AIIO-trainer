@@ -99,7 +99,7 @@ const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new D
 const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
 const today = () => dayKey();
 const yesterday = () => addDays(today(), -1);
-const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const vibrate = kind => fx.haptic(kind);
 const plural = (n, a, b, c) => { if (LANG !== 'ru') return n === 1 ? a : c; const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const days = n => n + ' ' + plural(n, tr('день'), tr('дня'), tr('дней'));
 
@@ -116,7 +116,7 @@ const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes
   streak: { day: '', count: 0, best: 0 }, freezes: 1, freezeDays: [], activeDays: {}, lostStreak: 0, milestones: [],
   quests: { day: '', list: [], chest: false }, boostUntil: 0, sound: true, remindAt: '20:00',
   stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 },
-  exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 } });
+  exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 }, fab: 0 });
 let S = fresh();
 // Saved state and imported codes are untrusted: every field is type-checked, clamped and rebuilt from fresh().
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -170,6 +170,8 @@ function normalize(o) {
   s.examDate = typeof o.examDate === 'string' && DAYRE.test(o.examDate) ? o.examDate : '';
   s.nodes = pick(o.nodes, k => has(TOPICS, k), v => int(v, 0, 0, NODE_LEVELS));
   s.units = pick(o.units, k => has(DOMAINS, k), v => (v ? true : undefined));
+  // Factory stages built: never more than the XP total could have paid for.
+  s.fab = Math.min(int(o.fab, 0, 0, FAC.length), facMaxFor(s.xp));
   s.chests = pick(o.chests, k => /^c\d+\.\d+$/.test(k), v => (v ? 1 : undefined));
   return s;
 }
@@ -201,7 +203,7 @@ function loadState() {
   return fresh();
 }
 // Returns false when the browser refused to store the data (quota, private mode).
-const save = () => { try { const raw = JSON.stringify(S); localStorage.setItem(LS, raw); lastRaw = raw; return true; } catch (e) { return false; } };
+const save = () => { try { const raw = JSON.stringify(S); localStorage.setItem(LS, raw); lastRaw = raw; remindSoon(); return true; } catch (e) { return false; } };
 // Another tab may have saved newer progress: pick it up before changing anything.
 function sync() {
   let raw = null; try { raw = localStorage.getItem(LS); } catch (e) { return false; }
@@ -316,27 +318,24 @@ function previewDue(id, ok, rating) {
 }
 const fmtIn = due => { const m = Math.round((due - Date.now()) / MIN); if (m < 60) return tr('{0} мин', Math.max(1, m)); const dd = Math.round(m / 1440); return dd < 1 ? tr('{0} ч', Math.round(m / 60)) : dd < 31 ? days(dd) : tr('{0} мес', Math.round(dd / 30)); };
 
-// ── sound ──
-let actx = null;
-function beep(notes) {
-  if (!S.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    let t = actx.currentTime;
-    notes.forEach(([f, d, type = 'sine', v = 0.08]) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d); t += d * 0.75;
-    });
-  } catch (e) {}
-}
+// ── sound, haptics, motion: fx.js (shared with the Factory map and the Pro sheet) ──
+const fx = window.FX || { play() {}, haptic() {}, burst() {}, burstAt() {}, float() {}, flyTo: () => Promise.resolve(), pop() {}, shake() {}, glow() {}, meter() {}, celebrate: () => Promise.resolve(), calm: () => true, setSound() {}, prefs: {}, set() {} };
 const sfx = {
-  ok: () => beep([[660, 0.09, 'triangle'], [990, 0.16, 'triangle']]),
-  bad: () => beep([[180, 0.18, 'sawtooth', 0.05], [140, 0.22, 'sawtooth', 0.05]]),
-  done: () => beep([[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [784, 0.1, 'triangle'], [1046, 0.3, 'triangle']]),
-  tap: () => beep([[880, 0.04, 'sine', 0.03]]),
-  coin: () => beep([[1318, 0.06, 'square', 0.03], [1760, 0.12, 'square', 0.03]]),
+  ok: step => fx.play('ok', { step }),
+  bad: () => fx.play('bad'),
+  done: () => fx.play('done'),
+  tap: () => fx.play('tap'),
+  coin: () => fx.play('coin'),
 };
+// Big moments (level up, unit passed, exam passed) never cover a question: they wait for the result screen.
+const momentQ = [];
+function moment(o) { momentQ.push(o); if (view !== 'lesson' && view !== 'examrun') flushMoments(); }
+let momentBusy = false;
+function flushMoments(delay = 0) {
+  if (momentBusy || !momentQ.length) return;
+  momentBusy = true;
+  setTimeout(() => { const o = momentQ.shift(); fx.celebrate(Object.assign({ btn: tr('Продолжить') }, o)).then(() => { momentBusy = false; flushMoments(250); }); }, delay);
+}
 
 // ── toast + confetti ──
 let toastT;
@@ -402,11 +401,12 @@ function questEvent(m, val = 1) {
 const questsReady = () => { ensureQuests(); return S.quests.list.filter(q => q.prog >= q.target && !q.claimed).length + (S.quests.list.every(q => q.claimed) && !S.quests.chest ? 1 : 0); };
 
 // ── progress ──
-let pendingStreak = false;
+let pendingStreak = false, goalHit = false;
 function addXP(n) {
   if (n <= 0) return 0;
   const before = levelInfo().n, t = today();
   const wasBelow = todayXP() < S.goal;
+  const couldBuild = facCanBuild();
   S.xp += n; S.activeDays[t] = (S.activeDays[t] || 0) + n;
   if (S.streak.day !== t && !(S.streak.day && parseDay(S.streak.day) > parseDay(t))) {
     S.streak.count = S.streak.day === yesterday() && S.streak.count ? S.streak.count + 1 : 1;
@@ -417,8 +417,9 @@ function addXP(n) {
   }
   questEvent('xp', n);
   const L = levelInfo();
-  if (L.n > before) setTimeout(() => toast(tr('Новый уровень ') + L.n + ': ' + L.name), 400);
-  else if (wasBelow && todayXP() >= S.goal) setTimeout(() => toast(tr('Дневная цель выполнена!')), 400);
+  if (L.n > before) moment({ kind: 'level', badge: `<div class="lvl-badge">${I.chip}<b>${L.n}</b></div>`, title: tr('Новый уровень {0}', L.n), sub: L.name, sound: 'level' });
+  else if (wasBelow && todayXP() >= S.goal) goalHit = true;
+  if (!couldBuild && facCanBuild()) setTimeout(() => toast(tr('Хватает бюджета на этап «{0}». Загляни на вкладку ЦОД.', facTxt(FAC[S.fab], 'n'))), 900);
   return n;
 }
 const BADGES = [
@@ -455,7 +456,7 @@ function statusBar() {
 function tabBar() {
   const qr = questsReady();
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), facCanBuild())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -574,7 +575,7 @@ function renderLearn() {
   const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
   page(`
     <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
-    ${resumeCards()}${legendCard()}
+    ${resumeCards()}${legendCard()}${remindAsk()}
     ${planCard()}${reviewCTA()}
     <button class="mini-quests" data-tab="quests">
       <div class="head"><span>${tr('Задания дня')}</span><span class="mono muted small">${qDone}/3</span></div>
@@ -674,11 +675,18 @@ function popTest(d, un, passed) {
   return `<div class="popover"><h3>${tr('Контрольная:')} ${esc(DOMAINS[d].name)}</h3><p class="sub">${tr('12 вопросов по всему разделу. Чтобы сдать, нужно 9 верных с первой попытки.')} ${passed ? tr('Уже сдана, пересдача для тренировки.') : tr('Сдай и получи кубок, 50 кристаллов и доступ к следующему разделу.')}</p>
     <button class="btn" data-test="${d}">${S.hearts ? tr('Начать') : tr('Нет сердец')}</button></div>`;
 }
+// Crystals fly from where they were earned into the counter in the top bar, which pops as each one lands.
+function gemsFly(from, n = 4) {
+  const to = $app.querySelector('.status .stat.gem');
+  if (!from || !to) return;
+  fx.burstAt(from, { n: 26, speed: 7, shape: 'star', colors: ['#7FD4FF', '#F4F0E8', '#FF6A13', '#FFC800'] });
+  fx.flyTo(from, to, `<span class="gemt">${I.gem}</span>`, n, () => fx.play('gem'));
+}
 function openChest(cid) {
   if (S.chests[cid]) return;
   const t = cid.slice(1); if (nodeLevel(t) < 1) { toast(tr('Пройди урок перед сундуком')); return; }
   const g = 15 + Math.floor(Math.random() * 26);
-  S.chests[cid] = 1; S.gems += g; save(); sfx.coin(); confetti(); toast(tr('Сундук: +') + g + tr(' кристаллов')); renderLearn();
+  S.chests[cid] = 1; S.gems += g; save(); fx.play('chest'); fx.haptic('success'); toast(tr('Сундук: +') + g + tr(' кристаллов')); renderLearn(); gemsFly($app.querySelector(`[data-chest="${cid}"]`), 6);
 }
 
 // ── theory / notes ──
@@ -793,10 +801,46 @@ function renderStreak(celebrate) {
       <div class="card">
         <h3 style="display:flex;gap:8px;align-items:center">${I.bell.replace('<svg', '<svg width="20" height="20"')}${tr('Напоминание')}</h3>
         <p class="muted small">${tr('Поставь ежедневное напоминание, чтобы не терять серию.')}</p>
-        <div class="row"><input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}"><button class="btn sm" data-ics>${tr('Напомнить')}</button></div>
+        ${remindBlock()}
       </div>
     </div>${celebrate ? `<div class="sheet"><div class="sheet-in"><button class="btn" data-back>${tr('Продолжить')}</button></div></div>` : ''}`);
-  if (celebrate) { sfx.done(); if (st > 1) confetti(); }
+  if (celebrate) { fx.play('streak'); fx.haptic('success'); const fl = $app.querySelector('.flame-big'); setTimeout(() => { fx.burstAt(fl, { n: 40, speed: 8, up: true, spread: 2.2, colors: ['#FF6A13', '#FFC800', '#FFA067', '#F4F0E8'], gravity: -0.05 }); fx.pop($app.querySelector('.streak-num')); }, 350); if (st > 1) confetti(); }
+}
+// ── reminders (notify.js in the browser; native.js schedules local notifications in the iOS app) ──
+let remindT = null;
+const dueCount = () => { const now = Date.now(); return Object.values(S.cards).filter(c => c && c.due && c.due <= now).length; };
+const lastDay = () => Object.keys(S.activeDays).sort().pop() || '';
+function remindSoon() {
+  if (!window.NOTIFY) return;
+  clearTimeout(remindT);
+  remindT = setTimeout(() => NOTIFY.sync({ at: S.remindAt || '20:00', day: today(), done: doneToday(), lastDay: lastDay(), streak: streakNow(), due: dueCount(), examDays: examDaysLeft() }), 400);
+}
+async function remindToggle(on) {
+  const N = window.NOTIFY;
+  const el = document.getElementById('remind'); if (el && /^\d\d:\d\d$/.test(el.value)) S.remindAt = el.value;
+  if (!N || N.status() === 'unsupported') { save(); return downloadICS(); }
+  if (on) {
+    const st = await N.enable();
+    if (st === 'on') { fx.play('notify'); toast(tr('Напомню каждый день в {0}', S.remindAt)); }
+    else if (st === 'denied') toast(tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь'));
+  } else { N.disable(); toast(tr('Напоминания выключены')); }
+  save();
+  if (view === 'streak') renderStreak(false); else if (view === 'settings') renderSettings(); else if (view === 'learn') renderLearn();
+}
+// The reminder block on the Streak screen and in Settings: a real notification where the browser can show one,
+// a calendar event everywhere else.
+function remindBlock() {
+  const st = window.NOTIFY ? NOTIFY.status() : 'unsupported';
+  const time = `<input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}">`;
+  if (st === 'native' || st === 'unsupported') return `<div class="row">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
+  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Если урок уже пройден, напоминания в этот день не будет.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
+  return `<div class="row">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
+}
+// Asked in the app first, after the first finished lesson, never on the first screen; "not now" asks again 3 lessons later.
+function remindAsk() {
+  if (!window.NOTIFY || !NOTIFY.shouldAsk(S.stats.lessons) || NOTIFY.status() === 'unsupported') return '';
+  return `<div class="card ask-card"><div class="ask-ic">${I.bell}</div><div><h3>${tr('Не теряй темп')}</h3><p class="muted small">${tr('Напомню один раз в день в {0}, только если урок ещё не пройден. Время можно поменять в «Серии».', esc(S.remindAt))}</p>
+    <div class="row"><button class="btn sm" data-ask-yes>${tr('Напоминать')}</button><button class="btn sm dark" data-ask-later>${tr('Не сейчас')}</button></div></div></div>`;
 }
 function downloadICS() {
   const v = (document.getElementById('remind') || {}).value || '20:00';
@@ -911,8 +955,8 @@ function renderLesson() {
   const it = L.items[L.i];
   const pct = Math.round(L.i / L.items.length * 100);
   regenHearts();
-  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div>${L.hearts ? `<span class="stat heart" aria-label="${tr('Сердца')}: ${S.hearts}">${I.heart}<span>${S.hearts}</span></span>` : ''}</div>`;
-  const combo = L.combo >= 3 ? `<span class="combo">${tr('Серия ×')}${L.combo}</span>` : '';
+  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar ${L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div>${L.hearts ? `<span class="stat heart" aria-label="${tr('Сердца')}: ${S.hearts}">${I.heart}<span>${S.hearts}</span></span>` : ''}</div>`;
+  const combo = L.combo >= 3 ? `<span class="combo ${L.combo >= 10 ? 'blaze' : ''}">${I.fire}${tr('Серия ×')}${L.combo}</span>` : '';
   const mark = (ok, label) => `<span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span><span class="sr">${label}</span>`;
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
@@ -975,20 +1019,44 @@ function check() {
 function resolve(ok) {
   const it = L.items[L.i];
   S.stats.answered++;
-  if (ok) { L.correct++; L.combo++; S.stats.correct++; S.stats.bestCombo = Math.max(S.stats.bestCombo, L.combo); questEvent('combo', L.combo); questEvent('correct'); sfx.ok(); vibrate(12); }
+  if (ok) { L.correct++; L.combo++; S.stats.correct++; S.stats.bestCombo = Math.max(S.stats.bestCombo, L.combo); questEvent('combo', L.combo); questEvent('correct'); sfx.ok(L.combo - 1); vibrate('light'); }
   else {
-    L.wrong++; L.combo = 0; vibrate([40, 60, 40]); sfx.bad();
+    const hadCombo = L.combo; L.wrong++; L.combo = 0; vibrate('error'); sfx.bad(); if (hadCombo >= 5) L.lostCombo = hadCombo;
     if (!it.again) L.miss1++;
     const mk = it.type === 'mcq' ? it.id : it.type === 'tf' ? it.g : null; if (mk && !L.missed.includes(mk)) L.missed.push(mk);
     // Only the first try costs a heart; a repeated question is there to learn, not to punish twice.
-    if (L.hearts && !it.again) { regenHearts(); if (S.hearts === MAX_HEARTS) S.heartsAt = Date.now(); S.hearts = Math.max(0, S.hearts - 1); }
+    if (L.hearts && !it.again) { regenHearts(); if (S.hearts === MAX_HEARTS) S.heartsAt = Date.now(); if (S.hearts > 0) L.heartLost = true; S.hearts = Math.max(0, S.hearts - 1); }
     if (!it.again && it.type !== 'match') { const copy = Object.assign({}, it, { again: true }); if (copy.order) copy.order = shuffle([0, 1, 2, 3]); L.items.push(copy); }
   }
   L.fb = { ok }; fbAt = performance.now();
   if (it.type === 'mcq') { const q = QBY[it.id]; announce((ok ? tr('Верно!') : tr('Неверно.') + ' ' + tr('Правильно:') + ' ' + q.opts[0]) + ' ' + q.ex); }
   else announce(ok ? tr('Верно!') : tr('Неверно.'));
   save(); storeLesson(); renderLesson();
+  answerFx(ok, it);
   const go = document.getElementById('go'); go && go.focus({ preventScroll: true });
+}
+// The moment right after "Check": sparks from the right answer, a shake on a wrong one, a breaking heart,
+// and a louder, higher chord every time the run of right answers reaches 3, 5, 10, 15...
+const COMBO_MARKS = [3, 5, 10, 15, 20, 30, 50];
+function answerFx(ok, it) {
+  const right = $app.querySelector('.choice.right') || $app.querySelector('.chip.ok:last-of-type'), wrong = $app.querySelector('.choice.wrong');
+  const bar = $app.querySelector('.lesson-top .bar');
+  if (ok) {
+    fx.burstAt(right, { n: 16, speed: 5.5, colors: ['#3DD68C', '#A6F0C6', '#F4F0E8', '#FF6A13'] });
+    if (bar) { bar.classList.remove('shine'); void bar.offsetWidth; bar.classList.add('shine'); }
+    if (COMBO_MARKS.includes(L.combo)) {
+      const c = $app.querySelector('.combo');
+      setTimeout(() => { fx.play('combo', { step: L ? L.combo : 3 }); fx.pop(c); fx.burstAt(c, { n: 22, speed: 6, shape: 'star', colors: ['#FF6A13', '#FFC800', '#FFA067'] }); fx.float(c, tr('×{0} подряд!', L ? L.combo : ''), 'combo-f'); }, 260);
+    }
+  } else {
+    fx.shake(wrong || $app.querySelector('.match'));
+    if (L.heartLost) {
+      L.heartLost = false;
+      const h = $app.querySelector('.lesson-top .stat.heart');
+      if (h) { h.classList.add('broke'); setTimeout(() => { fx.play('heart'); fx.float(h, '−1', 'heart-f'); }, 180); }
+    }
+    if (L.lostCombo) { const n = L.lostCombo; L.lostCombo = 0; setTimeout(() => toast(tr('Серия ×{0} прервана. Начнём новую!', n)), 0); }
+  }
 }
 function next() {
   if (!L.fb) return;
@@ -1012,8 +1080,8 @@ function matchTap(kind, id) {
   it.bad = null;
   if (kind === 't') it.selT = it.selT === id ? null : id; else it.selD = it.selD === id ? null : id;
   if (it.selT && it.selD) {
-    if (it.selT === it.selD) { it.done.push(it.selT); if (!it.errIds.includes(it.selT)) grade(it.selT, true); sfx.tap(); }
-    else { it.errors++; it.bad = 'd' + it.selD; vibrate(80); if (!it.errIds.includes(it.selT)) { it.errIds.push(it.selT); grade(it.selT, false); } }
+    if (it.selT === it.selD) { it.done.push(it.selT); if (!it.errIds.includes(it.selT)) grade(it.selT, true); fx.play('select'); fx.haptic('light'); }
+    else { it.errors++; it.bad = 'd' + it.selD; vibrate('error'); fx.play('bad'); if (!it.errIds.includes(it.selT)) { it.errIds.push(it.selT); grade(it.selT, false); } }
     it.selT = null; it.selD = null;
   }
   if (it.done.length === it.ids.length) { L.sel = 0; resolve(it.errors <= 1); return; }
@@ -1063,7 +1131,9 @@ function finishLesson() {
     if (S.hearts < MAX_HEARTS) { if (acc1 >= 0.5) { S.hearts++; note = tr('+1 сердце за тренировку'); } else note = tr('Сердце даётся, если верно хотя бы половина с первой попытки'); }
   }
   if (boostOn() && xp) { xp *= 2; note = (note ? note + ' · ' : '') + tr('Двойной XP!'); }
+  const xpBefore = todayXP();
   addXP(xp); S.gems += gems; checkBadges();
+  if (k === 'test' && title === tr('Контрольная сдана!')) moment({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' });
   if (k === 'lesson' || k === 'test') clearLesson();
   save();
   view = 'done';
@@ -1077,11 +1147,27 @@ function finishLesson() {
       <div class="ds" style="--c:var(--ice)"><div class="h">${tr('Кристаллы')}</div><div class="v">${I.gem}${gems}</div></div>
     </div>
     ${recap(L.missed)}
-    <div class="card" style="width:100%;text-align:left"><div class="kv"><span>${tr('Цель дня')}</span><span class="mono">${Math.min(todayXP(), S.goal)} / ${S.goal} XP</span></div><div class="meter"><i style="width:${Math.min(1, todayXP() / S.goal) * 100}%;background:var(--orange)"></i></div><div class="kv"><span class="muted">${tr('Время')}</span><span class="mono">${Math.floor(secs / 60)}:${pad(secs % 60)}</span></div></div>
+    <div class="card" style="width:100%;text-align:left"><div class="kv"><span>${tr('Цель дня')}</span><span class="mono">${Math.min(todayXP(), S.goal)} / ${S.goal} XP</span></div><div class="meter goal-m"><i style="width:${Math.min(1, todayXP() / S.goal) * 100}%;background:var(--orange)"></i></div><div class="kv"><span class="muted">${tr('Время')}</span><span class="mono">${Math.floor(secs / 60)}:${pad(secs % 60)}</span></div></div>
   </div>
   ${back ? `<div class="row2"><button class="btn dark" data-after>${tr('Позже')}</button><button class="btn" data-resume>${tr('Вернуться к уроку')}</button></div>` : `<button class="btn" data-after>${tr('Продолжить')}</button>`}`);
   if (failed) sfx.bad(); else { sfx.done(); confetti(); }
+  doneFx(xpBefore, gems, failed);
   L = null; fbAt = performance.now(); flushToasts();
+}
+// Result screen: XP tokens fly into the day goal bar, the bar fills from where it was, crystals into the counter,
+// and reaching the day goal gets its own sound and sparks. Then any queued big moment (level up, unit passed) shows.
+function doneFx(xpBefore, gems, failed) {
+  const m = $app.querySelector('.goal-m'), fill = m && m.querySelector('i'), xpEl = $app.querySelector('.ds .v');
+  const from = Math.min(1, xpBefore / S.goal), to = Math.min(1, todayXP() / S.goal);
+  if (fill) fx.meter(fill, from, to, 1000);
+  if (!failed && xpEl && m && to > from) fx.flyTo(xpEl, m, I.bolt, 5, () => fx.play('tick'));
+  if (gems) { const g = $app.querySelectorAll('.ds .v')[2]; setTimeout(() => { fx.pop(g); fx.play('gem'); }, 650); }
+  const hit = goalHit;
+  if (hit) {
+    goalHit = false;
+    setTimeout(() => { fx.play('goal'); fx.haptic('success'); fx.glow(m); fx.burstAt(m, { n: 30, speed: 7, shape: 'star' }); fx.float(m, tr('Дневная цель выполнена!'), 'goal-f'); }, 1150);
+  }
+  flushMoments(hit ? 2300 : 1300);
 }
 function recap(ids) {
   if (!ids || !ids.length) return '';
@@ -1360,7 +1446,7 @@ function finishExam(timedOut) {
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); }
+  if (pass) { sfx.done(); confetti(); moment({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }); }
   flushToasts();
 }
 
@@ -1409,12 +1495,16 @@ function renderSettings() {
     <h2 class="set-h">${tr('Цель дня')}</h2>
     <div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
     <p class="muted small" style="margin-top:6px">${tr('Урок даёт около 15–20 XP. 30 XP — это 2 урока, примерно 10 минут.')}</p>
+    <h2 class="set-h">${tr('Напоминание')}</h2>
+    <div class="card">${remindBlock()}</div>
     <h2 class="set-h">${tr('Чертежи')}</h2>
     <div class="seg2" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme-set="blueprint" aria-pressed="${ft === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme-set="light" aria-pressed="${ft === 'light'}">${tr('Иллюстрация')}</button></div>
     <p class="muted small" style="margin-top:6px">${tr('«Чертёж» — синий инженерный лист со штампом, «Иллюстрация» — светлая бумага. Переключается и прямо на схеме.')}</p>
     <h2 class="set-h">${tr('Обучение')}</h2>
     <div class="card">
       <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span>${tr('Звуки')}</span><i class="sw"></i></button>
+      <button class="set-row" data-haptics role="switch" aria-checked="${!!fx.prefs.haptics}"><span>${tr('Вибрация')}<small class="muted">${tr('Короткий отклик на ответы, где телефон это умеет')}</small></span><i class="sw"></i></button>
+      <button class="set-row" data-calm role="switch" aria-checked="${fx.prefs.motion === 'calm'}"><span>${tr('Спокойная анимация')}<small class="muted">${tr('Без искр, полётов и вспышек. Включается сама, если в системе уменьшено движение')}</small></span><i class="sw"></i></button>
       <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
     </div>
     ${ab ? `<h2 class="set-h">${tr('Конфиденциальность')}</h2>${ab.panel()}` : ''}
@@ -1503,9 +1593,58 @@ const DC_RANKS = CU.ranks || [[0, tr('Пустой ангар')], [1, tr('Гар
 const dcRank = n => DC_RANKS.filter(([k]) => n >= k).pop()[1];
 let openObj = null, pendingBuild = null;
 
+// ── AI Factory (factory.js): XP is the build budget ──
+const facBudget = () => Math.max(0, S.xp - facCost(S.fab || 0));
+const facCanBuild = () => (S.fab || 0) < FAC.length && facBudget() >= FAC[S.fab || 0].c;
+let facOpen = null, facNew = -1, facJust = -1, facT = 0;
+const facStatsHTML = (n, hot) => {
+  const gpu = facStat(n, 'gpu'), pf = Math.round(gpu * 2 * (hot ? 0.5 : 1));
+  return `<div class="fac-hud"><div><b class="mono">${facStat(n, 'mw')}</b><span>${tr('МВт')}</span></div><div><b class="mono">${gpu.toLocaleString(LOCALE)}</b><span>${tr('GPU')}</span></div><div class="${hot && gpu ? 'hot' : ''}"><b class="mono">${pf.toLocaleString(LOCALE)}</b><span>${tr('PFLOPS')}</span></div><div><b class="mono">${n}/${FAC.length}</b><span>${tr('этап')}</span></div></div>`;
+};
+function facNext() {
+  const n = S.fab || 0;
+  if (n >= FAC.length) return `<div class="fac-next done"><b>${tr('Фабрика построена полностью')}</b><span class="muted small">${tr('Все 20 этапов готовы. Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
+  const x = FAC[n], bud = facBudget(), ok = bud >= x.c, short = x.c - bud, les = Math.max(1, Math.ceil(short / 15));
+  const next = TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
+  return `<div class="fac-next ${ok ? 'ready' : ''}">
+    <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${tr(FAC_PH[x.ph])}</span><span class="fn-bud mono">${I.bolt}${bud} XP</span></div>
+    <button class="fn-name" data-fstage="${n}"><b>${facTxt(x, 'n')}</b><span class="muted small">${facTxt(x, 's')}</span></button>
+    <div class="meter"><i style="width:${Math.min(100, bud / x.c * 100)}%"></i></div>
+    ${ok ? `<button class="btn fn-go" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<div class="fn-row"><span class="muted small">${tr('Не хватает {0} XP', short)} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
+  </div>`;
+}
+function facPlan() {
+  const n = S.fab || 0;
+  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${FAC_PH.map((ph, i) => {
+    const ids = FAC.map((x, k) => [x, k]).filter(([x]) => x.ph === i), got = ids.filter(([, k]) => k < n).length, cur = ids.some(([, k]) => k === n);
+    return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(ph)}</span><span class="fp-d">${ids.map(([, k]) => `<i class="${k < n ? 'f' : k === n ? 'c' : ''}"></i>`).join('')}</span></div>`;
+  }).join('')}</div>`;
+}
+function facSheet(k) {
+  const x = FAC[k], n = S.fab || 0, built = k < n, justNow = k === facJust, nx = FAC[n];
+  return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
+    <div class="eyebrow">${justNow ? tr('Построено!') : tr('Этап {0}', k + 1)} · ${tr(FAC_PH[x.ph])}</div><h3 id="fach">${facTxt(x, 'n')}</h3><div class="muted sm">${facTxt(x, 's')}</div>
+    <div class="fact"><b>${tr('Что это и зачем')}.</b> ${facTxt(x, 'f')}</div>
+    ${justNow && nx ? `<div class="kv"><span>${tr('Следующий этап')}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
+    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
+  </div></div>`;
+}
+function facBuild() {
+  const n = S.fab || 0;
+  if (n >= FAC.length || facBudget() < FAC[n].c) return;
+  S.fab = n + 1; facNew = n; facJust = n; facOpen = null; save();
+  if (typeof FX !== 'undefined' && FX.play) { FX.play('build'); if (FX.haptic) FX.haptic('success'); } else sfx.coin();
+  renderMap(); confetti();
+  const sc = $app.querySelector('.fac-scene'); if (sc) sc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (sc && typeof FX !== 'undefined' && FX.burstAt) setTimeout(() => FX.burstAt(sc, { n: 28, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 650);
+  // The new part drops into the scene first; the card with what was built and why follows once it has landed.
+  facNew = -1; clearTimeout(facT);
+  facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
+}
+
 function renderMap() {
   view = 'map';
-  const built = TKEYS.filter(t => lvOf(t) >= 1).length, pf = pfTotal(), on = Math.round(pfOnline()), max = pfMax(), ready = Math.round((readiness() || 0) * 100), svc = svcList();
+  const built = TKEYS.filter(t => lvOf(t) >= 1).length, svc = svcList(), n = S.fab || 0, hot = svc.length > 0, ready = Math.round((readiness() || 0) * 100);
   const rooms = ROOMS.map(r => {
     const ts = unitTopics(r.d), lit = ts.some(t => lvOf(t) >= 1), cert = !!S.units[r.d];
     const tiles = ts.map(t => {
@@ -1526,12 +1665,17 @@ function renderMap() {
       ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
     return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
-  page(`<div class="dc-hero">
-      <div class="dc-top"><div><div class="eyebrow">${VENDOR ? tr('Твой AI-ЦОД') : tr('Твой ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>
-      <div class="dc-stats"><div><b class="mono" data-count="${on}">0</b><span>${tr('PF онлайн')}</span></div><div><b class="mono">${built}/${TKEYS.length}</b><span>${tr('объектов')}</span></div><div><b class="mono" data-count="${ready}" data-suffix="%">0</b><span>${tr('готовность')}</span></div></div>
-      <div class="meter dual"><i class="nom" style="width:${pf / max * 100}%"></i><i style="width:${on / max * 100}%"></i></div>
-      ${svc.length ? `<div class="svc-bar"><div><b>${hotTxt(svc.length)}</b><span>${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : `<p class="muted sm">${tr('Каждый урок строит или прокачивает объект по своей теме. Если не повторять темы вовремя, объекты перегреваются и теряют половину мощности.')}</p>`}
+  page(`<div class="fac-hero">
+      <div class="fac-top"><div><div class="eyebrow">${tr('Твоя AI-фабрика')} · ${CM.code}</div><h1 class="dc-rank">${facRank(n)}</h1></div><span class="fac-stage mono">${tr('Этап {0} из {1}', n, FAC.length)}</span></div>
+      <div class="fac-scene">${facScene(n, { fresh: facNew, hot })}</div>
+      ${facStatsHTML(n, hot)}
+      ${hot ? `<div class="svc-bar"><div><b>${tr('Перегрев: мощность −50%')}</b><span>${hotTxt(svc.length)}. ${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : ''}
+      ${facNext()}
+      ${facPlan()}
+      ${n < 2 ? `<p class="muted small">${tr('Каждый урок, тренировка и экзамен дают XP. XP — это бюджет стройки: построй фабрику от пустого участка до GPU, софта и клиентов.')}</p>` : ''}
     </div>
+    <h2 class="sec-h">${tr('Оборудование по темам')} <span class="room-c mono">${built}/${TKEYS.length}</span></h2>
+    <p class="muted sm">${tr('Уроки по темам ставят и прокачивают оборудование в залах. Повторяй темы вовремя, иначе оборудование перегревается.')}</p>
     <div class="campus-h"><span class="bld">${tr('Здание {0}', Object.keys(COURSES).indexOf(COURSE) + 1)}</span> ${CM.code} · ${CM.name}</div>
     ${rooms}
     ${zones.length ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
@@ -1539,7 +1683,7 @@ function renderMap() {
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
-    ${openObj ? objSheet(openObj) : ''}`);
+    ${openObj ? objSheet(openObj) : facOpen !== null ? facSheet(facOpen) : ''}`);
 }
 function objSheet(t) {
   const o = OBJ[t], lv = lvOf(t), un = nodeUnlocked(t);
@@ -1568,7 +1712,7 @@ function renderBuilt() {
   </div>
   ${figBtn(figFor(t), '', tr('Схема'))}
   <div class="row2"><button class="btn dark" data-gomap>${tr('Смотреть ЦОД')}</button><button class="btn" data-after>${tr('Дальше')}</button></div>`);
-  sfx.coin(); confetti();
+  fx.play('build'); fx.haptic('heavy'); confetti(); setTimeout(() => { const rv = $app.querySelector('.reveal'); fx.burstAt(rv, { n: 36, speed: 8, shape: 'spark' }); fx.play('unlock'); }, 500);
 }
 
 // ── router ──
@@ -1583,6 +1727,8 @@ $app.addEventListener('click', e => {
   sync();
   const a = e.target.closest('a[data-vid]');
   if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
+  const fst = e.target.closest('svg [data-fstage]');
+  if (fst && view === 'map') { facOpen = +fst.dataset.fstage; sfx.tap(); return renderMap(); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   // A fast double tap must not skip the answer sheet or pick something on the screen that just appeared.
@@ -1591,7 +1737,8 @@ $app.addEventListener('click', e => {
   if ((d.ch !== undefined || d.mt || d.md || d.xa !== undefined || d.fl !== undefined) && since - stepAt < 300) return;
   if (d.fig) return openFigure(d.fig, d.fignode);
   if (d.tab) {
-    tab = d.tab; resetAsk = false;
+    if (d.tab !== tab) fx.play('tab');
+    tab = d.tab; resetAsk = false; facOpen = null;
     // the Path tab always starts from the top of the path
     if (d.tab === 'learn') { const here = view === 'learn'; openNode = null; learnY = here ? window.scrollY : 0; home(); return window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     return home();
@@ -1624,6 +1771,9 @@ $app.addEventListener('click', e => {
   if ('figs' in d) return renderFigs();
   if (d.obj) { openObj = d.obj; sfx.tap(); renderMap(); return; }
   if ('objclose' in d) { openObj = null; return renderMap(); }
+  if (d.fstage !== undefined) { facOpen = +d.fstage; sfx.tap(); return renderMap(); }
+  if ('fbuild' in d) return facBuild();
+  if ('fclose' in d) { facOpen = null; facJust = -1; return renderMap(); }
   if ('gomap' in d) { tab = 'map'; if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   if ('after' in d) { if (pendingBuild) return renderBuilt(); if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   // The glossary opened from a theory page closes back to that page.
@@ -1631,7 +1781,7 @@ $app.addEventListener('click', e => {
   if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
   if ('back' in d || 'home' in d) { if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); } L = null; F = null; return home(); }
   if ('quit' in d) { if (L && (L.kind === 'lesson' || L.kind === 'test') && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && (L.kind === 'lesson' || L.kind === 'test')) clearLesson(); L = null; return home(); }
-  if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; sfx.tap(); renderLesson(); } return; }
+  if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; fx.play('select'); fx.haptic('select'); renderLesson(); } return; }
   if ('unsure' in d) { if (L && !L.fb) { L.unsure = !L.unsure; sfx.tap(); renderLesson(); } return; }
   if ('check' in d) return check();
   if ('next' in d) return next();
@@ -1643,8 +1793,8 @@ $app.addEventListener('click', e => {
   if ('flash' in d) return startFlash();
   if ('flip' in d) { F.flip = !F.flip; return renderFlash(); }
   if (d.fl !== undefined) { const id = F.items[F.i], ok = d.fl !== '0'; grade(id, ok, d.fl === '2' ? 2 : 3); S.stats.flash++; questEvent('flash'); if (ok) F.ok++; F.i++; F.flip = false; save(); return renderFlash(); }
-  if (d.claim !== undefined) { const q = S.quests.list[+d.claim]; if (q && q.prog >= q.target && !q.claimed) { q.claimed = true; S.gems += 10; S.stats.quests++; checkBadges(); save(); sfx.coin(); } return renderQuests(); }
-  if ('qchest' in d) { if (!S.quests.chest && S.quests.list.every(q => q.claimed)) { const g = 30 + Math.floor(Math.random() * 31); S.quests.chest = true; S.gems += g; save(); sfx.coin(); confetti(); toast(tr('Сундук дня: +') + g + tr(' кристаллов')); } return renderQuests(); }
+  if (d.claim !== undefined) { const q = S.quests.list[+d.claim]; if (q && q.prog >= q.target && !q.claimed) { q.claimed = true; S.gems += 10; S.stats.quests++; checkBadges(); save(); sfx.coin(); renderQuests(); return gemsFly($app.querySelector(`[data-claim="${d.claim}"]`), 3); } return renderQuests(); }
+  if ('qchest' in d) { if (!S.quests.chest && S.quests.list.every(q => q.claimed)) { const g = 30 + Math.floor(Math.random() * 31); S.quests.chest = true; S.gems += g; save(); fx.play('chest'); fx.haptic('success'); toast(tr('Сундук дня: +') + g + tr(' кристаллов')); renderQuests(); return gemsFly($app.querySelector('[data-qchest]') || $app.querySelector('.status .stat.gem'), 6); } return renderQuests(); }
   if (d.buy) { buy(d.buy); save(); if (view === 'streak') return renderStreak(false); if (view === 'nohearts') { const sl = loadLesson(); return S.hearts ? (sl ? resumeLesson(sl) : home()) : renderNoHearts(sl && sl.topic); } return renderQuests(); }
   if (d.sgoal) { S.streakGoal = +d.sgoal; save(); return renderStreak(false); }
   if ('ics' in d) return downloadICS();
@@ -1661,7 +1811,14 @@ $app.addEventListener('click', e => {
   if ('settings' in d) { resetAsk = false; return renderSettings(); }
   if (d.goal) { S.goal = +d.goal; save(); return renderSettings(); }
   if (d.abToggle !== undefined && ab) { ab.toggle(); return renderSettings(); }
-  if ('sound' in d) { S.sound = !S.sound; save(); sfx.tap(); return renderSettings(); }
+  if ('sound' in d) { S.sound = !S.sound; fx.setSound(S.sound); save(); sfx.tap(); return renderSettings(); }
+  if ('haptics' in d) { fx.set('haptics', !fx.prefs.haptics); fx.haptic('success'); return renderSettings(); }
+  if ('calm' in d) { fx.set('motion', fx.prefs.motion === 'calm' ? 'full' : 'calm'); return renderSettings(); }
+  if ('remindOn' in d) return remindToggle(true);
+  if ('remindOff' in d) return remindToggle(false);
+  if ('remindTest' in d) { if (window.NOTIFY) NOTIFY.test(); return; }
+  if ('askYes' in d) return remindToggle(true);
+  if ('askLater' in d) { if (window.NOTIFY) NOTIFY.later(S.stats.lessons); return renderLearn(); }
   if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderSettings(); }
   if ('examdateClear' in d) { S.examDate = ''; save(); return renderSettings(); }
   if (d.figthemeSet) { try { localStorage.setItem('aiio-figtheme', d.figthemeSet); } catch (e) {} return renderSettings(); }
@@ -1695,12 +1852,14 @@ $app.addEventListener('click', e => {
   if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
 });
 $app.addEventListener('change', e => {
+  if (e.target.id === 'remind' && /^\d\d:\d\d$/.test(e.target.value)) { S.remindAt = e.target.value; save(); }
   if (e.target.id === 'examDate') { const v = e.target.value; S.examDate = DAYRE.test(v) ? v : ''; save(); renderSettings(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const ls = $app.querySelector('details.lsel[open]'); if (ls) { ls.open = false; ls.querySelector('summary').focus(); return; }
     if (view === 'learn' && openNode) { const t = openNode; openNode = null; renderLearn(); const b = $app.querySelector(`[data-node="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
+    if (view === 'map' && facOpen !== null) { facOpen = null; facJust = -1; return renderMap(); }
     if (view === 'map' && openObj) { const t = openObj; openObj = null; renderMap(); const b = $app.querySelector(`[data-obj="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
     if (view === 'examrun' && exam && exam.confirm) { exam.confirm = false; renderExam(); const b = $app.querySelector('[data-fin]'); if (b) b.focus(); return; }
   }
@@ -1725,7 +1884,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (view === 'profile') renderProfile(); });
 const ROOT = () => ['learn', 'map', 'practice', 'quests', 'exam', 'profile'].includes(view);
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; sync(); if (ROOT()) { settleStreak(); refresh(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return remindSoon(); sync(); if (ROOT()) { settleStreak(); refresh(); } });
 window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) refresh(); });
 // The service worker serves everything from cache, so a new version shows up as a new worker taking over.
 // Right after launch reload into it; later in a session the new version simply opens next time.
@@ -1751,7 +1910,7 @@ function recovery(err) {
 window.APP = { page, full, esc, toast, I, save, home, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
   S = loadState();
-  settleStreak(); regenHearts(); ensureQuests(); save();
+  settleStreak(); regenHearts(); ensureQuests(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
