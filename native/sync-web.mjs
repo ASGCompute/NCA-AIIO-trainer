@@ -23,5 +23,8 @@ const idx = join(www, 'index.html');
 let html = readFileSync(idx, 'utf8');
 if (!html.includes('<script src="app.js"></script>')) throw new Error('index.html: app.js script tag not found');
 html = html.replace('<script src="app.js"></script>', '<script src="app.js"></script>\n<script src="native.js"></script>');
+// The app is already installed, so hide the website's "Install on your phone" hint (it checks navigator.standalone).
+html = html.replace('<script src="i18n.js"></script>', '<script>try { Object.defineProperty(navigator, "standalone", { value: true }); } catch (e) {}</script>\n<script src="i18n.js"></script>');
+if (!html.includes('navigator, "standalone"')) throw new Error('index.html: i18n.js script tag not found');
 writeFileSync(idx, html);
 console.log('www ready:', FILES.length, 'files,', DIRS.length, 'folders');
