@@ -230,6 +230,7 @@ const streakNow = () => (streakAlive() ? S.streak.count : 0);
 const atRisk = () => streakAlive() && !doneToday() && new Date().getHours() >= 17;
 
 function regenHearts() {
+  if (typeof PRO !== 'undefined' && PRO.active()) { S.hearts = MAX_HEARTS; S.heartsAt = Date.now(); return; } // Pro: unlimited hearts
   if (S.hearts >= MAX_HEARTS) { S.hearts = MAX_HEARTS; S.heartsAt = Date.now(); return; }
   const now = Date.now();
   if (S.heartsAt > now) S.heartsAt = now;
@@ -339,6 +340,7 @@ const sfx = {
 // ── toast + confetti ──
 let toastT;
 // Toasts wait while a lesson or exam question is on screen, so they never cover the question or the answer sheet.
+if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () => { if (view === 'profile') renderProfile(); } });
 const toastQ = [];
 function toast(msg) { if (view === 'lesson' || view === 'examrun') { toastQ.push(msg); setTimeout(() => { if (view !== 'lesson' && view !== 'examrun' && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
@@ -1270,6 +1272,7 @@ function examInfo() {
   return `<div class="card" style="margin-top:12px"><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</div>`;
 }
 function startExam() {
+  if (typeof PRO !== 'undefined' && !PRO.has('mock_exam')) return PRO.open('mock_exam');
   exam = loadExam();
   if (exam && exam.end <= Date.now()) return finishExam(true);
   if (!exam) {
@@ -1363,6 +1366,7 @@ function renderProfile() {
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   page(`<h1 class="section-title">${tr('Профиль')}</h1>
+    ${typeof PRO !== 'undefined' ? PRO.profileCard() : ''}
     <button class="prac" data-tab="quests" style="margin-bottom:12px"><span class="ic" style="background:var(--gold)">${I.quest}</span><span><h3>${tr('Задания и магазин')}</h3><span class="muted small">${tr('Задания дня, сундук и магазин за кристаллы')}</span></span>${questsReady() > 0 ? `<span class="badge">${questsReady()}</span>` : '<span></span>'}</button>
     <div class="card">
       <div class="kv"><span class="muted">${tr('Уровень {0} из', lv.n)} ${LEVELS.length}</span><span class="mono">${S.xp} XP</span></div>
