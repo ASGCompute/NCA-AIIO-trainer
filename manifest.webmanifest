@@ -1,7 +1,7 @@
 {
-  "name": "AIIO Path — unofficial NCA-AIIO exam prep",
-  "short_name": "AIIO Path",
-  "description": "Unofficial trainer for the NVIDIA AI Infrastructure and Operations Associate exam, 5 minutes a day. Not affiliated with NVIDIA.",
+  "name": "ASG Academy — AI infrastructure exam prep",
+  "short_name": "ASG Academy",
+  "description": "ASG Academy: learn AI infrastructure and data centers 5 minutes a day and prepare for NVIDIA and AMD certification exams. Unofficial, not affiliated with NVIDIA or AMD.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
