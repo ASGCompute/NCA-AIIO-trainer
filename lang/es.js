@@ -2815,4 +2815,8 @@ Object.assign(DICT, {
 "Правила теста": "Reglas de la prueba",
 "Начать тест": "Empezar la prueba",
 "Продолжить тест": "Continuar la prueba",
+"освоено {0}%": "{0}% dominado",
+"Прогресс хранится только на этом устройстве и никуда не отправляется.": "El progreso se guarda solo en este dispositivo y no se envía a ningún sitio.",
+"Поставь ежедневное напоминание, чтобы не терять серию.": "Pon un recordatorio diario para no perder tu racha.",
+"Напомнить": "Recordarme",
 });

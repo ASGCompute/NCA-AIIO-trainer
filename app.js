@@ -564,7 +564,7 @@ function renderLearn() {
     const tCur = pendingTest() === d;
     nodes += `<div class="node-wrap">${tCur && !tOpen ? `<span class="start-bubble">${tr('Дальше')}</span>` : ''}<button class="node test ${!tUn ? 'locked' : passed ? 'done' : ''} ${tCur ? 'cur' : ''}" data-node="test-${d}" aria-label="${tr('Контрольная раздела')}">${tUn ? I.trophy : I.lock}</button><span class="node-label">${tr('Контрольная раздела')}</span></div>${tOpen ? popTest(d, tUn, passed) : ''}`;
     return `<section class="u${ui + 1}">
-      <div class="unit"><div><div class="k">${tr('Раздел {0} · {1}% экзамена', ui + 1, D.w)}</div><h2>${esc(D.name)}</h2><div class="ru">${LANG === 'ru' && D.ru !== D.name ? esc(D.ru) + ' ' : ''}${tr('· освоено {0}%', Math.round(domainMastery(d) * 100))}</div></div><button class="notes-btn" data-notes="${d}">${tr('Конспект')}</button></div>
+      <div class="unit"><div><div class="k">${tr('Раздел {0} · {1}% экзамена', ui + 1, D.w)}</div><h2>${esc(D.name)}</h2><div class="ru">${LANG === 'ru' && D.ru !== D.name ? esc(D.ru) + ' · ' : ''}${tr('освоено {0}%', Math.round(domainMastery(d) * 100))}</div></div><button class="notes-btn" data-notes="${d}">${tr('Конспект')}</button></div>
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
@@ -786,8 +786,8 @@ function renderStreak(celebrate) {
       <div class="card"><h3>${tr('Вехи · следующая')} ${nextM}</h3><div class="miles">${MILESTONES.map(m => `<div class="mile ${S.milestones.includes(m) || (S.streak.best || 0) >= m ? 'got' : ''}"><b>${m}</b><span>+${m * 5} ${I.gem.replace('<svg', '<svg width="10" height="10"')}</span></div>`).join('')}</div><p class="muted small">${tr('Рекорд:')} ${days(S.streak.best || 0)}</p></div>
       <div class="card">
         <h3 style="display:flex;gap:8px;align-items:center">${I.bell.replace('<svg', '<svg width="20" height="20"')}${tr('Напоминание')}</h3>
-        <p class="muted small">${tr('Добавь ежедневное событие в календарь телефона, чтобы не терять серию.')}</p>
-        <div class="row"><input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}"><button class="btn sm" data-ics>${tr('В календарь')}</button></div>
+        <p class="muted small">${tr('Поставь ежедневное напоминание, чтобы не терять серию.')}</p>
+        <div class="row"><input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}"><button class="btn sm" data-ics>${tr('Напомнить')}</button></div>
       </div>
     </div>${celebrate ? `<div class="sheet"><div class="sheet-in"><button class="btn" data-back>${tr('Продолжить')}</button></div></div>` : ''}`);
   if (celebrate) { sfx.done(); if (st > 1) confetti(); }
@@ -1416,7 +1416,7 @@ function renderSettings() {
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
       ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве?')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
     </div>
-    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${tr('Прогресс хранится только в этом браузере и никуда не отправляется.')}</p>
+    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
     </div>`);
 }
 
@@ -1566,7 +1566,7 @@ $app.addEventListener('click', e => {
     if (d.tab === 'learn') { const here = view === 'learn'; openNode = null; learnY = here ? window.scrollY : 0; home(); return window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     return home();
   }
-  if (d.lang) { if (d.lang !== LANG) setLang(d.lang); return; }
+  if (d.lang) { if (d.lang !== LANG) { try { sessionStorage.setItem('aiio-reopen', view); } catch (e) {} setLang(d.lang); } return; }
   if (d.course) { if (d.course !== COURSE) { if (L) storeLesson(); setCourse(d.course); } return; }
   if (d.seg) { learnSeg = d.seg; sfx.tap(); renderPractice(); window.scrollTo(0, 0); return; }
   if ('streak' in d) return renderStreak(false);
@@ -1721,7 +1721,8 @@ try {
   S = loadState();
   settleStreak(); regenHearts(); ensureQuests(); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
-  if (!S.onboarded) renderOnboarding(); else renderLearn();
+  let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
+  if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }

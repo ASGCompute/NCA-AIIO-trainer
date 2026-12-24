@@ -1776,4 +1776,8 @@ Object.assign(DICT, {
 "Правила теста": "Test rules",
 "Начать тест": "Start test",
 "Продолжить тест": "Continue test",
+"освоено {0}%": "{0}% mastered",
+"Прогресс хранится только на этом устройстве и никуда не отправляется.": "Progress stays on this device only and is never sent anywhere.",
+"Поставь ежедневное напоминание, чтобы не терять серию.": "Set a daily reminder so you don't lose your streak.",
+"Напомнить": "Set reminder",
 });
