@@ -1696,4 +1696,6 @@ Object.assign(DICT, {
 "Бесплатно": "Free",
 "с I кв. 2027": "from Q1 2027",
 "капстоун, 2027": "capstone, 2027",
+  "Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.": "Free in the AMD AI Developer Program: 30 four-option questions, an 80% pass mark, retakes allowed, and a Credly badge valid for 24 months.",
+  "AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.": "AMD plans the Professional exam for Q1 2027 and has not published its format yet. This course prepares you on the announced topics, and the mock exam works like the Associate one: 30 questions and an 80% pass mark.",
 });

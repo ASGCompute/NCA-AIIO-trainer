@@ -2735,4 +2735,6 @@ Object.assign(DICT, {
 "Бесплатно": "Gratis",
 "с I кв. 2027": "desde el T1 de 2027",
 "капстоун, 2027": "proyecto final, 2027",
+  "Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.": "Gratis en el AMD AI Developer Program: 30 preguntas de 4 opciones, aprobado con el 80 %, se permiten reintentos e insignia de Credly válida 24 meses.",
+  "AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.": "AMD prevé el examen Professional para el T1 de 2027 y aún no ha publicado su formato. Este curso prepara los temas anunciados y el examen de prueba funciona como el del Associate: 30 preguntas y aprobado con el 80 %.",
 });
