@@ -54,6 +54,7 @@
     c.root.remove(); document.documentElement.style.overflow = ''; if (c.quizT) clearTimeout(c.quizT);
     if (c.opener && c.opener.isConnected) c.opener.focus({ preventScroll: true });
     if (!viaHistory && history.state && history.state.fig) { skipPop = true; history.back(); }
+    if (c.opts && c.opts.onClose) c.opts.onClose(c.id);
   }
 
   async function open(id, opts = {}) {

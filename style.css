@@ -775,3 +775,11 @@ button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(
 .ctrack { font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 10px 2px 2px; }
 .ctrack:first-child { margin-top: 0; }
 .soon { font: 700 .625rem var(--f); text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255,200,0,.4); border-radius: 6px; padding: 1px 5px; margin-left: 4px; }
+/* theory: recall mode */
+.thide { margin: 4px 0 2px; }
+.theory.hide .t { text-align: left; width: 100%; cursor: pointer; }
+.theory.hide .t span { display: none; }
+.theory.hide .t em { font-style: normal; font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.theory.hide .t[aria-expanded="true"] span { display: block; animation: figvIn .2s ease-out; }
+.theory.hide .t[aria-expanded="true"] em { display: none; }
+@keyframes figvIn { from { opacity: 0; } to { opacity: 1; } }

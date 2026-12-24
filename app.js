@@ -452,7 +452,7 @@ function statusBar() {
 function tabBar() {
   const qr = questsReady();
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, tr('Экзамен'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -707,7 +707,7 @@ function openFigure(id, node) {
   }
   figCss = figCss || add('link', { rel: 'stylesheet', href: 'figs/view.css' }).catch(() => { figCss = null; });
   figJs = figJs || (window.FIGV ? Promise.resolve() : add('script', { src: 'figs/view.js' }).catch(e => { figJs = null; throw e; }));
-  Promise.all([figCss, figJs]).then(() => FIGV.open(id, { node, onSeen: figSeen, onQuiz: figQuiz })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
+  Promise.all([figCss, figJs]).then(() => FIGV.open(id, { node, onSeen: figSeen, onQuiz: figQuiz, onClose: () => { if (view === 'figs') { const y = window.scrollY; renderFigs(); window.scrollTo(0, y); } } })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
 }
 function renderFigs() {
   view = 'figs';
@@ -717,7 +717,10 @@ function renderFigs() {
     ${UNITS.map(d => `<h2 class="sub-h">${esc(DOMAINS[d].ru)} <span class="muted small">${esc(DOMAINS[d].name)}</span></h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span><span class="vx">${S.figs[id] ? '' : '+5'}</span></button>`).join('')}</div>`).join('')}
     <div style="height:24px"></div>`);
 }
+// Re-reading feels productive but recalling works better: on a repeat visit the definitions start covered.
+let theoryHide = null;
 function renderTheory(t, thenStart) {
+  if (view !== 'theory' || !glossFrom || glossFrom[0] !== t) theoryHide = nodeLevel(t) >= 1;
   view = 'theory'; glossFrom = [t, thenStart];
   const cards = G.filter(g => g.t === t);
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${esc(TOPICS[t])}</h2></div>
@@ -725,7 +728,8 @@ function renderTheory(t, thenStart) {
       <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${tr('Сначала пробеги ключевые понятия. Потом проверим, что запомнилось.')}</div></div>
       ${figsFor(t).map(figCard).join('')}
       ${TKEYS.indexOf(t) < 2 ? `<button class="btn sm dark gl-link" data-gloss>${tr('Новичок в IT? Сначала словарь базовых терминов')}</button>` : ''}
-      <div class="theory">${cards.map(g => `<div class="t"><b>${esc(g.term)}</b><span>${esc(g.def)}</span></div>`).join('') || tr('<p class="muted">Для этой подтемы карточек нет, учимся сразу на вопросах.</p>')}</div>
+      ${cards.length ? `<div class="seg2 thide" role="group" aria-label="${tr('Как читать')}"><button data-thide="0" aria-pressed="${!theoryHide}">${tr('Читать')}</button><button data-thide="1" aria-pressed="${theoryHide}">${tr('Вспомнить')}</button></div>${theoryHide ? `<p class="muted small">${tr('Попробуй вспомнить определение, потом нажми на карточку. Так запоминается прочнее, чем при перечитывании.')}</p>` : ''}` : ''}
+      <div class="theory ${theoryHide ? 'hide' : ''}">${cards.map(g => theoryHide ? `<button class="t" data-tcard aria-expanded="false"><b>${esc(g.term)}</b><span>${esc(g.def)}</span><em>${tr('Показать')}</em></button>` : `<div class="t"><b>${esc(g.term)}</b><span>${esc(g.def)}</span></div>`).join('') || tr('<p class="muted">Для этой подтемы карточек нет, учимся сразу на вопросах.</p>')}</div>
     </div>
     <div class="sheet"><div class="sheet-in"><button class="btn" data-start="${t}" data-skipintro="1">${thenStart ? tr('Понятно, к заданиям') : tr('Начать урок')}</button></div></div>`);
 }
@@ -1076,7 +1080,7 @@ function finishLesson() {
 function recap(ids) {
   if (!ids || !ids.length) return '';
   const rows = ids.slice(0, 4).map(id => QBY[id] ? `<div class="rc"><span class="rq">${esc(QBY[id].text)}</span><b>${esc(QBY[id].opts[0])}</b></div>` : GBY[id] ? `<div class="rc"><b>${esc(GBY[id].term)}</b><span class="rq">${esc(GBY[id].def)}</span></div>` : '').join('');
-  return `<div class="recap"><div class="eyebrow" style="color:var(--orange)">${tr('Запомни перед следующим уроком')}</div>${rows}<p class="muted sm">${tr('Эти вопросы вернутся в повторении: через 10 минут, завтра и через 3 дня.')}</p></div>`;
+  return `<div class="recap"><div class="eyebrow" style="color:var(--orange)">${tr('Запомни перед следующим уроком')}</div>${rows}<p class="muted sm">${tr('Эти вопросы вернутся в повторении через 10 минут, а потом по графику твоей памяти.')}</p></div>`;
 }
 function renderNoHearts(topic, paused) {
   view = 'nohearts';
@@ -1251,10 +1255,10 @@ function renderExamTab() {
       ${domRows}
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>${tr('Как на настоящем')}</h3>
+      <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => tr('Раздел') + ' ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
       <p class="muted small">${tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.')}</p>
-      <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? tr('Продолжить экзамен') : tr('Начать экзамен')}</button>
+      <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))}</button>
     </div>
     ${examInfo()}
     ${hist ? `<h2 style="margin:22px 0 6px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
@@ -1574,6 +1578,8 @@ $app.addEventListener('click', e => {
     S.introSeen[d.start] = 1; save(); return startLesson(d.start);
   }
   if (d.theory) return renderTheory(d.theory, false);
+  if (d.thide !== undefined) { theoryHide = d.thide === '1'; const [t, s0] = glossFrom; return renderTheory(t, s0); }
+  if ('tcard' in d) { const o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!o)); sfx.tap(); return; }
   if (d.test) { regenHearts(); if (!S.hearts) return renderNoHearts(null); return startTest(d.test); }
   if ('resume' in d) { const sl = loadLesson(); if (!sl) { toast(tr('Урок не найден, начни заново')); return home(); } return resumeLesson(sl); }
   if ('dropless' in d) { clearLesson(); return renderLearn(); }
