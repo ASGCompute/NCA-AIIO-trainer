@@ -1549,6 +1549,7 @@ function facBuild() {
   if (typeof FX !== 'undefined' && FX.play) { FX.play('build'); if (FX.haptic) FX.haptic('success'); } else sfx.coin();
   renderMap(); confetti();
   const sc = $app.querySelector('.fac-scene'); if (sc) sc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (sc && typeof FX !== 'undefined' && FX.burstAt) setTimeout(() => FX.burstAt(sc, { n: 28, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 650);
   // The new part drops into the scene first; the card with what was built and why follows once it has landed.
   facNew = -1; clearTimeout(facT);
   facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
