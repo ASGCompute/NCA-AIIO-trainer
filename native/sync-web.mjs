@@ -8,14 +8,20 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const www = join(here, 'www');
 
-// Everything the browser loads. Source folders (figs-src, shots, native) and the service worker stay out.
-const FILES = ['index.html', 'style.css', 'fonts.css', 'app.js', 'data.js', 'course.js', 'mapart.js', 'map.js', 'videos.js', 'i18n.js', 'manifest.webmanifest'];
-const DIRS = ['lang', 'figs', 'amad', 'fonts', 'icons'];
+// Everything the browser loads. sw.js already lists every file the website caches for offline use
+// (SHELL, LATER, ICONS), and the web threads keep that list current, so it is the source of truth here.
+const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+const files = [...new Set([...sw.matchAll(/['"]\.\/([^'"?#]+)(?:\?[^'"]*)?['"]/g)].map(m => m[1]).filter(f => f && !f.endsWith('/')))];
+// Folders whose files are loaded on demand and may not all be in sw.js.
+const DIRS = ['figs', 'fonts', 'icons', 'lang'];
 
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });
-for (const f of FILES) cpSync(join(root, f), join(www, f));
+let missing = [];
+for (const f of files) { if (existsSync(join(root, f))) { mkdirSync(dirname(join(www, f)), { recursive: true }); cpSync(join(root, f), join(www, f)); } else missing.push(f); }
 for (const d of DIRS) if (existsSync(join(root, d))) cpSync(join(root, d), join(www, d), { recursive: true });
+if (missing.length) console.warn('listed in sw.js but missing:', missing.join(', '));
+if (!existsSync(join(www, 'index.html'))) throw new Error('index.html not copied');
 cpSync(join(here, 'native.js'), join(www, 'native.js'));
 
 // Load the native bridge after app.js. It does nothing in a normal browser.
@@ -27,4 +33,4 @@ html = html.replace('<script src="app.js"></script>', '<script src="app.js"></sc
 html = html.replace('<script src="i18n.js"></script>', '<script>try { Object.defineProperty(navigator, "standalone", { value: true }); } catch (e) {}</script>\n<script src="i18n.js"></script>');
 if (!html.includes('navigator, "standalone"')) throw new Error('index.html: i18n.js script tag not found');
 writeFileSync(idx, html);
-console.log('www ready:', FILES.length, 'files,', DIRS.length, 'folders');
+console.log('www ready:', files.length, 'files from sw.js +', DIRS.join(', '));
