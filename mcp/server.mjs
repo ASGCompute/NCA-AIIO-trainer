@@ -84,7 +84,7 @@ async function callTool(name, a, ctx) {
   if (FEATURE[name]) {
     const course = name === 'import_app_progress' ? null : courseArg(a, st);
     const acc = await checkAccess({ course, feature: FEATURE[name], token: ctx.token });
-    if (!acc.ok) return { content: [{ type: 'text', text: `This needs AIIO Path Pro (${FEATURE[name]}). The learner can unlock it here: ${acc.upgradeUrl}` }], structuredContent: { kind: 'locked', feature: FEATURE[name], upgradeUrl: acc.upgradeUrl }, isError: false };
+    if (!acc.ok) return { content: [{ type: 'text', text: `This needs AIIO Path Pro (${FEATURE[name]}). Lessons, flashcards and quizzes stay free. The learner can unlock Pro here: ${acc.upgradeUrl} and then add their key to the connector URL as ?key=<key>.` }], structuredContent: { kind: 'locked', feature: FEATURE[name], upgradeUrl: acc.upgradeUrl }, isError: false };
   }
   switch (name) {
     case 'list_courses': {
@@ -310,7 +310,8 @@ function http(port) {
     let raw = ''; for await (const c of req) { raw += c; if (raw.length > 2e6) return send(res, 413, { error: 'too large' }); }
     let body; try { body = JSON.parse(raw); } catch (e) { return send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
     const auth = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
-    const token = auth ? auth[1].trim() : null;
+    // Connectors that only take a URL can pass the Pro key as ?key=...
+    const token = auth ? auth[1].trim() : (url.searchParams.get('key') || '').trim() || null;
     const isInit = (Array.isArray(body) ? body : [body]).some(m => m && m.method === 'initialize');
     let session = sid && sessions.get(sid), extra = {};
     if (sid && !session && !isInit) return send(res, 404, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session expired, reconnect' } });
