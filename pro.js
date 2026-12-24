@@ -3,6 +3,8 @@
 //   PRO.open(feature)       -> show the plans screen
 //   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
 // The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
+// Sends pending A/B counters before the page leaves for Stripe (ab.js loads after this file).
+const AB_FLUSH = () => (typeof AB !== 'undefined' ? Promise.race([AB.flush(), new Promise(r => setTimeout(r, 800))]) : Promise.resolve());
 const PRO = (() => {
   const BRAND = 'ASG Academy';
   const SERVER = 'https://asg-aiio-billing.fly.dev';
@@ -47,6 +49,10 @@ const PRO = (() => {
     active: { en: 'Pro is active', ru: 'Pro активен', es: 'Pro activo' },
     until: { en: 'until', ru: 'до', es: 'hasta' },
     forever: { en: 'forever', ru: 'навсегда', es: 'para siempre' },
+    agree: { en: 'By paying you agree to the', ru: 'Оплачивая, вы соглашаетесь с', es: 'Al pagar aceptas los' },
+    terms: { en: 'Terms', ru: 'условиями', es: 'Términos' },
+    privacy: { en: 'Privacy', ru: 'Конфиденциальность', es: 'Privacidad' },
+    refunds: { en: 'Refunds', ru: 'Возвраты', es: 'Reembolsos' },
     manage: { en: 'Manage subscription', ru: 'Управлять подпиской', es: 'Gestionar suscripción' },
     copy: { en: 'Copy license key', ru: 'Скопировать ключ', es: 'Copiar clave' },
     copied: { en: 'Key copied. Keep it to restore Pro on another device.', ru: 'Ключ скопирован. Сохрани его, чтобы включить Pro на другом устройстве.', es: 'Clave copiada. Guárdala para activar Pro en otro dispositivo.' },
@@ -71,14 +77,15 @@ const PRO = (() => {
   };
   const CSS = `#pro-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;align-items:end;justify-items:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #pro-sheet .pro-card{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface,#121212);border:1px solid var(--line-2,#3d3d3d);border-radius:20px;padding:20px;display:grid;gap:12px}
+.pro-legal a{color:inherit;text-decoration:underline}
 #pro-sheet h2{margin:0}#pro-sheet p{margin:0}.pro-lock{color:var(--gold,#ffc800);font-weight:700}
-.pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#76b900);font-weight:800}
+.pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#FF6A13);font-weight:800}
 .pro-plans{display:grid;gap:8px}.pro-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;background:var(--surface-2,#1b1b1b);color:inherit;border:2px solid var(--line,#2c2c2c);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
-.pro-plan.on{border-color:var(--green,#76b900)}.pro-price{grid-row:1/3;grid-column:2;font-weight:800;text-align:right}.pro-price small{display:block;font-weight:500;color:var(--muted,#9a9a9a)}
+.pro-plan.on{border-color:var(--green,#FF6A13)}.pro-price{grid-row:1/3;grid-column:2;font-weight:800;text-align:right}.pro-price small{display:block;font-weight:500;color:var(--muted,#9a9a9a)}
 .pro-seats{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.pro-seats input,.pro-row2 input{width:96px;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}
-.pro-team{display:grid;gap:8px;border-top:1px solid var(--line,#2c2c2c);padding-top:12px}.pro-team h3{margin:0}.pro-row2{display:flex;gap:8px}.pro-row2 input{flex:1;width:auto}.pro-newkey textarea{width:100%;box-sizing:border-box;border-radius:10px;background:var(--bg,#050505);color:inherit;border:1px solid var(--green,#76b900);font:12px ui-monospace,monospace;padding:8px}
+.pro-team{display:grid;gap:8px;border-top:1px solid var(--line,#2c2c2c);padding-top:12px}.pro-team h3{margin:0}.pro-row2{display:flex;gap:8px}.pro-row2 input{flex:1;width:auto}.pro-newkey textarea{width:100%;box-sizing:border-box;border-radius:10px;background:var(--bg,#050505);color:inherit;border:1px solid var(--green,#FF6A13);font:12px ui-monospace,monospace;padding:8px}
 .pro-members{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pro-members li{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pro-best{font-size:.75rem;color:var(--green,#76b900);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key-in,.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
+.pro-best{font-size:.75rem;color:var(--green,#FF6A13);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key-in,.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
   (function () { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); })();
   const t = k => (T[k] && (T[k][L] || T[k].en)) || k;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,10 +125,12 @@ const PRO = (() => {
   }
   const note = msg => { const n = document.querySelector('#pro-sheet .pro-note'); if (n) n.textContent = msg; else if (host.toast) host.toast(msg); };
 
+  const goal = g => { try { if (typeof AB !== 'undefined') AB.goal(g); } catch (e) {} };
   async function open(feature) {
     if (!API) return;
     if (active()) return openActive();
     if (NATIVE) return openKeyOnly();
+    goal('paywall');
     const o = sheet(`<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>
       <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <div class="pro-plans" role="radiogroup">${t('wait')}</div>
@@ -129,6 +138,7 @@ const PRO = (() => {
       <p class="pro-note muted small" aria-live="polite"></p>
       <details class="pro-key"><summary>${t('have_key')}</summary><input id="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn sm dark" data-pro-key>${t('apply')}</button></details>
       <p class="muted small">${t('secure')} ${t('teams')}</p>
+      <p class="muted small pro-legal">${t('agree')} <a href="./legal/terms.html#${L}" target="_blank" rel="noopener">${t('terms')}</a>. <a href="./legal/privacy.html#${L}" target="_blank" rel="noopener">${t('privacy')}</a> · <a href="./legal/refunds.html#${L}" target="_blank" rel="noopener">${t('refunds')}</a></p>
       <button class="btn dark" data-pro-close>${t('later')}</button>`);
     try {
       if (!plans) plans = (await api('/plans')).plans;
@@ -146,7 +156,7 @@ const PRO = (() => {
       buy.disabled = !pick;
       buy.addEventListener('click', async () => {
         buy.disabled = true; note(t('wait'));
-        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); location.href = j.url; }
+        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); goal('checkout'); await AB_FLUSH(); location.href = j.url; }
         catch (e) { buy.disabled = false; note(t('fail')); }
       });
     } catch (e) { o.querySelector('.pro-plans').textContent = t('fail'); }
@@ -208,7 +218,7 @@ const PRO = (() => {
     });
   }
 
-  function done(msg) { if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
+  function done(msg) { if (msg === t('thanks')) goal('pro'); if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
 
   function profileCard() {
     if (!API) return '';
