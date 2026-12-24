@@ -1,8 +1,8 @@
 {
-  "name": "rackademy-native",
+  "name": "asg-academy-native",
   "private": true,
   "version": "1.0.0",
-  "description": "iOS (and later Android) wrapper of Rackademy built with Capacitor. The web app in the repo root is copied into www/ and bundled offline.",
+  "description": "iOS (and later Android) wrapper of ASG Academy built with Capacitor. The web app in the repo root is copied into www/ and bundled offline.",
   "scripts": {
     "sync-web": "node sync-web.mjs",
     "ios": "node sync-web.mjs && npx cap sync ios",

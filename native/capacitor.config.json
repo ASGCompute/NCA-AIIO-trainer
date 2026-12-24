@@ -1,12 +1,12 @@
 {
-  "appId": "com.asgcompute.rackademy",
-  "appName": "Rackademy",
+  "appId": "com.asgcompute.academy",
+  "appName": "ASG Academy",
   "webDir": "www",
   "backgroundColor": "#050505",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#050505",
-    "scheme": "Rackademy",
+    "scheme": "ASG Academy",
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
