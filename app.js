@@ -1402,7 +1402,7 @@ function renderSettings() {
     <div class="settings">
     <h2 class="set-h">${tr('Язык')}</h2>${langPick()}
     <h2 class="set-h">${VENDOR ? tr('Дата экзамена') : tr('Дата итогового теста')}</h2>
-    <div class="card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><input type="date" id="examDate" value="${S.examDate}" min="${today()}"></label>
+    <div class="card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><input type="date" id="examDate" value="${S.examDate}" min="${today()}" aria-describedby="examDateHint"></label>${S.examDate ? '' : `<p class="muted small" id="examDateHint" style="margin:8px 0 0">${tr('Выбери дату, и план покажет, сколько заниматься каждый день.')}</p>`}
       <p class="muted small">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
       ${S.examDate ? `<button class="btn sm dark" data-examdate-clear>${tr('Убрать дату')}</button>` : ''}</div>
     <h2 class="set-h">${tr('Цель дня')}</h2>
@@ -1440,11 +1440,11 @@ const FLAG = {
 // Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);
 function courseInfo(k) {
-  if (k === COURSE) return { xp: S.xp, lessons: S.stats.lessons };
-  try { const o = JSON.parse(localStorage.getItem('aiio-path-v2' + COURSES[k].ls) || 'null'); if (isObj(o)) return { xp: int(o.xp, 0, 0, 1e7), lessons: int(o.stats && o.stats.lessons, 0, 0, 1e6) }; } catch (e) {}
+  if (k === COURSE) return { xp: S.xp, lessons: S.stats.lessons, seen: Object.keys(S.cards).length };
+  try { const o = JSON.parse(localStorage.getItem('aiio-path-v2' + COURSES[k].ls) || 'null'); if (isObj(o)) return { xp: int(o.xp, 0, 0, 1e7), lessons: int(o.stats && o.stats.lessons, 0, 0, 1e6), seen: isObj(o.cards) ? Object.keys(o.cards).length : 0 }; } catch (e) {}
   return null;
 }
-const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : tr('Ещё не начат'); };
+const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : i && i.seen ? tr('Начат · вопросов: {0}', i.seen) : tr('Ещё не начат'); };
 const TRACKS = [['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
 const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };

@@ -748,6 +748,7 @@ button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(
 .set-h { font-size: 1rem; margin: 14px 0 0; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-family: var(--f); font-weight: 800; font-size: .75rem; }
 .date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
 .date-row input { font: 700 1rem var(--f); color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line-2); border-radius: 12px; padding: 10px 12px; min-height: 46px; color-scheme: dark; }
+.date-row input:invalid, .date-row input[value=""] { color: var(--muted); }
 .date-row input:focus { outline: 3px solid var(--green-l); outline-offset: 1px; }
 .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; padding: 4px; }
 .seg2 button { min-height: 44px; border-radius: 10px; font-weight: 800; color: var(--muted); }

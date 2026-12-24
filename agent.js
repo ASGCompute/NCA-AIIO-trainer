@@ -281,4 +281,6 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (e.target.matches('[data-agent-prog]')) { withProg = e.target.checked; const det = document.querySelector('[data-agent-details]'); showPrompt = !!(det && det.open); if (cached) { const pre = det && det.querySelector('pre'); if (pre) pre.textContent = prompt(cached.pack, withProg); } }
 });
+// If Settings was drawn before this file ran (slow first launch), draw it again so the tutor card appears.
+if (window.APP && window.APP.view === 'settings' && !document.querySelector('[data-agent]')) window.APP.renderSettings();
 })();
