@@ -11,6 +11,12 @@ const COURSES = {
     files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
+  // AMD ROCm Certified Associate: free, 5 AI Academy modules, 30-question exam with an 80% pass mark.
+  rocm: {
+    code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ROCm Path', ls: '-rocm', vendor: 'AMD', track: 'amd',
+    files: ['rocm/data.js', 'mapart.js', 'rocm/map.js', 'rocm/videos.js'], lang: ['lang'],
+    exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy' },
+  },
 };
 // The NVIDIA certification ladder shown on the map campus; codes that match a course above can be opened from there.
 const CERTS = [
@@ -34,6 +40,12 @@ const CERTS = [
   ] },
   { zone: 'Simulation and Physical AI', items: [
     { code: 'NCP-OUSD', name: 'OpenUSD Development', lvl: 'Professional', price: '$200', dur: tr('2 ч') },
+  ] },
+  // AMD ROCm Certified (developer.amd.com/rocm-certified): Associate is live and free; Professional and Expert are announced.
+  { zone: 'AMD ROCm Certified', vendor: 'AMD', items: [
+    { code: 'ROCM-CA', name: 'ROCm Certified Associate', lvl: 'Associate', price: tr('Бесплатно'), dur: tr('1 ч'), vendor: 'AMD' },
+    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: '—', dur: tr('с I кв. 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: '—', dur: tr('капстоун, 2027'), vendor: 'AMD' },
   ] },
 ];
 const COURSE = (() => {

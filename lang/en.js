@@ -1693,4 +1693,7 @@ Object.assign(DICT, {
 "Можно начать новый экзамен. Прогресс этого курса сохранится, вернуться можно в профиле.": "You can start a new exam. This course's progress is kept, and you can come back in Profile.",
 "Сменить курс можно в профиле": "You can change the course in Profile",
 "В профиле": "In Profile",
+"Бесплатно": "Free",
+"с I кв. 2027": "from Q1 2027",
+"капстоун, 2027": "capstone, 2027",
 });
