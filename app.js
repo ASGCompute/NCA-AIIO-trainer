@@ -1038,7 +1038,7 @@ function finishLesson() {
     gems = lvl >= NODE_LEVELS ? 0 : perfect ? 15 : 8;
     S.nodes[L.topic] = Math.min(NODE_LEVELS, lvl + 1);
     if (lvl < NODE_LEVELS && OBJ[L.topic]) pendingBuild = { t: L.topic, lv: lvl + 1 };
-    S.stats.lessons++; questEvent('lesson'); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
+    S.stats.lessons++; questEvent('lesson'); if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
     if (lvl + 1 === NODE_LEVELS) note = tr('Тема пройдена на максимум!');
   } else if (k === 'test') {
     const had = !!S.units[L.d], last = UNITS.indexOf(L.d) === UNITS.length - 1;
@@ -1341,6 +1341,7 @@ function finishExam(timedOut) {
   if (counts) S.exams.push({ at: Date.now(), score, by });
   S.stats.answered += answered.length; S.stats.correct += correct;
   const pass = score >= PASS;
+  if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
   // Gems reward progress, not repetition: the first pass, then only a new personal best.
   const gems = counts && pass && firstPass ? 100 : counts && pass && score > best ? 20 : 0;
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.
@@ -1415,6 +1416,7 @@ function renderSettings() {
       <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span>${tr('Звуки')}</span><i class="sw"></i></button>
       <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
     </div>
+    ${ab ? `<h2 class="set-h">${tr('Конфиденциальность')}</h2>${ab.panel()}` : ''}
     ${typeof agentPanel === 'function' ? `<h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}` : ''}
     <h2 class="set-h">${tr('Перенос прогресса')}</h2>
     <div class="card">
@@ -1424,7 +1426,7 @@ function renderSettings() {
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
       ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве?')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
     </div>
-    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
+    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${ab && ab.on ? tr('Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.') : tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
     </div>`);
 }
 
@@ -1470,8 +1472,11 @@ function rolePick() {
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
 
+const ab = typeof AB !== 'undefined' ? AB : null;
 function renderOnboarding() {
   view = 'onb';
+  // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
+  if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
     () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
@@ -1654,6 +1659,7 @@ $app.addEventListener('click', e => {
   if ('finYes' in d) { finishExam(); return window.scrollTo(0, 0); }
   if ('settings' in d) { resetAsk = false; return renderSettings(); }
   if (d.goal) { S.goal = +d.goal; save(); return renderSettings(); }
+  if (d.abToggle !== undefined && ab) { ab.toggle(); return renderSettings(); }
   if ('sound' in d) { S.sound = !S.sound; save(); sfx.tap(); return renderSettings(); }
   if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderSettings(); }
   if ('examdateClear' in d) { S.examDate = ''; save(); return renderSettings(); }
@@ -1685,7 +1691,7 @@ $app.addEventListener('click', e => {
   if ('resetYes' in d) { S = fresh(); clearExam(); clearLesson(); resetAsk = false; save(); toast(tr('Прогресс сброшен')); onb.step = 0; return renderOnboarding(); }
   if (d.ogoal) { S.goal = +d.ogoal; return renderOnboarding(); }
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
-  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; return renderTheory(TKEYS[0], true); }
+  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
 });
 $app.addEventListener('change', e => {
   if (e.target.id === 'examDate') { const v = e.target.value; S.examDate = DAYRE.test(v) ? v : ''; save(); renderSettings(); }

@@ -1803,4 +1803,6 @@ Object.assign(DICT, {
   "Карьерные пути": "Career paths",
   "по роли, от основ к экзамену": "by role, from basics to exam",
   "Или выбери отдельный курс": "Or pick a single course",
+"Конфиденциальность": "Privacy",
+"Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.": "Progress stays on this device only. Only anonymous counters are sent, if switched on above.",
 });

@@ -3,6 +3,14 @@
 app = "asg-aiio-billing"
 primary_region = "fra"
 
+# A/B counters (billing/src/ab.mjs). Create once: fly volumes create ab_data -a asg-aiio-billing -r fra -s 1
+[env]
+  AB_FILE = "/data/ab.json"
+
+[mounts]
+  source = "ab_data"
+  destination = "/data"
+
 [http_service]
   internal_port = 8080
   force_https = true
