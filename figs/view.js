@@ -16,6 +16,15 @@
   const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
   const PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
   const NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const ZIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>';
+  const ZOUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>';
+  const MAXI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const MINI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const QUIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+  // Drawing style: "blueprint" (engineering sheet, default) or "light" (paper illustration); kept per device.
+  const THEME_KEY = 'aiio-figtheme';
+  const getTheme = () => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'blueprint'; } catch (e) { return 'blueprint'; } };
+  const setTheme = (t) => { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   // `code` in captions and readouts becomes an unbreakable mono run, so commands like --gres=gpu:8 survive wrapping
   const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -42,9 +51,10 @@
     const c = cur; cur = null;
     cancelAnimationFrame(c.frame); cancelAnimationFrame(c.flowFrame); clearTimeout(c.timer);
     document.removeEventListener('keydown', c.onKey, true); removeEventListener('resize', c.onResize);
-    c.root.remove(); document.documentElement.style.overflow = '';
+    c.root.remove(); document.documentElement.style.overflow = ''; if (c.quizT) clearTimeout(c.quizT);
     if (c.opener && c.opener.isConnected) c.opener.focus({ preventScroll: true });
     if (!viaHistory && history.state && history.state.fig) { skipPop = true; history.back(); }
+    if (c.opts && c.opts.onClose) c.opts.onClose(c.id);
   }
 
   async function open(id, opts = {}) {
@@ -59,17 +69,24 @@
         <button class="figv-nav" data-figprev aria-label="${tr('Назад')}">${PREV}</button><input class="figv-rng" type="range" min="0" max="${steps.length - 1}" step="1" value="0" aria-label="${tr('Шаг')}"><button class="figv-nav" data-fignext aria-label="${tr('Дальше')}">${NEXT}</button>
         <span class="figv-k tnum"></span></div>
         <p class="figv-say" aria-live="polite">${tr('Нажмите «Запустить процесс», чтобы увидеть по шагам, как это работает.')}</p></div>` : '';
+    const theme = getTheme(), all = Object.keys(FIGS), sheet = all.indexOf(id) + 1;
+    const code = typeof CM !== 'undefined' && CM.code ? CM.code : '';
     root.innerHTML = `<div class="figv-in"><div class="figv-top"><button class="x" data-figclose aria-label="${tr('Закрыть')}">${X}</button><h2 id="figv-t">${esc(meta.title)}</h2><span class="tnum">${meta.t}</span></div>
-      <div class="figv-card iso" data-theme="light"><div class="figv-stage" tabindex="0" aria-label="${tr('Стрелки выбирают деталь')}"><div class="figv-msg">${tr('Схема загружается…')}</div></div><div class="figv-read" aria-live="polite"><b></b><span>${tr('Нажмите на деталь или номер')}</span></div></div>
+      <div class="figv-card iso" data-theme="${theme}"><div class="figv-stage" tabindex="0" aria-label="${tr('Стрелки выбирают деталь')}"><div class="figv-zoom"><div class="figv-msg">${tr('Схема загружается…')}</div></div></div>
+        <div class="figv-tools" role="group" aria-label="${tr('Масштаб')}"><button data-figzoom="1" aria-label="${tr('Приблизить')}">${ZIN}</button><button data-figzoom="-1" aria-label="${tr('Отдалить')}" disabled>${ZOUT}</button><button data-figmax aria-pressed="false" aria-label="${tr('На весь экран')}">${MAXI}</button></div>
+        <div class="figv-stamp" aria-hidden="true"><span>${esc(code)}</span><span>${esc(meta.t)}</span><b>${esc(meta.title)}</b><span>${tr('Лист {0}/{1}', sheet, all.length)}</span></div>
+        <div class="figv-quiz" aria-live="polite" hidden></div>
+        <div class="figv-read" aria-live="polite"><b></b><span>${tr('Нажмите на деталь или номер')}</span></div></div>
+      <div class="figv-modes"><button class="figv-qbtn" data-figquiz>${QUIZ}<span>${tr('Проверь себя')}</span></button><div class="figv-theme" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme="blueprint" aria-pressed="${theme === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme="light" aria-pressed="${theme === 'light'}">${tr('Иллюстрация')}</button></div></div>
       <div class="figv-gl" role="status" hidden></div>${player}<div class="figv-chips" role="group" aria-label="${tr('Детали')}">${chips}</div><p class="figv-cap">${esc(meta.cap)}</p></div>`;
     document.body.appendChild(root);
     document.documentElement.style.overflow = 'hidden';
-    const c = cur = { id, meta, steps, root, opener: document.activeElement, frame: 0, flowFrame: 0, timer: 0, sel: null, apart: false, step: -1, playing: false, flow: [] };
+    const c = cur = { id, meta, steps, root, opener: document.activeElement, frame: 0, flowFrame: 0, timer: 0, sel: null, apart: false, step: -1, playing: false, flow: [], z: { k: 1, x: 0, y: 0 }, quiz: null, opts };
     try { history.pushState({ fig: 1 }, ''); } catch (e) {}
     c.onKey = (e) => {
       if (cur !== c) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
-      if (!root.contains(document.activeElement) || document.activeElement.type === 'range') return;
+      if (c.quiz || !root.contains(document.activeElement) || document.activeElement.type === 'range') return;
       const ids = meta.nodes.map((n) => n[0]), i = ids.indexOf(c.sel);
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); pause(c); pick(c, ids[(i + 1) % ids.length]); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); pause(c); pick(c, ids[(i + ids.length - 1) % ids.length]); }
@@ -78,7 +95,16 @@
     document.addEventListener('keydown', c.onKey, true);
     root.addEventListener('click', (e) => {
       const b = e.target.closest('button');
+      if (c.dragged) { c.dragged = false; return; }
       if (b && 'figclose' in b.dataset) return close();
+      if (b && b.dataset.figzoom) { const st = c.root.querySelector('.figv-stage'); return zoomTo(c, c.z.k * (b.dataset.figzoom === '1' ? 1.6 : 1 / 1.6), st.clientWidth / 2, st.clientHeight / 2); }
+      if (b && 'figmax' in b.dataset) return maximize(c, !c.root.classList.contains('figv-max'));
+      if (b && b.dataset.figtheme) { setTheme(b.dataset.figtheme); c.root.querySelector('.figv-card').dataset.theme = b.dataset.figtheme; for (const t of c.root.querySelectorAll('[data-figtheme]')) t.setAttribute('aria-pressed', String(t === b)); return; }
+      if (b && 'figquiz' in b.dataset) return startQuiz(c);
+      if (b && 'figqagain' in b.dataset) return startQuiz(c);
+      if (b && 'figqdone' in b.dataset) return endQuiz(c);
+      if (c.quiz && c.quiz.wait) return;
+      if (c.quiz) { const pinB = b && b.dataset.figpin, it = e.target.closest('.it[data-s]'); const hit = pinB || (it && it.dataset.s); if (hit && c.pins.some((p) => p.id === hit)) return answer(c, hit); return; }
       if (b && 'figex' in b.dataset) { pause(c); return toggle(c, !c.apart); }
       if (b && b.dataset.gl) { pause(c); return showGloss(c, b); }
       hideGloss(c);
@@ -108,8 +134,10 @@
 
   function mount(c) {
     const d = window.FIGD[c.id];
-    const stage = c.root.querySelector('.figv-stage');
-    stage.innerHTML = d.svg + '<div class="figv-pins"><svg class="figv-lead" aria-hidden="true"></svg></div>';
+    const stage = c.root.querySelector('.figv-stage'), layer = stage.querySelector('.figv-zoom');
+    layer.innerHTML = d.svg + '<div class="figv-pins"><svg class="figv-lead" aria-hidden="true"></svg></div>';
+    c.layer = layer; stage.style.setProperty('--ar', (d.w / d.h).toFixed(4));
+    gestures(c, stage);
     const svg = stage.querySelector('svg');
     c.svg = svg; c.vb = svg.viewBox.baseVal;
     const group = svg.querySelector('.fg-items');
@@ -124,8 +152,8 @@
     c.fx = document.createElementNS(NS, 'g'); c.fx.setAttribute('class', 'figv-fx'); svg.appendChild(c.fx);
     measure(c);
     pins(c);
-    stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const it = e.target.closest && e.target.closest('.it[data-s]'); if (it && it.dataset.s !== c.sel && !c.playing && c.meta.nodes.some((n) => n[0] === it.dataset.s)) pick(c, it.dataset.s); });
-    c.onResize = () => place(c); addEventListener('resize', c.onResize);
+    stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const it = e.target.closest && e.target.closest('.it[data-s]'); if (it && it.dataset.s !== c.sel && !c.playing && !c.quiz && c.meta.nodes.some((n) => n[0] === it.dataset.s)) pick(c, it.dataset.s); });
+    c.onResize = () => { place(c); applyZoom(c); }; addEventListener('resize', c.onResize);
   }
 
   // Every link the figure draws, as polylines in figure units with the item that carries it (so the packets follow
@@ -217,6 +245,7 @@
     let lead = '';
     for (const q of P) {
       q.p.el.style.left = q.x.toFixed(1) + 'px'; q.p.el.style.top = q.y.toFixed(1) + 'px';
+      q.p.el.dataset.side = q.x < W * 0.28 ? 'l' : q.x > W * 0.72 ? 'r' : '';
       if (Math.hypot(q.x - q.ax, q.y - q.ay) > 8) lead += `<line x1="${q.ax.toFixed(1)}" y1="${q.ay.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"/><circle cx="${q.ax.toFixed(1)}" cy="${q.ay.toFixed(1)}" r="2.2"/>`;
     }
     const svg = host.querySelector('.figv-lead'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = lead;
@@ -349,6 +378,109 @@
     place(c);
     if (still.matches && c.dots && c.dots.length) drawFlow(c, 0);
     c.frame = moving ? requestAnimationFrame((t) => tick(c, t)) : 0;
+  }
+
+
+  // ---- zoom and pan: pinch, ctrl/⌘+wheel, double tap, buttons; pins keep their size ----
+  function applyZoom(c) {
+    const st = c.root.querySelector('.figv-stage'); if (!c.layer) return;
+    const W = st.clientWidth, H = c.layer.offsetHeight, z = c.z;
+    z.k = Math.min(5, Math.max(1, z.k));
+    z.x = Math.min(0, Math.max(W - W * z.k, z.x)); z.y = Math.min(0, Math.max(Math.min(0, st.clientHeight - H * z.k), z.y));
+    if (z.k === 1) { z.x = 0; z.y = 0; }
+    c.layer.style.transform = z.k === 1 ? '' : `translate(${z.x.toFixed(1)}px,${z.y.toFixed(1)}px) scale(${z.k.toFixed(3)})`;
+    st.style.setProperty('--z', z.k.toFixed(3)); st.classList.toggle('zoomed', z.k > 1);
+    const out = c.root.querySelector('[data-figzoom="-1"]'), inn = c.root.querySelector('[data-figzoom="1"]');
+    if (out) out.disabled = z.k <= 1; if (inn) inn.disabled = z.k >= 5;
+  }
+  function zoomTo(c, k, px, py) {
+    const z = c.z, k2 = Math.min(5, Math.max(1, k));
+    z.x = px - (px - z.x) * (k2 / z.k); z.y = py - (py - z.y) * (k2 / z.k); z.k = k2; applyZoom(c);
+  }
+  function gestures(c, st) {
+    const pts = new Map(); let start = null, lastTap = 0, lastXY = null;
+    const rel = (e) => { const r = st.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const snap = () => { const a = [...pts.values()]; if (a.length >= 2) { const [p, q] = a; return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), m: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], k: c.z.k, x: c.z.x, y: c.z.y }; } return a.length ? { p: a[0], x: c.z.x, y: c.z.y, k: c.z.k } : null; };
+    st.addEventListener('pointerdown', (e) => { if (e.target.closest('.figv-tools')) return; pts.set(e.pointerId, rel(e)); start = snap(); c.moved = 0; });
+    st.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !start) return;
+      pts.set(e.pointerId, rel(e));
+      if (pts.size >= 2 && start.d) {
+        const now = snap(), k = Math.min(5, Math.max(1, start.k * now.d / start.d)), m = start.m;
+        c.z.k = k; c.z.x = now.m[0] - (m[0] - start.x) * (k / start.k); c.z.y = now.m[1] - (m[1] - start.y) * (k / start.k);
+        c.moved = 99; applyZoom(c); e.preventDefault();
+      } else if (pts.size === 1 && start.p && c.z.k > 1) {
+        const p = pts.get(e.pointerId), dx = p[0] - start.p[0], dy = p[1] - start.p[1];
+        c.moved = Math.max(c.moved, Math.hypot(dx, dy));
+        if (c.moved > 6) { c.z.x = start.x + dx; c.z.y = start.y + dy; applyZoom(c); try { st.setPointerCapture(e.pointerId); } catch (er) {} }
+      }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+      if (c.moved > 6) c.dragged = true;
+      if (!pts.size && c.moved <= 6 && e.type === 'pointerup' && !e.target.closest('button')) {
+        const t = performance.now();
+        if (t - lastTap < 320 && lastXY && Math.hypot(p[0] - lastXY[0], p[1] - lastXY[1]) < 30) { zoomTo(c, c.z.k > 1 ? 1 : 2.4, p[0], p[1]); lastTap = 0; c.dragged = true; }
+        else { lastTap = t; lastXY = p; }
+      }
+      start = snap();
+      setTimeout(() => { c.dragged = false; }, 0);
+    };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey && c.z.k === 1) return; e.preventDefault(); const [x, y] = rel(e); zoomTo(c, c.z.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), x, y); }, { passive: false });
+  }
+  function maximize(c, on) {
+    c.root.classList.toggle('figv-max', on);
+    const b = c.root.querySelector('[data-figmax]'); b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? MINI : MAXI; b.setAttribute('aria-label', on ? tr('Свернуть') : tr('На весь экран'));
+    c.z = { k: 1, x: 0, y: 0 }; applyZoom(c);
+    requestAnimationFrame(() => { place(c); applyZoom(c); });
+  }
+
+  // ---- "check yourself": find each part on the drawing by name (retrieval practice on the picture) ----
+  function startQuiz(c) {
+    if (!c.pins || c.pins.length < 3) return;
+    pause(c); if (c.meta.ex && !c.apart) toggle(c, true);
+    const order = c.pins.map((p) => p.id);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    c.quiz = { order, i: 0, ok: 0, miss: 0, wait: false };
+    c.root.classList.add('figv-quizzing'); c.root.querySelector('.figv-quiz').hidden = false;
+    pick(c, null); setFlow(c, []); prompt(c);
+    c.root.querySelector('.figv-stage').focus({ preventScroll: true });
+  }
+  const nameOf = (c, id) => { const n = c.meta.nodes.find((x) => x[0] === id); return n ? n[1] : id; };
+  function prompt(c) {
+    const q = c.quiz, box = c.root.querySelector('.figv-quiz');
+    box.innerHTML = `<span class="figv-qk tnum">${q.i + 1} / ${q.order.length}</span><span>${tr('Найдите на чертеже:')} <b>${fmt(nameOf(c, q.order[q.i]))}</b></span>`;
+    for (const p of c.pins) p.el.classList.remove('q-ok', 'q-no', 'q-show');
+  }
+  function answer(c, id) {
+    const q = c.quiz, want = q.order[q.i], pin = (x) => c.pins.find((p) => p.id === x);
+    if (id === want) {
+      if (!q.miss) q.ok++;
+      pin(id).el.classList.add('q-ok'); pick(c, id); q.wait = true;
+      c.quizT = setTimeout(() => nextQ(c), still.matches ? 300 : 900);
+    } else {
+      q.miss++; const w = pin(id); if (w) { w.el.classList.remove('q-no'); void w.el.offsetWidth; w.el.classList.add('q-no'); }
+      if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+      if (q.miss >= 2) { pin(want).el.classList.add('q-show'); pick(c, want); q.wait = true; c.root.querySelector('.figv-quiz').insertAdjacentHTML('beforeend', `<span class="figv-qhint">${tr('Вот где это. Запомните место.')}</span>`); c.quizT = setTimeout(() => nextQ(c), still.matches ? 900 : 2200); }
+    }
+  }
+  function nextQ(c) {
+    const q = c.quiz; if (!q || cur !== c) return;
+    q.i++; q.miss = 0; q.wait = false;
+    if (q.i < q.order.length) { pick(c, null); return prompt(c); }
+    for (const p of c.pins) p.el.classList.remove('q-ok', 'q-no', 'q-show');
+    const n = q.order.length, box = c.root.querySelector('.figv-quiz');
+    box.innerHTML = `<span class="figv-qres"><b class="tnum">${q.ok} / ${n}</b> ${tr('с первой попытки')}</span><span class="figv-qbtns"><button data-figqagain>${tr('Ещё раз')}</button><button data-figqdone class="pri">${tr('Готово')}</button></span>`;
+    q.wait = true; q.done = true;
+    if (c.opts.onQuiz) c.opts.onQuiz(c.id, q.ok, n);
+  }
+  function endQuiz(c) {
+    clearTimeout(c.quizT); c.quiz = null;
+    c.root.classList.remove('figv-quizzing'); c.root.querySelector('.figv-quiz').hidden = true;
+    for (const p of c.pins) p.el.classList.remove('q-ok', 'q-no', 'q-show');
+    pick(c, null);
   }
 
   window.FIGV = { open, close, isOpen: () => !!cur, popped: () => { if (skipPop) { skipPop = false; return true; } if (!cur) return false; close(true); return true; } };

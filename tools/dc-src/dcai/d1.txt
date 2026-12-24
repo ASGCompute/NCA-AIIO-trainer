@@ -1,0 +1,104 @@
+@1.1
+Q: Чем нагрузка от обучения больших моделей отличается для инженерии ЦОД от обычной корпоративной?
+O: Синхронная работа тысяч GPU: плотность и скачки | Она почти не меняется во времени и легко прогнозируется по часам суток и дням недели | Она требует меньше охлаждения, потому что GPU эффективнее CPU | Ничем, разница только в ПО
+R: При обучении тысячи GPU считают в такт: вместе разгоняются и вместе ждут обмена данными. Потребление стойки — 100+ кВт, а мощность всего кластера скачет на десятки процентов за доли секунды. Это меняет и питание, и охлаждение, и разговор с энергосистемой.
+QE: How does large-model training load differ, for data center engineering, from a typical enterprise load?
+OE: Thousands of GPUs in lockstep: density and swings | It hardly changes over time and is easy to predict by hour and weekday | It needs less cooling because GPUs are more efficient than CPUs | None; only software differs
+E: In training, thousands of GPUs compute in lockstep: they ramp up together and wait for data exchange together. A rack draws 100+ kW, and the whole cluster's power swings by tens of percent within fractions of a second. That changes power, cooling and the conversation with the grid.
+QS: ¿En qué se diferencia, para la ingeniería del centro de datos, la carga de entrenar modelos grandes de una carga empresarial típica?
+OS: Miles de GPU sincronizadas: densidad y picos | Casi no cambia en el tiempo y se predice por la hora y el día de la semana | Necesita menos frío porque las GPU son más eficientes que las CPU | Ninguna; solo cambia el software
+ES: Al entrenar, miles de GPU calculan a la vez: aceleran juntas y esperan juntas el intercambio de datos. Un rack consume 100+ kW y la potencia de todo el clúster oscila decenas de por ciento en fracciones de segundo. Eso cambia la energía, la refrigeración y la relación con la red eléctrica.
+
+@1.1
+Q: Какая плотность на стойку была типичной для корпоративных ЦОД и какая у стоек GB200/GB300 NVL72?
+O: 5–10 кВт против ~120–140 кВт | Около 50 кВт против 60 кВт, рост всего на пятую часть за десятилетие | Около 1 кВт против 5 кВт | Одинаковая, около 20 кВт на стойку в обоих случаях
+R: Классический зал рассчитывали на 5–10 кВт на стойку (до ~20 кВт в «плотных» зонах). Одна стойка GB200 NVL72 потребляет ~120–132 кВт, GB300 — сопоставимо, а следующие поколения идут к сотням киловатт и к мегаваттной стойке. Это на порядок больше тепла и тока на ту же площадь.
+QE: What rack density was typical in enterprise data centers, and what is it for GB200/GB300 NVL72 racks?
+OE: 5–10 kW versus ~120–140 kW | About 50 kW versus 60 kW, only a fifth more in a decade | About 1 kW versus 5 kW | The same, about 20 kW per rack in both cases
+E: Classic halls were designed for 5–10 kW per rack (up to ~20 kW in "dense" zones). One GB200 NVL72 rack draws ~120–132 kW, GB300 similar, and next generations head to hundreds of kilowatts and toward a megawatt rack. That is an order of magnitude more heat and current in the same footprint.
+QS: ¿Qué densidad por rack era típica en centros empresariales y cuál tienen los racks GB200/GB300 NVL72?
+OS: 5–10 kW frente a ~120–140 kW | Unos 50 kW frente a 60 kW, apenas un quinto más en una década | Unos 1 kW frente a 5 kW | La misma, unos 20 kW por rack en ambos casos
+ES: Las salas clásicas se diseñaban para 5–10 kW por rack (hasta ~20 kW en zonas «densas»). Un rack GB200 NVL72 consume ~120–132 kW, el GB300 algo parecido, y las siguientes generaciones van hacia cientos de kilovatios y hacia el rack de un megavatio. Es un orden de magnitud más de calor y corriente en la misma superficie.
+
+@1.1
+Q: Почему кластер для обучения иногда строят с меньшим резервированием, чем зал для инференса и клиентских сервисов?
+O: Обучение перезапускается с checkpoint, сервисы — нет | Потому что GPU для обучения никогда не ломаются и не требуют замены | Резервирование запрещено нормами для стоек выше 100 кВт | Так дешевле, а надёжность обучению совсем не важна ни в каком виде
+R: Задача обучения периодически пишет checkpoint и после сбоя продолжает с него, теряя минуты или часы. Поэтому часть операторов делает для обучающих залов, например, N+1 по ИБП или ограниченное время на батареях, а сеть управления, хранилище и инференс держат на 2N. Решение — бизнесовое: цена простоя против цены резерва.
+QE: Why is a training cluster sometimes built with less redundancy than a hall for inference and customer services?
+OE: Training restarts from checkpoints; services cannot | Because training GPUs never fail and never need replacing | Codes ban redundancy for racks above 100 kW | It is cheaper and resilience does not matter for training in any form
+E: A training job writes checkpoints periodically and resumes from them after a failure, losing minutes or hours. So some operators give training halls, say, N+1 UPS or limited battery time, while keeping management, storage and inference on 2N. It is a business decision: cost of downtime versus cost of redundancy.
+QS: ¿Por qué un clúster de entrenamiento a veces se construye con menos redundancia que una sala de inferencia y servicios a clientes?
+OS: El entrenamiento se reanuda desde checkpoints; los servicios no | Porque las GPU de entrenamiento nunca fallan ni se reemplazan | La normativa prohíbe la redundancia en racks de más de 100 kW | Es más barato y la resiliencia no importa al entrenar en ninguna forma
+ES: Un trabajo de entrenamiento escribe checkpoints periódicamente y tras una falla sigue desde ellos, perdiendo minutos u horas. Por eso algunos operadores dan a las salas de entrenamiento, por ejemplo, SAI N+1 o poca autonomía, mientras mantienen gestión, almacenamiento e inferencia en 2N. Es una decisión de negocio: coste de la parada frente a coste de la redundancia.
+
+@1.2
+Q: Что входит в одну стойку GB200 NVL72?
+O: 72 GPU + 36 CPU, 18 вычислительных и 9 NVLink-лотков | 8 GPU и 2 CPU в одном шасси высотой 10U с воздушным охлаждением и своими блоками питания | 72 сервера x86 без GPU | 72 коммутатора InfiniBand и система хранения данных на NVMe
+R: NVL72 — стоечная система: 18 вычислительных лотков (в каждом 2 суперчипа GB200: 2 Grace + 4 Blackwell), 9 лотков NVLink Switch, медная «спина» NVLink, которая делает из 72 GPU один домен, полки питания и жидкостные коллекторы. Стойка охлаждается жидкостью и весит около 1,4 т.
+QE: What goes into one GB200 NVL72 rack?
+OE: 72 GPUs + 36 CPUs, 18 compute and 9 NVLink trays | 8 GPUs and 2 CPUs in one air-cooled 10U chassis with its own power supplies | 72 x86 servers with no GPUs | 72 InfiniBand switches plus an NVMe storage system
+E: NVL72 is a rack-scale system: 18 compute trays (each with 2 GB200 superchips: 2 Grace + 4 Blackwell), 9 NVLink Switch trays, a copper NVLink spine that makes the 72 GPUs one domain, power shelves and liquid manifolds. The rack is liquid-cooled and weighs about 1.4 t.
+QS: ¿Qué contiene un rack GB200 NVL72?
+OS: 72 GPU + 36 CPU, 18 bandejas de cómputo y 9 NVLink | 8 GPU y 2 CPU en un chasis de 10U por aire con sus propias fuentes | 72 servidores x86 sin GPU | 72 switches InfiniBand y un almacenamiento NVMe
+ES: NVL72 es un sistema a escala de rack: 18 bandejas de cómputo (cada una con 2 superchips GB200: 2 Grace + 4 Blackwell), 9 bandejas NVLink Switch, una «columna» NVLink de cobre que convierte las 72 GPU en un solo dominio, estantes de energía y colectores de líquido. Se refrigera por líquido y pesa unas 1,4 t.
+
+@1.2
+Q: Почему стойку NVL72 нельзя «разнести» по двум соседним стойкам ради снижения плотности?
+O: Медная спина NVLink работает только внутри стойки | Так запрещает гарантия на фальшпол и плитки | Две стойки нельзя подключить к одному CDU, потому что у CDU только один выход на ряд | Половина стойки не помещается в стандартный ряд из-за глубины
+R: Домен NVLink на 72 GPU построен на тысячах коротких медных кабелей внутри стойки (картридж-спина). Медь на таких скоростях работает лишь на очень коротких дистанциях, поэтому плотность — неотъемлемое свойство системы, и площадку строят под неё, а не наоборот.
+QE: Why can't an NVL72 be "spread" across two neighboring racks to lower density?
+OE: The copper NVLink spine works only within one rack | The raised floor and tile warranty forbids it | Two racks cannot share a CDU because a CDU has just one outlet per row | Half a rack does not fit a standard row because of its depth
+E: The 72-GPU NVLink domain is built from thousands of short copper cables inside the rack (a cable cartridge spine). At these speeds copper only works over very short distances, so density is inherent to the system: the site is built for it, not the other way round.
+QS: ¿Por qué no se puede «repartir» un NVL72 entre dos racks vecinos para bajar la densidad?
+OS: La columna NVLink de cobre solo funciona dentro de un rack | Lo prohíbe la garantía del falso suelo y las baldosas | Dos racks no comparten CDU porque la CDU solo tiene una salida por fila | Medio rack no cabe en una fila estándar por su profundidad
+ES: El dominio NVLink de 72 GPU se construye con miles de cables cortos de cobre dentro del rack (una columna de cartuchos). A esas velocidades el cobre solo funciona en distancias muy cortas, así que la densidad es propia del sistema: el sitio se construye para ella, no al revés.
+
+@1.2
+Q: Что важно для площадки в том, что GB300 NVL72 и Vera Rubin NVL72 используют ту же стойку MGX, что и GB200?
+O: Один габарит на несколько поколений | Поэтому их мощность одинаковая и не будет расти ни в одном следующем поколении | Значит, их можно охлаждать воздухом | Значит, им вообще не нужна сеть между стойками и коммутаторы
+R: NVIDIA держит общий габарит стойки MGX для GB300 NVL72 и Vera Rubin NVL72 и открывает дизайн через OCP. Площадке это даёт предсказуемые размеры, вес, подключения жидкости и питания. Но мощность и требования к питанию растут: у Vera Rubin полностью жидкостные лотки и путь к 800 VDC.
+QE: Why does it matter for the site that GB300 NVL72 and Vera Rubin NVL72 use the same MGX rack as GB200?
+OE: One footprint across several generations | So their power is identical and will not grow in any later generation | So they can be air-cooled | So they need no network or switches between racks at all
+E: NVIDIA keeps one MGX rack footprint for GB300 NVL72 and Vera Rubin NVL72 and opens the design through OCP. That gives the site predictable dimensions, weight, liquid and power connections. Power and electrical demands still grow: Vera Rubin has fully liquid-cooled trays and a path to 800 VDC.
+QS: ¿Por qué importa para el sitio que GB300 NVL72 y Vera Rubin NVL72 usen el mismo rack MGX que GB200?
+OS: Un mismo formato para varias generaciones | Así su potencia es idéntica y no crecerá en ninguna generación futura | Así pueden refrigerarse por aire | Así no necesitan ni red ni switches entre racks
+ES: NVIDIA mantiene un mismo formato de rack MGX para GB300 NVL72 y Vera Rubin NVL72 y abre el diseño mediante OCP. Eso da al sitio dimensiones, peso y conexiones de líquido y energía previsibles. Aun así, la potencia y las exigencias eléctricas crecen: Vera Rubin tiene bandejas 100 % líquidas y un camino hacia 800 VDC.
+
+@1.3
+Q: Сколько IT-мощности нужно примерно под 1 000 GPU в стойках NVL72 по ~130 кВт?
+O: ≈ 1,8–2 МВт | ≈ 130 кВт | ≈ 20 МВт | ≈ 500 кВт
+R: 1 000 GPU / 72 ≈ 14 стоек; 14 × 130 кВт ≈ 1,8 МВт только на вычислительные стойки. Плюс сеть, хранилище и управление (часто ещё ~5–10 %). Мощность объекта — это IT × PUE: при PUE 1,2 нужно ~2,2–2,4 МВт от сети.
+QE: Roughly how much IT power do 1,000 GPUs need in NVL72 racks of ~130 kW?
+OE: ≈ 1.8–2 MW | ≈ 130 kW | ≈ 20 MW | ≈ 500 kW
+E: 1,000 GPUs / 72 ≈ 14 racks; 14 × 130 kW ≈ 1.8 MW for compute racks alone. Add network, storage and management (often another ~5–10%). Facility power is IT × PUE: at PUE 1.2 you need ~2.2–2.4 MW from the grid.
+QS: ¿Cuánta potencia de TI necesitan aproximadamente 1000 GPU en racks NVL72 de ~130 kW?
+OS: ≈ 1,8–2 MW | ≈ 130 kW | ≈ 20 MW | ≈ 500 kW
+ES: 1000 GPU / 72 ≈ 14 racks; 14 × 130 kW ≈ 1,8 MW solo en racks de cómputo. Hay que sumar red, almacenamiento y gestión (a menudo otro ~5–10 %). La potencia de la instalación es TI × PUE: con PUE 1,2 hacen falta ~2,2–2,4 MW de la red.
+
+@1.3
+Q: У вас 20 МВт от сети. PUE будущего зала 1,25. Сколько IT-мощности можно продать или занять?
+O: 16 МВт | 25 МВт | 20 МВт | 12,5 МВт
+R: IT = мощность объекта / PUE = 20 / 1,25 = 16 МВт. На практике ещё оставляют запас под пиковые режимы (жара, деградация оборудования) и под скачки нагрузки обучения, поэтому «продаваемая» мощность обычно чуть меньше.
+QE: You have 20 MW from the grid. The future hall's PUE is 1.25. How much IT capacity can you sell or use?
+OE: 16 MW | 25 MW | 20 MW | 12.5 MW
+E: IT = facility power / PUE = 20 / 1.25 = 16 MW. In practice you keep margin for peak conditions (heat waves, equipment aging) and for training load swings, so "sellable" capacity is usually a bit less.
+QS: Tiene 20 MW de la red. El PUE de la futura sala es 1,25. ¿Cuánta capacidad de TI puede vender o usar?
+OS: 16 MW | 25 MW | 20 MW | 12,5 MW
+ES: TI = potencia de la instalación / PUE = 20 / 1,25 = 16 MW. En la práctica se deja margen para condiciones pico (olas de calor, envejecimiento de equipos) y para los picos de entrenamiento, así que la capacidad «vendible» suele ser algo menor.
+
+@1.3
+Q: Что из этого — самый частый ограничитель сроков AI-проекта на десятки мегаватт?
+O: Мощность сети и силовое оборудование | Число розеток в офисе и переговорных комнатах на этаже персонала | Скорость курьера | Наличие парковки для сотрудников и подрядчиков у главного входа
+R: GPU можно купить за месяцы, а присоединение к сети, подстанция, трансформаторы, РУ и генераторы — годы. Поэтому AI-проекты начинают с площадки «с мощностью», заранее бронируют оборудование и всё чаще рассматривают собственную генерацию как временный «мост».
+QE: Which of these most often limits the timeline of an AI project of tens of megawatts?
+OE: Grid power and electrical equipment | The number of outlets in the staff floor offices and meeting rooms | Courier speed | Parking for staff and contractors at the main entrance
+E: GPUs can be bought in months; grid connection, substation, transformers, switchgear and generators take years. So AI projects start from a site "with power", reserve equipment early and increasingly consider on-site generation as a temporary "bridge".
+QS: ¿Qué limita con más frecuencia el plazo de un proyecto de IA de decenas de megavatios?
+OS: La potencia de red y los equipos eléctricos | El número de enchufes en oficinas y salas de reuniones del personal | La rapidez del mensajero | El aparcamiento para personal y contratistas en la entrada
+ES: Las GPU se compran en meses; la conexión a la red, la subestación, los transformadores, las celdas y los generadores tardan años. Por eso los proyectos de IA empiezan por un sitio «con potencia», reservan equipos pronto y consideran cada vez más la generación propia como «puente» temporal.
+
+G 1.1: Lockstep load | Тысячи GPU обучения работают в такт: скачки мощности на десятки процентов. | Thousands of training GPUs run in step: power swings of tens of percent. | Miles de GPU entrenan a la vez: picos de potencia de decenas de por ciento.
+G 1.1: Rack density | Было 5–10 кВт на стойку; GB200/GB300 NVL72 — ~120–140 кВт. | It was 5–10 kW per rack; GB200/GB300 NVL72 is ~120–140 kW. | Eran 5–10 kW por rack; GB200/GB300 NVL72 es ~120–140 kW.
+G 1.2: GB200 NVL72 | 72 GPU + 36 CPU, 18 вычислительных и 9 NVLink-лотков, медная спина, жидкость, ~1,4 т. | 72 GPUs + 36 CPUs, 18 compute and 9 NVLink trays, copper spine, liquid, ~1.4 t. | 72 GPU + 36 CPU, 18 bandejas de cómputo y 9 NVLink, columna de cobre, líquido, ~1,4 t.
+G 1.2: MGX rack | Общий габарит стойки для GB200, GB300 и Vera Rubin NVL72 (дизайн открыт через OCP). | One rack footprint for GB200, GB300 and Vera Rubin NVL72 (design opened via OCP). | Un mismo formato de rack para GB200, GB300 y Vera Rubin NVL72 (diseño abierto vía OCP).
+G 1.3: Sizing | IT = стойки × кВт; от сети = IT × PUE; 1 000 GPU в NVL72 ≈ 1,8–2 МВт IT. | IT = racks × kW; grid = IT × PUE; 1,000 GPUs in NVL72 ≈ 1.8–2 MW IT. | TI = racks × kW; red = TI × PUE; 1000 GPU en NVL72 ≈ 1,8–2 MW de TI.

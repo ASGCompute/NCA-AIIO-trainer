@@ -1,0 +1,58 @@
+@5.1
+Q: Почему вес стоек NVL72 (~1,4 т) важен уже на стадии выбора здания?
+O: ~2 т/м² под стойкой и путь доставки | Вес важен только для расчёта стоимости доставки грузовиком и страховки груза | Тяжёлые легче охлаждать | Вес влияет только на цвет и фактуру напольного покрытия зала
+R: 1,4 т на площади около 0,6 × 1,2 м — это ~2 т/м² под стойкой, а с соседними стойками и трубами нагрузка на перекрытие высокая. Старые здания с фальшполом и лёгкими перекрытиями часто не подходят. Проверяют и маршрут: рампу, лифт, пороги, временные настилы при монтаже.
+QE: Why does the weight of NVL72 racks (~1.4 t) matter already when choosing a building?
+OE: ~2 t/m² under the rack, plus the delivery path | Weight matters only for trucking cost and cargo insurance | Heavy racks cool better | Weight affects only the color and texture of the hall floor finish
+E: 1.4 t on roughly 0.6 × 1.2 m is ~2 t/m² under the rack, and with neighboring racks and pipes the floor load is high. Old buildings with raised floors and light slabs often do not qualify. The route is checked too: ramp, lift, thresholds, temporary boarding during installation.
+QS: ¿Por qué el peso de los racks NVL72 (~1,4 t) importa ya al elegir el edificio?
+OS: ~2 t/m² bajo el rack, más la ruta de entrega | El peso solo importa para el coste del camión y el seguro de la carga | Los pesados se enfrían mejor | El peso solo afecta al color y textura del suelo de la sala
+ES: 1,4 t sobre unos 0,6 × 1,2 m son ~2 t/m² bajo el rack, y con racks vecinos y tuberías la carga del forjado es alta. Los edificios antiguos con falso suelo y losas ligeras a menudo no sirven. También se revisa la ruta: rampa, montacargas, umbrales, entablados temporales durante el montaje.
+
+@5.1
+Q: Где обычно прокладывают трубы жидкостного охлаждения в новых AI-залах?
+O: Сверху с поддонами или в подпольном канале | Прямо по полу в проходах без защиты, чтобы было проще подключать стойки | В лотках с оптикой | Под потолком над электрощитами, где больше всего свободного места
+R: Распространены два варианта: верхняя разводка над рядами (с поддонами, датчиками протечки и клапанами по участкам) на плитном полу, либо трубы в подпольном пространстве или траншеях. Главное — не над электрооборудованием без защиты, с доступом для обслуживания и отделением от оптики и шинопровода.
+QE: Where are liquid cooling pipes usually run in new AI halls?
+OE: Overhead with drip trays, or in an underfloor channel | Straight along the walkway floor with no protection, for easy rack hookup | In the fiber trays | In the ceiling above switchboards, where there is most free space
+E: Two options are common: overhead runs above the rows (with drip trays, leak sensors and valves per section) on a slab floor, or pipes in an underfloor space or trenches. The key is never unprotected over electrical gear, with access for maintenance and separation from fiber and busway.
+QS: ¿Por dónde suelen ir las tuberías de refrigeración líquida en las salas de IA nuevas?
+OS: Por arriba con bandejas de goteo o en un canal bajo el suelo | Por el suelo de los pasillos sin protección, para conectar fácil | En las bandejas de fibra | En el techo sobre los cuadros, donde sobra espacio
+ES: Hay dos opciones habituales: recorridos aéreos sobre las filas (con bandejas de goteo, sensores de fuga y válvulas por tramos) sobre losa, o tuberías en un espacio bajo el suelo o en zanjas. Lo esencial es no pasar sin protección sobre equipos eléctricos, tener acceso para mantenimiento y separarlas de la fibra y el busway.
+
+@5.1
+Q: Почему переделка старого воздушного ЦОД под GPU-стойки 130 кВт часто дороже, чем кажется?
+O: Меняется всё: пол, вода, питание, лимит сети | Достаточно поставить больше прецизионных кондиционеров вдоль стен и поднять обороты вентиляторов | Только покраска | Старые залы уже рассчитаны на 130 кВт на стойку и жидкость
+R: Ретрофит упирается во всё сразу: несущая способность пола, отсутствие воды в зале, CDU и трубы, другие токи и шинопроводы, генераторы и ИБП под новую мощность и общий лимит подключения. Часто выгоднее отдельный новый зал, а в старом — RDHx или жидкость-воздух CDU для небольшой части стоек.
+QE: Why is converting an old air-cooled data center for 130 kW GPU racks often costlier than it looks?
+OE: Everything changes: floor, water, power, grid limit | Adding more precision air conditioners along the walls and speeding up fans is enough | Only repainting | Old halls are already designed for 130 kW per rack and liquid
+E: A retrofit hits everything at once: floor capacity, no water in the hall, CDUs and pipework, different currents and busway, generators and UPS for the new load, and the overall connection limit. A separate new hall is often cheaper, with RDHx or liquid-to-air CDUs for a few racks in the old one.
+QS: ¿Por qué adaptar un centro antiguo por aire para racks de GPU de 130 kW suele costar más de lo que parece?
+OS: Cambia todo: suelo, agua, energía, límite de red | Basta con más climatizadores de precisión en las paredes y subir los ventiladores | Solo pintura | Las salas antiguas ya están hechas para 130 kW por rack y líquido
+ES: Una adaptación choca con todo a la vez: capacidad del suelo, falta de agua en la sala, CDU y tuberías, otras corrientes y busway, generadores y SAI para la nueva carga y el límite total de conexión. A menudo sale mejor una sala nueva, y en la antigua RDHx o CDU líquido-aire para pocos racks.
+
+@5.2
+Q: Как обычно компонуют ряд AI-зала с GPU-стойками NVL72?
+O: GPU-стойки + CDU + сеть рядом, горячий коридор | Все стойки в одну линию через весь зал без проходов, чтобы сэкономить площадь и кабели | Сеть в другом здании | Каждую стойку в отдельную комнату со своей дверью и кондиционером
+R: Типовой ряд: группа GPU-стоек (например, под SU), рядом CDU (в ряду или в отдельной галерее), сетевые стойки в пределах длин кабелей, сверху шинопровод, лотки и трубы. Остаточное тепло уходит в изолированный горячий коридор. Оставляют зоны для обслуживания: замены лотков, насосов, фильтров CDU.
+QE: How is a row in an AI hall with NVL72 GPU racks usually laid out?
+OE: GPU racks + CDUs + network nearby, a hot aisle | All racks in one line across the hall with no aisles, to save area and cable | Network in another building | Each rack in its own room with its own door and air conditioner
+E: A typical row: a group of GPU racks (sized to an SU, say), CDUs beside them (in-row or in a separate gallery), network racks within cable reach, and busway, trays and pipes overhead. Residual heat goes into a contained hot aisle. Space is left for service: swapping trays, pumps and CDU filters.
+QS: ¿Cómo se suele disponer una fila de una sala de IA con racks NVL72?
+OS: Racks de GPU + CDU + red cerca, pasillo caliente | Todos los racks en una línea por toda la sala sin pasillos, para ahorrar espacio | La red en otro edificio | Cada rack en su sala con su puerta y su climatizador
+ES: Una fila típica: un grupo de racks de GPU (por ejemplo, una SU), las CDU al lado (en fila o en una galería aparte), racks de red dentro del alcance de los cables y, arriba, busway, bandejas y tuberías. El calor residual va a un pasillo caliente confinado. Se dejan zonas de servicio para cambiar bandejas, bombas y filtros de CDU.
+
+@5.2
+Q: Зачем планировать AI-зал с запасом на следующее поколение стоек?
+O: Плотность растёт каждые 1–2 года, здание живёт 15–20 | Следующее поколение всегда меньше, легче и потребляет меньше энергии, чем текущее | Запас для офиса | Новые GPU работают без питания и охлаждения благодаря новым техпроцессам
+R: Плотность растёт: 40 → 130 кВт за несколько лет, дальше — сотни кВт и путь к мегаватту и 800 VDC. Здание и магистрали (вводы, шины, трубы, нагрузка на пол, высота) живут 15–20 лет, поэтому их закладывают с запасом, а «быстрые» элементы (CDU, полки питания, лотки) делают сменными.
+QE: Why plan an AI hall with headroom for the next rack generation?
+OE: Density grows every 1–2 years; buildings last 15–20 | The next generation is always smaller, lighter and uses less energy than today's | Headroom for offices | New GPUs need no power or cooling thanks to new process nodes
+E: Density keeps climbing: 40 → 130 kW in a few years, next hundreds of kW and a path to a megawatt and 800 VDC. The building and backbone (feeds, busbars, pipes, floor load, height) live 15–20 years, so they get headroom, while "fast" elements (CDUs, power shelves, trays) are made swappable.
+QS: ¿Por qué planificar una sala de IA con margen para la siguiente generación de racks?
+OS: La densidad crece cada 1–2 años; el edificio dura 15–20 | La siguiente generación siempre es más pequeña, ligera y gasta menos que la actual | Margen para oficinas | Las GPU nuevas no necesitan energía ni frío gracias a nuevos procesos
+ES: La densidad sigue subiendo: de 40 a 130 kW en pocos años, luego cientos de kW y el camino al megavatio y a 800 VCC. El edificio y las troncales (acometidas, barras, tuberías, carga del suelo, altura) duran 15–20 años, así que llevan margen, mientras los elementos «rápidos» (CDU, estantes de energía, bandejas) se hacen intercambiables.
+
+G 5.1: Rack weight | NVL72 ≈ 1,4 т ≈ 2 т/м² под стойкой; проверить перекрытие и путь доставки. | NVL72 ≈ 1.4 t ≈ 2 t/m² under the rack; check the slab and delivery path. | NVL72 ≈ 1,4 t ≈ 2 t/m² bajo el rack; revisar el forjado y la ruta de entrega.
+G 5.1: Overhead piping | Трубы над рядами с поддонами, датчиками протечки и клапанами по участкам. | Pipes above the rows with drip trays, leak sensors and sectional valves. | Tuberías sobre las filas con bandejas, sensores de fuga y válvulas por tramos.
+G 5.2: Row layout | GPU-стойки + CDU + сетевые стойки в пределах длин; горячий коридор; зоны обслуживания. | GPU racks + CDUs + network racks within reach; hot aisle; service zones. | Racks de GPU + CDU + racks de red al alcance; pasillo caliente; zonas de servicio.

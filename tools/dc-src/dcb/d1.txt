@@ -1,0 +1,161 @@
+@1.1
+Q: Чем уровень Tier III по Uptime Institute отличается от Tier II?
+O: Любой элемент и путь можно обслужить без остановки IT | У него вдвое больше ИБП и генераторов, чем у Tier II, и два ввода от сети | Он выдерживает любую одиночную аварию без влияния на нагрузку | Только у него есть генератор
+R: Tier III — «concurrently maintainable»: каждый компонент и каждый путь распределения можно вывести на плановые работы, не останавливая IT. Для этого нужны резервные пути (один может быть пассивным). Устойчивость к любой одиночной аварии — это уже Tier IV.
+QE: How does Uptime Institute Tier III differ from Tier II?
+OE: Any element or path can be serviced without stopping IT | It has twice the UPS units and generators of Tier II, plus two utility feeds | It rides through any single failure with no effect on the load | Only it has a generator
+E: Tier III is "concurrently maintainable": every component and every distribution path can be taken out for planned work without stopping IT. That needs redundant paths (one may be passive). Riding through any single failure is Tier IV.
+QS: ¿En qué se diferencia el Tier III de Uptime Institute del Tier II?
+OS: Cualquier elemento o ruta se mantiene sin detener la TI | Tiene el doble de SAI y generadores que el Tier II y dos acometidas de red | Soporta cualquier falla individual sin efecto en la carga | Solo él tiene generador
+ES: El Tier III es «concurrently maintainable»: cada componente y cada ruta de distribución puede retirarse por trabajos planificados sin detener la TI. Eso exige rutas redundantes (una puede ser pasiva). Soportar cualquier falla individual es Tier IV.
+
+@1.1
+Q: Какое свойство определяет Tier IV?
+O: Одиночная авария любого элемента не влияет на IT | Два ввода от разных подстанций энергосистемы и дизель-генераторы на площадке | Резерв N+1 по чиллерам и ИБП на одном общем пути | Доступность ровно 99,999 % в год по договору с заказчиком
+R: Tier IV — «fault tolerant»: любая одиночная авария (компонента или пути) не затрагивает IT. Добавляются компартментализация (резервные системы физически разделены) и непрерывное охлаждение. Два ввода от энергосистемы стандарт Tier не требует: основным источником считаются генераторы на площадке.
+QE: Which property defines Tier IV?
+OE: A single failure of any element does not affect IT | Two utility feeds from different substations plus on-site diesel generators | N+1 chillers and UPS units on one shared path | Exactly 99.999% availability per year by contract with the client
+E: Tier IV is "fault tolerant": any single failure (of a component or a path) does not affect IT. It adds compartmentalization (redundant systems physically separated) and continuous cooling. The Tier standard does not require two utility feeds: on-site generators are treated as the primary source.
+QS: ¿Qué propiedad define el Tier IV?
+OS: Una falla de cualquier elemento no afecta a la TI | Dos acometidas de subestaciones distintas más generadores diésel en sitio | Redundancia N+1 de enfriadoras y SAI en una sola ruta compartida | Exactamente 99,999 % de disponibilidad anual por contrato con el cliente
+ES: El Tier IV es «fault tolerant»: cualquier falla individual (de un componente o una ruta) no afecta a la TI. Añade compartimentación (sistemas redundantes separados físicamente) y refrigeración continua. El estándar Tier no exige dos acometidas: los generadores del sitio se consideran la fuente principal.
+
+@1.1
+Q: Что такое «компартментализация» в Tier IV?
+O: Резервные системы разнесены по разным помещениям и трассам | Деление машинного зала на клиентские клетки с отдельным доступом по картам | Разбиение проекта стройки на очереди по 1 МВт с отдельным вводом | Изоляция горячих и холодных коридоров панелями и дверями
+R: Компартментализация — резервные системы и пути (например, ИБП A и ИБП B) стоят в разных огнестойких помещениях и идут разными трассами. Тогда одно событие (пожар, протечка) не выводит из строя оба пути. Изоляция коридоров — это управление воздухом, а не надёжность.
+QE: What is "compartmentalization" in Tier IV?
+OE: Redundant systems sit in separate rooms and on separate routes | Splitting the data hall into customer cages with separate badge access | Breaking construction into 1 MW phases, each with its own feed | Sealing hot and cold aisles with panels and doors
+E: Compartmentalization means redundant systems and paths (say UPS A and UPS B) sit in separate fire-rated rooms and run on separate routes. One event (a fire, a leak) then cannot take out both paths. Aisle containment is airflow management, not resilience.
+QS: ¿Qué es la «compartimentación» en el Tier IV?
+OS: Los sistemas redundantes están en salas y recorridos distintos | Dividir la sala en jaulas de clientes con acceso propio por tarjeta | Partir la obra en fases de 1 MW, cada una con su acometida | Aislar pasillos fríos y calientes con paneles y puertas
+ES: La compartimentación significa que los sistemas y rutas redundantes (por ejemplo, SAI A y SAI B) están en salas resistentes al fuego distintas y siguen recorridos distintos. Así un solo evento (incendio, fuga) no inutiliza ambas rutas. El confinamiento de pasillos es gestión del aire, no resiliencia.
+
+@1.1
+Q: Чем отличаются системы TIA-942 Rated 1–4, EN 50600 и Uptime Tier I–IV?
+O: Это разные системы оценки близкого смысла от разных организаций | Это один и тот же стандарт под тремя названиями для разных стран и рынков | TIA-942 описывает только кабели, а EN 50600 только пожарную защиту | Uptime Tier — это международная версия EN 50600, выпущенная ISO
+R: Uptime Tier — собственная методика Uptime Institute (сертифицирует только он). ANSI/TIA-942 (сейчас ревизия C, 2024) — стандарт инфраструктуры ЦОД с уровнями Rated 1–4, охватывает телеком, электрику, механику и архитектуру. EN 50600 — европейская серия с классами доступности 1–4 (международный аналог — ISO/IEC 22237). Смысл уровней близок, но критерии и аудит разные.
+QE: How do TIA-942 Rated 1–4, EN 50600 and Uptime Tier I–IV relate?
+OE: Separate rating systems with a similar idea, from different bodies | One standard under three names for different countries and markets | TIA-942 covers only cabling and EN 50600 only fire protection | Uptime Tier is the international version of EN 50600, issued by ISO
+E: Uptime Tier is Uptime Institute's own methodology (only Uptime certifies it). ANSI/TIA-942 (now revision C, 2024) is a data center infrastructure standard with Rated 1–4 levels, covering telecom, electrical, mechanical and architecture. EN 50600 is the European series with availability classes 1–4 (its international twin is ISO/IEC 22237). The levels mean similar things, but criteria and audits differ.
+QS: ¿Cómo se relacionan TIA-942 Rated 1–4, EN 50600 y Uptime Tier I–IV?
+OS: Sistemas de clasificación distintos, de idea parecida y de entidades distintas | Un mismo estándar con tres nombres para distintos países y mercados | TIA-942 cubre solo cableado y EN 50600 solo protección contra incendios | Uptime Tier es la versión internacional de EN 50600, publicada por ISO
+ES: Uptime Tier es la metodología propia de Uptime Institute (solo Uptime la certifica). ANSI/TIA-942 (hoy revisión C, 2024) es un estándar de infraestructura de centros de datos con niveles Rated 1–4 que cubre telecomunicaciones, electricidad, mecánica y arquitectura. EN 50600 es la serie europea con clases de disponibilidad 1–4 (su gemela internacional es ISO/IEC 22237). Los niveles significan cosas parecidas, pero los criterios y auditorías difieren.
+
+@1.1
+Q: Заказчик хочет «Tier III». Что надо уточнить в первую очередь?
+O: Нужен ли сертификат Uptime на проект и объект | Сколько стоек поместится в машинный зал при средней плотности 5 кВт на стойку | Какой бренд ИБП и генераторов предпочитает служба эксплуатации | Будет ли фальшпол высотой 600 или 900 мм и какой нагрузки плитки
+R: «Tier III» часто пишут в маркетинге без сертификации. Uptime отдельно сертифицирует проектную документацию (TCDD), построенный объект (TCCF) и эксплуатацию (Operational Sustainability). Если нужен сертификат, проект с самого начала ведут по критериям Uptime и закладывают время и бюджет на аудит.
+QE: A client asks for "Tier III". What should you clarify first?
+OE: Whether they need Uptime certification of design and facility | How many racks fit into the hall at an average of 5 kW per rack | Which UPS and generator brands the operations team prefers | Whether the raised floor is 600 or 900 mm and what tile rating it uses
+E: "Tier III" often appears in marketing without certification. Uptime separately certifies the design documents (TCDD), the constructed facility (TCCF) and operations (Operational Sustainability). If a certificate is needed, the project follows Uptime criteria from day one, with time and budget for the review.
+QS: Un cliente pide «Tier III». ¿Qué conviene aclarar primero?
+OS: Si necesita el certificado de Uptime del diseño y la obra | Cuántos racks caben en la sala con una media de 5 kW por rack | Qué marcas de SAI y generadores prefiere el equipo de operación | Si el falso suelo será de 600 o de 900 mm y con qué carga de baldosa
+ES: «Tier III» aparece a menudo en el marketing sin certificación. Uptime certifica por separado los documentos de diseño (TCDD), la instalación construida (TCCF) y la operación (Operational Sustainability). Si hace falta un certificado, el proyecto sigue los criterios de Uptime desde el inicio, con tiempo y presupuesto para la revisión.
+
+@1.2
+Q: Для охлаждения нужно 4 чиллера. Сколько ставят при схеме N+1?
+O: 5 | 4 | 8 | 9
+R: N — сколько нужно для полной нагрузки (здесь 4). N+1 — плюс один резервный, всего 5. 2N — две полные системы (8), 2N+1 — 9.
+QE: Cooling needs 4 chillers. How many are installed with N+1?
+OE: 5 | 4 | 8 | 9
+E: N is how many units the full load needs (4 here). N+1 adds one spare, so 5 in total. 2N is two complete systems (8); 2N+1 is 9.
+QS: La refrigeración necesita 4 enfriadoras. ¿Cuántas se instalan con N+1?
+OS: 5 | 4 | 8 | 9
+ES: N es cuántas unidades necesita la carga completa (aquí 4). N+1 añade una de reserva: 5 en total. 2N son dos sistemas completos (8); 2N+1 son 9.
+
+@1.2
+Q: Чем 2N надёжнее, чем N+1 на одном пути?
+O: Авария щита на одном из двух путей не роняет нагрузку | В 2N модули ИБП всегда работают в зоне самого высокого КПД, около 90 % загрузки | 2N требует вдвое меньше батарей и места под них, чем N+1 | В 2N не нужен генератор, потому что хватает двух вводов от сети
+R: N+1 резервирует компоненты, но если они сидят на одной шине или одном щите, авария этого элемента — точка отказа. 2N — два полностью независимых пути (A и B), каждый тянет всю нагрузку, и стойки с двумя блоками питания переживают потерю любого пути. Цена — почти двойные затраты и низкая загрузка оборудования (≤50 %).
+QE: Why is 2N more resilient than N+1 on a single path?
+OE: A failed switchboard on one of two paths does not drop the load | In 2N the UPS modules always run in their best efficiency zone, near 90% load | 2N needs half the batteries and battery space of N+1 | 2N needs no generator because two utility feeds are enough
+E: N+1 makes components redundant, but if they share one bus or switchboard, that element is a single point of failure. 2N is two fully independent paths (A and B), each able to carry the whole load, so dual-corded racks survive the loss of either path. The price is nearly double cost and low equipment loading (≤50%).
+QS: ¿Por qué 2N es más resiliente que N+1 en una sola ruta?
+OS: Si falla un cuadro en una de las dos rutas, la carga no cae | En 2N los módulos del SAI siempre trabajan en su zona de mejor eficiencia, cerca del 90 % | 2N necesita la mitad de baterías y de espacio que N+1 | 2N no necesita generador porque bastan dos acometidas de red
+ES: N+1 hace redundantes los componentes, pero si comparten una barra o un cuadro, ese elemento es un punto único de falla. 2N son dos rutas totalmente independientes (A y B), cada una capaz de llevar toda la carga, así que los racks con doble fuente sobreviven a la pérdida de cualquiera. El precio: casi el doble de coste y equipos cargados a ≤50 %.
+
+@1.2
+Q: Схема «распределённый резерв» (distributed redundant, «4 из 3») — это…
+O: При отказе одной системы её нагрузку забирают остальные | Один резервный модуль ИБП, который хранят холодным на складе до аварии | Две полностью отдельные системы, каждая рассчитана на 100 % нагрузки | Резерв только по батареям
+R: В distributed redundant, например, 4 системы ИБП питают 3 «условных» нагрузки: каждая загружена на ~75 %, а при отказе одной её нагрузку забирают остальные. Получается почти 2N по надёжности путей, но с лучшей загрузкой оборудования. Сложнее в проектировании и балансировке.
+QE: "Distributed redundant" ("4-to-make-3") means…
+OE: When one system fails, the others take over its load | One spare UPS module kept cold in the warehouse until a failure | Two fully separate systems, each sized for 100% of the load | Battery-only redundancy
+E: In distributed redundant, for example, 4 UPS systems feed 3 "notional" loads: each runs at ~75%, and if one fails the others take its share. Path resilience is close to 2N with better equipment loading. It is harder to design and balance.
+QS: «Redundancia distribuida» («4 para 3») significa…
+OS: Si un sistema falla, los demás asumen su carga | Un módulo de SAI de reserva guardado en frío en el almacén hasta una falla | Dos sistemas totalmente separados, cada uno para el 100 % de la carga | Redundancia solo de baterías
+ES: En la redundancia distribuida, por ejemplo, 4 sistemas SAI alimentan 3 cargas «nominales»: cada uno trabaja al ~75 % y, si uno falla, los demás asumen su parte. La resiliencia de rutas se acerca a 2N con mejor carga de los equipos. Es más difícil de diseñar y equilibrar.
+
+@1.2
+Q: Что такое «единая точка отказа» (SPOF)?
+O: Элемент, отказ которого сам останавливает IT | Самый дорогой элемент инженерной системы, который страхуют отдельно | Место, где сходятся и пересекаются силовые и слаботочные кабели | Датчик, который первым сообщает дежурной смене об аварии
+R: SPOF — любой элемент без резерва на пути к нагрузке: общий щит, единственная труба, один АВР, даже общий датчик в логике управления. Аудит надёжности по сути ищет SPOF на схемах и в автоматике.
+QE: What is a single point of failure (SPOF)?
+OE: An element whose failure alone stops IT | The most expensive element of a system, insured separately | The place where power and data cables meet and cross | The sensor that is first to report an alarm to the shift
+E: A SPOF is any element without redundancy on the path to the load: a shared switchboard, a single pipe, one ATS, even a shared sensor in the control logic. A resilience review is mostly a hunt for SPOFs in drawings and controls.
+QS: ¿Qué es un punto único de falla (SPOF)?
+OS: Un elemento cuya falla, por sí sola, detiene la TI | El elemento más caro de un sistema, que se asegura aparte | El lugar donde se cruzan los cables de energía y de datos | El sensor que avisa primero de una alarma al turno
+ES: Un SPOF es cualquier elemento sin redundancia en la ruta hacia la carga: un cuadro común, una única tubería, un solo ATS, incluso un sensor compartido en la lógica de control. Una revisión de resiliencia consiste sobre todo en buscar SPOF en planos y controles.
+
+@1.2
+Q: Сервер с одним блоком питания стоит в зале с путями A и B. Как сохранить для него преимущество двух путей?
+O: Через стоечный ATS, питаемый от A и B | Подключить к пути A и рассчитывать, что генератор запустится вовремя | Поставить второй такой же сервер в соседнюю стойку на тот же путь | Через удлинитель
+R: Однобайпасное (single-corded) оборудование получает питание только от одного пути, и авария этого пути его роняет. Стоечный ATS/STS переключает его между A и B за миллисекунды. Лучше — покупать оборудование с двумя блоками питания.
+QE: A server with one power supply sits in a hall with paths A and B. How do you keep the benefit of two paths?
+OE: Through a rack ATS fed from A and B | Connect it to path A and count on the generator starting in time | Put an identical second server in the next rack on the same path | Through an extension cord
+E: Single-corded equipment draws from only one path, so losing that path drops it. A rack ATS/STS switches it between A and B within milliseconds. Better still, buy equipment with two power supplies.
+QS: Un servidor con una sola fuente está en una sala con rutas A y B. ¿Cómo conservar la ventaja de las dos rutas?
+OS: Con un ATS de rack alimentado desde A y B | Conectarlo a la ruta A y confiar en que el generador arranque a tiempo | Poner un segundo servidor igual en el rack vecino en la misma ruta | Con un alargador
+ES: El equipo de una sola fuente toma energía de una única ruta, así que si esa ruta cae, el equipo cae. Un rack ATS/STS lo conmuta entre A y B en milisegundos. Mejor aún: comprar equipos con dos fuentes.
+
+@1.3
+Q: Откуда взялись цифры 99,671 % / 99,741 % / 99,982 % / 99,995 % для Tier I–IV?
+O: Из старых публикаций, в действующем стандарте их нет | Это гарантированная доступность, которую подтверждает сертификат Uptime на объект | Это типовые значения из договора SLA любого колокейшн-провайдера | Из закона ЕС
+R: Эти проценты пришли из ранних материалов Uptime и TIA-942 и до сих пор кочуют по брошюрам. В действующем Tier Standard уровни определяются топологией (concurrently maintainable, fault tolerant), а не процентом. Реальная доступность сильно зависит от эксплуатации.
+QE: Where do the 99.671% / 99.741% / 99.982% / 99.995% figures for Tier I–IV come from?
+OE: From old publications; the current standard has none | They are the guaranteed availability confirmed by an Uptime facility certificate | They are typical SLA values from any colocation provider's contract | From EU law
+E: These percentages came from early Uptime and TIA-942 material and still circulate in brochures. The current Tier Standard defines levels by topology (concurrently maintainable, fault tolerant), not by a percentage. Real availability depends heavily on operations.
+QS: ¿De dónde vienen las cifras 99,671 % / 99,741 % / 99,982 % / 99,995 % de los Tier I–IV?
+OS: De publicaciones antiguas; el estándar vigente no las tiene | Son la disponibilidad garantizada que confirma el certificado de Uptime | Son valores típicos de SLA del contrato de cualquier proveedor de colocation | De una ley de la UE
+ES: Estos porcentajes vienen de materiales tempranos de Uptime y TIA-942 y siguen circulando en folletos. El Tier Standard vigente define los niveles por topología (concurrently maintainable, fault tolerant), no por un porcentaje. La disponibilidad real depende mucho de la operación.
+
+@1.3
+Q: Два элемента включены последовательно, у каждого доступность 99 %. Какова доступность цепочки?
+O: ≈ 98 % | 99 % | ≈ 99,99 % | 100 %
+R: Последовательно: A = A1 × A2 = 0,99 × 0,99 ≈ 0,980. Каждый новый элемент в цепочке снижает доступность. Параллельно (резерв): A = 1 − (1 − 0,99)² = 99,99 %.
+QE: Two elements in series each have 99% availability. What is the availability of the chain?
+OE: ≈ 98% | 99% | ≈ 99.99% | 100%
+E: In series: A = A1 × A2 = 0.99 × 0.99 ≈ 0.980. Every element added to a chain lowers availability. In parallel (redundant): A = 1 − (1 − 0.99)² = 99.99%.
+QS: Dos elementos en serie tienen cada uno 99 % de disponibilidad. ¿Cuál es la disponibilidad de la cadena?
+OS: ≈ 98 % | 99 % | ≈ 99,99 % | 100 %
+ES: En serie: A = A1 × A2 = 0,99 × 0,99 ≈ 0,980. Cada elemento añadido a la cadena baja la disponibilidad. En paralelo (redundante): A = 1 − (1 − 0,99)² = 99,99 %.
+
+@1.3
+Q: Доступность считают как MTBF / (MTBF + MTTR). Что быстрее всего её поднимет при той же технике?
+O: Сократить время восстановления (MTTR) | Покрасить оборудование в светлый цвет для лучшего отвода тепла от корпусов | Чаще перезагружать системы управления и BMS по расписанию раз в неделю | Увеличить высоту фальшпола, чтобы улучшить раздачу холодного воздуха
+R: MTTR (mean time to repair) — часть формулы, на которую эксплуатация влияет напрямую: запчасти на площадке, понятные инструкции (EOP), круглосуточная смена, удалённый мониторинг. Меньше MTTR — выше доступность без новой техники.
+QE: Availability is MTBF / (MTBF + MTTR). What raises it fastest with the same equipment?
+OE: Cut the time to repair (MTTR) | Paint the equipment a light color so the enclosures shed heat better | Reboot the control systems and BMS on a weekly schedule | Raise the raised floor to improve cold air distribution
+E: MTTR (mean time to repair) is the part of the formula that operations controls directly: spare parts on site, clear emergency procedures (EOPs), a 24/7 shift, remote monitoring. Lower MTTR means higher availability with no new hardware.
+QS: La disponibilidad es MTBF / (MTBF + MTTR). ¿Qué la sube más rápido con el mismo equipo?
+OS: Reducir el tiempo de reparación (MTTR) | Pintar los equipos de color claro para que disipen mejor el calor | Reiniciar los sistemas de control y el BMS cada semana | Subir el falso suelo para mejorar el reparto del aire frío
+ES: El MTTR (tiempo medio de reparación) es la parte de la fórmula que la operación controla directamente: repuestos en sitio, procedimientos de emergencia claros (EOP), turno 24/7, monitoreo remoto. Menos MTTR significa más disponibilidad sin equipo nuevo.
+
+@1.3
+Q: Что, по ежегодным обзорам Uptime Institute, чаще всего вызывает серьёзные аварии ЦОД?
+O: Проблемы с электропитанием | Кибератаки на системы кондиционирования и диспетчеризации здания | Землетрясения, наводнения и другие природные катастрофы | Износ и механические повреждения кабелей СКС в лотках
+R: В обзорах Uptime самая частая причина серьёзных аварий на площадке — электропитание (ИБП, переключения, генераторы). Человеческий фактор (не выполнили процедуру или она плохая) участвует во многих инцидентах. Поэтому надёжность — это и топология, и процедуры, и обучение.
+QE: According to Uptime Institute's annual surveys, what most often causes serious data center outages?
+OE: Power problems | Cyberattacks on air-conditioning and building management systems | Earthquakes, floods and other natural disasters | Wear and mechanical damage of structured cabling in trays
+E: In Uptime surveys the most common cause of serious on-site outages is power (UPS, transfers, generators). Human error (a procedure not followed, or a poor one) is involved in many incidents. Resilience is topology plus procedures plus training.
+QS: Según las encuestas anuales de Uptime Institute, ¿qué causa con más frecuencia las caídas graves de un centro de datos?
+OS: Problemas de energía | Ciberataques a la climatización y a los sistemas de gestión del edificio | Terremotos, inundaciones y otras catástrofes naturales | Desgaste y daños mecánicos del cableado estructurado en bandejas
+ES: En las encuestas de Uptime, la causa más común de caídas graves en sitio es la energía (SAI, transferencias, generadores). El error humano (no seguir un procedimiento o tener uno malo) interviene en muchos incidentes. La resiliencia es topología, procedimientos y formación.
+
+G 1.1: Tier III | Concurrently maintainable: любой элемент и путь можно обслужить без остановки IT. | Concurrently maintainable: any element or path can be serviced without stopping IT. | Concurrently maintainable: cualquier elemento o ruta se puede mantener sin detener la TI.
+G 1.1: Tier IV | Fault tolerant: одиночная авария не влияет на IT; компартментализация, непрерывное охлаждение. | Fault tolerant: a single failure does not affect IT; compartmentalization, continuous cooling. | Fault tolerant: una falla no afecta a la TI; compartimentación, refrigeración continua.
+G 1.1: TIA-942-C | Стандарт инфраструктуры ЦОД (2024), уровни Rated 1–4. | Data center infrastructure standard (2024), Rated 1–4 levels. | Estándar de infraestructura de centros de datos (2024), niveles Rated 1–4.
+G 1.2: N+1 | Нужное количество плюс один резервный элемент. | The required number plus one spare. | El número necesario más uno de reserva.
+G 1.2: 2N | Две независимые системы, каждая на всю нагрузку (пути A и B). | Two independent systems, each for the full load (paths A and B). | Dos sistemas independientes, cada uno para toda la carga (rutas A y B).
+G 1.2: SPOF | Единая точка отказа: элемент без резерва на пути к нагрузке. | Single point of failure: an element with no redundancy on the path to the load. | Punto único de falla: un elemento sin redundancia en la ruta a la carga.
+G 1.3: Availability | A = MTBF / (MTBF + MTTR); последовательно перемножают, параллельно 1 − Π(1 − Aᵢ). | A = MTBF / (MTBF + MTTR); multiply in series, 1 − Π(1 − Aᵢ) in parallel. | A = MTBF / (MTBF + MTTR); en serie se multiplica, en paralelo 1 − Π(1 − Aᵢ).

@@ -1,0 +1,126 @@
+@7.1
+Q: Что такое OPR и BoD в проекте ЦОД?
+O: Требования заказчика и обоснование проекта | Два вида страховки | Отчёты о расходе топлива генераторов, которые сдают в надзорный орган ежеквартально | Названия стандартов по кабельным системам и их ревизий
+R: OPR (Owner's Project Requirements) — что заказчик хочет получить: мощность, надёжность, плотность, PUE, сроки, бюджет. BoD (Basis of Design) — как проектировщик это обеспечивает: топологии, оборудование, допущения. По ним потом проверяют проект и пусконаладку (процесс Cx по ASHRAE Guideline 0).
+QE: What are the OPR and BoD in a data center project?
+OE: The owner's requirements and the basis of design | Two kinds of insurance | Generator fuel reports filed quarterly with the regulator | Names of cabling standards and their revisions
+E: The OPR (Owner's Project Requirements) states what the owner wants: capacity, resilience, density, PUE, schedule, budget. The BoD (Basis of Design) shows how the designers deliver it: topologies, equipment, assumptions. Design reviews and commissioning are checked against both (the Cx process in ASHRAE Guideline 0).
+QS: ¿Qué son el OPR y el BoD en un proyecto de centro de datos?
+OS: Requisitos del propietario y bases del diseño | Dos tipos de seguro | Informes de combustible de generadores que se entregan cada trimestre al regulador | Nombres de normas de cableado y sus revisiones
+ES: El OPR (Owner's Project Requirements) dice qué quiere el propietario: capacidad, resiliencia, densidad, PUE, plazo, presupuesto. El BoD (Basis of Design) muestra cómo lo logra el equipo de diseño: topologías, equipos, supuestos. La revisión del diseño y la puesta en marcha se verifican contra ambos (proceso Cx de ASHRAE Guideline 0).
+
+@7.1
+Q: Чем модель Design-Build отличается от Design-Bid-Build?
+O: Один подрядчик на проект и стройку, работы перекрываются | Заказчик строит сам | Сначала строят, потом проектируют, а документацию оформляют после ввода объекта | Проект выполняют бесплатно в обмен на долгосрочный договор обслуживания
+R: В Design-Bid-Build заказчик сначала заказывает полный проект, потом выбирает строителя по тендеру: прозрачная цена, но дольше и споры «проект против стройки». Design-Build даёт единую ответственность и быстрее (проектирование и стройка перекрываются), но заказчик меньше контролирует детали. Есть ещё CM at Risk с гарантированной максимальной ценой (GMP) и EPCM.
+QE: How does Design-Build differ from Design-Bid-Build?
+OE: One contractor for design and build, with overlap | The owner builds alone | Build first, design later, with documents drawn up after handover | The design is free in exchange for a long-term service contract
+E: In Design-Bid-Build the owner commissions the full design first, then tenders for a builder: clear price, but slower, with "design versus build" disputes. Design-Build gives single-point responsibility and speed (design and construction overlap), but the owner controls fewer details. There is also CM at Risk with a guaranteed maximum price (GMP), and EPCM.
+QS: ¿En qué se diferencia Design-Build de Design-Bid-Build?
+OS: Un contratista para diseño y obra, con solape | El propietario construye solo | Primero se construye y luego se diseña, con planos hechos tras la entrega | El diseño es gratis a cambio de un contrato largo de mantenimiento
+ES: En Design-Bid-Build el propietario encarga primero todo el diseño y luego licita la obra: precio claro, pero más lento y con disputas «diseño contra obra». Design-Build da una sola responsabilidad y rapidez (diseño y obra se solapan), pero el propietario controla menos detalles. También existe CM at Risk con precio máximo garantizado (GMP) y EPCM.
+
+@7.1
+Q: Зачем заказчик закупает генераторы, трансформаторы и РУ раньше, чем закончен проект?
+O: Поставка дольше года, они задают критический путь | Так они дешевле | Чтобы целый год испытывать их на складе производителя до монтажа | Так требуют нормы пожарной безопасности для любых крупных объектов
+R: Длинные позиции (long-lead items): силовые трансформаторы, РУ среднего напряжения, ДГУ, крупные ИБП и чиллеры. Сроки поставки бывают от 12 месяцев до нескольких лет. Их бронируют заранее (часто прямой закупкой заказчика), иначе объект готов, а запустить его нечем.
+QE: Why does the owner buy generators, transformers and switchgear before the design is finished?
+OE: Delivery takes over a year; they set the critical path | They are cheaper | To test them for a whole year at the factory before installation | Fire codes require it for any large building
+E: Long-lead items: power transformers, MV switchgear, generators, large UPS units and chillers. Lead times run from 12 months to several years. They are reserved early (often by direct owner purchase), or the building is ready with nothing to power it.
+QS: ¿Por qué el propietario compra generadores, transformadores y celdas antes de terminar el diseño?
+OS: La entrega tarda más de un año; marcan la ruta crítica | Son más baratos | Para probarlos un año entero en fábrica antes del montaje | Lo exige la normativa contra incendios en todo edificio grande
+ES: Elementos de plazo largo (long-lead items): transformadores de potencia, celdas de MT, generadores, SAI grandes y enfriadoras. Los plazos van de 12 meses a varios años. Se reservan pronto (a menudo con compra directa del propietario); si no, el edificio está listo y no hay con qué energizarlo.
+
+@7.1
+Q: Что значит «fast-track» в стройке ЦОД?
+O: Проект, закупка и стройка идут внахлёст | Работа без обедов | Объект строят без разрешений, а документы оформляют задним числом после ввода | Пусконаладку сокращают до одного дня ради скорости
+R: Fast-track — фундамент и каркас начинают, пока инженерия ещё дорабатывается, оборудование заказывают заранее. Это экономит месяцы, но повышает риск изменений и переделок, поэтому требует жёсткого управления проектом и замороженных ключевых решений (мощность, топология, плотность).
+QE: What does "fast-track" mean in data center construction?
+OE: Design, procurement and build overlap | No lunch breaks | Building without permits and filing papers after handover | Commissioning is cut to one day for speed
+E: In fast-track, foundations and structure start while MEP design is still being finished, and equipment is ordered early. It saves months but raises the risk of changes and rework, so it needs tight project control and frozen key decisions (capacity, topology, density).
+QS: ¿Qué significa «fast-track» en la obra de un centro de datos?
+OS: Diseño, compras y obra se solapan | Sin pausas para comer | Construir sin permisos y tramitarlos después de la entrega | La puesta en marcha se reduce a un día por rapidez
+ES: En fast-track, cimentación y estructura empiezan mientras se termina el diseño de instalaciones, y los equipos se piden pronto. Ahorra meses pero aumenta el riesgo de cambios y retrabajos, así que exige un control estricto y decisiones clave congeladas (capacidad, topología, densidad).
+
+@7.2
+Q: В чём главный плюс префабрикованных модулей (электромодули, skid-сборки) в стройке ЦОД?
+O: Заводская сборка параллельно со стройкой | Не нужен фундамент | Они вообще не требуют пусконаладки на площадке, их включают сразу после разгрузки | Они всегда дешевле обычной стройки на любом объекте и в любой стране
+R: Электромодули (e-house), силовые skid-блоки, модульные холодильные станции и даже модульные залы собирают на заводе, пока на площадке идут земляные работы. Качество выше, сроки короче, меньше людей на площадке. Минусы — логистика крупногабаритов и ограничения по гибкости. Испытания на площадке всё равно нужны.
+QE: What is the main advantage of prefabricated modules (power skids, e-houses) in data center builds?
+OE: Factory build in parallel with site work | No foundation needed | They need no on-site commissioning at all; they are switched on right after unloading | They are always cheaper than conventional builds on any site, in any country
+E: E-houses, power skids, modular chiller plants and even modular halls are built in a factory while earthworks proceed on site. Quality is higher, schedules shorter, fewer people on site. Downsides: oversized logistics and less flexibility. On-site testing is still required.
+QS: ¿Cuál es la principal ventaja de los módulos prefabricados (skids de potencia, e-houses) en la obra?
+OS: Montaje en fábrica en paralelo con la obra | No necesitan cimentación | No necesitan puesta en marcha en sitio; se encienden al descargarlos | Siempre son más baratos que la obra tradicional en cualquier sitio y país
+ES: E-houses, skids de potencia, plantas de enfriadoras modulares e incluso salas modulares se montan en fábrica mientras avanza el movimiento de tierras. Más calidad, plazos más cortos, menos gente en obra. Desventajas: logística de grandes piezas y menos flexibilidad. Las pruebas en sitio siguen haciendo falta.
+
+@7.2
+Q: Зачем строить ЦОД очередями: сначала коробку, потом залы по мере спроса?
+O: Не замораживать деньги в пустой инженерии | Так требуют пожарные | Чтобы каждый зал можно было покрасить в свой цвет и сдать разным брендам | Очереди нужны только для ЦОД меньше 100 кВт, крупные строят сразу целиком
+R: Поэтапное развитие (phased build-out): строят здание и общую инфраструктуру (ввод, площадки под ДГУ, трассы) с запасом, а залы и инженерию вводят модулями по мере продаж. Важно заранее предусмотреть подключение новых очередей без остановки работающих (точки врезки, резервные ячейки).
+QE: Why build a data center in phases: first the shell, then halls as demand grows?
+OE: Not to tie money up in idle plant | Fire codes require it | So each hall can be painted its own color and let to different brands | Phasing is only for sites under 100 kW; large ones are built all at once
+E: Phased build-out: the building and shared infrastructure (utility entry, generator pads, routes) are built with headroom, and halls and plant are added in modules as capacity sells. Plan ahead how new phases connect without stopping live ones (tie-in points, spare switchgear sections).
+QS: ¿Por qué construir un centro de datos por fases: primero la envolvente y luego salas según la demanda?
+OS: No inmovilizar dinero en instalaciones vacías | Lo exigen los bomberos | Para pintar cada sala de un color y alquilarla a marcas distintas | Las fases solo son para centros de menos de 100 kW; los grandes se hacen de golpe
+ES: Construcción por fases: se hacen el edificio y la infraestructura común (acometida, bancadas de generadores, recorridos) con margen, y las salas e instalaciones se añaden por módulos según se vende capacidad. Hay que prever cómo conectar las nuevas fases sin parar las existentes (puntos de conexión, celdas de reserva).
+
+@7.2
+Q: Что такое RFI и change order на стройке?
+O: Запрос разъяснения и оформленное изменение договора | Пожарные сертификаты | Отчёты о температуре в машинном зале, которые подрядчик сдаёт каждую неделю | Названия разъёмов оптики с полировкой APC и UPC
+R: RFI (request for information) подрядчик отправляет, когда в документации неясность или противоречие. Change order — официальное изменение договора (объём, стоимость, сроки). Много RFI и изменений — признак сырого проекта; их число и сроки ответов отслеживают как метрику здоровья проекта.
+QE: What are an RFI and a change order on a construction site?
+OE: A clarification request and a formal contract change | Fire certificates | Weekly data hall temperature reports from the contractor | Names of fiber connectors with APC and UPC polish
+E: The contractor sends an RFI (request for information) when documents are unclear or conflict. A change order formally amends the contract (scope, cost, time). Many RFIs and changes signal an immature design; their count and response times are tracked as a project health metric.
+QS: ¿Qué son un RFI y una orden de cambio en la obra?
+OS: Una petición de aclaración y un cambio formal de contrato | Certificados de incendios | Informes semanales de temperatura de la sala del contratista | Nombres de conectores de fibra con pulido APC y UPC
+ES: El contratista envía un RFI (request for information) cuando los documentos son confusos o se contradicen. La orden de cambio modifica formalmente el contrato (alcance, coste, plazo). Muchos RFI y cambios indican un diseño inmaduro; su número y tiempo de respuesta se siguen como métrica de salud del proyecto.
+
+@7.3
+Q: Что проверяют на уровне 5 пусконаладки (L5, IST)?
+O: Все системы вместе под нагрузкой, с отключением сети | Комплектность поставки | Заводские испытания ИБП у производителя с представителем заказчика | Окраску стен, уборку помещений и вывоз строительного мусора
+R: Уровни Cx: L1 — заводские испытания (FAT/FWT), L2 — приёмка и проверка монтажа, L3 — пуск оборудования (start-up), L4 — функциональные испытания каждой системы, L5 — интегрированные испытания (IST): весь объект под нагрузкой от нагрузочных модулей, сценарии отключения сети, отказов и переключений.
+QE: What does Level 5 commissioning (L5, IST) test?
+OE: All systems together under load, with a utility failure | That deliveries are complete | Factory tests of the UPS at the maker, witnessed by the owner | Wall paint, cleaning and removal of construction waste
+E: Cx levels: L1 factory tests (FAT/FWT), L2 delivery and installation checks, L3 equipment start-up, L4 functional tests of each system, L5 integrated systems testing (IST): the whole facility under load bank load, with utility failure, fault and transfer scenarios.
+QS: ¿Qué se prueba en el nivel 5 de la puesta en marcha (L5, IST)?
+OS: Todos los sistemas juntos con carga y corte de red | Que la entrega esté completa | Pruebas en fábrica del SAI en el fabricante con el propietario presente | Pintura, limpieza y retirada de escombros
+ES: Niveles de Cx: L1 pruebas en fábrica (FAT/FWT), L2 recepción y verificación del montaje, L3 arranque de equipos (start-up), L4 pruebas funcionales de cada sistema, L5 pruebas integradas (IST): toda la instalación con carga de bancos de carga, con escenarios de corte de red, fallas y transferencias.
+
+@7.3
+Q: Зачем в машинном зале при пусконаладке ставят нагрузочные модули (load banks)?
+O: Имитировать тепло и нагрузку IT до серверов | Разрядить батареи | Чтобы проверить прочность фальшпола под весом около тонны на каждую плитку | Чтобы освещать и обогревать зал во время стройки зимой
+R: Нагрузочные модули потребляют электричество и выделяют тепло, как серверы. Их распределяют по стойкам, чтобы проверить и электрику (ИБП, переключения, селективность), и охлаждение при реальном тепловыделении. Для жидкостного охлаждения есть модули с водяным теплообменом.
+QE: Why are load banks placed in the data hall during commissioning?
+OE: To simulate IT heat and load before servers arrive | To drain batteries | To test the raised floor under about a tonne per tile | To light and heat the hall during winter construction
+E: Load banks draw electricity and give off heat like servers. They are spread across racks to test both power (UPS, transfers, selectivity) and cooling at real heat output. For liquid cooling there are load banks with water heat exchange.
+QS: ¿Por qué se colocan bancos de carga en la sala durante la puesta en marcha?
+OS: Simular el calor y la carga de TI antes de los servidores | Descargar baterías | Para probar el falso suelo con cerca de una tonelada por baldosa | Para iluminar y calentar la sala durante la obra en invierno
+ES: Los bancos de carga consumen electricidad y desprenden calor como servidores. Se reparten por los racks para probar la parte eléctrica (SAI, transferencias, selectividad) y la refrigeración con calor real. Para refrigeración líquida hay bancos con intercambio por agua.
+
+@7.3
+Q: Почему агента по пусконаладке (CxA) лучше нанимать независимым от подрядчика?
+O: Проверяет подрядчика без конфликта интересов | Он дешевле | Он сам устанавливает и подключает всё оборудование вместо монтажных бригад подрядчика | Он нужен только для оформления разрешений на строительство в администрации
+R: Независимый CxA участвует с ранних стадий: проверяет проект против OPR, пишет сценарии испытаний, присутствует на тестах L1–L5, фиксирует замечания и следит за их закрытием. Если пусконаладку проверяет сам строитель, проблемы легче «не заметить».
+QE: Why should the commissioning agent (CxA) be independent of the contractor?
+OE: They check the contractor with no conflict of interest | They cost less | They install and connect all equipment instead of the contractor's crews | They are needed only to file building permits with the authorities
+E: An independent CxA joins early: reviews the design against the OPR, writes test scripts, witnesses L1–L5 tests, logs issues and tracks them to closure. If the builder checks its own commissioning, problems are easier to "miss".
+QS: ¿Por qué conviene que el agente de puesta en marcha (CxA) sea independiente del contratista?
+OS: Revisa al contratista sin conflicto de intereses | Cuesta menos | Instala y conecta todos los equipos en lugar de las cuadrillas del contratista | Solo hace falta para tramitar las licencias de obra
+ES: Un CxA independiente participa desde el principio: revisa el diseño frente al OPR, escribe los guiones de prueba, presencia las pruebas L1–L5, registra observaciones y sigue su cierre. Si el constructor revisa su propia puesta en marcha, es más fácil «no ver» los problemas.
+
+@7.3
+Q: Что должен получить заказчик при передаче объекта в эксплуатацию?
+O: Исполнительную документацию, инструкции, отчёт Cx, обучение, ЗИП и гарантии | Только ключи от здания | Только счёт за работы | Список телефонов подрядчика
+R: Хорошая передача (handover): исполнительные чертежи (as-built), паспорта и инструкции O&M, отчёт по пусконаладке с закрытыми замечаниями, обучение смены, ЗИП, гарантийные обязательства, настроенная BMS/DCIM. Без этого эксплуатация начинается вслепую.
+QE: What should the owner receive at handover to operations?
+OE: As-built records, manuals, the Cx report, training, spares and warranties | Only the building keys | Only the invoice for the work | A list of the contractor's phone numbers
+E: A good handover includes as-built drawings, O&M manuals and data sheets, a commissioning report with closed issues, shift training, spare parts, warranties and a configured BMS/DCIM. Without these, operations start blind.
+QS: ¿Qué debe recibir el propietario en la entrega a operación?
+OS: Planos as-built, manuales, el informe de Cx, formación, repuestos y garantías | Solo las llaves del edificio | Solo la factura de la obra | Una lista de teléfonos del contratista
+ES: Una buena entrega incluye planos as-built, manuales O&M y fichas técnicas, el informe de puesta en marcha con observaciones cerradas, formación del turno, repuestos, garantías y un BMS/DCIM configurado. Sin esto, la operación empieza a ciegas.
+
+G 7.1: OPR / BoD | Требования заказчика / обоснование проекта; по ним проверяют проект и Cx. | Owner's requirements / basis of design; design and Cx are checked against them. | Requisitos del propietario / bases del diseño; con ellos se verifican diseño y Cx.
+G 7.1: Long-lead items | Трансформаторы, РУ СН, ДГУ, крупные ИБП и чиллеры: поставка от года и больше. | Transformers, MV switchgear, gensets, big UPS and chillers: a year or more to deliver. | Transformadores, celdas de MT, grupos, SAI y enfriadoras grandes: un año o más de plazo.
+G 7.2: Prefab / e-house | Заводская сборка и испытания модулей параллельно со стройкой. | Factory assembly and testing of modules in parallel with site work. | Montaje y prueba en fábrica de módulos en paralelo con la obra.
+G 7.3: Cx L1–L5 | Завод → приёмка → пуск → функциональные тесты → интегрированные испытания (IST). | Factory → delivery → start-up → functional tests → integrated systems test (IST). | Fábrica → recepción → arranque → pruebas funcionales → pruebas integradas (IST).
+G 7.3: Load bank | Нагрузочный модуль: имитирует электрическую и тепловую нагрузку IT. | A load bank: simulates the electrical and heat load of IT. | Banco de carga: simula la carga eléctrica y térmica de la TI.

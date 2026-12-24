@@ -43,3 +43,16 @@
 .n3 [hidden]{display:none!important}
 .n3 button:focus-visible,.n3 input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.n3{animation:none}.n3 *{transition:none!important}}
+/* v2: the same blue engineering sheet as the flat drawings, so all figures read as one set */
+.n3{--paper:#071a30;--frame:#0c2a4d;--ink:#eaf4ff;--muted:#8fb0d2;--hair:rgba(170,210,250,.28);--chip:#12355d;color-scheme:dark}
+.n3-frame{background-color:#0c2a4d;background-image:linear-gradient(rgba(150,200,250,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,250,.13) 1px,transparent 1px),linear-gradient(rgba(150,200,250,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,250,.05) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px;border-radius:18px}
+.n3-frame::after{content:"";position:absolute;inset:7px;border:1px solid rgba(170,210,250,.45);border-radius:12px;pointer-events:none}
+.n3-asset{color:#9be12a}
+.n3-reset{background:rgba(10,20,34,.75);color:#eaf4ff}
+.n3 .pin i{background:#eaf4ff;color:#0c2a4d;border-color:#0c2a4d}
+.n3 .pin[aria-pressed="true"] i{background:#9be12a;color:#0b1a05;border-color:#0c2a4d}
+.n3-box{border-radius:16px}
+.n3-btn.play{background:#76b900;color:#050505;border-color:#76b900}
+.n3 input[type=range]{accent-color:#76b900}
+.n3-chips button[aria-pressed="true"]{background:#1a2a05;border-color:#76b900;color:#9be12a}
+.n3-chips button[aria-pressed="true"] i{color:#9be12a}
