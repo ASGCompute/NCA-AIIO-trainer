@@ -36,6 +36,22 @@ const COURSES = {
     exam: { n: 30, min: 40, pass: 0.7, info: 'Итоговый тест курса, а не официальная сертификация. Данные о стойках и питании меняются с каждым поколением GPU: сверяйся с актуальными руководствами NVIDIA, ASHRAE и OCP перед проектом.' },
   },
 };
+// Career paths by role: an ordered list of courses across vendors, so a learner (or a team admin) follows one route
+// from basics to exam instead of picking courses one by one. Keys missing from COURSES are skipped.
+const ROLES = [
+  { id: 'infra', name: 'Инженер ИИ-инфраструктуры', desc: 'Серверы GPU, сеть, хранение и эксплуатация кластеров', courses: ['aiio', 'rocm', 'rocmp'] },
+  { id: 'dev', name: 'Разработчик ИИ-приложений', desc: 'Модели, инференс, агенты и перенос кода на GPU', courses: ['amad', 'rocm', 'rocmp'] },
+  { id: 'dc', name: 'Строитель и оператор ЦОД', desc: 'Проект, питание, охлаждение и запуск фабрики ИИ', courses: ['dcb', 'dcai', 'aiio'] },
+];
+const roleCourses = r => r.courses.filter(k => Object.prototype.hasOwnProperty.call(COURSES, k));
+const getRole = () => { try { const r = localStorage.getItem('aiio-role'); return ROLES.find(x => x.id === r) || null; } catch (e) { return null; } };
+const setRole = id => { try { localStorage.setItem('aiio-role', id); } catch (e) {} };
+// Courses whose whole path was finished on this device (written when the "path finished" card first shows).
+const doneCourses = () => { try { const a = JSON.parse(localStorage.getItem('aiio-done') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const markDone = k => { const a = doneCourses(); if (!a.includes(k)) { a.push(k); try { localStorage.setItem('aiio-done', JSON.stringify(a)); } catch (e) {} } };
+// The course a role sends the learner to now: the first one in its order not finished yet (the last one if all are).
+const roleNext = r => { const list = roleCourses(r), done = doneCourses(); return list.find(k => !done.includes(k)) || list[list.length - 1]; };
+
 // The NVIDIA certification ladder shown on the map campus; codes that match a course above can be opened from there.
 const CERTS = [
   { zone: 'AI Infrastructure', items: [
