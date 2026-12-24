@@ -98,8 +98,8 @@ export function createAb({ file = '', now = () => Date.now(), adminKey = '', log
 }
 
 // Mirrors EXPS in ab.js (first variant = control, metric = what the test is judged by).
-export const CONTROL = { onb_goal: 'g30', first_step: 'theory' };
-export const METRIC = { onb_goal: 'ret7', first_step: 'lesson3', _: null };
+export const CONTROL = { onb_goal: 'g30', first_step: 'theory', pw_default: 'pass90', pw_nudge: 'off' };
+export const METRIC = { onb_goal: 'ret7', first_step: 'lesson3', pw_default: 'pro', pw_nudge: 'pro', _: null };
 
 // Two-proportion z-test (control a/n vs variant b/m), plus how many people per variant a reliable answer needs.
 export function compare(a, n, b, m) {
@@ -127,7 +127,7 @@ function phi(x) { // standard normal CDF (Abramowitz-Stegun 7.1.26)
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pct = x => (x * 100).toFixed(1) + '%';
-const NAMES = { _: 'Overall funnel', onb_goal: 'Preselected daily goal (30 vs 10 XP)', first_step: 'First topic: theory first vs questions first' };
+const NAMES = { _: 'Overall funnel', onb_goal: 'Preselected daily goal (30 vs 10 XP)', first_step: 'First topic: theory first vs questions first', pw_default: 'Paywall: Exam Pass preselected vs monthly with free trial', pw_nudge: 'Gentle Pro offers after milestones: off vs on' };
 const VERDICT = { collecting: ['Collecting', '#9a9a9a'], better: ['Better', '#76b900'], worse: ['Worse', '#ff5a4f'], no_difference: ['No difference', '#ffc800'] };
 function html(r) {
   const sec = r.experiments.map(x => {
