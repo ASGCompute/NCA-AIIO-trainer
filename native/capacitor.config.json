@@ -1,12 +1,12 @@
 {
-  "appId": "com.asgcompute.aiiopath",
-  "appName": "AIIO Path",
+  "appId": "com.asgcompute.rackademy",
+  "appName": "Rackademy",
   "webDir": "www",
   "backgroundColor": "#050505",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#050505",
-    "scheme": "AIIO Path",
+    "scheme": "Rackademy",
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {

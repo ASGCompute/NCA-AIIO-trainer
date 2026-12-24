@@ -1,4 +1,4 @@
-# AIIO Path for iOS
+# Rackademy for iOS
 
 The iOS app is the same web app from the repo root, packaged with [Capacitor 9](https://capacitorjs.com). All files ship inside the app, so it works offline from the first launch and does not depend on GitHub Pages.
 
@@ -24,4 +24,4 @@ In Xcode: select the App target, Signing & Capabilities, pick your team. Run on 
 
 Run `npm run ios` again after every change to the web app.
 
-Bundle id: `com.asgcompute.aiiopath`. App name: AIIO Path. iPhone only, portrait.
+Bundle id: `com.asgcompute.rackademy`. App name: Rackademy. iPhone only, portrait.

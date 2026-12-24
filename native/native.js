@@ -68,8 +68,10 @@
   let asked = false;
   function maybeAsk() {
     if (asked) return;
-    const onboarded = Object.keys(localStorage).some(k => { try { return k.indexOf('aiio-path') === 0 && JSON.parse(localStorage.getItem(k)).onboarded; } catch (e) { return false; } });
-    if (onboarded) { asked = true; plan(true); }
+    // Wait until a first lesson is finished and the person is back on a main tab, so the iOS dialog never interrupts a lesson.
+    if (!document.querySelector('.tab') || document.querySelector('.lesson-top, .lesson-body')) return;
+    const done = Object.keys(localStorage).some(k => { try { const o = JSON.parse(localStorage.getItem(k)); return k.indexOf('aiio-path') === 0 && o.onboarded && o.stats && o.stats.lessons >= 1; } catch (e) { return false; } });
+    if (done) { asked = true; plan(true); }
   }
   document.addEventListener('change', e => { if (e.target && e.target.id === 'remind') { lastPlanned = ''; asked = true; plan(true); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plan(false); });
