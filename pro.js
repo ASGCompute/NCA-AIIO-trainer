@@ -4,15 +4,30 @@
 //   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
 // The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
 const PRO = (() => {
-  const API = '';            // e.g. 'https://aiio-billing.fly.dev' once deployed
-  const ENFORCE = false;     // turn on together with the prices Aidar picks
+  const BRAND = 'AIIO Path';  // app name; will change with the new brand
+  const SERVER = 'https://asg-aiio-billing.fly.dev';
+  // Stripe is in test mode for now. Until LIVE is true the Pro screen shows only on devices opened once with ?pro_test=1
+  // (?pro_test=0 hides it again), so regular users see no change.
+  const LIVE = false;
+  const ENFORCE = false;     // gates apply only when true (turn on together with LIVE)
+  // In the iOS app consumer purchases must go through Apple (App Review 3.1.1): there we show no prices or checkout,
+  // only the license key field, which team seats bought by a company may use (3.1.3(c)).
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const API = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get('pro_test');
+      if (q === '1') localStorage.setItem('aiio-pro-test', '1');
+      if (q === '0') localStorage.removeItem('aiio-pro-test');
+      return LIVE || localStorage.getItem('aiio-pro-test') === '1' ? SERVER : '';
+    } catch (e) { return LIVE ? SERVER : ''; }
+  })();
   const FREE = new Set(['content', 'quiz', 'lesson']);
   const GRACE = 7 * 86400e3; // works offline this long after the last successful check
   const RECHECK = 12 * 3600e3;
   const KEY = 'aiio-pro';
   const L = typeof LANG === 'string' ? LANG : 'en';
   const T = {
-    title: { en: 'AIIO Path Pro', ru: 'AIIO Path Pro', es: 'AIIO Path Pro' },
+    title: { en: BRAND + ' Pro', ru: BRAND + ' Pro', es: BRAND + ' Pro' },
     sub: { en: 'Everything you need to pass, for less than a retake.', ru: 'Всё, чтобы сдать с первого раза. Дешевле пересдачи.', es: 'Todo para aprobar a la primera, por menos que repetir el examen.' },
     f1: { en: 'Unlimited hearts', ru: 'Безлимитные сердца', es: 'Corazones ilimitados' },
     f2: { en: 'Full mock exams with domain breakdown', ru: 'Полные пробные экзамены с разбором по разделам', es: 'Exámenes de prueba completos con desglose por dominio' },
@@ -63,7 +78,7 @@ const PRO = (() => {
 .pro-seats{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.pro-seats input,.pro-row2 input{width:96px;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}
 .pro-team{display:grid;gap:8px;border-top:1px solid var(--line,#2c2c2c);padding-top:12px}.pro-team h3{margin:0}.pro-row2{display:flex;gap:8px}.pro-row2 input{flex:1;width:auto}.pro-newkey textarea{width:100%;box-sizing:border-box;border-radius:10px;background:var(--bg,#050505);color:inherit;border:1px solid var(--green,#76b900);font:12px ui-monospace,monospace;padding:8px}
 .pro-members{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pro-members li{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pro-best{font-size:.75rem;color:var(--green,#76b900);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
+.pro-best{font-size:.75rem;color:var(--green,#76b900);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key-in,.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
   (function () { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); })();
   const t = k => (T[k] && (T[k][L] || T[k].en)) || k;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -106,6 +121,7 @@ const PRO = (() => {
   async function open(feature) {
     if (!API) return;
     if (active()) return openActive();
+    if (NATIVE) return openKeyOnly();
     const o = sheet(`<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>
       <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <div class="pro-plans" role="radiogroup">${t('wait')}</div>
@@ -141,11 +157,22 @@ const PRO = (() => {
     });
   }
 
+  function openKeyOnly() {
+    const o = sheet(`<h2>${t('title')}</h2><p class="muted">${t('have_key')}</p>
+      <input id="pro-key-in" class="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn" data-pro-key>${t('apply')}</button>
+      <p class="pro-note muted small" aria-live="polite"></p><button class="btn dark" data-pro-close>${t('later')}</button>`);
+    o.querySelector('[data-pro-key]').addEventListener('click', async () => {
+      const k = o.querySelector('#pro-key-in').value.trim();
+      if (!k) return;
+      try { if (await check(k)) { close(); done(t('thanks')); } else note(t('bad_key')); } catch (e) { note(t('fail')); }
+    });
+  }
+
   function openActive() {
     const until = st.until ? new Date(st.until * 1000).toLocaleDateString(typeof LOCALE === 'string' ? LOCALE : undefined) : null;
     const o = sheet(`<h2>${t('active')}</h2><p class="muted">${esc(t(st.plan))} · ${until ? t('until') + ' ' + esc(until) : t('forever')}</p>
       ${st.role === 'admin' ? `<div class="pro-team"><h3>${t('team_admin')}</h3><p class="muted small pro-used"></p><div class="pro-row2"><input id="pro-name" maxlength="40" placeholder="${t('name_ph')}"><button class="btn sm" data-pro-issue>${t('issue')}</button></div><div class="pro-newkey" hidden></div><ul class="pro-members"></ul></div>` : ''}
-      ${st.plan === 'monthly' || st.plan === 'team' ? `<button class="btn" data-pro-portal>${t('manage')}</button>` : ''}
+      ${!NATIVE && (st.plan === 'monthly' || st.plan === 'team') ? `<button class="btn" data-pro-portal>${t('manage')}</button>` : ''}
       <button class="btn dark" data-pro-copy>${t('copy')}</button><p class="pro-note muted small" aria-live="polite"></p>
       <button class="btn dark" data-pro-close>${t('later')}</button>`);
     o.querySelector('[data-pro-copy]').addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(st.token) : Promise.reject()).then(() => note(t('copied')), () => note(st.token)); });
@@ -211,5 +238,5 @@ const PRO = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  return { attach: h => { host = h || {}; }, has, open, profileCard, active, get state() { return Object.assign({}, st); }, get enabled() { return !!API; } };
+  return { native: NATIVE, attach: h => { host = h || {}; }, has, open, profileCard, active, get state() { return Object.assign({}, st); }, get enabled() { return !!API; } };
 })();

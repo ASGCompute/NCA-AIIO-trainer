@@ -33,7 +33,9 @@ fly secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... LI
 fly deploy
 ```
 
-Затем в `pro.js` в корне репозитория указать `API = 'https://aiio-billing.fly.dev'`, а когда цены утверждены, `ENFORCE = true`. Пока `API` пустой, приложение для пользователей не меняется.
+Сейчас сервис работает на https://asg-aiio-billing.fly.dev (Stripe в тестовом режиме). В `pro.js`: `SERVER` — адрес сервиса, `LIVE = false` — экран Pro виден только на устройстве, открытом один раз с `?pro_test=1` (`?pro_test=0` скрывает). Для запуска: живые ключи Stripe, `LIVE = true`, `ENFORCE = true`.
+
+Сборка, если Docker внутри не видит npm (как в облачной среде Claude): `npm ci --omit=dev && fly deploy --local-only --dockerfile Dockerfile.prebuilt`.
 
 Переменные: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SECRET` (не короче 32 символов, менять нельзя: старые ключи перестанут работать), `APP_URL` (по умолчанию https://asgcompute.github.io/NCA-AIIO-trainer/), `EXTRA_ORIGINS`, `PORT`.
 

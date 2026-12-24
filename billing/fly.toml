@@ -1,6 +1,6 @@
-# fly launch --no-deploy --copy-config --name aiio-billing
+# fly launch --no-deploy --copy-config --name asg-aiio-billing
 # fly secrets set STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... LICENSE_SECRET=$(openssl rand -hex 32)
-app = "aiio-billing"
+app = "asg-aiio-billing"
 primary_region = "fra"
 
 [http_service]
