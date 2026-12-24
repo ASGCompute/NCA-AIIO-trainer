@@ -1805,4 +1805,6 @@ Object.assign(DICT, {
   "Или выбери отдельный курс": "Or pick a single course",
 "Конфиденциальность": "Privacy",
 "Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.": "Progress stays on this device only. Only anonymous counters are sent, if switched on above.",
+  "Начат · вопросов: {0}": "Started · questions: {0}",
+  "Выбери дату, и план покажет, сколько заниматься каждый день.": "Pick a date and the plan will show how much to study each day.",
 });
