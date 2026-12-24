@@ -1,0 +1,70 @@
+@4.1
+Q: Чем сеть scale-up отличается от scale-out в AI-кластере?
+O: NVLink внутри стойки и InfiniBand/Ethernet между стойками | Scale-up — интернет для пользователей, а scale-out — офисная сеть и Wi-Fi для сотрудников | Одно и то же | Scale-up — только хранилище, scale-out — только сеть управления BMC
+R: Scale-up: NVLink объединяет 72 GPU стойки NVL72 в один домен с огромной пропускной способностью (~1,8 ТБ/с на GPU, ~130 ТБ/с на стойку) по меди внутри стойки. Scale-out: InfiniBand или Spectrum-X Ethernet по оптике соединяет стойки и SU между собой. Отдельно — front-end сеть, сеть хранения и управления.
+QE: How does scale-up networking differ from scale-out in an AI cluster?
+OE: NVLink inside the rack and InfiniBand/Ethernet between racks | Scale-up is user internet; scale-out is office network and staff Wi-Fi | The same thing | Scale-up is storage only; scale-out is the BMC management network only
+E: Scale-up: NVLink joins the 72 GPUs of an NVL72 rack into one domain with huge bandwidth (~1.8 TB/s per GPU, ~130 TB/s per rack) over copper inside the rack. Scale-out: InfiniBand or Spectrum-X Ethernet over fiber links racks and SUs together. Front-end, storage and management networks are separate.
+QS: ¿En qué se diferencia la red scale-up de la scale-out en un clúster de IA?
+OS: NVLink dentro del rack e InfiniBand/Ethernet entre racks | Scale-up es internet de usuarios; scale-out es la red de oficina y Wi-Fi | Lo mismo | Scale-up es solo almacenamiento; scale-out solo la red de gestión BMC
+ES: Scale-up: NVLink une las 72 GPU de un rack NVL72 en un solo dominio con enorme ancho de banda (~1,8 TB/s por GPU, ~130 TB/s por rack) por cobre dentro del rack. Scale-out: InfiniBand o Ethernet Spectrum-X por fibra conecta racks y SU entre sí. Las redes front-end, de almacenamiento y de gestión son aparte.
+
+@4.1
+Q: Что такое rail-optimized топология и что она значит для кабелей?
+O: Каждый «рельс» GPU на свой leaf: пучки к нескольким коммутаторам | Все серверы подключены к одному коммутатору медными кабелями длиной до 3 метров | Коммутатор в каждом GPU | Кабели идут только по кругу между соседними стойками без коммутаторов вообще
+R: В rail-optimized сети «рельс» — это все GPU с одним и тем же номером в разных узлах; каждый рельс приходит на свой leaf. Обмен при обучении идёт в основном внутри рельса, это сокращает переходы. Для зала это много оптики от каждой стойки к ряду сетевых стоек и аккуратный расчёт длин.
+QE: What is a rail-optimized topology and what does it mean for cabling?
+OE: Each GPU rail to its own leaf: bundles to several switches | All servers go to one switch over copper cables up to 3 m long | A switch in every GPU | Cables run only in a ring between neighboring racks, with no switches at all
+E: In a rail-optimized network a "rail" is all GPUs with the same index across nodes; each rail lands on its own leaf. Training traffic mostly stays within a rail, cutting hops. For the hall it means lots of fiber from every rack to a row of network racks and careful length planning.
+QS: ¿Qué es una topología rail-optimized y qué implica para el cableado?
+OS: Cada raíl de GPU a su leaf: mazos hacia varios switches | Todos los servidores a un switch con cables de cobre de hasta 3 m | Un switch en cada GPU | Los cables van solo en anillo entre racks vecinos, sin switches
+ES: En una red rail-optimized, un «raíl» son todas las GPU con el mismo índice en distintos nodos; cada raíl llega a su propio leaf. El tráfico del entrenamiento se queda sobre todo dentro del raíl, con menos saltos. Para la sala supone mucha fibra desde cada rack a una fila de racks de red y planificar bien las longitudes.
+
+@4.1
+Q: Сколько стоек NVL72 в одном масштабируемом блоке (SU) DGX SuperPOD на GB200?
+O: 8 стоек, 576 GPU | 1 стойка, 72 GPU | 32 стойки, 256 GPU | 100 стоек, 1000 GPU
+R: SU DGX SuperPOD с DGX GB200 — 8 систем NVL72, то есть 576 GPU, соединённых сетью scale-out. Залы и ряды часто планируют кратно SU: место под 8 стоек GPU, сетевые стойки, CDU, питание и трассы в пределах допустимых длин кабелей.
+QE: How many NVL72 racks are in one scalable unit (SU) of a GB200 DGX SuperPOD?
+OE: 8 racks, 576 GPUs | 1 rack, 72 GPUs | 32 racks, 256 GPUs | 100 racks, 1,000 GPUs
+E: A DGX SuperPOD SU with DGX GB200 is 8 NVL72 systems, or 576 GPUs, joined by a scale-out network. Halls and rows are often planned in multiples of an SU: room for 8 GPU racks, network racks, CDUs, power and routes within allowed cable lengths.
+QS: ¿Cuántos racks NVL72 hay en una unidad escalable (SU) de un DGX SuperPOD con GB200?
+OS: 8 racks, 576 GPU | 1 rack, 72 GPU | 32 racks, 256 GPU | 100 racks, 1000 GPU
+ES: Una SU de DGX SuperPOD con DGX GB200 son 8 sistemas NVL72, es decir, 576 GPU unidas por una red scale-out. Las salas y filas suelen planificarse en múltiplos de SU: espacio para 8 racks de GPU, racks de red, CDU, energía y recorridos dentro de las longitudes de cable permitidas.
+
+@4.2
+Q: Почему оптика заметно влияет на энергобаланс AI-кластера?
+O: Десятки тысяч модулей по ~15 Вт | Оптика вообще не потребляет энергию, она передаёт только свет без электроники | Она греет лотки | Оптика потребляет больше, чем все GPU кластера вместе взятые
+R: На каждый GPU приходится несколько оптических портов (в сети scale-out и в коммутаторах), то есть десятки тысяч модулей на крупный кластер. При ~15 Вт на 800G-трансивер это мегаватты. Поэтому развиваются LPO и коммутаторы с co-packaged optics (CPO), где оптика встроена рядом с чипом и тратит заметно меньше.
+QE: Why do optics noticeably affect an AI cluster's energy budget?
+OE: Tens of thousands of modules at ~15 W | Optics use no energy at all; they only carry light with no electronics | It heats trays | Optics draw more power than all the cluster's GPUs combined
+E: Each GPU brings several optical ports (in the scale-out network and in the switches), so a large cluster has tens of thousands of modules. At ~15 W per 800G transceiver that adds up to megawatts. Hence LPO and co-packaged optics (CPO) switches, where optics sit next to the chip and use much less power.
+QS: ¿Por qué la óptica influye bastante en el balance energético de un clúster de IA?
+OS: Decenas de miles de módulos de ~15 W | La óptica no consume nada; solo transporta luz sin electrónica | Calienta bandejas | La óptica consume más que todas las GPU del clúster juntas
+ES: Cada GPU aporta varios puertos ópticos (en la red scale-out y en los switches), así que un clúster grande tiene decenas de miles de módulos. A ~15 W por transceptor de 800G suman megavatios. De ahí LPO y los switches con óptica coempaquetada (CPO), donde la óptica va junto al chip y gasta mucho menos.
+
+@4.2
+Q: Что важно учесть при проектировании лотков для AI-зала?
+O: Число волокон, вес, радиусы изгиба и длины | Только цвет лотка и его совпадение с корпоративным стилем заказчика | Лотки не нужны | Достаточно одного лотка на весь зал, если он широкий и прочный
+R: Rail-optimized сеть тянет тысячи волокон: магистрали MPO на 16–24 волокна, AOC и трансиверы. Лотки рассчитывают по заполнению и нагрузке на подвесы, разделяют с шинопроводом и трубами жидкости, соблюдают радиусы изгиба, а ряды компонуют так, чтобы длины не выходили за возможности оптики и AOC.
+QE: What matters when designing cable trays for an AI hall?
+OE: Fiber count, weight, bend radii and lengths | Only the tray color and whether it matches the client's brand | No trays needed | One tray for the whole hall is enough if it is wide and strong
+E: A rail-optimized network pulls thousands of fibers: 16–24 fiber MPO trunks, AOCs and transceivers. Trays are sized for fill and hanger loads, kept apart from busway and liquid pipes, bend radii are respected, and rows are laid out so lengths stay within optic and AOC reach.
+QS: ¿Qué importa al diseñar bandejas para una sala de IA?
+OS: Número de fibras, peso, radios de curvatura y longitudes | Solo el color de la bandeja y su encaje con la marca del cliente | No hacen falta bandejas | Basta una bandeja para toda la sala si es ancha y fuerte
+ES: Una red rail-optimized tira de miles de fibras: troncales MPO de 16–24 fibras, AOC y transceptores. Las bandejas se dimensionan por llenado y carga de los soportes, se separan del busway y de las tuberías de líquido, se respetan los radios de curvatura y las filas se disponen para que las longitudes queden dentro del alcance de la óptica y los AOC.
+
+@4.2
+Q: Почему сетевые стойки кластера часто ставят в середине ряда или между SU, а не в дальнем конце зала?
+O: Короче кабели и меньше оптики | Так красивее на фото для маркетинга и презентаций инвесторам | Нужно больше света | Чтобы сетевые стойки были как можно дальше от CDU и труб с водой
+R: Длина влияет на выбор оптики (многомод SR короче одномода DR/FR), на цену и на задержку. Размещение сетевых стоек ближе к центру своей группы GPU-стоек сокращает пучки, упрощает лотки и даёт запас по длинам на следующее поколение.
+QE: Why are cluster network racks often placed mid-row or between SUs rather than at the far end of the hall?
+OE: Shorter cables and less optics | It looks better in marketing photos and investor decks | They need more light | To keep network racks as far as possible from CDUs and water pipes
+E: Length drives the optics choice (multimode SR is shorter-reach than singlemode DR/FR), the cost and the latency. Placing network racks near the center of their GPU rack group shortens bundles, simplifies trays and leaves length margin for the next generation.
+QS: ¿Por qué los racks de red del clúster suelen ir a mitad de fila o entre SU y no al fondo de la sala?
+OS: Cables más cortos y menos óptica | Queda mejor en fotos de marketing y presentaciones a inversores | Necesitan más luz | Para alejar los racks de red lo más posible de CDU y tuberías
+ES: La longitud determina la óptica (la multimodo SR llega menos que la monomodo DR/FR), el coste y la latencia. Poner los racks de red cerca del centro de su grupo de racks de GPU acorta los mazos, simplifica las bandejas y deja margen de longitud para la siguiente generación.
+
+G 4.1: Scale-up / scale-out | NVLink внутри стойки (медь) / InfiniBand или Ethernet между стойками (оптика). | NVLink inside the rack (copper) / InfiniBand or Ethernet between racks (fiber). | NVLink dentro del rack (cobre) / InfiniBand o Ethernet entre racks (fibra).
+G 4.1: Rail-optimized | Одинаковые по номеру GPU всех узлов идут на свой leaf. | Same-index GPUs from all nodes go to their own leaf. | Las GPU del mismo índice de todos los nodos van a su propio leaf.
+G 4.1: SU (GB200) | Масштабируемый блок DGX SuperPOD: 8 стоек NVL72 = 576 GPU. | DGX SuperPOD scalable unit: 8 NVL72 racks = 576 GPUs. | Unidad escalable de DGX SuperPOD: 8 racks NVL72 = 576 GPU.
+G 4.2: CPO / LPO | Оптика рядом с чипом коммутатора / без DSP в модуле: меньше ватт на порт. | Optics next to the switch chip / no DSP in the module: fewer watts per port. | Óptica junto al chip del switch / sin DSP en el módulo: menos vatios por puerto.

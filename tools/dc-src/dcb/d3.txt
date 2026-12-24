@@ -1,0 +1,194 @@
+@3.1
+Q: В каком порядке обычно идёт питание от сети до стойки?
+O: СН → трансформатор → ГРЩ → ИБП → PDU/шина → стойка | Сеть → ИБП на среднем напряжении → стоечный PDU → понижающий трансформатор в каждой стойке | Генератор → стойка → ИБП → сеть, а трансформатор стоит только на резерве | Сеть → стоечный PDU → трансформатор → ГРЩ → ИБП на выходе здания
+R: Среднее напряжение (например, 10–20 кВ) приходит на РУ СН, трансформатор понижает до 0,4 кВ (в США 480 В), главный распределительный щит (ГРЩ) раздаёт по системам, ИБП защищает IT-нагрузку, дальше PDU/RPP или шинопровод и стоечные PDU. Генератор подключается через АВР на стороне НН (или СН на крупных объектах).
+QE: In what order does power usually flow from the grid to the rack?
+OE: MV → transformer → main board → UPS → PDU/busway → rack | Utility → medium-voltage UPS → rack PDU → step-down transformer in every rack | Generator → rack → UPS → utility, with the transformer only on standby | Utility → rack PDU → transformer → main board → UPS at the building exit
+E: Medium voltage (e.g. 10–20 kV) arrives at MV switchgear, a transformer steps it down to 0.4 kV (480 V in the US), the main LV switchboard distributes it, the UPS protects the IT load, then PDUs/RPPs or busway and rack PDUs. The generator connects through an ATS on the LV side (or MV on large sites).
+QS: ¿En qué orden suele ir la energía de la red al rack?
+OS: MT → transformador → cuadro general → SAI → PDU/busway → rack | Red → SAI de media tensión → PDU de rack → transformador reductor en cada rack | Generador → rack → SAI → red, con el transformador solo de reserva | Red → PDU de rack → transformador → cuadro general → SAI a la salida del edificio
+ES: La media tensión (p. ej. 10–20 kV) llega a las celdas de MT, un transformador la baja a 0,4 kV (480 V en EE. UU.), el cuadro general de BT la reparte, el SAI protege la carga de TI y luego vienen PDU/RPP o busway y las PDU de rack. El generador se conecta mediante un ATS en BT (o en MT en sitios grandes).
+
+@3.1
+Q: Чем статический переключатель (STS) отличается от АВР (ATS)?
+O: STS — тиристорный, за миллисекунды; ATS — механический, медленнее | STS ставят только на генераторы, а ATS только на выходы ИБП в машинном зале | STS работает только на среднем напряжении, а ATS только внутри стойки | Ничем: это два названия одного устройства у разных производителей
+R: ATS (автоматический ввод резерва) механически переключает, например, сеть ↔ генератор; время переключения — от долей секунды до нескольких секунд, ИБП это время перекрывает. STS на тиристорах переключает нагрузку между двумя синхронными источниками (обычно выходами двух ИБП) за ~4–8 мс, чего не замечают блоки питания серверов.
+QE: How does a static transfer switch (STS) differ from an automatic transfer switch (ATS)?
+OE: An STS is solid-state, milliseconds; an ATS is mechanical, slower | An STS goes only on generators, an ATS only on UPS outputs in the hall | An STS works only at medium voltage, an ATS only inside the rack | No difference: they are two vendors' names for one device
+E: An ATS mechanically transfers, say, utility ↔ generator, taking from a fraction of a second to several seconds; the UPS bridges that gap. A thyristor STS moves the load between two synchronized sources (usually two UPS outputs) in ~4–8 ms, which server power supplies ride through.
+QS: ¿En qué se diferencia un conmutador estático (STS) de un conmutador automático (ATS)?
+OS: El STS es estático, en milisegundos; el ATS es mecánico, más lento | El STS solo va en generadores y el ATS solo en salidas de SAI de la sala | El STS solo funciona en media tensión y el ATS solo dentro del rack | Ninguna: son dos nombres comerciales del mismo equipo
+ES: El ATS conmuta mecánicamente, por ejemplo, red ↔ generador, en una fracción de segundo o varios segundos; el SAI cubre ese hueco. El STS de tiristores pasa la carga entre dos fuentes sincronizadas (normalmente dos salidas de SAI) en ~4–8 ms, algo que las fuentes de los servidores soportan.
+
+@3.1
+Q: Почему в новых залах часто ставят верхний шинопровод (busway) вместо кабелей от PDU к каждой стойке?
+O: Отводы ставят и меняют без новых кабельных трасс | Шинопровод не нужно защищать автоматами | Через шинопровод можно передавать и данные | Шинопровод дешевле любой схемы на любой мощности
+R: Шинопровод проходит над рядом, а отводные коробки (tap-off) с автоматами ставят над нужной стойкой и меняют под новую мощность без кабельных работ под напряжением. Это упрощает рост плотности и экономит место под полом. Защита автоматами при этом нужна по-прежнему.
+QE: Why do new halls often use overhead busway instead of cables from a PDU to each rack?
+OE: Tap-offs can be added or changed without new cable runs | Busway needs no circuit breaker protection | Busway can also carry data | Busway is cheaper than any design at any power
+E: Busway runs over the row, and tap-off boxes with breakers are plugged in above the right rack and swapped for new power levels without cable work. This makes density growth easier and frees underfloor space. Breaker protection is still required.
+QS: ¿Por qué en salas nuevas se usa a menudo busway aéreo en vez de cables desde una PDU a cada rack?
+OS: Las derivaciones se añaden o cambian sin nuevos tendidos | El busway no necesita protección con interruptores | Por el busway también pueden ir datos | El busway es más barato que cualquier diseño a cualquier potencia
+ES: El busway recorre la fila y las cajas de derivación (tap-off) con interruptor se enchufan sobre el rack adecuado y se cambian por otras de más potencia sin obra de cableado. Facilita crecer en densidad y libera espacio bajo el suelo. Sigue haciendo falta protección con interruptores.
+
+@3.1
+Q: Сколько примерно мощности даёт трёхфазная линия 400 В, 32 А?
+O: ≈ 22 кВА (√3 × 400 × 32) | ≈ 7 кВА (230 × 32) | ≈ 13 кВА (400 × 32) | ≈ 38 кВА (3 × 400 × 32)
+R: Трёхфазная мощность S = √3 × U(линейное) × I = 1,732 × 400 × 32 ≈ 22,2 кВА. При коэффициенте мощности ~0,95–1 это ~21–22 кВт. Однофазная 230 В × 32 А — только ~7,4 кВА. Для стойки 20 кВт с резервом A/B нужно две такие линии.
+QE: Roughly how much power does a three-phase 400 V, 32 A circuit deliver?
+OE: ≈ 22 kVA (√3 × 400 × 32) | ≈ 7 kVA (230 × 32) | ≈ 13 kVA (400 × 32) | ≈ 38 kVA (3 × 400 × 32)
+E: Three-phase power S = √3 × U(line) × I = 1.732 × 400 × 32 ≈ 22.2 kVA. At a power factor of ~0.95–1 that is ~21–22 kW. Single-phase 230 V × 32 A is only ~7.4 kVA. A 20 kW rack with A/B redundancy needs two such circuits.
+QS: ¿Cuánta potencia da aproximadamente un circuito trifásico de 400 V y 32 A?
+OS: ≈ 22 kVA (√3 × 400 × 32) | ≈ 7 kVA (230 × 32) | ≈ 13 kVA (400 × 32) | ≈ 38 kVA (3 × 400 × 32)
+ES: La potencia trifásica S = √3 × U(de línea) × I = 1,732 × 400 × 32 ≈ 22,2 kVA. Con un factor de potencia de ~0,95–1 son ~21–22 kW. Monofásico a 230 V × 32 A da solo ~7,4 kVA. Un rack de 20 kW con redundancia A/B necesita dos circuitos así.
+
+@3.2
+Q: Как работает ИБП с двойным преобразованием (VFI)?
+O: Выпрямитель → DC-шина с батареей → инвертор | Нагрузка питается напрямую от сети, а ИБП включается только тогда, когда сеть полностью пропадёт | Батарея подключается к нагрузке напрямую, без инвертора и выпрямителя | Через байпас
+R: VFI (voltage and frequency independent, IEC 62040-3): вход выпрямляется, на шине постоянного тока стоит батарея, инвертор заново формирует чистое напряжение. При пропадании сети батарея продолжает питать инвертор без разрыва. Статический байпас подключает нагрузку к сети при перегрузке или неисправности инвертора.
+QE: How does a double-conversion (VFI) UPS work?
+OE: Rectifier → DC bus with battery → inverter | The load runs straight from the grid, and the UPS steps in only once the grid is completely gone | The battery connects to the load directly, with no inverter or rectifier | Via the bypass
+E: VFI (voltage and frequency independent, IEC 62040-3): the input is rectified, a battery sits on the DC bus, and the inverter rebuilds a clean voltage. When the grid drops, the battery keeps feeding the inverter with no break. A static bypass connects the load to the grid on overload or an inverter fault.
+QS: ¿Cómo funciona un SAI de doble conversión (VFI)?
+OS: Rectificador → bus de CC con batería → inversor | La carga va directamente de la red y el SAI solo entra cuando la red desaparece del todo | La batería se conecta directamente a la carga, sin inversor ni rectificador | Por el bypass
+ES: VFI (voltage and frequency independent, IEC 62040-3): la entrada se rectifica, en el bus de continua hay una batería y el inversor reconstruye una tensión limpia. Si cae la red, la batería sigue alimentando al inversor sin corte. Un bypass estático conecta la carga a la red ante sobrecarga o falla del inversor.
+
+@3.2
+Q: Что даёт режим ECO у ИБП двойного преобразования и чем за это платят?
+O: КПД около 99 %, но нагрузка ближе к помехам сети | Вдвое больше времени работы от батарей без доплаты | Защиту от любых помех сети без потерь энергии | Возможность работать вовсе без батарей и генератора
+R: В ECO-режиме нагрузка идёт через байпас от сети, а инвертор ждёт в горячем резерве и подхватывает её за несколько миллисекунд при проблеме. Потери падают с ~3–5 % до ~1 %, но нагрузка видит больше сетевых возмущений. Многие операторы включают его осторожно, после анализа качества сети.
+QE: What does ECO mode on a double-conversion UPS give, and at what cost?
+OE: About 99% efficiency, but the load is more exposed to grid disturbances | Twice the battery runtime at no extra cost | Protection against all grid disturbances with no energy loss | The ability to run with no batteries or generator at all
+E: In ECO mode the load runs on the bypass from the grid, while the inverter waits on hot standby and takes over within milliseconds when there is a problem. Losses drop from ~3–5% to ~1%, but the load sees more grid disturbances. Many operators enable it cautiously, after studying power quality.
+QS: ¿Qué aporta el modo ECO de un SAI de doble conversión y a qué precio?
+OS: Eficiencia de cerca del 99 %, pero la carga queda más expuesta a perturbaciones | El doble de autonomía de baterías sin coste extra | Protección contra toda perturbación de la red sin pérdidas | Poder funcionar sin baterías ni generador
+ES: En modo ECO la carga va por el bypass desde la red, mientras el inversor espera en reserva caliente y la toma en milisegundos si hay un problema. Las pérdidas bajan de ~3–5 % a ~1 %, pero la carga ve más perturbaciones de red. Muchos operadores lo activan con cautela, tras estudiar la calidad de la red.
+
+@3.2
+Q: На сколько обычно рассчитывают батареи ИБП в ЦОД с генераторами?
+O: Несколько минут, обычно 5–10 | Сутки, чтобы обойтись без генератора и топлива на площадке | Ровно 1 секунду, как у суперконденсаторов в блоках питания | Неделю на случай долгой аварии в энергосистеме региона
+R: Батарея должна продержать нагрузку, пока генератор запустится и примет нагрузку (обычно ≤10–15 с), с запасом на повторный пуск или ручные действия. Поэтому закладывают несколько минут при конце срока службы батареи. Долгую автономию дают генераторы и запас топлива.
+QE: How long are UPS batteries usually sized for in a data center with generators?
+OE: A few minutes, typically 5–10 | A full day, so there is no need for a generator or fuel on site | Exactly 1 second, like supercapacitors in power supplies | A week, in case of a long regional grid outage
+E: The battery must carry the load until the generator starts and takes the load (usually ≤10–15 s), with margin for a restart or manual action. So designs allow several minutes at end of battery life. Long autonomy comes from generators and fuel storage.
+QS: ¿Para cuánto tiempo se dimensionan normalmente las baterías del SAI en un centro con generadores?
+OS: Unos minutos, normalmente 5–10 | Un día entero, para no necesitar generador ni combustible en sitio | Exactamente 1 segundo, como los supercondensadores de las fuentes | Una semana, por si hay un corte largo en la red regional
+ES: La batería debe sostener la carga hasta que el generador arranque y la tome (normalmente ≤10–15 s), con margen para un rearranque o una acción manual. Por eso se prevén varios minutos al final de la vida de la batería. La autonomía larga la dan los generadores y el combustible.
+
+@3.2
+Q: Чем литий-ионные батареи (LFP) для ИБП выгоднее свинцово-кислотных (VRLA)?
+O: Дольше служат и меньше весят на тот же запас энергии | Им не нужна система управления (BMS) и мониторинг | Они дешевле при покупке в любом объёме | У них нет никаких пожарных рисков
+R: Li-ion (чаще LFP) служат 10–15 лет против ~3–6 лет реальной службы VRLA, занимают в 2–3 раза меньше места и веса, лучше переносят тепло. Взамен — выше начальная цена, обязательная BMS и особые требования к пожарной защите (тепловой разгон; испытания UL 9540A).
+QE: Why are lithium-ion (LFP) UPS batteries better than lead-acid (VRLA)?
+OE: Longer life and less weight for the same energy | They need no battery management system (BMS) or monitoring | They are cheaper to buy at any volume | They carry no fire risk at all
+E: Li-ion (usually LFP) lasts 10–15 years versus ~3–6 years of real VRLA service, takes 2–3× less space and weight, and tolerates heat better. In return: higher upfront cost, a mandatory BMS and specific fire protection requirements (thermal runaway; UL 9540A testing).
+QS: ¿Por qué las baterías de litio (LFP) para SAI son mejores que las de plomo (VRLA)?
+OS: Duran más y pesan menos para la misma energía | No necesitan sistema de gestión (BMS) ni monitoreo | Son más baratas de comprar en cualquier volumen | No tienen ningún riesgo de incendio
+ES: El litio (normalmente LFP) dura 10–15 años frente a ~3–6 años reales de las VRLA, ocupa y pesa 2–3 veces menos y tolera mejor el calor. A cambio: mayor coste inicial, BMS obligatorio y requisitos específicos de protección contra incendios (fuga térmica; ensayos UL 9540A).
+
+@3.2
+Q: Что такое DRUPS?
+O: Маховик + дизель на одном валу вместо батарей | ИБП, который работает только на постоянном токе 48 В в телеком-стойках | Резервный ИБП, который хранится на складе поставщика до первой аварии | Программа производителя для расчёта ёмкости батарей ИБП
+R: DRUPS (diesel rotary UPS) объединяет мотор-генератор, накопитель (маховик или индукционная муфта) и дизель на одном валу. Маховик даёт 10–15 с, за которые дизель запускается. Батарей нет, но оборудование тяжёлое, шумное и требует серьёзного обслуживания.
+QE: What is a DRUPS?
+OE: A flywheel plus a diesel on one shaft, instead of batteries | A UPS that runs only on 48 V DC in telecom racks | A spare UPS kept in the supplier's warehouse until the first failure | A vendor tool for sizing UPS battery capacity
+E: A DRUPS (diesel rotary UPS) combines a motor-generator, an energy store (a flywheel or induction coupling) and a diesel on one shaft. The flywheel gives 10–15 s for the diesel to start. There are no batteries, but the gear is heavy, noisy and needs serious maintenance.
+QS: ¿Qué es un DRUPS?
+OS: Volante + diésel en un mismo eje, sin baterías | Un SAI que solo funciona con continua a 48 V en racks de telecomunicaciones | Un SAI de reserva guardado en el almacén del proveedor hasta la primera falla | Una herramienta del fabricante para dimensionar baterías de SAI
+ES: Un DRUPS (diesel rotary UPS) une un motor-generador, un acumulador (volante o acoplamiento de inducción) y un diésel en un mismo eje. El volante da 10–15 s para que el diésel arranque. No hay baterías, pero el equipo es pesado, ruidoso y exige mucho mantenimiento.
+
+@3.3
+Q: Какой рейтинг ДГУ подходит как основной источник для Tier III/IV?
+O: Continuous или DCC: без ограничения часов на нагрузке площадки | Emergency standby: до ~200 часов в год | Любой, если генератор новый | Рейтинг не важен, важен только бренд двигателя
+R: Uptime считает генераторы основным источником (сеть — дешёвая альтернатива), поэтому они должны работать неограниченно долго на нагрузке ЦОД: рейтинг Continuous (ISO 8528-1) или DCC (data center continuous, рейтинг производителей). Emergency standby ограничен часами и средней загрузкой.
+QE: Which generator rating fits as the primary source for Tier III/IV?
+OE: Continuous or DCC: unlimited hours at the site load | Emergency standby: up to ~200 hours a year | Any, as long as the generator is new | The rating does not matter, only the engine brand
+E: Uptime treats generators as the primary source (the grid is a cheap alternative), so they must run without a time limit at the data center load: a Continuous rating (ISO 8528-1) or DCC (data center continuous, a manufacturer rating). Emergency standby is limited in hours and average load.
+QS: ¿Qué potencia nominal de generador sirve como fuente principal para Tier III/IV?
+OS: Continuous o DCC: horas ilimitadas con la carga del sitio | Emergency standby: hasta ~200 horas al año | Cualquiera, si el generador es nuevo | Da igual la potencia nominal, solo importa la marca del motor
+ES: Uptime considera los generadores la fuente principal (la red es una alternativa barata), así que deben funcionar sin límite de tiempo con la carga del centro: potencia Continuous (ISO 8528-1) o DCC (data center continuous, de los fabricantes). Emergency standby está limitada en horas y carga media.
+
+@3.3
+Q: Какой минимальный запас топлива на площадке требует Uptime для Tier III и IV?
+O: 12 часов работы на полной нагрузке | 15 минут | 1 час | Запас не нужен при договоре на подвоз
+R: Tier Standard требует минимум 12 часов топлива на площадке для работы генераторов на расчётной нагрузке. На практике часто держат 24–72 часа и заключают договоры приоритетной доставки. Топливо нужно обслуживать: фильтрация (polishing), контроль воды и бактерий.
+QE: What minimum on-site fuel does Uptime require for Tier III and IV?
+OE: 12 hours at full load | 15 minutes | 1 hour | None if there is a delivery contract
+E: The Tier Standard requires at least 12 hours of on-site fuel to run the generators at design load. In practice sites often keep 24–72 hours and sign priority delivery contracts. Fuel needs care: polishing (filtering), water and microbe checks.
+QS: ¿Qué reserva mínima de combustible en sitio exige Uptime para Tier III y IV?
+OS: 12 horas a plena carga | 15 minutos | 1 hora | Ninguna si hay contrato de suministro
+ES: El Tier Standard exige al menos 12 horas de combustible en sitio para que los generadores trabajen a la carga de diseño. En la práctica se guardan 24–72 horas y se firman contratos de entrega prioritaria. El combustible necesita cuidado: filtrado (polishing), control de agua y microbios.
+
+@3.3
+Q: Почему опасно годами гонять ДГУ на тестах с малой нагрузкой?
+O: Wet stacking: несгоревшее топливо копится в выхлопе | Двигатель от малой нагрузки перегревается и плавится | Генератор на малой нагрузке начинает выдавать постоянный ток | Это снижает уровень топлива в баке ниже нуля
+R: Дизель на 10–30 % нагрузки не прогревается, топливо и масло не догорают и копятся в выхлопной системе (wet stacking): падает мощность, растёт дым и риск отказа. Поэтому периодически проводят испытания на нагрузочных модулях (load bank) с нагрузкой близкой к номиналу.
+QE: Why is it risky to run generator tests at low load for years?
+OE: Wet stacking: unburned fuel builds up in the exhaust | Low load overheats the engine until it melts | At low load the generator starts producing DC | It drives the fuel level below zero
+E: A diesel at 10–30% load never gets hot enough, so fuel and oil do not burn fully and build up in the exhaust (wet stacking): power drops, smoke rises and so does the failure risk. That is why sites run periodic load bank tests near rated load.
+QS: ¿Por qué es arriesgado probar durante años el generador con poca carga?
+OS: Wet stacking: el combustible sin quemar se acumula en el escape | La poca carga sobrecalienta el motor hasta fundirlo | Con poca carga el generador empieza a dar corriente continua | Hace bajar el nivel del depósito por debajo de cero
+ES: Un diésel al 10–30 % de carga no se calienta lo suficiente, así que el combustible y el aceite no se queman del todo y se acumulan en el escape (wet stacking): baja la potencia, sube el humo y el riesgo de falla. Por eso se hacen pruebas periódicas con bancos de carga cerca de la nominal.
+
+@3.3
+Q: Зачем на крупных площадках генераторы синхронизируют на общую шину (paralleling)?
+O: Делить нагрузку и держать N+1 | Чтобы генераторы могли работать без топлива за счёт энергии соседних машин | Чтобы полностью отказаться от АВР, ИБП и батарей на площадке | Чтобы повысить частоту в сети до 100 Гц для экономии меди
+R: Синхронизация на общую шину позволяет нескольким ДГУ делить нагрузку, держать один-два в резерве (N+1), выводить машины на обслуживание и наращивать мощность модулями. Цена — сложная автоматика синхронизации, которую обязательно испытывают при пусконаладке.
+QE: Why are generators paralleled onto a common bus at large sites?
+OE: To share load and keep N+1 | So generators can run without fuel on energy from neighboring machines | To drop the ATS, UPS and batteries on site entirely | To raise the frequency to 100 Hz and save copper
+E: Paralleling onto a common bus lets several generators share load, keep one or two in reserve (N+1), take machines out for maintenance and add capacity in modules. The price is complex synchronizing controls, which must be tested in commissioning.
+QS: ¿Por qué en sitios grandes los generadores se sincronizan en una barra común (paralelado)?
+OS: Repartir la carga y mantener N+1 | Para que funcionen sin combustible con energía de las máquinas vecinas | Para prescindir por completo de ATS, SAI y baterías en el sitio | Para subir la frecuencia a 100 Hz y ahorrar cobre
+ES: Paralelar en una barra común permite que varios generadores repartan la carga, dejar uno o dos de reserva (N+1), sacar máquinas a mantenimiento y crecer por módulos. El precio es un control de sincronización complejo, que hay que probar en la puesta en marcha.
+
+@3.4
+Q: Что такое селективность защиты (selective coordination)?
+O: При КЗ отключается только ближайший к месту аварии автомат | Все автоматы отключаются одновременно, чтобы ничего не сгорело | Автоматы выбирают от одного производителя | Защита срабатывает только по команде оператора
+R: Селективность — ступени защиты настроены так, что срабатывает только аппарат непосредственно выше места короткого замыкания, а вышестоящие остаются включены. Без неё КЗ в одной стойке может отключить целый щит или путь питания. Проверяют расчётом токов КЗ и карт уставок.
+QE: What is selective coordination of protection?
+OE: On a fault only the breaker closest to it trips | All breakers trip at once so nothing burns | All breakers come from one manufacturer | Protection trips only on an operator command
+E: Selective coordination sets protection stages so that only the device directly upstream of a short circuit trips, while upstream ones stay closed. Without it a fault in one rack can drop a whole switchboard or power path. It is checked with fault-current studies and trip-curve settings.
+QS: ¿Qué es la selectividad de protecciones (selective coordination)?
+OS: Ante una falta solo dispara el interruptor más cercano a ella | Todos los interruptores disparan a la vez para que nada se queme | Todos los interruptores son del mismo fabricante | La protección dispara solo por orden del operador
+ES: La selectividad ajusta las etapas de protección para que solo dispare el aparato justo aguas arriba del cortocircuito, y los superiores sigan cerrados. Sin ella, una falta en un rack puede tumbar un cuadro entero o una ruta de energía. Se comprueba con estudios de cortocircuito y ajustes de curvas.
+
+@3.4
+Q: Зачем в ЦОД делают систему уравнивания потенциалов (common bonding network)?
+O: Один потенциал у всех металлических частей | Чтобы увеличить мощность трансформатора за счёт параллельных проводников | Чтобы стойки можно было питать без кабелей, через металлические конструкции | Для красоты
+R: Стойки, лотки, фальшпол, трубы и экраны соединяют в общую сеть уравнивания (mesh-BN) с главной шиной заземления (TIA-607, IEC 60364). Это защищает людей от поражения, снижает помехи и разности потенциалов между оборудованием. В EN 50600 рекомендуют систему TN-S (отдельные N и PE).
+QE: Why does a data center have a common bonding network?
+OE: One potential for all metal parts | To raise transformer capacity through parallel conductors | So racks can be powered through the metal structure, without cables | For looks
+E: Racks, trays, raised floor, pipes and shields are tied into a common bonding network (mesh-BN) with the main grounding busbar (TIA-607, IEC 60364). It protects people from shock and cuts noise and potential differences between equipment. EN 50600 recommends a TN-S system (separate N and PE).
+QS: ¿Para qué sirve la red de equipotencialidad común (common bonding network) en un centro de datos?
+OS: Un mismo potencial en todas las partes metálicas | Para subir la potencia del transformador con conductores en paralelo | Para alimentar racks a través de la estructura metálica, sin cables | Por estética
+ES: Racks, bandejas, falso suelo, tuberías y pantallas se unen a una red de equipotencialidad (mesh-BN) con la barra principal de tierra (TIA-607, IEC 60364). Protege a las personas de descargas y reduce ruido y diferencias de potencial entre equipos. EN 50600 recomienda el sistema TN-S (N y PE separados).
+
+@3.4
+Q: Зачем перед работами на щитах делают расчёт дугового разряда (arc flash)?
+O: Энергия дуги и нужные СИЗ на каждом щите | Он рассчитывает освещённость щитовой и число светильников над каждым щитом | Он нужен только для генераторов на улице и их выхлопных труб | Он заменяет ежегодные испытания автоматов и релейной защиты
+R: Arc flash study (IEEE 1584, NFPA 70E) рассчитывает падающую энергию дуги в каждой точке и границы опасной зоны. На щитах ставят этикетки, персоналу выдают СИЗ нужной категории. Снижают риск уставками защиты, режимом обслуживания и работой без напряжения.
+QE: Why is an arc flash study done before work on switchboards?
+OE: Arc energy and the PPE needed at each board | It works out switch room lighting and the number of lamps above each board | It is needed only for outdoor generators and their exhaust stacks | It replaces the yearly testing of breakers and protection relays
+E: An arc flash study (IEEE 1584, NFPA 70E) calculates incident arc energy at each point and the hazard boundaries. Boards get labels and staff get PPE of the right category. Risk is cut with protection settings, maintenance modes and de-energized work.
+QS: ¿Por qué se hace un estudio de arco eléctrico (arc flash) antes de trabajar en cuadros?
+OS: La energía del arco y el EPI necesario en cada cuadro | Calcula la iluminación de la sala y las lámparas sobre cada cuadro | Solo hace falta para generadores exteriores y sus chimeneas | Sustituye las pruebas anuales de interruptores y relés
+ES: El estudio de arc flash (IEEE 1584, NFPA 70E) calcula la energía incidente del arco en cada punto y los límites de peligro. Los cuadros llevan etiquetas y el personal recibe EPI de la categoría adecuada. El riesgo se reduce con ajustes de protección, modos de mantenimiento y trabajo sin tensión.
+
+@3.4
+Q: Откуда в ЦОД гармоники тока и чем они вредны?
+O: От нелинейных нагрузок; греют нейтраль | От длинных оптических кабелей; они ухудшают сигнал и вызывают ошибки пакетов | От холодного воздуха в коридоре; из-за них на трубах выпадает конденсат | От генератора на холостом ходу; они дают шум в динамиках оповещения
+R: Импульсные блоки питания и выпрямители потребляют несинусоидальный ток, появляются гармоники (THD). Они дополнительно греют трансформаторы и нейтральные проводники (тройные гармоники складываются в нейтрали) и мешают генераторам. Боремся активными фильтрами, ИБП с активным выпрямителем (IGBT), K-трансформаторами.
+QE: Where do current harmonics in a data center come from, and why do they hurt?
+OE: From non-linear loads; they heat the neutral | From long fiber cables; they degrade the signal and cause packet errors | From cold aisle air; they make condensation form on pipes | From an idling generator; they cause noise in the PA speakers
+E: Switch-mode power supplies and rectifiers draw non-sinusoidal current, which creates harmonics (THD). They add heat in transformers and neutral conductors (triplen harmonics add up in the neutral) and upset generators. Fixes: active filters, UPS with active (IGBT) rectifiers, K-rated transformers.
+QS: ¿De dónde salen los armónicos de corriente en un centro de datos y por qué dañan?
+OS: De cargas no lineales; calientan el neutro | De cables de fibra largos; degradan la señal y causan errores de paquetes | Del aire del pasillo frío; hacen que se condense agua en las tuberías | De un generador en vacío; causan ruido en los altavoces de megafonía
+ES: Las fuentes conmutadas y los rectificadores consumen corriente no senoidal y aparecen armónicos (THD). Calientan más los transformadores y los neutros (los armónicos triples se suman en el neutro) y perturban a los generadores. Soluciones: filtros activos, SAI con rectificador activo (IGBT), transformadores con factor K.
+
+G 3.1: ATS / STS | ATS — механический ввод резерва (сеть ↔ ДГУ); STS — тиристорный, за ~4–8 мс между двумя ИБП. | ATS: mechanical transfer (grid ↔ genset); STS: thyristor, ~4–8 ms between two UPS sources. | ATS: transferencia mecánica (red ↔ grupo); STS: de tiristores, ~4–8 ms entre dos SAI.
+G 3.1: Busway | Верхний шинопровод с отводными коробками над стойками. | Overhead busbar trunking with tap-off boxes above racks. | Barra blindada aérea con cajas de derivación sobre los racks.
+G 3.2: VFI UPS | Двойное преобразование: выпрямитель → DC-шина + батарея → инвертор, статический байпас. | Double conversion: rectifier → DC bus + battery → inverter, static bypass. | Doble conversión: rectificador → bus CC + batería → inversor, bypass estático.
+G 3.2: Li-ion (LFP) | 10–15 лет службы, меньше веса и места; нужны BMS и особая пожарная защита. | 10–15 year life, less weight and space; needs a BMS and specific fire protection. | 10–15 años de vida, menos peso y espacio; necesita BMS y protección contra incendios específica.
+G 3.3: DCC rating | Data center continuous: генератор без ограничения часов на нагрузке ЦОД. | Data center continuous: a generator with no hour limit at data center load. | Data center continuous: generador sin límite de horas con la carga del centro.
+G 3.3: Wet stacking | Накопление несгоревшего топлива в выхлопе ДГУ при малой нагрузке. | Unburned fuel building up in a diesel's exhaust at low load. | Acumulación de combustible sin quemar en el escape del diésel con poca carga.
+G 3.4: Selective coordination | При КЗ срабатывает только ближайший автомат выше места аварии. | On a fault only the nearest upstream breaker trips. | Ante una falta solo dispara el interruptor más cercano aguas arriba.

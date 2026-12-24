@@ -527,7 +527,7 @@ function mascotLine() {
   const hot = svcList().length;
   if (hot) return ['sad', `${hotTxt(hot)}. ${tr('Нажми «Повтор дня», и мощность вернётся.')}`];
   if (atRisk()) return ['sad', `${tr('Серия в {0} под угрозой! Один урок, и огонь горит дальше.', days(S.streak.count))}`];
-  if (!S.stats.lessons) return ['idle', tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.', CM.code)];
+  if (!S.stats.lessons) return ['idle', VENDOR ? tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.', CM.code) : tr('Привет, я <b>Тензор</b>! Пройдём курс {0} вместе. Жми на первый урок.', CM.code)];
   if (doneToday() && todayXP() >= S.goal) return ['happy', `${tr('Цель дня выполнена, серия <b>{0}</b>. Ещё урок для закрепления?', days(S.streak.count))}`];
   const h = new Date().getHours();
   const tip = TIPS[(new Date().getDate() + h) % TIPS.length];
@@ -1501,7 +1501,7 @@ function renderMap() {
     return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
   page(`<div class="dc-hero">
-      <div class="dc-top"><div><div class="eyebrow">${tr('Твой AI-ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>
+      <div class="dc-top"><div><div class="eyebrow">${VENDOR ? tr('Твой AI-ЦОД') : tr('Твой ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>
       <div class="dc-stats"><div><b class="mono" data-count="${on}">0</b><span>${tr('PF онлайн')}</span></div><div><b class="mono">${built}/${TKEYS.length}</b><span>${tr('объектов')}</span></div><div><b class="mono" data-count="${ready}" data-suffix="%">0</b><span>${tr('готовность')}</span></div></div>
       <div class="meter dual"><i class="nom" style="width:${pf / max * 100}%"></i><i style="width:${on / max * 100}%"></i></div>
       ${svc.length ? `<div class="svc-bar"><div><b>${hotTxt(svc.length)}</b><span>${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : `<p class="muted sm">${tr('Каждый урок строит или прокачивает объект по своей теме. Если не повторять темы вовремя, объекты перегреваются и теряют половину мощности.')}</p>`}

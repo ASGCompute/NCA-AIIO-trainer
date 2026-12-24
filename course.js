@@ -24,6 +24,17 @@ const COURSES = {
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
       info: 'AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.' },
   },
+  // Data center build track: independent courses (no vendor exam), questions written in Russian and translated, final test instead of a mock exam.
+  dcb: {
+    code: 'DC-BUILD', name: 'Data Center Design and Construction', app: 'ASG Academy', ls: '-dcb', vendor: null, track: 'dc', qlang: 'all',
+    files: ['dcb/data.js', 'dcb/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'dcb/map.js', 'dcb/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 40, min: 50, pass: 0.7, info: 'Итоговый тест курса, а не официальная сертификация. Он проверяет, что ты уверенно знаешь материал. Следующий шаг для карьеры — профильные программы: CDCP от EPI, DCDC от BICSI или курсы Uptime Institute (ATD, AOS).' },
+  },
+  dcai: {
+    code: 'DC-AI', name: 'AI Factory Design and Build', app: 'ASG Academy', ls: '-dcai', vendor: null, track: 'dc', qlang: 'all',
+    files: ['dcai/data.js', 'dcai/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'dcai/map.js', 'dcai/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 30, min: 40, pass: 0.7, info: 'Итоговый тест курса, а не официальная сертификация. Данные о стойках и питании меняются с каждым поколением GPU: сверяйся с актуальными руководствами NVIDIA, ASHRAE и OCP перед проектом.' },
+  },
 };
 // The NVIDIA certification ladder shown on the map campus; codes that match a course above can be opened from there.
 const CERTS = [

@@ -1,0 +1,126 @@
+@8.1
+Q: Как считают PUE?
+O: Вся энергия объекта ÷ энергия IT-оборудования, за год | Энергия IT ÷ вся энергия объекта | Мощность ИБП ÷ мощность генераторов | Число стоек ÷ площадь зала
+R: PUE (ISO/IEC 30134-2) = годовая энергия всего ЦОД / годовая энергия IT. Идеал — 1,0. Средний по отрасли по обзорам Uptime — около 1,5–1,6, новые крупные объекты проектируют на 1,1–1,3. Считать надо по энергии (кВт·ч) за год, а не по мгновенной мощности в холодный день.
+QE: How is PUE calculated?
+OE: Total facility energy ÷ IT equipment energy, over a year | IT energy ÷ total facility energy | UPS capacity ÷ generator capacity | Number of racks ÷ hall area
+E: PUE (ISO/IEC 30134-2) = annual energy of the whole data center / annual IT energy. Ideal is 1.0. The industry average in Uptime surveys is about 1.5–1.6; new large sites are designed for 1.1–1.3. Use energy (kWh) over a year, not instant power on a cold day.
+QS: ¿Cómo se calcula el PUE?
+OS: Energía total de la instalación ÷ energía de los equipos de TI, en un año | Energía de TI ÷ energía total | Potencia del SAI ÷ potencia de los generadores | Número de racks ÷ superficie de la sala
+ES: PUE (ISO/IEC 30134-2) = energía anual de todo el centro / energía anual de TI. Lo ideal es 1,0. La media del sector en las encuestas de Uptime ronda 1,5–1,6; los sitios grandes nuevos se diseñan para 1,1–1,3. Se usa energía (kWh) en un año, no potencia instantánea en un día frío.
+
+@8.1
+Q: ЦОД потребил за год 15 ГВт·ч, из них IT — 10 ГВт·ч. Чему равен PUE?
+O: 1,5 | 0,67 | 5 | 25
+R: PUE = 15 / 10 = 1,5. Значит, на каждый кВт·ч IT ещё 0,5 кВт·ч уходит на охлаждение, потери в ИБП и трансформаторах, освещение и прочее. Обратная величина (DCiE) = 67 %.
+QE: A data center used 15 GWh in a year, of which IT used 10 GWh. What is the PUE?
+OE: 1.5 | 0.67 | 5 | 25
+E: PUE = 15 / 10 = 1.5. So for every kWh of IT, another 0.5 kWh goes to cooling, UPS and transformer losses, lighting and so on. The inverse (DCiE) is 67%.
+QS: Un centro consumió 15 GWh en un año, de los que la TI usó 10 GWh. ¿Cuál es el PUE?
+OS: 1,5 | 0,67 | 5 | 25
+ES: PUE = 15 / 10 = 1,5. Por cada kWh de TI se gastan otros 0,5 kWh en refrigeración, pérdidas de SAI y transformadores, iluminación, etc. El inverso (DCiE) es del 67 %.
+
+@8.1
+Q: Что измеряет WUE?
+O: Литры воды на площадке на кВт·ч энергии IT | Ватты на литр теплоносителя | Долю возобновляемой энергии | Вес оборудования на квадратный метр
+R: WUE (water usage effectiveness, ISO/IEC 30134-9) = годовой расход воды на площадке (л) / энергия IT (кВт·ч). Испарительные градирни и адиабатика снижают PUE, но поднимают WUE: это компромисс, который выбирают по климату и доступности воды. Есть также CUE (углерод) и ERF (доля повторно использованного тепла).
+QE: What does WUE measure?
+OE: Liters of site water per kWh of IT energy | Watts per liter of coolant | The share of renewable energy | Equipment weight per square meter
+E: WUE (water usage effectiveness, ISO/IEC 30134-9) = annual site water use (L) / IT energy (kWh). Evaporative towers and adiabatic cooling lower PUE but raise WUE: a trade-off chosen by climate and water availability. There are also CUE (carbon) and ERF (share of heat reused).
+QS: ¿Qué mide el WUE?
+OS: Litros de agua del sitio por kWh de energía de TI | Vatios por litro de refrigerante | La proporción de energía renovable | El peso de los equipos por metro cuadrado
+ES: WUE (water usage effectiveness, ISO/IEC 30134-9) = agua anual del sitio (L) / energía de TI (kWh). Las torres evaporativas y el enfriamiento adiabático bajan el PUE pero suben el WUE: un compromiso que se elige según el clima y el agua disponible. También existen CUE (carbono) y ERF (proporción de calor reutilizado).
+
+@8.1
+Q: Подняли температуру в зале, PUE упал, а общее потребление почти не изменилось. Как такое возможно?
+O: Вентиляторы серверов раскрутились, и часть энергии охлаждения ушла в «IT» | PUE всегда считают неправильно | Это невозможно по законам физики | Серверы стали работать быстрее
+R: При теплом воздухе на входе серверы повышают обороты своих вентиляторов, а их энергия учитывается как IT. Знаменатель PUE растёт, и показатель улучшается, даже если общий счёт за энергию почти тот же. Поэтому оптимизируют общее потребление, а PUE — как один из индикаторов.
+QE: The hall temperature was raised and PUE fell, but total consumption barely changed. How?
+OE: Server fans sped up, so some cooling energy moved into "IT" | PUE is always calculated wrongly | It is physically impossible | The servers started running faster
+E: With warmer inlet air, servers spin up their own fans, and that energy counts as IT. The PUE denominator grows and the metric improves even if the total energy bill is about the same. So optimize total consumption, using PUE as one indicator.
+QS: Se subió la temperatura de la sala, el PUE bajó, pero el consumo total casi no cambió. ¿Cómo es posible?
+OS: Los ventiladores de los servidores aceleraron y parte de la energía de refrigeración pasó a «TI» | El PUE siempre se calcula mal | Es físicamente imposible | Los servidores empezaron a ir más rápido
+ES: Con aire de entrada más cálido, los servidores aceleran sus ventiladores, y esa energía cuenta como TI. El denominador del PUE crece y el indicador mejora aunque la factura total sea casi la misma. Por eso se optimiza el consumo total, con el PUE como un indicador más.
+
+@8.2
+Q: Чем MOP отличается от EOP?
+O: MOP — пошаговый план конкретной плановой работы, EOP — действия при аварии | MOP пишут для генераторов, EOP для кондиционеров | Это одно и то же | EOP — это ежемесячный отчёт по PUE
+R: MOP (method of procedure) — заранее согласованный сценарий конкретной работы: шаги, проверки, точки отката, кто подтверждает. SOP — регулярные процедуры. EOP (emergency operating procedure) — что делать при конкретной аварии (пропадание сети, отказ чиллера). Работы по утверждённым MOP заметно снижают число ошибок.
+QE: How does a MOP differ from an EOP?
+OE: A MOP is a step-by-step plan for one planned job; an EOP covers actions in an emergency | A MOP is for generators, an EOP for air conditioners | They are the same thing | An EOP is the monthly PUE report
+E: A MOP (method of procedure) is a pre-approved script for a specific job: steps, checks, rollback points, who signs off. SOPs are routine procedures. An EOP (emergency operating procedure) says what to do in a specific failure (utility loss, chiller trip). Working to approved MOPs noticeably cuts errors.
+QS: ¿En qué se diferencia un MOP de un EOP?
+OS: El MOP es un plan paso a paso de un trabajo planificado; el EOP, las acciones ante una emergencia | El MOP es para generadores y el EOP para climatizadores | Son lo mismo | El EOP es el informe mensual de PUE
+ES: El MOP (method of procedure) es un guion aprobado de un trabajo concreto: pasos, comprobaciones, puntos de vuelta atrás, quién firma. Los SOP son procedimientos rutinarios. El EOP (emergency operating procedure) dice qué hacer ante una falla concreta (corte de red, disparo de enfriadora). Trabajar con MOP aprobados reduce bastante los errores.
+
+@8.2
+Q: Что такое предиктивное обслуживание в ЦОД?
+O: Обслуживание по фактическому состоянию: тепловизор, вибрация, анализ масла | Ремонт только после поломки | Замена всего оборудования каждые 2 года | Прогноз погоды для расчёта PUE
+R: Реактивное — ремонт после отказа; планово-предупредительное — по календарю; предиктивное (condition-based) — по данным: тепловизионный контроль щитов, вибродиагностика насосов и вентиляторов, анализ масла ДГУ и трансформаторов, тренды батарей. Позволяет менять узлы до отказа и не трогать исправные.
+QE: What is predictive maintenance in a data center?
+OE: Maintenance based on actual condition: thermography, vibration, oil analysis | Repair only after a breakdown | Replacing all equipment every 2 years | A weather forecast for PUE calculations
+E: Reactive means repair after failure; preventive follows a calendar; predictive (condition-based) uses data: infrared scans of switchboards, vibration analysis of pumps and fans, oil analysis of gensets and transformers, battery trends. It lets you replace parts before they fail and leave healthy ones alone.
+QS: ¿Qué es el mantenimiento predictivo en un centro de datos?
+OS: Mantenimiento según el estado real: termografía, vibraciones, análisis de aceite | Reparar solo tras una avería | Cambiar todo el equipo cada 2 años | Un pronóstico del tiempo para calcular el PUE
+ES: El correctivo repara tras la falla; el preventivo sigue un calendario; el predictivo (según condición) usa datos: termografía de cuadros, análisis de vibraciones de bombas y ventiladores, análisis de aceite de grupos y transformadores, tendencias de baterías. Permite cambiar piezas antes de que fallen y no tocar las sanas.
+
+@8.2
+Q: Что такое «застрявшая мощность» (stranded capacity)?
+O: Мощность, которую нельзя использовать, потому что не хватает другого ресурса: холода, места или портов | Мощность генераторов при пустом баке | Энергия, оставшаяся в батареях ИБП | Мощность, которую продали, но не оплатили
+R: Например, электрики хватает, но охлаждение ряда исчерпано, или место есть, а автоматов в PDU нет. Это «зависшие» деньги. DCIM и планирование ёмкости по всем ресурсам (питание, холод, место, сеть, вес) помогают находить и использовать такую мощность.
+QE: What is stranded capacity?
+OE: Capacity that cannot be used because another resource is short: cooling, space or ports | Generator capacity with an empty tank | Energy left in the UPS batteries | Capacity that was sold but not paid for
+E: For example, there is enough power but the row's cooling is maxed out, or there is space but no free PDU breakers. It is money stuck in the building. DCIM and capacity planning across all resources (power, cooling, space, network, weight) help find and use it.
+QS: ¿Qué es la capacidad varada (stranded capacity)?
+OS: Capacidad que no puede usarse porque falta otro recurso: frío, espacio o puertos | Potencia de los generadores con el depósito vacío | Energía que queda en las baterías del SAI | Capacidad vendida pero no pagada
+ES: Por ejemplo, sobra energía pero la refrigeración de la fila está al máximo, o hay espacio pero no quedan interruptores en la PDU. Es dinero atascado en el edificio. El DCIM y la planificación de capacidad de todos los recursos (energía, frío, espacio, red, peso) ayudan a encontrarla y usarla.
+
+@8.2
+Q: Для чего нужна система DCIM?
+O: Видеть в одном месте мощность, охлаждение, место и активы и планировать ёмкость | Только для бухгалтерии ЦОД | Для управления серверными приложениями заказчиков | Для замены пожарной сигнализации
+R: DCIM (data center infrastructure management) собирает данные с ИБП, PDU, датчиков, BMS, учитывает активы и связи (что куда подключено), строит тренды и прогнозы ёмкости. BMS управляет инженерией, а DCIM связывает инженерию и IT.
+QE: What is a DCIM system for?
+OE: To see power, cooling, space and assets in one place and plan capacity | Only for the data center's accounting | To manage customers' server applications | To replace the fire alarm
+E: DCIM (data center infrastructure management) gathers data from UPS units, PDUs, sensors and the BMS, tracks assets and connections (what plugs into what), and builds trends and capacity forecasts. The BMS controls the plant; DCIM links plant and IT.
+QS: ¿Para qué sirve un sistema DCIM?
+OS: Para ver en un solo lugar energía, refrigeración, espacio y activos y planificar capacidad | Solo para la contabilidad del centro | Para gestionar las aplicaciones de los clientes | Para sustituir la alarma de incendios
+ES: El DCIM (data center infrastructure management) recoge datos de SAI, PDU, sensores y BMS, registra activos y conexiones (qué se conecta a qué) y genera tendencias y previsiones de capacidad. El BMS controla las instalaciones; el DCIM une instalaciones y TI.
+
+@8.3
+Q: Какие ЦОД в ЕС обязаны ежегодно сообщать показатели энергоэффективности по директиве EED?
+O: С установленной мощностью IT от 500 кВт | Только ЦОД мощнее 100 МВт | Любые серверные от 1 стойки | Только государственные ЦОД
+R: Переработанная директива об энергоэффективности (EU 2023/1791) и делегированный регламент 2024/1364 обязывают ЦОД с IT-мощностью от 500 кВт ежегодно передавать в европейскую базу данных показатели: энергию, PUE, воду, повторное использование тепла, долю ВИЭ и др.
+QE: Which EU data centers must report energy performance every year under the EED?
+OE: Those with installed IT power of 500 kW or more | Only data centers above 100 MW | Any server room from one rack | Only government data centers
+E: The recast Energy Efficiency Directive (EU 2023/1791) and Delegated Regulation 2024/1364 require data centers with 500 kW or more of IT power to report KPIs to a European database each year: energy, PUE, water, heat reuse, renewable share and more.
+QS: ¿Qué centros de datos de la UE deben informar cada año su desempeño energético según la EED?
+OS: Los que tienen 500 kW o más de potencia de TI instalada | Solo los de más de 100 MW | Cualquier sala desde un rack | Solo los centros públicos
+ES: La Directiva de eficiencia energética refundida (UE 2023/1791) y el Reglamento Delegado 2024/1364 obligan a los centros con 500 kW o más de TI a enviar cada año indicadores a una base de datos europea: energía, PUE, agua, reutilización de calor, cuota renovable y otros.
+
+@8.3
+Q: Какой PUE требует немецкий закон EnEfG от новых ЦОД, запущенных с 1 июля 2026 года?
+O: Не выше 1,2 | Не выше 2,0 | Не выше 1,8 | PUE не регулируется
+R: EnEfG (Германия) для ЦОД от 300 кВт: новые с 1.07.2026 — PUE ≤ 1,2 и доля повторно используемого тепла (ERF) не менее 10 % с ростом для более поздних; существующие — ≤ 1,5 с 2027 и ≤ 1,3 с 2030; электроэнергия из ВИЭ — 100 % с 2027 года. Такие требования сразу влияют на выбор охлаждения и площадки.
+QE: What PUE does Germany's EnEfG require of new data centers starting operation from 1 July 2026?
+OE: No more than 1.2 | No more than 2.0 | No more than 1.8 | PUE is not regulated
+E: EnEfG (Germany), for data centers of 300 kW and up: new ones from 1 July 2026 need PUE ≤ 1.2 and an energy reuse factor (ERF) of at least 10%, rising for later starts; existing ones ≤ 1.5 from 2027 and ≤ 1.3 from 2030; 100% renewable electricity from 2027. Such rules shape cooling and site choices from day one.
+QS: ¿Qué PUE exige la ley alemana EnEfG a los centros nuevos que arrancan desde el 1 de julio de 2026?
+OS: No más de 1,2 | No más de 2,0 | No más de 1,8 | El PUE no está regulado
+ES: La EnEfG (Alemania), para centros de 300 kW o más: los nuevos desde el 1-7-2026 necesitan PUE ≤ 1,2 y un factor de reutilización de energía (ERF) de al menos 10 %, creciente para arranques posteriores; los existentes ≤ 1,5 desde 2027 y ≤ 1,3 desde 2030; 100 % de electricidad renovable desde 2027. Estas reglas condicionan la refrigeración y el sitio desde el inicio.
+
+@8.3
+Q: Что облегчает передачу тепла ЦОД в городскую тепловую сеть?
+O: Более горячий теплоноситель, например при жидкостном охлаждении, и тепловые насосы | Холодный воздух в коридорах ниже 15 °C | Размещение ЦОД далеко от города | Работа ИБП в режиме ECO
+R: Воздушные залы отдают тепло при 25–35 °C — его надо догревать тепловыми насосами. Жидкостное охлаждение даёт 40–60 °C, что ближе к нуждам теплосетей. Важна и близость потребителя: тепло плохо передаётся на большие расстояния. Это входит в ERF и требования, например, EnEfG.
+QE: What makes it easier to export data center heat to a district heating network?
+OE: Hotter coolant, as with liquid cooling, plus heat pumps | Cold aisle air below 15 °C | Locating the data center far from the city | Running the UPS in ECO mode
+E: Air-cooled halls give off heat at 25–35 °C, which heat pumps must boost. Liquid cooling yields 40–60 °C, closer to what heating networks need. Proximity matters too: heat does not travel well over long distances. This feeds into ERF and rules such as the EnEfG.
+QS: ¿Qué facilita exportar el calor del centro a una red de calefacción urbana?
+OS: Un refrigerante más caliente, como en la refrigeración líquida, y bombas de calor | Aire del pasillo frío por debajo de 15 °C | Situar el centro lejos de la ciudad | Usar el SAI en modo ECO
+ES: Las salas por aire liberan calor a 25–35 °C, que hay que elevar con bombas de calor. La refrigeración líquida da 40–60 °C, más cerca de lo que necesitan las redes de calor. La cercanía también importa: el calor no viaja bien a largas distancias. Esto entra en el ERF y en normas como la EnEfG.
+
+G 8.1: PUE | Вся энергия объекта ÷ энергия IT за год (ISO/IEC 30134-2); идеал 1,0. | Total facility energy ÷ IT energy over a year (ISO/IEC 30134-2); ideal 1.0. | Energía total ÷ energía de TI en un año (ISO/IEC 30134-2); ideal 1,0.
+G 8.1: WUE / CUE / ERF | Вода на кВт·ч IT / углерод на кВт·ч IT / доля повторно использованного тепла. | Water per IT kWh / carbon per IT kWh / share of heat reused. | Agua por kWh de TI / carbono por kWh de TI / proporción de calor reutilizado.
+G 8.2: MOP / SOP / EOP | План конкретной работы / регулярная процедура / действия при аварии. | Plan for one job / routine procedure / emergency actions. | Plan de un trabajo / procedimiento rutinario / acciones de emergencia.
+G 8.2: Stranded capacity | Мощность, которую нельзя использовать из-за нехватки холода, места или портов. | Capacity unusable for lack of cooling, space or ports. | Capacidad inutilizable por falta de frío, espacio o puertos.
+G 8.3: EED / EnEfG | ЕС: отчётность ЦОД от 500 кВт; Германия: PUE ≤ 1,2 для новых с 07.2026, ERF ≥ 10 %. | EU: reporting for ≥500 kW sites; Germany: PUE ≤ 1.2 for new sites from 07/2026, ERF ≥ 10%. | UE: informes para sitios ≥500 kW; Alemania: PUE ≤ 1,2 para nuevos desde 07/2026, ERF ≥ 10 %.

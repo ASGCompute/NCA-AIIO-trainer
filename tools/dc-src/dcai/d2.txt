@@ -1,0 +1,104 @@
+@2.1
+Q: Как питание обычно доходит до GPU в стойке GB200 NVL72?
+O: 3-фазный AC → полки питания → шина ~50 В DC → лотки | Постоянный ток 800 В напрямую в каждый GPU от подстанции по отдельному кабелю | Розетки 230 В в лотках | Батарея в каждом лотке, которая заряжается раз в сутки и не подключена к сети
+R: В стойку приходит трёхфазное питание (415/480 В AC, обычно две линии A/B), полки питания (power shelves) выпрямляют его в 48–54 В постоянного тока на вертикальную шину (busbar), а лотки понижают дальше до 12 В и ниже. Полки резервируются по схеме N+N или N+1.
+QE: How does power usually reach the GPUs in a GB200 NVL72 rack?
+OE: 3-phase AC → power shelves → ~50 V DC busbar → trays | 800 V DC straight from the substation to each GPU on its own cable | 230 V outlets in trays | A battery in each tray, charged once a day, with no grid connection
+E: The rack receives three-phase power (415/480 V AC, usually two A/B feeds), power shelves rectify it to 48–54 V DC on a vertical busbar, and the trays step it down further to 12 V and below. Shelves are redundant, N+N or N+1.
+QS: ¿Cómo llega normalmente la energía a las GPU de un rack GB200 NVL72?
+OS: CA trifásica → estantes → barra de ~50 V CC → bandejas | 800 V CC directos de la subestación a cada GPU por su propio cable | Tomas de 230 V en bandejas | Una batería en cada bandeja, cargada una vez al día, sin conexión a red
+ES: Al rack llega energía trifásica (415/480 V CA, normalmente dos acometidas A/B); los estantes de energía la rectifican a 48–54 V CC en una barra vertical (busbar) y las bandejas la reducen a 12 V y menos. Los estantes son redundantes, N+N o N+1.
+
+@2.1
+Q: Почему для стоек 130 кВт удобен верхний шинопровод с мощными отводами?
+O: Большой ток к стойке без кабельных пучков | Он не требует защиты от перегрузки и короткого замыкания, поэтому дешевле | Он охлаждает стойки | Он нужен только для освещения ряда и розеток для инструмента
+R: Стойке 130 кВт с резервом A/B нужны сотни ампер на каждый путь. Кабелями это толстые пучки под полом или в лотках; шинопровод над рядом с отводами (tap-off) нужной мощности ставится быстрее, оставляет место трубам жидкостного охлаждения и меняется под следующее поколение.
+QE: Why is overhead busway with high-power tap-offs convenient for 130 kW racks?
+OE: High current to the rack without cable bundles | It needs no overload or short-circuit protection, so it is cheaper | It cools the racks | It is only for row lighting and tool outlets
+E: A 130 kW rack with A/B redundancy needs hundreds of amps per path. With cables that means thick bundles under the floor or in trays; busway above the row with suitably rated tap-offs goes in faster, leaves room for liquid cooling pipes and can be changed for the next generation.
+QS: ¿Por qué conviene el busway aéreo con derivaciones de alta potencia para racks de 130 kW?
+OS: Mucha corriente al rack sin mazos de cables | No necesita protección contra sobrecarga ni cortocircuito, así que es más barato | Refrigera los racks | Solo sirve para iluminar la fila y enchufar herramientas
+ES: Un rack de 130 kW con redundancia A/B necesita cientos de amperios por ruta. Con cables son mazos gruesos bajo el suelo o en bandejas; el busway sobre la fila con derivaciones (tap-off) adecuadas se instala antes, deja sitio a las tuberías de líquido y se cambia para la siguiente generación.
+
+@2.1
+Q: Какие потери возникают по пути от сети до чипа в классической схеме переменного тока?
+O: Каждая ступень преобразования теряет проценты | Потерь нет | Теряется только энергия в оптических кабелях между стойками и коммутаторами | Все потери происходят в генераторе, даже когда он не работает
+R: Сеть СН → трансформатор → ИБП (двойное преобразование) → PDU → полки AC/DC → DC/DC в лотке. Каждая ступень теряет от долей до нескольких процентов, и всё это тепло тоже надо отводить. Сокращение ступеней — одна из причин перехода на 800 VDC.
+QE: What losses occur from grid to chip in a classic AC design?
+OE: Every conversion stage loses a few percent | There are none | Only energy in the fiber cables between racks and switches is lost | All losses are in the generator, even when it is not running
+E: MV grid → transformer → UPS (double conversion) → PDU → AC/DC shelves → DC/DC in the tray. Each stage loses from a fraction of a percent to a few percent, and all that heat must be removed too. Cutting stages is one reason for the move to 800 VDC.
+QS: ¿Qué pérdidas hay de la red al chip en un diseño clásico de CA?
+OS: Cada etapa de conversión pierde unos puntos | No hay ninguna | Solo se pierde energía en la fibra entre racks y switches | Todas las pérdidas están en el generador, aunque no funcione
+ES: Red de MT → transformador → SAI (doble conversión) → PDU → estantes CA/CC → CC/CC en la bandeja. Cada etapa pierde desde décimas hasta unos pocos por ciento, y ese calor también hay que retirarlo. Reducir etapas es una razón del paso a 800 VDC.
+
+@2.2
+Q: Почему NVIDIA предлагает перейти на распределение 800 В постоянного тока для будущих AI-фабрик?
+O: Меньше меди и ступеней преобразования на мегаваттную стойку | Потому что 800 В безопаснее касаться руками, чем бытовые 230 В | Постоянный ток не греет кабели | Потому что на 800 В не нужны автоматы, предохранители и любая другая защита
+R: По данным NVIDIA, стойка на 1 МВт при 54 В потребовала бы до ~200 кг медных шин и десятки юнитов полок питания. 800 VDC от периметра объекта (из 13,8 кВ AC) передаёт по тем же проводникам примерно на 85 % больше мощности и требует на ~45 % меньше меди, чем 415 VAC, убирает ступени AC/DC из стойки и обещает до ~5 % выигрыша КПД. Массово — с поколением Kyber, с 2027 года.
+QE: Why is NVIDIA proposing 800 V DC distribution for future AI factories?
+OE: Less copper and fewer conversion stages for a megawatt rack | Because 800 V is safer to touch than household 230 V | DC does not heat cables | Because 800 V needs no breakers, fuses or any other protection
+E: According to NVIDIA, a 1 MW rack at 54 V would need up to ~200 kg of copper busbar and dozens of units of power shelves. 800 VDC from the facility perimeter (from 13.8 kV AC) carries about 85% more power over the same conductors and needs ~45% less copper than 415 VAC, removes AC/DC stages from the rack and promises up to ~5% better efficiency. Volume adoption comes with the Kyber generation, from 2027.
+QS: ¿Por qué NVIDIA propone distribuir 800 V de corriente continua en las futuras fábricas de IA?
+OS: Menos cobre y menos etapas para un rack de un megavatio | Porque 800 V es más seguro de tocar que los 230 V domésticos | La CC no calienta los cables | Porque a 800 V no hacen falta interruptores, fusibles ni otra protección
+ES: Según NVIDIA, un rack de 1 MW a 54 V necesitaría hasta ~200 kg de barras de cobre y decenas de unidades de estantes de energía. Los 800 VCC desde el perímetro (a partir de 13,8 kV CA) llevan ~85 % más potencia por los mismos conductores y requieren ~45 % menos cobre que 415 VCA, sacan las etapas CA/CC del rack y prometen hasta ~5 % más de eficiencia. La adopción masiva llega con la generación Kyber, desde 2027.
+
+@2.2
+Q: Что меняется в стойке при переходе на 800 VDC?
+O: Два DC-проводника, полки AC/DC уходят из стойки | В стойку ставят небольшой дизель-генератор на случай пропадания питания | Стойка без охлаждения | В стойке появляется трансформатор на 13,8 кВ с масляным охлаждением
+R: Преобразование AC/DC переносится на уровень объекта или ряда (в том числе твердотельные трансформаторы, SST), а в стойку приходит двухпроводная линия 800 В. Освободившееся место отдают вычислениям, меньше блоков питания — меньше отказов и тепла в стойке. Взамен нужны новые аппараты защиты, разъёмы и процедуры безопасности для высокого DC.
+QE: What changes in the rack with 800 VDC?
+OE: Two DC conductors; AC/DC shelves leave the rack | A small diesel generator goes into the rack for power cuts | No rack cooling | An oil-cooled 13.8 kV transformer appears in the rack
+E: AC/DC conversion moves to the facility or row level (including solid-state transformers, SSTs), and a two-wire 800 V feed enters the rack. Freed space goes to compute; fewer power supplies mean fewer failures and less heat in the rack. In return you need new protection devices, connectors and safety procedures for high-voltage DC.
+QS: ¿Qué cambia en el rack con 800 VCC?
+OS: Dos conductores de CC; los estantes CA/CC salen del rack | Se pone un pequeño generador diésel en el rack para cortes | Rack sin frío | Aparece en el rack un transformador de 13,8 kV refrigerado por aceite
+ES: La conversión CA/CC pasa al nivel de la instalación o de la fila (incluidos transformadores de estado sólido, SST) y al rack llega una línea de 800 V de dos hilos. El espacio liberado va al cómputo; menos fuentes significan menos fallas y menos calor en el rack. A cambio hacen falta nuevas protecciones, conectores y procedimientos de seguridad para CC de alta tensión.
+
+@2.3
+Q: Почему синхронные скачки мощности обучения — проблема для энергосистемы и генераторов?
+O: Тысячи GPU одновременно меняют нагрузку | Скачки полезны: они разгружают сеть ночью и выравнивают тарифы для соседей | GPU работают по выходным | Скачки бывают только при выключенном охлаждении зала и CDU
+R: Когда все GPU одновременно переходят от вычислений к обмену данными и обратно, мощность кластера скачет на десятки процентов за доли секунды. Генерация разгоняется минутами, повторяющиеся колебания могут вызывать резонансы и нагружать оборудование, соседи по сети видят просадки и всплески напряжения. ДГУ тоже плохо держат резкие ступени.
+QE: Why are synchronized training power swings a problem for the grid and generators?
+OE: Thousands of GPUs change load at once | Swings help: they unload the grid at night and even out neighbors' tariffs | GPUs run on weekends | Swings happen only when hall cooling and CDUs are off
+E: When all GPUs switch together from compute to data exchange and back, cluster power swings by tens of percent within fractions of a second. Generation ramps over minutes, repeated oscillation can cause resonance and stress equipment, and neighbors on the grid see voltage sags and spikes. Gensets also handle sharp load steps poorly.
+QS: ¿Por qué los picos sincronizados de potencia del entrenamiento son un problema para la red y los generadores?
+OS: Miles de GPU cambian la carga a la vez | Los picos ayudan: descargan la red de noche y equilibran tarifas vecinas | Las GPU van en fin de semana | Los picos solo ocurren con la sala y las CDU sin refrigeración
+ES: Cuando todas las GPU pasan a la vez del cálculo al intercambio de datos y al revés, la potencia del clúster oscila decenas de por ciento en fracciones de segundo. La generación tarda minutos en subir, las oscilaciones repetidas pueden causar resonancias y desgastar equipos, y los vecinos de la red ven huecos y picos de tensión. Los grupos tampoco llevan bien los escalones bruscos.
+
+@2.3
+Q: Какие функции сглаживания питания NVIDIA добавила в GB300 NVL72?
+O: Лимит разгона, конденсаторы в БП и power burner | Отключение половины GPU по ночам и в выходные, когда нагрузка обучения падает | Батарея в GPU | Передача лишней энергии обратно в сеть через NVLink и коммутаторы
+R: В GB300 NVL72: ограничение скорости роста мощности при старте задачи, электролитические конденсаторы в блоках питания (~65 Дж на GPU) сглаживают быстрые колебания, а при остановке задачи «power burner» плавно снижает потребление со скоростью, приемлемой для сети. По данным NVIDIA, пик снижается до 30 %, и площадку можно рассчитывать ближе к средней мощности.
+QE: What power smoothing features did NVIDIA add to GB300 NVL72?
+OE: Ramp limits, PSU capacitors and a power burner | Switching off half the GPUs at night and on weekends, when training load drops | A battery per GPU | Sending surplus energy back to the grid over NVLink and switches
+E: In GB300 NVL72: ramp-rate limits as a job starts, electrolytic capacitors in the power supplies (~65 J per GPU) that smooth fast swings, and a "power burner" that tapers consumption at a grid-friendly rate when a job stops. NVIDIA reports peak demand cut by up to 30%, letting a site be provisioned closer to average power.
+QS: ¿Qué funciones de suavizado de energía añadió NVIDIA al GB300 NVL72?
+OS: Límite de rampa, condensadores en fuentes y power burner | Apagar la mitad de las GPU de noche y en fin de semana, cuando baja el entrenamiento | Una batería por GPU | Devolver energía sobrante a la red por NVLink y switches
+ES: En GB300 NVL72: límites de rampa al arrancar un trabajo, condensadores electrolíticos en las fuentes (~65 J por GPU) que suavizan oscilaciones rápidas y un «power burner» que reduce el consumo a un ritmo aceptable para la red al detenerse un trabajo. Según NVIDIA, el pico baja hasta un 30 % y el sitio puede dimensionarse más cerca de la potencia media.
+
+@2.3
+Q: Зачем AI-площадкам большие аккумуляторные системы (BESS) помимо ИБП?
+O: Сглаживать скачки для сети | Чтобы полностью заменить подключение к сети и генераторы на всё время работы | Охлаждать GPU | Только для аварийного освещения коридоров и путей эвакуации
+R: BESS на уровне объекта поглощает и отдаёт мощность за миллисекунды: сеть видит ровный профиль, а площадка может выполнить требования сетевой компании к скорости изменения нагрузки. Её используют и для пиковых режимов, и как часть архитектуры 800 VDC. Длительную автономию по-прежнему дают генераторы.
+QE: Why do AI sites add large battery energy storage (BESS) beyond the UPS?
+OE: To smooth swings for the grid | To replace the grid connection and generators entirely for the site's whole life | To cool GPUs | Only for emergency lighting in corridors and exit routes
+E: Facility-level BESS absorbs and releases power in milliseconds: the grid sees a flat profile, and the site can meet the utility's ramp-rate requirements. It also serves peak demand and is part of the 800 VDC architecture. Long autonomy still comes from generators.
+QS: ¿Por qué los sitios de IA añaden grandes baterías (BESS) además del SAI?
+OS: Suavizar los picos para la red | Para sustituir del todo la red y los generadores durante toda la vida del sitio | Enfriar las GPU | Solo para luz de emergencia en pasillos y salidas
+ES: Un BESS a nivel de instalación absorbe y entrega potencia en milisegundos: la red ve un perfil plano y el sitio cumple los requisitos de rampa de la distribuidora. También sirve para picos y forma parte de la arquitectura de 800 VCC. La autonomía larga la siguen dando los generadores.
+
+@2.3
+Q: Что такое «bridge power» в AI-проектах?
+O: Временная генерация до подключения к сети | Мост для доставки стоек через реку к площадке, если нет дороги | Резервный канал | Перемычка между путями A и B в щите для обслуживания
+R: Когда присоединение к сети займёт годы, а GPU уже куплены, часть проектов ставит временную генерацию на площадке (газопоршневые установки, турбины, иногда с BESS). Это дорого и требует разрешений по выбросам, но позволяет начать работу раньше. Потом генерация остаётся резервом или уходит.
+QE: What is "bridge power" in AI projects?
+OE: Temporary generation until the grid connection | A bridge for trucking racks across a river when there is no road | A backup link | A tie between paths A and B in a switchboard for maintenance
+E: When the grid connection will take years and the GPUs are already bought, some projects add temporary on-site generation (gas engines, turbines, sometimes with BESS). It is costly and needs emissions permits, but lets work start sooner. Later the generation becomes backup or leaves.
+QS: ¿Qué es el «bridge power» en proyectos de IA?
+OS: Generación temporal hasta la conexión a la red | Un puente para llevar racks sobre un río si no hay carretera | Un enlace de respaldo | Un puente entre rutas A y B en un cuadro para mantenimiento
+ES: Cuando la conexión a la red tardará años y las GPU ya están compradas, algunos proyectos instalan generación temporal en sitio (motores de gas, turbinas, a veces con BESS). Es caro y requiere permisos de emisiones, pero permite empezar antes. Después la generación queda de respaldo o se retira.
+
+G 2.1: Power shelf | Полка в стойке: AC → 48–54 В DC на вертикальную шину; резерв N+N или N+1. | A rack shelf: AC → 48–54 V DC onto the vertical busbar; N+N or N+1 redundancy. | Estante del rack: CA → 48–54 V CC a la barra vertical; redundancia N+N o N+1.
+G 2.2: 800 VDC | Постоянный ток 800 В от периметра до стойки: меньше меди и ступеней; с 2027 года (Kyber). | 800 V DC from the perimeter to the rack: less copper and fewer stages; from 2027 (Kyber). | 800 V CC del perímetro al rack: menos cobre y menos etapas; desde 2027 (Kyber).
+G 2.2: SST | Твердотельный трансформатор: силовая электроника вместо меди и стали, может давать сразу DC. | Solid-state transformer: power electronics instead of copper and steel; can output DC directly. | Transformador de estado sólido: electrónica de potencia en vez de cobre y acero; puede dar CC directa.
+G 2.3: Power smoothing | GB300: лимит разгона, конденсаторы ~65 Дж/GPU, power burner; пик до −30 %. | GB300: ramp limits, ~65 J/GPU capacitors, power burner; peak down by up to 30%. | GB300: límites de rampa, condensadores de ~65 J/GPU, power burner; pico hasta −30 %.
+G 2.3: BESS | Аккумуляторная система объекта: сглаживает скачки для сети, поддерживает пики. | Facility battery system: smooths swings for the grid and supports peaks. | Batería de la instalación: suaviza picos para la red y apoya en demanda máxima.

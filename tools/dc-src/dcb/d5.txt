@@ -1,0 +1,115 @@
+@5.1
+Q: Что по TIA-942 находится в главной распределительной зоне (MDA)?
+O: Главный кросс и ядро сети | Стойки с серверами заказчиков и их коммутаторы доступа | Кабели операторов связи на вводе в здание и их оборудование | Склад ЗИП
+R: Топология TIA-942: Entrance Room (вводы операторов) → MDA (главный кросс, ядро сети) → HDA (горизонтальный кросс, коммутаторы ряда или зоны) → ZDA (необязательная точка консолидации) → EDA (стойки с оборудованием). IDA — промежуточная зона для больших объектов.
+QE: What sits in the Main Distribution Area (MDA) under TIA-942?
+OE: The main cross-connect and network core | Racks of customer servers and their access switches | Carrier cables entering the building and the carriers' gear | A spares store
+E: TIA-942 topology: Entrance Room (carrier entries) → MDA (main cross-connect, network core) → HDA (horizontal cross-connect, row or zone switches) → ZDA (optional consolidation point) → EDA (equipment racks). An IDA is an intermediate area for large sites.
+QS: ¿Qué hay en el área de distribución principal (MDA) según TIA-942?
+OS: El cross-connect principal y el núcleo de red | Racks de servidores de clientes y sus switches de acceso | Cables de operadores que entran al edificio y sus equipos | Almacén de repuestos
+ES: Topología TIA-942: Entrance Room (entradas de operadores) → MDA (cross-connect principal, núcleo de red) → HDA (cross-connect horizontal, switches de fila o zona) → ZDA (punto de consolidación opcional) → EDA (racks de equipos). La IDA es un área intermedia para sitios grandes.
+
+@5.1
+Q: Чем схема Top-of-Rack (ToR) отличается от End-of-Row (EoR)?
+O: ToR — коммутатор в стойке, EoR — в конце ряда | ToR использует только медные кабели, а EoR — только оптику для всех серверов | В ToR сети нет вовсе: серверы соединены напрямую друг с другом | EoR ставят только в стойках ИБП и щитов в конце машинного зала
+R: В ToR серверы подключаются короткими патч-кордами (часто DAC) к коммутатору в своей стойке, наверх идут оптические аплинки — меньше кабелей по залу. В EoR/MoR длинные горизонтальные кабели от каждой стойки сходятся к шасси в конце или середине ряда — меньше коммутаторов, больше кабелей.
+QE: How does Top-of-Rack (ToR) differ from End-of-Row (EoR)?
+OE: ToR: a switch per rack; EoR: at the row end | ToR uses only copper cables and EoR only fiber for every server | In ToR there is no network: servers connect straight to each other | EoR goes only in UPS and switchboard racks at the end of the hall
+E: In ToR, servers connect with short patch cords (often DAC) to a switch in their own rack, with fiber uplinks above: fewer cables across the hall. In EoR/MoR, long horizontal cables from every rack meet at a chassis at the end or middle of the row: fewer switches, more cabling.
+QS: ¿En qué se diferencia Top-of-Rack (ToR) de End-of-Row (EoR)?
+OS: ToR: un switch por rack; EoR: al final de la fila | ToR usa solo cobre y EoR solo fibra para todos los servidores | En ToR no hay red: los servidores se conectan directamente entre sí | EoR solo va en racks de SAI y cuadros al final de la sala
+ES: En ToR los servidores se conectan con latiguillos cortos (a menudo DAC) a un switch en su propio rack, con uplinks de fibra hacia arriba: menos cables por la sala. En EoR/MoR, cables horizontales largos de cada rack llegan a un chasis al final o en medio de la fila: menos switches, más cableado.
+
+@5.1
+Q: Какая максимальная длина медного горизонтального канала по стандартам СКС?
+O: 100 м: 90 м стационарной линии + 10 м шнуров | 10 м | 500 м | 2 км
+R: Для витой пары (Cat6A и др.) канал — 100 м, из них до 90 м постоянной линии (permanent link) и до 10 м коммутационных шнуров. Cat6A поддерживает 10GBASE-T на всю длину. Дальше — только оптика.
+QE: What is the maximum length of a copper horizontal channel under cabling standards?
+OE: 100 m: 90 m permanent link + 10 m of cords | 10 m | 500 m | 2 km
+E: For twisted pair (Cat6A and others) the channel is 100 m: up to 90 m permanent link plus up to 10 m of patch cords. Cat6A carries 10GBASE-T over the full length. Beyond that, fiber only.
+QS: ¿Cuál es la longitud máxima de un canal horizontal de cobre según las normas de cableado?
+OS: 100 m: 90 m de enlace permanente + 10 m de latiguillos | 10 m | 500 m | 2 km
+ES: En par trenzado (Cat6A y otros) el canal es de 100 m: hasta 90 m de enlace permanente y hasta 10 m de latiguillos. Cat6A soporta 10GBASE-T en toda la longitud. Más allá, solo fibra.
+
+@5.1
+Q: Что требует TIA-942-C к ширине шкафов в зонах с коммутаторами?
+O: Не менее 800 мм для кабель-менеджмента | Ровно 600 мм для всех стоек | Не более 500 мм, чтобы сэкономить место | Ширина не регламентируется
+R: В ревизии C (2024) шкафы в зонах с коммутаторами должны быть шириной не менее 800 мм: в 600 мм не помещаются вертикальные органайзеры для сотен портов. Также ревизия признаёт одиночную витую пару, обновляет требования к оптике и добавляет приложение по иммерсионному охлаждению.
+QE: What does TIA-942-C require for cabinet width in areas with switches?
+OE: At least 800 mm, for cable management | Exactly 600 mm for every rack | No more than 500 mm to save space | Width is not specified
+E: In revision C (2024), cabinets in areas housing switches must be at least 800 mm wide: 600 mm leaves no room for vertical managers for hundreds of ports. The revision also recognizes single-pair cabling, updates fiber requirements and adds an annex on immersion cooling.
+QS: ¿Qué exige TIA-942-C sobre el ancho de armarios en zonas con switches?
+OS: Al menos 800 mm, para la gestión de cables | Exactamente 600 mm para todos los racks | No más de 500 mm para ahorrar espacio | El ancho no está regulado
+ES: En la revisión C (2024), los armarios de zonas con switches deben tener al menos 800 mm de ancho: en 600 mm no caben los organizadores verticales para cientos de puertos. La revisión también reconoce el par único, actualiza la fibra y añade un anexo sobre inmersión.
+
+@5.2
+Q: Какое волокно выбрать для каналов между зданиями кампуса на 2 км?
+O: Одномодовое OS2 | Многомодовое OM3 | Многомодовое OM4 | Медь Cat6A
+R: Многомод (OM3/OM4/OM5) рассчитан на короткие дистанции внутри зала: например, 100G-SR4 — ~70 м по OM3 и ~100 м по OM4. Для сотен метров и километров берут одномод OS2 (жёлтая оболочка) с трансиверами DR/FR/LR.
+QE: Which fiber suits 2 km links between campus buildings?
+OE: Singlemode OS2 | Multimode OM3 | Multimode OM4 | Cat6A copper
+E: Multimode (OM3/OM4/OM5) is for short in-hall runs: 100G-SR4, for example, reaches ~70 m on OM3 and ~100 m on OM4. For hundreds of meters and kilometers use singlemode OS2 (yellow jacket) with DR/FR/LR transceivers.
+QS: ¿Qué fibra conviene para enlaces de 2 km entre edificios del campus?
+OS: Monomodo OS2 | Multimodo OM3 | Multimodo OM4 | Cobre Cat6A
+ES: La multimodo (OM3/OM4/OM5) es para tramos cortos dentro de la sala: 100G-SR4, por ejemplo, llega a ~70 m en OM3 y ~100 m en OM4. Para cientos de metros y kilómetros se usa monomodo OS2 (cubierta amarilla) con transceptores DR/FR/LR.
+
+@5.2
+Q: Что такое MPO/MTP?
+O: Разъём на 8–24 волокна | Медный разъём для 10GBASE-T на коротких линиях внутри стойки | Тип сварки оптических волокон в муфтах на магистральных трассах | Тип патч-панели
+R: MPO (MTP — бренд) объединяет 8, 12, 16 или 24 волокна в одном разъёме. Его используют в магистралях и для параллельных трансиверов (например, 400G-DR4 — 8 волокон). Важно соблюдать полярность (методы A, B, C), тип (с пинами или без) и для одномода — полировку APC.
+QE: What is MPO/MTP?
+OE: A connector for 8–24 fibers | A copper connector for 10GBASE-T on short in-rack links | A type of fiber splice used in closures on backbone routes | A patch panel
+E: MPO (MTP is a brand) packs 8, 12, 16 or 24 fibers into one connector. It is used in trunks and for parallel transceivers (400G-DR4 uses 8 fibers, for example). Watch polarity (methods A, B, C), pinned vs unpinned, and APC polish for singlemode.
+QS: ¿Qué es MPO/MTP?
+OS: Un conector de 8–24 fibras | Un conector de cobre para 10GBASE-T en enlaces cortos del rack | Un tipo de empalme de fibra en cajas de las rutas troncales | Un panel de parcheo
+ES: MPO (MTP es una marca) reúne 8, 12, 16 o 24 fibras en un conector. Se usa en troncales y transceptores paralelos (400G-DR4 usa 8 fibras, por ejemplo). Hay que cuidar la polaridad (métodos A, B, C), con o sin pines y el pulido APC en monomodo.
+
+@5.2
+Q: Какая самая частая причина плохих оптических линий при монтаже?
+O: Грязные торцы разъёмов | Слишком яркий свет в машинном зале | Цвет оболочки кабеля | Высокая влажность в серверах
+R: Пыль и жир на торце коннектора дают потери и отражения, а при стыковке царапают соседний разъём. Правило: «осмотри — почисти — осмотри» перед каждым подключением (критерии IEC 61300-3-35), затем сертификация линии тестером.
+QE: What is the most common cause of bad fiber links during installation?
+OE: Dirty connector end faces | Lights in the data hall too bright | The cable jacket color | High humidity inside servers
+E: Dust and grease on a connector end face cause loss and reflections and scratch the mating connector. The rule is "inspect, clean, inspect" before every connection (IEC 61300-3-35 criteria), then certify the link with a tester.
+QS: ¿Cuál es la causa más común de enlaces de fibra malos en la instalación?
+OS: Caras de conectores sucias | Luces de la sala demasiado intensas | El color de la cubierta del cable | Humedad alta dentro de los servidores
+ES: El polvo y la grasa en la cara del conector causan pérdidas y reflexiones y rayan el conector de enfrente. La regla es «inspeccionar, limpiar, inspeccionar» antes de cada conexión (criterios IEC 61300-3-35) y luego certificar el enlace con un equipo de prueba.
+
+@5.3
+Q: Почему силовые и информационные кабели прокладывают раздельно?
+O: Чтобы силовые линии не наводили помехи на медь | Чтобы сэкономить на лотках | Так кабели меньше греются от солнечного света через окна машинного зала | Иначе оптика перестаёт проводить свет из-за магнитного поля
+R: Стандарты (TIA-569, EN 50174-2) задают разнос силовых и медных информационных кабелей или перегородки в лотках. Это снижает наводки на витую пару, упрощает работы и повышает безопасность. Обычно разводят по разным ярусам: силовые и шинопровод отдельно от слаботочных лотков.
+QE: Why are power and data cables routed separately?
+OE: So power lines do not induce noise in copper | To save on trays | So cables heat up less from sunlight through the hall windows | Otherwise fiber stops carrying light because of the magnetic field
+E: Standards (TIA-569, EN 50174-2) set separation distances between power and copper data cables, or dividers in trays. This cuts interference on twisted pair, simplifies work and improves safety. Usually they run on different tiers: power and busway apart from data trays.
+QS: ¿Por qué se tienden por separado los cables de energía y de datos?
+OS: Para que la energía no induzca ruido en el cobre | Para ahorrar bandejas | Así los cables se calientan menos con el sol que entra por las ventanas | Si no, la fibra deja de conducir luz por el campo magnético
+ES: Las normas (TIA-569, EN 50174-2) fijan distancias de separación entre cables de energía y de datos de cobre, o separadores en las bandejas. Reduce interferencias en el par trenzado, simplifica los trabajos y mejora la seguridad. Suelen ir en niveles distintos: energía y busway aparte de las bandejas de datos.
+
+@5.3
+Q: Зачем нужна система маркировки по TIA-606?
+O: У каждого элемента уникальный код | Чтобы кабели были разных цветов | Маркировка нужна только инспекторам пожарного надзора при приёмке объекта | Чтобы снизить затухание в оптике и отражения на разъёмах
+R: TIA-606 задаёт схему идентификаторов: стойки по координатам сетки зала, панели, порты, кабели с обоих концов, плюс документацию. Без маркировки замена порта превращается в поиск, а ошибки при работах — частая причина аварий.
+QE: Why use a TIA-606 labeling scheme?
+OE: Every element gets a unique code | So cables come in different colors | Labels are needed only by fire inspectors at building acceptance | To lower fiber attenuation and connector reflections
+E: TIA-606 defines an identifier scheme: racks by floor-grid coordinates, panels, ports, cables at both ends, plus records. Without labels, swapping a port becomes a hunt, and errors during work are a frequent cause of outages.
+QS: ¿Para qué sirve el esquema de etiquetado TIA-606?
+OS: Cada elemento tiene un código único | Para que los cables tengan colores | Las etiquetas solo las piden los inspectores de incendios en la recepción | Para bajar la atenuación de la fibra y las reflexiones
+ES: TIA-606 define un esquema de identificadores: racks por coordenadas de la cuadrícula de la sala, paneles, puertos, cables en ambos extremos y la documentación. Sin etiquetas, cambiar un puerto se vuelve una búsqueda, y los errores en los trabajos son una causa frecuente de caídas.
+
+@5.3
+Q: Как заполнять кабельный лоток на этапе проекта?
+O: С запасом, ~40–50 % на старте | Полностью | На 10 %, а остальное место оставить пустым навсегда, даже при росте нагрузки | Заполнение не нормируется, решает монтажник на месте
+R: Лоток, набитый «под крышку», нельзя обслуживать, кабели давят друг на друга, а для роста места нет. Обычно закладывают заполнение ~40–50 % на старте, соблюдают радиусы изгиба и нагрузку на опоры.
+QE: How full should a cable tray be at design stage?
+OE: With headroom, ~40–50% at start | Completely full | 10%, leaving the rest empty forever, even as load grows | Fill is not specified; the installer decides on site
+E: A tray stuffed to the lid cannot be maintained, cables crush each other and there is no room to grow. Designs usually plan ~40–50% fill at start, keep bend radii and respect support loads.
+QS: ¿Cómo de llena debe ir una bandeja de cables en el diseño?
+OS: Con margen, ~40–50 % al inicio | Totalmente llena | Al 10 %, dejando el resto vacío para siempre, aunque crezca la carga | No está regulado; decide el instalador en obra
+ES: Una bandeja llena hasta la tapa no se puede mantener, los cables se aplastan y no hay espacio para crecer. Los diseños suelen prever ~40–50 % de llenado al inicio, respetan radios de curvatura y cargas de los soportes.
+
+G 5.1: TIA-942 spaces | ER → MDA → (IDA) → HDA → (ZDA) → EDA. | ER → MDA → (IDA) → HDA → (ZDA) → EDA. | ER → MDA → (IDA) → HDA → (ZDA) → EDA.
+G 5.1: ToR / EoR | Коммутатор в каждой стойке / общие коммутаторы в конце ряда. | A switch in every rack / shared switches at the end of the row. | Un switch en cada rack / switches compartidos al final de la fila.
+G 5.2: OM4 / OS2 | Многомод для коротких линий в зале (~100 м на 100G-SR4) / одномод для сотен метров и км. | Multimode for short in-hall runs (~100 m at 100G-SR4) / singlemode for hundreds of m and km. | Multimodo para tramos cortos (~100 m en 100G-SR4) / monomodo para cientos de m y km.
+G 5.2: MPO | Разъём на 8–24 волокна; следить за полярностью и чистотой. | An 8–24 fiber connector; watch polarity and cleanliness. | Conector de 8–24 fibras; cuidar polaridad y limpieza.
+G 5.3: TIA-606 | Маркировка: уникальные коды стоек, портов и кабелей + документация. | Labeling: unique IDs for racks, ports and cables, plus records. | Etiquetado: códigos únicos de racks, puertos y cables, más documentación.
