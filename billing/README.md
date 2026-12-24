@@ -4,7 +4,7 @@
 
 ## Тарифы
 
-`src/plans.mjs`: `monthly` (подписка), `pass90` (разовый платёж, 90 дней), `lifetime` (разовый платёж). Цены ищутся в Stripe по `lookup_key`, поэтому цену меняют в Stripe без нового деплоя. Бесплатные функции: `content`, `quiz`, `lesson`. Остальные (`mock_exam`, `unlimited_hearts`, `progress_sync`, `agent_pack`, `all_courses`) требуют Pro.
+`src/plans.mjs`: `monthly` (подписка), `pass90` (разовый платёж, 90 дней), `lifetime` (разовый платёж), `team` (подписка на год, количество = места, от 2 до 500). Цены ищутся в Stripe по `lookup_key`, поэтому цену меняют в Stripe без нового деплоя. Бесплатные функции: `content`, `quiz`, `lesson`. Остальные (`mock_exam`, `unlimited_hearts`, `progress_sync`, `agent_pack`, `all_courses`) требуют Pro.
 
 ## API
 
@@ -15,6 +15,9 @@
 | GET | `/claim?session_id=cs_...` | после оплаты отдаёт ключ лицензии |
 | GET | `/entitlement?feature=&course=` + `Authorization: Bearer <ключ>` (или `?token=`) | `{ ok, plan, until, reason, upgradeUrl }` |
 | POST | `/portal` `{token}` | ссылка на портал Stripe для управления подпиской |
+| POST | `/team` `{token}` | администратор команды: мест всего, занято, отозвано |
+| POST | `/team/seat` `{token, label}` | выдать ключ сотруднику (если есть свободное место) |
+| POST | `/team/revoke` `{token, seat}` | отозвать ключ сотрудника, место освобождается |
 | POST | `/webhook` | события Stripe: оплата, возврат и спор отключают Pro |
 
 MCP-сервер подключается так: `NCA_ENTITLEMENT_URL=https://<billing-host>/entitlement`.
@@ -23,7 +26,7 @@ MCP-сервер подключается так: `NCA_ENTITLEMENT_URL=https://<
 
 ```bash
 npm ci
-npm test                       # 7 тестов на подделке Stripe, подписи вебхуков настоящие
+npm test                       # 8 тестов на подделке Stripe, подписи вебхуков настоящие
 STRIPE_SECRET_KEY=sk_test_... BILLING_URL=https://aiio-billing.fly.dev npm run setup-stripe   # продукты, цены, вебхук
 fly launch --no-deploy --copy-config --name aiio-billing
 fly secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... LICENSE_SECRET=$(openssl rand -hex 32)
@@ -35,3 +38,5 @@ fly deploy
 Переменные: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SECRET` (не короче 32 символов, менять нельзя: старые ключи перестанут работать), `APP_URL` (по умолчанию https://asgcompute.github.io/NCA-AIIO-trainer/), `EXTRA_ORIGINS`, `PORT`.
 
 Потерянный ключ: найти клиента по почте в Stripe, в метаданных `aiio_session` есть сессия; ключ выдаётся заново через `/claim?session_id=...`.
+
+Команды: покупатель тарифа `team` получает ключ администратора. Им он выдаёт ключи сотрудникам в приложении (Профиль → Pro). Счётчик выданных ключей и номера отозванных хранятся в метаданных клиента Stripe (`aiio_team_issued`, `aiio_team_revoked`), имена сотрудников только на устройстве администратора. Места добавляются в портале Stripe («Управлять подпиской»).

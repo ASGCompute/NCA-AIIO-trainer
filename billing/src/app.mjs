@@ -26,10 +26,25 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
     return p;
   }
 
+  async function liveSub(customer) {
+    const subs = await stripe.subscriptions.list({ customer, status: 'all', limit: 10 });
+    return subs.data.find(s => ['active', 'trialing', 'past_due'].includes(s.status)) || null;
+  }
+  async function teamAdmin(token) {
+    const lic = readToken(secret, token);
+    if (!lic || lic.p !== 'team' || lic.r !== 'admin') throw httpError(401, 'invalid_token', 'Not a team admin key');
+    const [cust, sub] = await Promise.all([stripe.customers.retrieve(lic.c), liveSub(lic.c)]);
+    if (!cust || cust.deleted || !sub) throw httpError(402, 'subscription_ended', 'The team subscription is not active');
+    const issued = Number(cust.metadata && cust.metadata.aiio_team_issued) || 0;
+    const revoked = revokedSeats(cust);
+    return { lic, cust, sub, issued, revoked, seats: seatCount(sub), used: issued - revoked.length };
+  }
+  const teamView = t => ({ seats: t.seats, used: t.used, issued: t.issued, revoked: t.revoked, until: periodEnd(t.sub), renews: !t.sub.cancel_at_period_end });
+
   // Is this customer Pro right now? Cached for 5 minutes per customer.
   async function status(lic) {
     // Keyed by customer, then by plan + pass end, so two tokens of one customer never share an answer.
-    const key = `${lic.p}:${lic.u || ''}`;
+    const key = `${lic.p}:${lic.u || ''}:${lic.r || ''}:${lic.n || ''}`;
     const per = cache.get(lic.c) || new Map();
     const hit = per.get(key);
     if (hit && now() - hit.at < CACHE_MS) return hit;
@@ -38,10 +53,15 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
     if (!cust || cust.deleted) out = { pro: false, reason: 'customer_deleted' };
     else if (cust.metadata && cust.metadata.aiio_revoked === '1') out = { pro: false, reason: 'refunded' };
     else if (lic.p === 'monthly') {
-      const subs = await stripe.subscriptions.list({ customer: lic.c, status: 'all', limit: 10 });
-      const live = subs.data.find(s => ['active', 'trialing', 'past_due'].includes(s.status));
-      out = live ? { pro: true, until: live.current_period_end || (live.items && live.items.data[0] && live.items.data[0].current_period_end) || null, renews: !live.cancel_at_period_end }
+      const live = await liveSub(lic.c);
+      out = live ? { pro: true, until: periodEnd(live), renews: !live.cancel_at_period_end }
         : { pro: false, reason: 'subscription_ended' };
+    } else if (lic.p === 'team') {
+      const sub = await liveSub(lic.c);
+      const revoked = revokedSeats(cust);
+      if (!sub) out = { pro: false, reason: 'subscription_ended' };
+      else if (lic.r !== 'admin' && (!lic.n || revoked.includes(lic.n))) out = { pro: false, reason: 'seat_revoked' };
+      else out = { pro: true, until: periodEnd(sub), renews: !sub.cancel_at_period_end, seats: seatCount(sub), role: lic.r === 'admin' ? 'admin' : 'member' };
     } else if (lic.p === 'pass90') {
       out = lic.u * 1000 > now() ? { pro: true, until: lic.u } : { pro: false, reason: 'pass_expired', until: lic.u };
     } else if (lic.p === 'lifetime') out = { pro: true, until: null };
@@ -72,9 +92,11 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       const course = COURSES.test(body.course || '') ? body.course : 'aiio';
       const p = await price(plan);
       const base = appUrl.replace(/[#?].*$/, '');
+      const sp = PLANS[plan].seats;
+      const qty = sp ? Math.min(sp.max, Math.max(sp.min, Math.floor(Number(body.seats) || sp.min))) : 1;
       const params = {
         mode: PLANS[plan].mode,
-        line_items: [{ price: p.id, quantity: 1 }],
+        line_items: [{ price: p.id, quantity: qty, ...(sp ? { adjustable_quantity: { enabled: true, minimum: sp.min, maximum: sp.max } } : {}) }],
         success_url: `${base}?pro_session={CHECKOUT_SESSION_ID}#pro`,
         cancel_url: `${base}#pro`,
         locale: lang === 'en' ? 'auto' : lang,
@@ -103,10 +125,11 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       const customer = typeof s.customer === 'string' ? s.customer : s.customer && s.customer.id;
       if (!isPlan(plan) || !customer) throw httpError(409, 'bad_session', 'This checkout was not made by AIIO Path');
       const until = PLANS[plan].days ? s.created + PLANS[plan].days * 86400 : undefined;
-      const token = issueToken(secret, { customer, plan, session: s.id, until });
+      const role = plan === 'team' ? 'admin' : undefined;
+      const token = issueToken(secret, { customer, plan, session: s.id, until, role });
       cache.delete(customer);
-      const st = await status({ c: customer, p: plan, u: until });
-      return { token, plan, pro: st.pro, until: st.until || null, email: s.customer_details ? s.customer_details.email : null };
+      const st = await status({ c: customer, p: plan, u: until, r: role });
+      return { token, plan, role: role || null, pro: st.pro, until: st.until || null, seats: st.seats || null, email: s.customer_details ? s.customer_details.email : null };
     },
 
     // The single access rule, shared by the app, the MCP server (NCA_ENTITLEMENT_URL) and progress sync.
@@ -123,7 +146,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       const lic = readToken(secret, token);
       if (!lic) return { ok: false, plan: 'free', reason: 'invalid_token', feature, course, upgradeUrl };
       const st = await status(lic);
-      return st.pro ? { ok: true, plan: st.plan, until: st.until || null, renews: st.renews, feature, course }
+      return st.pro ? { ok: true, plan: st.plan, role: st.role, until: st.until || null, renews: st.renews, feature, course }
         : { ok: false, plan: 'free', reason: st.reason, until: st.until || null, feature, course, upgradeUrl };
     },
 
@@ -133,6 +156,35 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       if (!lic) throw httpError(401, 'invalid_token', 'Bad license key');
       const s = await stripe.billingPortal.sessions.create({ customer: lic.c, return_url: appUrl.replace(/#.*$/, '') + '#pro' });
       return { url: s.url };
+    },
+
+    // Team admin: see seats, hand out a key to an employee, take one back.
+    'POST /team': async ({ body }) => teamView(await teamAdmin(body.token)),
+
+    'POST /team/seat': async ({ body }) => {
+      const t = await teamAdmin(body.token);
+      if (t.used >= t.seats) throw httpError(409, 'seats_full', 'All seats are in use. Add seats in the billing portal or revoke a key.');
+      const label = String(body.label || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+      const seat = t.issued + 1;
+      await stripe.customers.update(t.lic.c, { metadata: { aiio_team_issued: String(seat) } });
+      cache.delete(t.lic.c);
+      const token = issueToken(secret, { customer: t.lic.c, plan: 'team', session: t.lic.s, seat, label: label || undefined });
+      return { token, seat, label, ...teamView({ ...t, issued: seat, used: t.used + 1 }) };
+    },
+
+    'POST /team/revoke': async ({ body }) => {
+      const t = await teamAdmin(body.token);
+      const seat = Math.floor(Number(body.seat));
+      if (!(seat >= 1 && seat <= t.issued)) throw httpError(400, 'bad_seat', 'Unknown seat');
+      if (!t.revoked.includes(seat)) {
+        const revoked = [...t.revoked, seat].sort((a, b) => a - b);
+        const str = revoked.join(',');
+        if (str.length > 500) throw httpError(409, 'too_many_revoked', 'Too many revoked keys; contact support');
+        await stripe.customers.update(t.lic.c, { metadata: { aiio_team_revoked: str } });
+        cache.delete(t.lic.c);
+        return teamView({ ...t, revoked, used: t.used - 1 });
+      }
+      return teamView(t);
     },
 
     'POST /webhook': async ({ raw, headers }) => {
@@ -183,6 +235,9 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
   };
 }
 
+function periodEnd(sub) { return sub.current_period_end || (sub.items && sub.items.data[0] && sub.items.data[0].current_period_end) || null; }
+function seatCount(sub) { return (sub.items && sub.items.data[0] && sub.items.data[0].quantity) || sub.quantity || 1; }
+function revokedSeats(cust) { return String((cust.metadata && cust.metadata.aiio_team_revoked) || '').split(',').map(Number).filter(n => n > 0); }
 function bearer(h) { const m = /^Bearer\s+(\S+)$/i.exec(h.authorization || ''); return m ? m[1] : ''; }
 function httpError(status, code, message) { return Object.assign(new Error(message), { status, code }); }
 function readBody(req, limit = 64 * 1024) {

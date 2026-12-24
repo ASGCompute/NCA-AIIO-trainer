@@ -20,6 +20,14 @@ export const PLANS = {
     amount: 7900, currency: 'usd',
     name: 'AIIO Path Pro (lifetime)',
   },
+  // Companies: one subscription, quantity = seats. The buyer gets an admin key and hands out member keys.
+  team: {
+    lookupKey: 'aiio_team_yearly',
+    mode: 'subscription',
+    amount: 14900, currency: 'usd', interval: 'year',
+    seats: { min: 2, max: 500 },
+    name: 'AIIO Path Teams (per seat, yearly)',
+  },
 };
 
 // What a free user may do. Everything else needs Pro. The same rule serves the app, the MCP server and sync.

@@ -13,9 +13,9 @@ const APP = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
 const real = new Stripe('sk_test_dummy');
 
 function fakeStripe() {
-  const db = { customers: { cus_life: { id: 'cus_life', metadata: {} }, cus_sub: { id: 'cus_sub', metadata: {} }, cus_pass: { id: 'cus_pass', metadata: {} }, cus_gone: { id: 'cus_gone', deleted: true } },
-    subs: { cus_sub: [{ status: 'active', current_period_end: 2e9, cancel_at_period_end: false }] }, sessions: {}, created: [], calls: 0 };
-  const prices = { aiio_pro_monthly: { id: 'price_m', unit_amount: 999, currency: 'usd', recurring: { interval: 'month' } }, aiio_pro_pass90: { id: 'price_p', unit_amount: 2499, currency: 'usd', recurring: null }, aiio_pro_lifetime: { id: 'price_l', unit_amount: 7900, currency: 'usd', recurring: null } };
+  const db = { customers: { cus_life: { id: 'cus_life', metadata: {} }, cus_sub: { id: 'cus_sub', metadata: {} }, cus_pass: { id: 'cus_pass', metadata: {} }, cus_gone: { id: 'cus_gone', deleted: true }, cus_team: { id: 'cus_team', metadata: {} } },
+    subs: { cus_sub: [{ status: 'active', current_period_end: 2e9, cancel_at_period_end: false }], cus_team: [{ status: 'active', cancel_at_period_end: false, items: { data: [{ quantity: 2, current_period_end: 2e9 }] } }] }, sessions: {}, created: [], calls: 0 };
+  const prices = { aiio_pro_monthly: { id: 'price_m', unit_amount: 999, currency: 'usd', recurring: { interval: 'month' } }, aiio_pro_pass90: { id: 'price_p', unit_amount: 2499, currency: 'usd', recurring: null }, aiio_pro_lifetime: { id: 'price_l', unit_amount: 7900, currency: 'usd', recurring: null }, aiio_team_yearly: { id: 'price_t', unit_amount: 14900, currency: 'usd', recurring: { interval: 'year' } } };
   return { db,
     prices: { list: async ({ lookup_keys }) => ({ data: prices[lookup_keys[0]] ? [prices[lookup_keys[0]]] : [] }) },
     customers: { retrieve: async id => { db.calls++; return db.customers[id] || { id, deleted: true }; }, update: async (id, { metadata }) => { Object.assign(db.customers[id].metadata, metadata); return db.customers[id]; } },
@@ -59,7 +59,7 @@ test('plans and CORS', async () => {
   const s = await boot();
   const r = await s.call('GET', '/plans');
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json.plans.map(p => [p.id, p.amount]), [['monthly', 999], ['pass90', 2499], ['lifetime', 7900]]);
+  assert.deepEqual(r.json.plans.map(p => [p.id, p.amount]), [['monthly', 999], ['pass90', 2499], ['lifetime', 7900], ['team', 14900]]);
   assert.equal(r.headers.get('access-control-allow-origin'), 'https://asgcompute.github.io');
   const evil = await s.call('GET', '/plans', undefined, { origin: 'https://evil.example' });
   assert.equal(evil.headers.get('access-control-allow-origin'), null);
@@ -150,5 +150,48 @@ test('portal needs a valid token', async () => {
   const r = await s.call('POST', '/portal', { token: t });
   assert.equal(r.status, 200); assert.match(r.json.url, /cus_sub$/);
   assert.equal((await s.call('POST', '/portal', '{bad json', { 'content-type': 'application/json' })).status, 400);
+  s.close();
+});
+
+test('teams: checkout seats, admin key, issue and revoke member keys', async () => {
+  const s = await boot();
+  await s.call('POST', '/checkout', { plan: 'team', seats: 9999 });
+  const p = s.stripe.db.created[0];
+  assert.equal(p.mode, 'subscription'); assert.equal(p.line_items[0].quantity, 500);
+  assert.deepEqual(p.line_items[0].adjustable_quantity, { enabled: true, minimum: 2, maximum: 500 });
+  await s.call('POST', '/checkout', { plan: 'team' });
+  assert.equal(s.stripe.db.created[1].line_items[0].quantity, 2);
+
+  s.stripe.db.sessions.cs_test_team000001 = { id: 'cs_test_team000001', status: 'complete', payment_status: 'paid', created: 1.7e9, metadata: { plan: 'team' }, customer: 'cus_team' };
+  const c = await s.call('GET', '/claim?session_id=cs_test_team000001');
+  assert.equal(c.json.role, 'admin'); assert.equal(c.json.seats, 2);
+  const admin = c.json.token;
+  const ent = async tok => (await s.call('GET', '/entitlement?feature=mock_exam', undefined, { authorization: 'Bearer ' + tok })).json;
+  assert.equal((await ent(admin)).role, 'admin');
+
+  const lifetime = issueToken(SECRET, { customer: 'cus_life', plan: 'lifetime', session: 'cs_test_1' });
+  assert.equal((await s.call('POST', '/team', { token: lifetime })).status, 401);
+
+  const a = await s.call('POST', '/team/seat', { token: admin, label: 'Ivan <b>' });
+  assert.equal(a.status, 200); assert.equal(a.json.seat, 1); assert.equal(a.json.label, 'Ivan b'); assert.equal(a.json.used, 1);
+  const b = await s.call('POST', '/team/seat', { token: admin, label: 'Maria' });
+  assert.equal(b.json.used, 2);
+  assert.equal((await s.call('POST', '/team/seat', { token: admin })).status, 409);
+  const m1 = await ent(a.json.token);
+  assert.equal(m1.ok, true); assert.equal(m1.role, 'member');
+
+  const r = await s.call('POST', '/team/revoke', { token: admin, seat: 1 });
+  assert.equal(r.json.used, 1); assert.deepEqual(r.json.revoked, [1]);
+  const gone = await ent(a.json.token);
+  assert.equal(gone.ok, false); assert.equal(gone.reason, 'seat_revoked');
+  assert.equal((await ent(b.json.token)).ok, true);
+  const c3 = await s.call('POST', '/team/seat', { token: admin, label: 'Oleg' });
+  assert.equal(c3.json.seat, 3);
+  assert.equal((await s.call('POST', '/team/revoke', { token: admin, seat: 99 })).status, 400);
+  const view = await s.call('POST', '/team', { token: admin });
+  assert.deepEqual([view.json.seats, view.json.used, view.json.issued], [2, 2, 3]);
+
+  s.stripe.db.subs.cus_team[0].status = 'canceled';
+  assert.equal((await s.call('POST', '/team/seat', { token: admin })).status, 402);
   s.close();
 });
