@@ -1,7 +1,8 @@
 # App Store listing (draft)
 
 Category: Education (secondary: Reference). Age rating: 4+. Price: Free. Devices: iPhone.
-Privacy: Data Not Collected. Privacy policy and support URL: https://asgcompute.github.io/NCA-AIIO-trainer/privacy.html
+Privacy policy URL: https://asgcompute.github.io/NCA-AIIO-trainer/legal/privacy.html (shared web + iOS page, PR 10).
+Privacy label: v1 with no purchases and no Teams key = Data Not Collected. Once the app checks a Teams key against the billing service (key carries customer id, plan, expiry): declare Identifiers > User ID and Purchases > Purchase History, linked to the user, used for App Functionality, not for tracking. Recheck against Apple's definitions before submitting.
 Copyright: 2026 ASG Compute. Seller: ASG Compute (organization account).
 
 Do not put NVIDIA or AMD in the name, subtitle, icon or screenshots' captions (guideline 5.2.1). The exam code may appear in the description and keywords as a description of what the app teaches.
