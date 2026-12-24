@@ -10,7 +10,7 @@ No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: htt
 | Claude Desktop, Cursor | `{"mcpServers": {"asg-academy": {"command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"], "env": {"NCA_LANG": "ru"}}}}` |
 | Claude Code | `claude mcp add asg-academy -e NCA_LANG=ru -- npx -y github:ASGCompute/NCA-AIIO-trainer` |
 | VS Code (`.vscode/mcp.json`) | `{"servers": {"asg-academy": {"type": "stdio", "command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"]}}}` |
-| Remote (ChatGPT, claude.ai) | `node mcp/server.mjs --http --port 8787`, connector URL `https://<host>/mcp` |
+| Remote (ChatGPT, claude.ai) | Connector URL `https://asg-academy-mcp.fly.dev/mcp` (hosted on Fly.io). Self-host: `node mcp/server.mjs --http --port 8787`, then `https://<host>/mcp`; deploy with `fly deploy --local-only --config mcp/fly.toml --dockerfile mcp/Dockerfile` |
 
 Environment: `NCA_LANG` (en, ru, es; language of explanations, questions stay English), `NCA_STATE` (stdio progress file, default `~/.nca-trainer/state.json`), `NCA_STATE_DIR` (HTTP: keep progress per bearer token on disk), `NCA_ENTITLEMENT_URL` / `NCA_UPGRADE_URL` (optional paid access, see `access.mjs`), `PORT`.
 

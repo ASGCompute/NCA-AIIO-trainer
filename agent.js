@@ -6,7 +6,7 @@
 const SITE = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
 const NPX = 'github:ASGCompute/NCA-AIIO-trainer';
 // Address of the hosted MCP server; empty until it is deployed (then ChatGPT and claude.ai can connect by URL).
-const REMOTE = '';
+const REMOTE = 'https://asg-academy-mcp.fly.dev/mcp';
 
 // Strings: Russian originals, translated here so this file does not touch the shared tables.
 const T = {
