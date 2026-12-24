@@ -2833,4 +2833,13 @@ Object.assign(DICT, {
   'курс': 'curso',
   'курса': 'cursos',
   'курсов': 'cursos',
+  "Инженер ИИ-инфраструктуры": "Ingeniero de infraestructura de IA",
+  "Серверы GPU, сеть, хранение и эксплуатация кластеров": "Servidores GPU, red, almacenamiento y operación de clústeres",
+  "Разработчик ИИ-приложений": "Desarrollador de aplicaciones de IA",
+  "Модели, инференс, агенты и перенос кода на GPU": "Modelos, inferencia, agentes y migración de código a GPU",
+  "Строитель и оператор ЦОД": "Constructor y operador de centros de datos",
+  "Проект, питание, охлаждение и запуск фабрики ИИ": "Diseño, energía, refrigeración y puesta en marcha de una fábrica de IA",
+  "Карьерные пути": "Rutas profesionales",
+  "по роли, от основ к экзамену": "por rol, de lo básico al examen",
+  "Или выбери отдельный курс": "O elige un curso suelto",
 });

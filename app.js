@@ -617,11 +617,14 @@ function legendCard() {
 }
 function pathDone() {
   if (!TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS) || !UNITS.every(d => S.units[d])) return '';
+  markDone(COURSE);
   return `<div class="card finale">${mascot('cheer', 96)}<h2>${tr('Путь пройден!')}</h2><p class="muted">${tr('Все темы на максимуме и все контрольные сданы. Теперь сдай пробный экзамен несколько раз подряд на 80% и выше, и можно записываться на настоящий.')}</p><button class="btn" data-tab="exam">${tr('К пробному экзамену')}</button>${nextCourse()}</div>`;
 }
 // After a finished path: offer the other courses. Progress of each course is kept apart.
 function nextCourse() {
-  const rest = Object.keys(COURSES).filter(k => k !== COURSE);
+  // With a career path chosen, its next course comes first; the other courses follow.
+  const role = getRole(), done = doneCourses(), first = role ? roleCourses(role).filter(k => k !== COURSE && !done.includes(k)) : [];
+  const rest = first.concat(Object.keys(COURSES).filter(k => k !== COURSE && !first.includes(k)));
   if (!rest.length) return '';
   return `<div class="next-course"><h3>${tr('Следующий курс')}</h3><p class="muted small">${tr('Можно начать новый экзамен. Прогресс этого курса сохранится, вернуться можно в профиле.')}</p><div class="courses">${rest.map(k => `<button class="course" data-course="${k}"><span class="ccode mono">${COURSES[k].code}</span><b>${COURSES[k].name}</b><span class="muted small">${courseMeta(k)}</span></button>`).join('')}</div></div>`;
 }
@@ -1448,7 +1451,18 @@ function coursePick() {
   const flat = groups.length < 2;
   // Vendor headings are a name badge in the vendor's colour, never a logo (logo use needs the vendor's written permission).
   const head = (name, list, id) => `<div class="ctrack"><span class="vbadge vb-${esc(id)}">${tr(name)}</span><span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
-  return `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list, id]) => (flat ? '' : head(name, list, id)) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
+  return rolePick() + `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list, id]) => (flat ? '' : head(name, list, id)) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
+}
+// Career paths above the vendor groups: each card shows its courses in order; a tap picks the role and opens its next course.
+function rolePick() {
+  const cur = getRole(), done = doneCourses();
+  const cards = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1).map(([r, list]) => {
+    const chips = list.map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>');
+    const on = cur && cur.id === r.id;
+    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><b>${tr(r.name)}</b><span class="muted small">${tr(r.desc)}</span><span class="rchips">${chips}</span></button>`;
+  });
+  if (!cards.length) return '';
+  return `<div class="ctrack"><span class="vbadge vb-role">${tr('Карьерные пути')}</span><span class="ccount">${tr('по роли, от основ к экзамену')}</span></div><div class="roles" role="group" aria-label="${tr('Карьерные пути')}">${cards.join('')}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
@@ -1573,6 +1587,7 @@ $app.addEventListener('click', e => {
     return home();
   }
   if (d.lang) { if (d.lang !== LANG) { try { sessionStorage.setItem('aiio-reopen', view); } catch (e) {} setLang(d.lang); } return; }
+  if (d.role) { const r = ROLES.find(x => x.id === d.role); if (!r) return; setRole(r.id); const k = roleNext(r); if (k !== COURSE) { if (L) storeLesson(); return setCourse(k); } sfx.tap(); return view === 'onb' ? renderOnboarding() : home(); }
   if (d.course) { if (d.course !== COURSE) { if (L) storeLesson(); setCourse(d.course); } return; }
   if (d.seg) { learnSeg = d.seg; sfx.tap(); renderPractice(); window.scrollTo(0, 0); return; }
   if ('streak' in d) return renderStreak(false);

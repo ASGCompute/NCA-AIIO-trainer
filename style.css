@@ -794,3 +794,17 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 /* matched chips keep their width: the check sits inside the padding instead of pushing the text */
 .match .terms .chip { position: relative; padding-left: 30px; }
 .match .terms .chip .mk { position: absolute; left: 7px; top: 50%; margin: -9px 0 0; }
+/* Career paths by role, above the vendor groups in the course picker */
+.vb-role { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-2); }
+.roles { display: grid; gap: 8px; width: 100%; }
+.role { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); }
+.role b { font-size: 0.9375rem; }
+.role.on { border: 2px solid var(--green); background: var(--green-soft); }
+.role:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.rchips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.rchip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font: 700 .6875rem var(--mono); background: var(--line-2); color: var(--muted); }
+.rchip.here { color: var(--ink); box-shadow: inset 0 0 0 1px var(--green); }
+.rchip.done { background: var(--green-soft); color: var(--green); }
+.rchip svg { width: 11px; height: 11px; }
+.rarrow { color: var(--muted); font-size: .75rem; }
+.onb .roles { margin: 4px 0 2px; }
