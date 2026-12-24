@@ -1,0 +1,9 @@
+shots/
+figs/
+figs-src/
+fonts/
+icons/
+ai/
+tests/
+.github/
+*.png

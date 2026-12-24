@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Minimal MCP Apps host for testing the tutor view against a running HTTP server:
+     node mcp/server.mjs --http --port 8788, then open tests/ui-host.html?tool=get_quiz&theme=dark from a static server. -->
+<html><head><meta charset="utf-8"><title>MCP Apps test host</title>
+<style>body{margin:0;background:#202124;font:14px system-ui;color:#ddd}#log{font:11px monospace;white-space:pre-wrap;padding:8px;max-height:160px;overflow:auto}iframe{width:100%;border:0;display:block;height:400px}</style></head>
+<body><iframe id="f" sandbox="allow-scripts allow-same-origin"></iframe><div id="log"></div>
+<script>
+const P = new URLSearchParams(location.search), MCP = P.get('mcp') || 'http://127.0.0.1:8788/mcp';
+const log = m => { document.getElementById('log').textContent += m + '\n'; window.__log = (window.__log || []).concat(m); };
+let sid = null, rid = 0;
+async function rpc(method, params) {
+  const r = await fetch(MCP, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(sid ? { 'Mcp-Session-Id': sid } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) });
+  sid = sid || r.headers.get('mcp-session-id'); const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+const f = document.getElementById('f');
+let initialized = false, toolResult = null;
+window.addEventListener('message', async e => {
+  if (e.source !== f.contentWindow) return;
+  const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
+  const reply = (result, error) => f.contentWindow.postMessage(error ? { jsonrpc: '2.0', id: m.id, error } : { jsonrpc: '2.0', id: m.id, result }, '*');
+  log('view → ' + m.method);
+  if (m.method === 'ui/initialize') return reply({ protocolVersion: '2026-01-26', hostInfo: { name: 'test-host', version: '1' }, hostCapabilities: { serverTools: {}, openLinks: {} }, hostContext: { theme: P.get('theme') || 'dark', locale: P.get('locale') || 'ru-RU', displayMode: 'inline', containerDimensions: { maxHeight: 2000 } } });
+  if (m.method === 'ui/notifications/initialized') { initialized = true; if (toolResult) send(); return; }
+  if (m.method === 'ui/notifications/size-changed') { f.style.height = m.params.height + 'px'; return; }
+  if (m.method === 'tools/call') { try { reply(await rpc('tools/call', m.params)); } catch (err) { reply(null, { code: -32000, message: err.message }); } return; }
+  if (m.method === 'ui/update-model-context' || m.method === 'ui/message' || m.method === 'ui/open-link') { log('   ' + JSON.stringify(m.params).slice(0, 160)); return reply({}); }
+  if (m.id !== undefined) reply({});
+});
+function send() { f.contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/tool-input', params: { arguments: args } }, '*'); f.contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: toolResult }, '*'); log('host → tool-result ' + toolResult.structuredContent.kind); }
+const args = JSON.parse(P.get('args') || '{"count":3}');
+(async () => {
+  await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } }, clientInfo: { name: 'test-host', version: '1' } });
+  const tools = (await rpc('tools/list', {})).tools, tool = tools.find(t => t.name === (P.get('tool') || 'get_quiz'));
+  const res = (await rpc('resources/read', { uri: tool._meta.ui.resourceUri })).contents[0];
+  log('resource ' + res.mimeType + ' ' + res.text.length + ' bytes');
+  f.srcdoc = res.text;
+  toolResult = await rpc('tools/call', { name: tool.name, arguments: args });
+  if (initialized) send();
+})().catch(e => log('ERROR ' + e.message));
+</script></body></html>
