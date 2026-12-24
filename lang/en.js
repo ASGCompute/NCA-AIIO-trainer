@@ -1794,4 +1794,13 @@ Object.assign(DICT, {
   'курс': 'course',
   'курса': 'courses',
   'курсов': 'courses',
+  "Инженер ИИ-инфраструктуры": "AI infrastructure engineer",
+  "Серверы GPU, сеть, хранение и эксплуатация кластеров": "GPU servers, networking, storage and cluster operations",
+  "Разработчик ИИ-приложений": "AI application developer",
+  "Модели, инференс, агенты и перенос кода на GPU": "Models, inference, agents and porting code to GPUs",
+  "Строитель и оператор ЦОД": "Data center builder and operator",
+  "Проект, питание, охлаждение и запуск фабрики ИИ": "Design, power, cooling and commissioning an AI factory",
+  "Карьерные пути": "Career paths",
+  "по роли, от основ к экзамену": "by role, from basics to exam",
+  "Или выбери отдельный курс": "Or pick a single course",
 });
