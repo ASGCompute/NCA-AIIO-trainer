@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIIO Path tutor</title>
+<title>ASG Academy tutor</title>
 <style>
-/* MCP App view for the AIIO Path tutor. One file, no external requests (hosts sandbox it with a strict CSP).
+/* MCP App view for the ASG Academy tutor. One file, no external requests (hosts sandbox it with a strict CSP).
    Colours follow the host theme when it sends one; otherwise the app's own dark NVIDIA-green look. */
 :root {
   color-scheme: dark;
@@ -114,7 +114,7 @@ let lang = 'en';
 const t = (k, ...a) => (STR[lang][k] || STR.en[k] || k).replace(/\{(\d+)\}/g, (m, i) => a[i]);
 const pickLang = l => { l = String(l || '').slice(0, 2).toLowerCase(); if (STR[l]) lang = l; document.documentElement.lang = lang; };
 const LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#050505"/><rect x="116" y="116" width="280" height="280" rx="44" fill="#141414" stroke="#76b900" stroke-width="24"/><path d="M168 300 L156 256 L206 286 Z" fill="#f2b705"/><ellipse cx="250" cy="318" rx="94" ry="52" fill="#ffc800"/><circle cx="292" cy="230" r="50" fill="#ffc800"/><circle cx="306" cy="220" r="9" fill="#050505"/><path d="M336 232 l40 10 l-40 12 z" fill="#ff8a00"/></svg>';
-const head = (sub, right = '') => `<div class="top"><span class="brand">${LOGO}AIIO Path</span>${sub ? `<span class="pill acc">${esc(sub)}</span>` : ''}<span class="sp"></span>${right}</div>`;
+const head = (sub, right = '') => `<div class="top"><span class="brand">${LOGO}ASG Academy</span>${sub ? `<span class="pill acc">${esc(sub)}</span>` : ''}<span class="sp"></span>${right}</div>`;
 const lvl = m => (m >= 80 ? 'm3' : m >= 40 ? 'm2' : m > 0 ? 'm1' : '');
 const barCls = m => (m >= 70 ? '' : m >= 40 ? 'mid' : 'lo');
 
@@ -321,7 +321,7 @@ pickLang(params.get('lang') || navigator.language);
 if (DEMO) { const v = params.get('view') || 'quiz'; go({ quiz: 'get_quiz', progress: 'get_progress', lesson: 'get_lesson', exam: 'start_mock_exam', courses: 'list_courses' }[v] || 'get_quiz', { count: 5, topic: params.get('topic') || undefined }); }
 else if (window.openai && window.openai.toolOutput) { theme({ theme: window.openai.theme, locale: window.openai.locale }); show(window.openai.toolOutput); }
 else {
-  rpc('ui/initialize', { appInfo: { name: 'AIIO Path tutor', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+  rpc('ui/initialize', { appInfo: { name: 'ASG Academy tutor', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
     .then(r => { hostReady = true; theme(r && r.hostContext); notify('ui/notifications/initialized', {}); })
     .catch(() => { if (window.openai && window.openai.toolOutput) show(window.openai.toolOutput); });
 }

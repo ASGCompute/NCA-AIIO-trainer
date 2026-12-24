@@ -1,5 +1,5 @@
 // AI tutor: a machine-readable view of the course and the learner's progress, for the learner's own agent
-// (Claude, ChatGPT, Gemini, ...), plus setup for the AIIO Path MCP server.
+// (Claude, ChatGPT, Gemini, ...), plus setup for the ASG Academy MCP server.
 // Self-contained: Settings mounts agentPanel(); data-agent opens renderAgent(). Needs window.APP from app.js.
 (() => {
 'use strict';
@@ -97,9 +97,9 @@ const toast = m => (A() && A().toast ? A().toast(m) : null);
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
 const PROMPT_TXT = {
-  en: { intro: 'You are my tutor for the {0} ({1}) certification exam.', file: 'Course material: {0}\nRead it first and teach only from it. If you cannot open links, tell me and I will attach the file.', mcp: 'If the AIIO Path MCP server is connected, use its tools (get_progress, get_lesson, get_quiz, check_answer) instead of the file.', prog: 'My progress from the AIIO Path app ({0}):', start: 'Start by asking what I want to do today and how much time I have. Talk to me in English.', ready: 'readiness', answered: 'answered', acc: 'accuracy', exam: 'last mock exam', weak: 'weakest topics', due: 'due for review now', none: 'not started yet', mistakes: 'questions I got wrong (ids)' },
-  ru: { intro: 'Ты мой репетитор по экзамену {0} ({1}).', file: 'Материалы курса: {0}\nСначала прочитай их и учи только по ним. Если не можешь открыть ссылку, скажи, и я приложу файл.', mcp: 'Если подключён MCP-сервер AIIO Path, используй его инструменты (get_progress, get_lesson, get_quiz, check_answer) вместо файла.', prog: 'Мой прогресс в приложении AIIO Path ({0}):', start: 'Начни с вопроса, чем я хочу заняться сегодня и сколько у меня времени. Говори со мной по-русски.', ready: 'готовность', answered: 'ответов', acc: 'точность', exam: 'последний пробный экзамен', weak: 'слабые темы', due: 'пора повторить сейчас', none: 'ещё не начинал', mistakes: 'вопросы, где я ошибся (id)' },
-  es: { intro: 'Eres mi tutor para el examen de certificación {0} ({1}).', file: 'Material del curso: {0}\nLéelo primero y enseña solo con él. Si no puedes abrir enlaces, dímelo y adjuntaré el archivo.', mcp: 'Si el servidor MCP de AIIO Path está conectado, usa sus herramientas (get_progress, get_lesson, get_quiz, check_answer) en lugar del archivo.', prog: 'Mi progreso en la app AIIO Path ({0}):', start: 'Empieza preguntando qué quiero hacer hoy y cuánto tiempo tengo. Háblame en español.', ready: 'preparación', answered: 'respondidas', acc: 'acierto', exam: 'último simulacro', weak: 'temas más débiles', due: 'pendientes de repaso ahora', none: 'aún sin empezar', mistakes: 'preguntas falladas (ids)' },
+  en: { intro: 'You are my tutor for the {0} ({1}) certification exam.', file: 'Course material: {0}\nRead it first and teach only from it. If you cannot open links, tell me and I will attach the file.', mcp: 'If the ASG Academy MCP server is connected, use its tools (get_progress, get_lesson, get_quiz, check_answer) instead of the file.', prog: 'My progress from the ASG Academy app ({0}):', start: 'Start by asking what I want to do today and how much time I have. Talk to me in English.', ready: 'readiness', answered: 'answered', acc: 'accuracy', exam: 'last mock exam', weak: 'weakest topics', due: 'due for review now', none: 'not started yet', mistakes: 'questions I got wrong (ids)' },
+  ru: { intro: 'Ты мой репетитор по экзамену {0} ({1}).', file: 'Материалы курса: {0}\nСначала прочитай их и учи только по ним. Если не можешь открыть ссылку, скажи, и я приложу файл.', mcp: 'Если подключён MCP-сервер ASG Academy, используй его инструменты (get_progress, get_lesson, get_quiz, check_answer) вместо файла.', prog: 'Мой прогресс в приложении ASG Academy ({0}):', start: 'Начни с вопроса, чем я хочу заняться сегодня и сколько у меня времени. Говори со мной по-русски.', ready: 'готовность', answered: 'ответов', acc: 'точность', exam: 'последний пробный экзамен', weak: 'слабые темы', due: 'пора повторить сейчас', none: 'ещё не начинал', mistakes: 'вопросы, где я ошибся (id)' },
+  es: { intro: 'Eres mi tutor para el examen de certificación {0} ({1}).', file: 'Material del curso: {0}\nLéelo primero y enseña solo con él. Si no puedes abrir enlaces, dímelo y adjuntaré el archivo.', mcp: 'Si el servidor MCP de ASG Academy está conectado, usa sus herramientas (get_progress, get_lesson, get_quiz, check_answer) en lugar del archivo.', prog: 'Mi progreso en la app ASG Academy ({0}):', start: 'Empieza preguntando qué quiero hacer hoy y cuánto tiempo tengo. Háblame en español.', ready: 'preparación', answered: 'respondidas', acc: 'acierto', exam: 'último simulacro', weak: 'temas más débiles', due: 'pendientes de repaso ahora', none: 'aún sin empezar', mistakes: 'preguntas falladas (ids)' },
 };
 
 // ── data ──
@@ -209,9 +209,9 @@ const TOOLS = [['get_progress', 'dashboard'], ['get_lesson', 'notes + cards'], [
 let tabSel = 'desktop', withProg = true, showPrompt = false, cached = null;
 function mcpSnippet(kind) {
   const env = LANG === 'en' ? '' : `,\n      "env": { "NCA_LANG": "${LANG}" }`;
-  if (kind === 'desktop') return `{\n  "mcpServers": {\n    "aiio-path": {\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
-  if (kind === 'code') return `claude mcp add aiio-path${LANG === 'en' ? '' : ' -e NCA_LANG=' + LANG} -- npx -y ${NPX}`;
-  if (kind === 'vscode') return `{\n  "servers": {\n    "aiio-path": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
+  if (kind === 'desktop') return `{\n  "mcpServers": {\n    "asg-academy": {\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
+  if (kind === 'code') return `claude mcp add asg-academy${LANG === 'en' ? '' : ' -e NCA_LANG=' + LANG} -- npx -y ${NPX}`;
+  if (kind === 'vscode') return `{\n  "servers": {\n    "asg-academy": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
   return REMOTE ? REMOTE : '';
 }
 const TABS = [['desktop', 'Claude Desktop · Cursor'], ['code', 'Claude Code'], ['vscode', 'VS Code'], ['remote', 'ChatGPT · claude.ai']];

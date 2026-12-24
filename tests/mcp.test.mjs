@@ -105,7 +105,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const tools = (await c.call('tools/list', {})).result.tools;
     assert.equal(tools.length, 14);
     tools.forEach(t => { assert.equal(t.inputSchema.type, 'object'); assert.ok(t.description.length > 20); assert.ok(t.annotations); });
-    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://aiio-path/tutor.html');
+    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor.html');
 
     const quiz = await c.tool('get_quiz', { course: 'aiio', count: 3, lang: 'ru' });
     assert.equal(quiz.structuredContent.questions.length, 3);
@@ -143,7 +143,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const imp = await c.tool('import_app_progress', { code: exp.structuredContent.code });
     assert.equal(imp.structuredContent.course, 'aiio');
 
-    const ui = (await c.call('resources/read', { uri: 'ui://aiio-path/tutor.html' })).result.contents[0];
+    const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor.html' })).result.contents[0];
     assert.equal(ui.mimeType, 'text/html;profile=mcp-app');
     assert.match(ui.text, /ui\/initialize/);
     assert.doesNotMatch(ui.text, /<script[^>]+src=|<link[^>]+href="http/, 'UI is self-contained');
@@ -165,7 +165,7 @@ test('MCP over Streamable HTTP: sessions, JSON responses, errors', async () => {
     const r1 = await post({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't' } } });
     assert.equal(r1.status, 200);
     const sid = r1.headers.get('mcp-session-id'); assert.ok(sid);
-    assert.equal((await r1.json()).result.serverInfo.name, 'aiio-path');
+    assert.equal((await r1.json()).result.serverInfo.name, 'asg-academy');
     assert.equal((await post({ jsonrpc: '2.0', method: 'notifications/initialized' }, { 'Mcp-Session-Id': sid })).status, 202);
     const r2 = await post({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_quiz', arguments: { count: 2 } } }, { 'Mcp-Session-Id': sid });
     const j2 = await r2.json(); assert.equal(j2.result.structuredContent.questions.length, 2);

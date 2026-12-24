@@ -52,7 +52,7 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     $schema: APP_URL + 'ai/schema/course-pack.v1.json',
     schemaVersion: SCHEMA_VERSION,
     generatedAt: opts.now || new Date().toISOString(),
-    app: { name: 'AIIO Path', url: APP_URL, mcp: APP_URL + 'ai/#mcp' },
+    app: { name: 'ASG Academy', url: APP_URL, mcp: APP_URL + 'ai/#mcp' },
     course: {
       id: course, code: meta.code, name: meta.name, vendor, track: meta.track || null,
       language: lang, examLanguage: 'en',

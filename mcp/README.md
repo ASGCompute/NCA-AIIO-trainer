@@ -1,4 +1,4 @@
-# AIIO Path MCP server
+# ASG Academy MCP server
 
 Turns any MCP client (Claude Desktop, Claude Code, ChatGPT, Cursor, VS Code, ...) into a tutor for the trainer's courses.
 No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: https://asgcompute.github.io/NCA-AIIO-trainer/ai/
@@ -7,9 +7,9 @@ No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: htt
 
 | Client | Setup |
 | --- | --- |
-| Claude Desktop, Cursor | `{"mcpServers": {"aiio-path": {"command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"], "env": {"NCA_LANG": "ru"}}}}` |
-| Claude Code | `claude mcp add aiio-path -e NCA_LANG=ru -- npx -y github:ASGCompute/NCA-AIIO-trainer` |
-| VS Code (`.vscode/mcp.json`) | `{"servers": {"aiio-path": {"type": "stdio", "command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"]}}}` |
+| Claude Desktop, Cursor | `{"mcpServers": {"asg-academy": {"command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"], "env": {"NCA_LANG": "ru"}}}}` |
+| Claude Code | `claude mcp add asg-academy -e NCA_LANG=ru -- npx -y github:ASGCompute/NCA-AIIO-trainer` |
+| VS Code (`.vscode/mcp.json`) | `{"servers": {"asg-academy": {"type": "stdio", "command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"]}}}` |
 | Remote (ChatGPT, claude.ai) | `node mcp/server.mjs --http --port 8787`, connector URL `https://<host>/mcp` |
 
 Environment: `NCA_LANG` (en, ru, es; language of explanations, questions stay English), `NCA_STATE` (stdio progress file, default `~/.nca-trainer/state.json`), `NCA_STATE_DIR` (HTTP: keep progress per bearer token on disk), `NCA_ENTITLEMENT_URL` / `NCA_UPGRADE_URL` (optional paid access, see `access.mjs`), `PORT`.
@@ -30,7 +30,7 @@ Environment: `NCA_LANG` (en, ru, es; language of explanations, questions stay En
 | `search_course` | Search terms, notes and questions | |
 | `import_app_progress` / `export_app_progress` | Two-way sync with the app's progress code | |
 
-Also: prompts `tutor_session`, `mock_exam`, `explain_simply`; resources `aiio-path://packs/{course}/{lang}.md` and the MCP Apps view `ui://aiio-path/tutor.html` (`text/html;profile=mcp-app`).
+Also: prompts `tutor_session`, `mock_exam`, `explain_simply`; resources `asg-academy://packs/{course}/{lang}.md` and the MCP Apps view `ui://asg-academy/tutor.html` (`text/html;profile=mcp-app`).
 
 ## Files
 

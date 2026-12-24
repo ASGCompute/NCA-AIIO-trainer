@@ -1,4 +1,4 @@
-# Remote (Streamable HTTP) AIIO Path MCP server. Build from the repo root:
+# Remote (Streamable HTTP) ASG Academy MCP server. Build from the repo root:
 #   fly deploy --config mcp/fly.toml --dockerfile mcp/Dockerfile
 # The whole repo is copied (pictures excluded by .dockerignore) so new course folders are picked up automatically.
 FROM node:22-alpine

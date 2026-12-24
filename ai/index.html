@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AIIO Path for AI agents · MCP server and course packs</title>
+<title>ASG Academy for AI agents · MCP server and course packs</title>
 <meta name="description" content="Turn Claude, ChatGPT or any MCP client into a tutor for AI infrastructure certification exams (NVIDIA, AMD and more): an MCP server with interactive quiz cards, and machine-readable course packs. Unofficial.">
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="../icons/icon-192.png?v=2">
@@ -102,7 +102,7 @@ footer { position: relative; z-index: 1; padding: 36px 0 60px; border-top: 1px s
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
-<nav><div class="wrap"><a class="logo" href="../"><img src="../icons/icon-192.png?v=2" alt="">AIIO Path <small>AI</small></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="es">ES</button></div><a class="btn open" href="../" data-i="openApp">Open app</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="../"><img src="../icons/icon-192.png?v=2" alt="">ASG Academy <small>AI</small></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="es">ES</button></div><a class="btn open" href="../" data-i="openApp">Open app</a></div></nav>
 
 <header class="hero"><div class="wrap">
   <div>
@@ -115,7 +115,7 @@ footer { position: relative; z-index: 1; padding: 36px 0 60px; border-top: 1px s
   <div class="chat" aria-label="Demo">
     <div class="bar"><i></i><i></i><i></i></div>
     <div class="bubble me" data-i="ask">Quiz me on power and cooling</div>
-    <div class="tool mono">⚙ aiio-path · get_quiz</div>
+    <div class="tool mono">⚙ asg-academy · get_quiz</div>
     <iframe class="view" id="heroView" title="Interactive quiz card" loading="lazy" style="height:640px"></iframe>
   </div>
 </div></header>
@@ -195,9 +195,9 @@ const defaults = {}; document.querySelectorAll('[data-i]').forEach(el => { defau
 let client = 'desktop', view = 'quiz', packs = null;
 const env = () => (lang === 'en' ? '' : `,\n      <span class="k">"env"</span>: { <span class="k">"NCA_LANG"</span>: <span class="s">"${lang}"</span> }`);
 const SNIP = {
-  desktop: () => ({ where: 'claude_desktop_config.json · ~/.cursor/mcp.json', code: `{\n  <span class="k">"mcpServers"</span>: {\n    <span class="k">"aiio-path"</span>: {\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
-  code: () => ({ where: 'Terminal', code: `claude mcp add aiio-path${lang === 'en' ? '' : ' -e NCA_LANG=' + lang} -- npx -y ${NPX}` }),
-  vscode: () => ({ where: '.vscode/mcp.json', code: `{\n  <span class="k">"servers"</span>: {\n    <span class="k">"aiio-path"</span>: {\n      <span class="k">"type"</span>: <span class="s">"stdio"</span>,\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
+  desktop: () => ({ where: 'claude_desktop_config.json · ~/.cursor/mcp.json', code: `{\n  <span class="k">"mcpServers"</span>: {\n    <span class="k">"asg-academy"</span>: {\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
+  code: () => ({ where: 'Terminal', code: `claude mcp add asg-academy${lang === 'en' ? '' : ' -e NCA_LANG=' + lang} -- npx -y ${NPX}` }),
+  vscode: () => ({ where: '.vscode/mcp.json', code: `{\n  <span class="k">"servers"</span>: {\n    <span class="k">"asg-academy"</span>: {\n      <span class="k">"type"</span>: <span class="s">"stdio"</span>,\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
   remote: () => ({ where: tx('remote'), code: 'https://<your-host>/mcp' }),
 };
 const CLIENTS = [['desktop', 'Claude Desktop · Cursor'], ['code', 'Claude Code'], ['vscode', 'VS Code'], ['remote', 'ChatGPT · claude.ai']];

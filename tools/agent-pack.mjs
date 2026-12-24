@@ -53,7 +53,7 @@ for (const [id, meta] of Object.entries(courses)) {
 }
 
 const llms = [
-  '# AIIO Path',
+  '# ASG Academy',
   '',
   `> Free, unofficial trainer for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian and Spanish. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
   '',

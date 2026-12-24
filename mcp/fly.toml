@@ -1,7 +1,7 @@
 # Fly.io app for the remote MCP server. Deploy from the repo root:
 #   fly launch --no-deploy --copy-config --config mcp/fly.toml   (first time, pick a unique app name)
 #   fly deploy --config mcp/fly.toml --dockerfile mcp/Dockerfile
-app = "aiio-path-mcp"
+app = "asg-academy-mcp"
 primary_region = "fra"
 
 [build]

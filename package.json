@@ -1,9 +1,9 @@
 {
-  "name": "aiio-path-mcp",
+  "name": "asg-academy-mcp",
   "version": "1.0.0",
-  "description": "AIIO Path: MCP tutor server and machine-readable course packs for AI infrastructure certification exams (NVIDIA, AMD and more). Unofficial.",
+  "description": "ASG Academy: MCP tutor server and machine-readable course packs for AI infrastructure certification exams (NVIDIA, AMD and more). Unofficial.",
   "license": "MIT",
-  "bin": { "aiio-path-mcp": "mcp/server.mjs" },
+  "bin": { "asg-academy-mcp": "mcp/server.mjs" },
   "engines": { "node": ">=18" },
   "scripts": {
     "mcp": "node mcp/server.mjs",

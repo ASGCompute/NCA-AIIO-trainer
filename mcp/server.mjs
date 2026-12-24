@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AIIO Path MCP server: lets any MCP client (Claude, ChatGPT, Cursor, VS Code, ...) tutor a learner with the trainer's courses.
+// ASG Academy MCP server: lets any MCP client (Claude, ChatGPT, Cursor, VS Code, ...) tutor a learner with the trainer's courses.
 //   stdio (default):   npx -y github:ASGCompute/NCA-AIIO-trainer
 //   HTTP:              node mcp/server.mjs --http [--port 8787]   ->  POST /mcp (Streamable HTTP, JSON responses)
 // No dependencies. Progress: stdio keeps it in ~/.nca-trainer/state.json (NCA_STATE overrides);
@@ -17,10 +17,10 @@ import { checkAccess } from './access.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'));
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const UI_URI = 'ui://aiio-path/tutor.html';
+const UI_URI = 'ui://asg-academy/tutor.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const DEFAULT_LANG = LANGS.includes(process.env.NCA_LANG) ? process.env.NCA_LANG : 'en';
-const log = (...a) => process.stderr.write('[aiio-path] ' + a.join(' ') + '\n');
+const log = (...a) => process.stderr.write('[asg-academy] ' + a.join(' ') + '\n');
 
 // ── content ──
 let COURSES = listCourses({ warn: m => log('warn', m) });
@@ -56,7 +56,7 @@ const TOOLS = [
   { name: 'get_progress', title: 'Progress', description: 'The learner\'s dashboard: readiness, mastery per domain and topic, due reviews, weak topics, mock exam history and the recommended next step.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'get_study_plan', title: 'Study plan', description: 'A day-by-day plan to the exam date, prioritised by domain weight and the learner\'s weak topics.', inputSchema: S({ course: P.course, minutes_per_day: { type: 'integer', minimum: 5, maximum: 240, default: 20 }, exam_date: { type: 'string', description: 'YYYY-MM-DD, optional.' }, lang: P.lang }), annotations: RO },
   { name: 'search_course', title: 'Search', description: 'Search flashcards, notes and questions of all courses (or one) for a term, e.g. "NVLink" or "LoRA".', inputSchema: S({ query: { type: 'string' }, course: P.course, lang: P.lang }, ['query']), annotations: RO },
-  { name: 'import_app_progress', title: 'Import app progress', description: 'Load the learner\'s progress from the AIIO Path app. In the app: Profile → "Copy code"; the learner pastes the code here. The course is detected from the code.', inputSchema: S({ code: { type: 'string' } }, ['code']), annotations: RW },
+  { name: 'import_app_progress', title: 'Import app progress', description: 'Load the learner\'s progress from the ASG Academy app. In the app: Profile → "Copy code"; the learner pastes the code here. The course is detected from the code.', inputSchema: S({ code: { type: 'string' } }, ['code']), annotations: RW },
   { name: 'export_app_progress', title: 'Export to app', description: 'Make a progress code with everything practised here, for the learner to paste into the app (Profile → "Paste code").', inputSchema: S({ course: P.course }), annotations: RO },
 ];
 
@@ -84,7 +84,7 @@ async function callTool(name, a, ctx) {
   if (FEATURE[name]) {
     const course = name === 'import_app_progress' ? null : courseArg(a, st);
     const acc = await checkAccess({ course, feature: FEATURE[name], token: ctx.token });
-    if (!acc.ok) return { content: [{ type: 'text', text: `This needs AIIO Path Pro (${FEATURE[name]}). Lessons, flashcards and quizzes stay free. The learner can unlock Pro here: ${acc.upgradeUrl} and then add their key to the connector URL as ?key=<key>.` }], structuredContent: { kind: 'locked', feature: FEATURE[name], upgradeUrl: acc.upgradeUrl }, isError: false };
+    if (!acc.ok) return { content: [{ type: 'text', text: `This needs ASG Academy Pro (${FEATURE[name]}). Lessons, flashcards and quizzes stay free. The learner can unlock Pro here: ${acc.upgradeUrl} and then add their key to the connector URL as ?key=<key>.` }], structuredContent: { kind: 'locked', feature: FEATURE[name], upgradeUrl: acc.upgradeUrl }, isError: false };
   }
   switch (name) {
     case 'list_courses': {
@@ -195,23 +195,23 @@ function getPrompt(name, args = {}) {
 
 // ── resources ──
 function resources() {
-  const list = [{ uri: UI_URI, name: 'tutor-view', title: 'AIIO Path interactive view', description: 'Interactive quiz, lesson, mock exam and progress cards.', mimeType: UI_MIME }];
-  courseIds().forEach(c => LANGS.forEach(l => list.push({ uri: `aiio-path://packs/${c}/${l}.md`, name: `${c}-${l}`, title: `${COURSES[c].code} course pack (${l})`, description: 'Syllabus, cheat sheet, flashcards and the question bank with folded answers.', mimeType: 'text/markdown' })));
+  const list = [{ uri: UI_URI, name: 'tutor-view', title: 'ASG Academy interactive view', description: 'Interactive quiz, lesson, mock exam and progress cards.', mimeType: UI_MIME }];
+  courseIds().forEach(c => LANGS.forEach(l => list.push({ uri: `asg-academy://packs/${c}/${l}.md`, name: `${c}-${l}`, title: `${COURSES[c].code} course pack (${l})`, description: 'Syllabus, cheat sheet, flashcards and the question bank with folded answers.', mimeType: 'text/markdown' })));
   return list;
 }
 let UI_HTML = null;
 function readResource(uri) {
   if (uri === UI_URI) {
     UI_HTML = UI_HTML || readFileSync(join(HERE, 'ui', 'tutor.html'), 'utf8');
-    return { contents: [{ uri, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetPrefersBorder': true, 'openai/widgetDescription': 'Interactive study cards for the AIIO Path tutor.' } }] };
+    return { contents: [{ uri, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetPrefersBorder': true, 'openai/widgetDescription': 'Interactive study cards for the ASG Academy tutor.' } }] };
   }
-  const m = /^aiio-path:\/\/packs\/([\w-]+)\/(en|ru|es)\.md$/.exec(uri);
+  const m = /^asg-academy:\/\/packs\/([\w-]+)\/(en|ru|es)\.md$/.exec(uri);
   if (m && COURSES[m[1]]) return { contents: [{ uri, mimeType: 'text/markdown', text: packMarkdown(pack(m[1], m[2])) }] };
   throw Object.assign(new Error('Resource not found: ' + uri), { code: -32002 });
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `AIIO Path tutor: courses for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). You are the learner's tutor. Start with get_progress (or list_courses), teach a topic with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). Ask before telling, one question at a time, ask for confidence 1-3, never reveal answers early, keep questions in English, explain in the learner's language (lang en/ru/es). Learners who use the phone app can paste their progress code into import_app_progress, and take results back with export_app_progress.`;
+const INSTRUCTIONS = `ASG Academy tutor: courses for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). You are the learner's tutor. Start with get_progress (or list_courses), teach a topic with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). Ask before telling, one question at a time, ask for confidence 1-3, never reveal answers early, keep questions in English, explain in the learner's language (lang en/ru/es). Learners who use the phone app can paste their progress code into import_app_progress, and take results back with export_app_progress.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
@@ -221,7 +221,7 @@ async function handle(msg, ctx) {
       case 'initialize': {
         const v = VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0];
         ctx.client = params.clientInfo || {};
-        return ok({ protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false }, logging: {} }, serverInfo: { name: 'aiio-path', title: 'AIIO Path tutor', version: PKG.version, websiteUrl: APP_URL + 'ai/' }, instructions: INSTRUCTIONS });
+        return ok({ protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false }, logging: {} }, serverInfo: { name: 'asg-academy', title: 'ASG Academy tutor', version: PKG.version, websiteUrl: APP_URL + 'ai/' }, instructions: INSTRUCTIONS });
       }
       case 'ping': return ok({});
       case 'logging/setLevel': return ok({});
@@ -237,7 +237,7 @@ async function handle(msg, ctx) {
         }
       }
       case 'resources/list': return ok({ resources: resources() });
-      case 'resources/templates/list': return ok({ resourceTemplates: [{ uriTemplate: 'aiio-path://packs/{course}/{lang}.md', name: 'course-pack', title: 'Course pack', mimeType: 'text/markdown' }] });
+      case 'resources/templates/list': return ok({ resourceTemplates: [{ uriTemplate: 'asg-academy://packs/{course}/{lang}.md', name: 'course-pack', title: 'Course pack', mimeType: 'text/markdown' }] });
       case 'resources/read': return ok(readResource(params.uri));
       case 'prompts/list': return ok({ prompts: PROMPTS });
       case 'prompts/get': return ok(getPrompt(params.name, params.arguments));
@@ -301,7 +301,7 @@ function http(port) {
   createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (req.method === 'OPTIONS') return send(res, 204);
-    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'aiio-path', version: PKG.version, mcp: '/mcp', courses: courseIds(), docs: APP_URL + 'ai/#mcp' });
+    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), docs: APP_URL + 'ai/#mcp' });
     if (url.pathname !== '/mcp') return send(res, 404, { error: 'not found' });
     if (req.method === 'GET') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
     const sid = req.headers['mcp-session-id'];
