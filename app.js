@@ -17,6 +17,7 @@ const PRICES = { freeze: 200, hearts: 150, boost: 150 };
 // Several vendors and course kinds share one shell: a course without vendor (e.g. data center build) is an independent course
 // with a final test instead of a vendor exam. Missing fields keep the original NVIDIA behaviour.
 const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
+document.documentElement.dataset.vendor = VENDOR ? VENDOR.toLowerCase() : 'asg';
 const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
 const ENG_ONLY = CM.qlang !== 'all';
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия — товарные знаки Advanced Micro Devices, Inc.' };
@@ -63,27 +64,27 @@ function mascot(state = 'idle', size = 96) {
     <ellipse class="shadow" cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".7"/>
     <g class="body-g">
       <line x1="60" y1="24" x2="60" y2="11" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
-      <circle class="ant" cx="60" cy="9" r="6" fill="#76b900"/>
-      <circle cx="60" cy="9" r="11" fill="#76b900" opacity=".18" class="ant"/>
-      <g fill="#76b900" opacity=".75">
+      <circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>
+      <circle cx="60" cy="9" r="11" fill="#FF6A13" opacity=".18" class="ant"/>
+      <g fill="#FF6A13" opacity=".75">
         <rect x="14" y="40" width="8" height="5" rx="1.5"/><rect x="14" y="52" width="8" height="5" rx="1.5"/><rect x="14" y="64" width="8" height="5" rx="1.5"/>
         <rect x="98" y="40" width="8" height="5" rx="1.5"/><rect x="98" y="52" width="8" height="5" rx="1.5"/><rect x="98" y="64" width="8" height="5" rx="1.5"/>
       </g>
       <path class="arm-l" d="M22 74 C 10 78, 8 88, 12 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
       <path class="arm-r" d="M98 74 C 110 78, 112 88, 108 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <rect x="22" y="24" width="76" height="78" rx="18" fill="#232323" stroke="#76b900" stroke-width="3"/>
-      <rect x="30" y="32" width="60" height="42" rx="11" fill="#050505" stroke="#2f2f2f" stroke-width="2"/>
-      <g class="e-normal" fill="#9be12a"><rect class="eye" x="41" y="45" width="10" height="14" rx="5"/><rect class="eye" x="69" y="45" width="10" height="14" rx="5"/></g>
-      <g class="e-happy" fill="none" stroke="#9be12a" stroke-width="4" stroke-linecap="round"><path d="M40 55 q6 -9 12 0"/><path d="M68 55 q6 -9 12 0"/></g>
+      <rect x="22" y="24" width="76" height="78" rx="18" fill="#1f1c19" stroke="#FF6A13" stroke-width="3"/>
+      <rect x="30" y="32" width="60" height="42" rx="11" fill="#080808" stroke="#2f2f2f" stroke-width="2"/>
+      <g class="e-normal" fill="#FFA067"><rect class="eye" x="41" y="45" width="10" height="14" rx="5"/><rect class="eye" x="69" y="45" width="10" height="14" rx="5"/></g>
+      <g class="e-happy" fill="none" stroke="#FFA067" stroke-width="4" stroke-linecap="round"><path d="M40 55 q6 -9 12 0"/><path d="M68 55 q6 -9 12 0"/></g>
       <g class="e-sad" fill="none" stroke="#5ec8ff" stroke-width="4" stroke-linecap="round"><path d="M40 49 l11 5"/><path d="M80 49 l-11 5"/><circle cx="46" cy="60" r="2.5" fill="#5ec8ff" stroke="none"/></g>
-      <g class="e-sleep" fill="none" stroke="#5f7d2a" stroke-width="4" stroke-linecap="round"><path d="M40 53 h11"/><path d="M69 53 h11"/></g>
-      <path class="m-normal" d="M54 66 q6 4 12 0" stroke="#9be12a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path class="m-happy" d="M50 63 q10 10 20 0 z" fill="#9be12a"/>
+      <g class="e-sleep" fill="none" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"><path d="M40 53 h11"/><path d="M69 53 h11"/></g>
+      <path class="m-normal" d="M54 66 q6 4 12 0" stroke="#FFA067" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path class="m-happy" d="M50 63 q10 10 20 0 z" fill="#FFA067"/>
       <path class="m-sad" d="M53 69 q7 -5 14 0" stroke="#5ec8ff" stroke-width="3" fill="none" stroke-linecap="round"/>
       <rect x="36" y="82" width="48" height="10" rx="3" fill="#121212"/>
-      <rect x="40" y="85" width="9" height="4" rx="1" fill="#76b900"/><rect x="52" y="85" width="9" height="4" rx="1" fill="#76b900" opacity=".6"/><rect x="64" y="85" width="9" height="4" rx="1" fill="#76b900" opacity=".3"/>
+      <rect x="40" y="85" width="9" height="4" rx="1" fill="#FF6A13"/><rect x="52" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".6"/><rect x="64" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".3"/>
       <rect x="38" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/><rect x="68" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/>
-      <text class="zzz" x="94" y="22" fill="#9a9a9a" font-family="Exo 2, sans-serif" font-weight="800" font-size="14">z z</text>
+      <text class="zzz" x="94" y="22" fill="#9a9a9a" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14">z z</text>
     </g>
   </svg>`;
 }
@@ -350,7 +351,7 @@ function confetti() {
   const c = document.getElementById('confetti'), ctx = c.getContext('2d'), run = ++confettiRun;
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
   c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); c.style.opacity = '1';
-  const cols = ['#76b900', '#9be12a', '#ffffff', '#ffc800', '#5ec8ff'];
+  const cols = ['#FF6A13', '#FFA067', '#F4F0E8', '#ffc800', '#3DD68C'];
   const ps = Array.from({ length: 130 }, () => ({ x: w / 2, y: h * 0.32, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
   // Elapsed time comes from performance.now() inside the frame, and a timer wipes the canvas regardless,
   // so the pieces can never stay frozen on screen (a throttled or backgrounded tab, a second burst, a resize).
@@ -444,7 +445,7 @@ function statusBar() {
   regenHearts();
   const lv = levelInfo(), st = streakNow();
   return `<div class="status">
-    <span class="logo" title="${CM.app}">${DUCK}</span>
+    <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
     <button class="stat fire ${st ? '' : 'off'} ${atRisk() ? 'risk' : ''}" data-streak aria-label="${tr('Серия дней')}">${I.fire}<span>${st}</span></button>
     <button class="stat gem" data-tab="quests" aria-label="${tr('Кристаллы')} · ${tr('Задания дня')}">${I.gem}<span>${S.gems}</span>${questsReady() > 0 ? '<span class="dot"></span>' : ''}</button>
     ${boostOn() ? `<span class="stat boost" title="${tr('Двойной XP')}">${I.bolt}<span>×2</span></span>` : `<span class="stat lvl" title="${tr('Уровень')}">${I.chip}<span>${lv.n}</span></span>`}
@@ -1444,7 +1445,8 @@ function courseInfo(k) {
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : tr('Ещё не начат'); };
 const TRACKS = [['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
-const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
+const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };
+const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
 function coursePick() {
   const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
   const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id), id]).filter(g => g[1].length);
@@ -1478,6 +1480,8 @@ function renderOnboarding() {
   full((onb.step ? `<div class="onbtop left"><button class="x" data-onbback aria-label="${tr('Назад')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>` : '') + steps[onb.step]());
 }
 
+// ASG Compact mark from the brand kit master (ASG_Compact_Orange.svg), unmodified path; "Academy" is set beside it in Ivory.
+const ASG_MARK = '<svg class="asg" viewBox="0 0 1047.84 265" role="img" aria-label="ASG"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>';
 // ── tycoon map ──
 const DUCK = '<svg viewBox="0 0 512 512" class="duck" aria-hidden="true"><g fill="#76b900">' + [0, 1, 2, 3, 4].map(i => `<rect x="${150 + i * 48}" y="80" width="20" height="44" rx="6"/><rect x="${150 + i * 48}" y="388" width="20" height="44" rx="6"/><rect x="80" y="${150 + i * 48}" width="44" height="20" rx="6"/><rect x="388" y="${150 + i * 48}" width="44" height="20" rx="6"/>`).join('') + '</g><rect x="116" y="116" width="280" height="280" rx="44" fill="#141414" stroke="#76b900" stroke-width="12"/><path d="M168 300 L156 256 L206 286 Z" fill="#f2b705"/><ellipse cx="250" cy="318" rx="94" ry="52" fill="#ffc800"/><circle cx="292" cy="230" r="50" fill="#ffc800"/><path d="M334 222 q38 -6 46 12 q-12 18 -46 14 z" fill="#ff8a00"/><path d="M212 312 q40 -26 80 2 q-36 34 -80 -2 z" fill="#e0a800"/><circle cx="304" cy="220" r="9" fill="#050505"/><circle cx="307" cy="217" r="3" fill="#fff"/></svg>';
 const lvOf = t => Math.min(3, nodeLevel(t));
