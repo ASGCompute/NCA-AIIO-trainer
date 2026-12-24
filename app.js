@@ -3,7 +3,6 @@
 const $app = document.getElementById('app');
 const MIN = 60e3, DAY = 864e5;
 const INTERVAL = [0, 10 * MIN, 1 * DAY, 3 * DAY, 7 * DAY, 16 * DAY];
-const P_BY_BOX = [0.25, 0.4, 0.6, 0.75, 0.85, 0.95];
 const MAX_HEARTS = 5, HEART_MS = 30 * MIN, NODE_LEVELS = 3, MAX_FREEZES = 2;
 // Each course keeps its own progress; NCA-AIIO keeps the original keys, so nothing moves for existing learners.
 const LS = 'aiio-path-v2' + CM.ls, LS_OLD = 'aiio-path-v1', LS_EXAM = 'aiio-path-exam-v1' + CM.ls;
@@ -15,6 +14,14 @@ const LEVELS = CU.levels || [
   [1350, 'Scalable Unit'], [1900, 'BasePOD'], [2600, 'SuperPOD'], [3500, 'AI Factory'], [4600, tr('Архитектор AI Factory')],
 ];
 const PRICES = { freeze: 200, hearts: 150, boost: 150 };
+// Several vendors and course kinds share one shell: a course without vendor (e.g. data center build) is an independent course
+// with a final test instead of a vendor exam. Missing fields keep the original NVIDIA behaviour.
+const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
+const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
+const ENG_ONLY = CM.qlang !== 'all';
+const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия — товарные знаки Advanced Micro Devices, Inc.' };
+const legalLine = () => VENDOR ? tr('Неофициальный тренажёр по открытой программе экзамена {0} {1}. Не связан с {0}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов — товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
+const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
 
 // ── icons ──
 const I = {
@@ -46,6 +53,8 @@ const I = {
   sound: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3zm13.5-1.5a6 6 0 0 1 0 9l-1.4-1.4a4 4 0 0 0 0-6.2zM19 5a9.5 9.5 0 0 1 0 14l-1.4-1.4a7.5 7.5 0 0 0 0-11.2z"/></svg>',
 };
 
+I.gear = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3v3H8z" fill="currentColor" stroke="none"/></svg>';
 I.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>';
 
 // ── mascot "Тензор" ──
@@ -106,7 +115,7 @@ const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes
   streak: { day: '', count: 0, best: 0 }, freezes: 1, freezeDays: [], activeDays: {}, lostStreak: 0, milestones: [],
   quests: { day: '', list: [], chest: false }, boostUntil: 0, sound: true, remindAt: '20:00',
   stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 },
-  exams: [], badges: [], unlockAll: false, legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 } });
+  exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 } });
 let S = fresh();
 // Saved state and imported codes are untrusted: every field is type-checked, clamped and rebuilt from fresh().
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -155,7 +164,9 @@ function normalize(o) {
   s.introSeen = pick(o.introSeen, k => has(TOPICS, k), () => 1);
   s.vids = pick(o.vids, k => /^[\w-]{1,40}$/.test(k), v => num(v, now, 0, now));
   s.figs = pick(o.figs, k => typeof FIGS !== 'undefined' && has(FIGS, k), v => num(v, now, 0, now));
-  s.cards = pick(o.cards, k => has(QBY, k) || has(GBY, k), c => (isObj(c) ? { b: int(c.b, 0, 0, 5), due: num(c.due, 0, 0, 1e15), c: int(c.c, 0, 0, 1e5), w: int(c.w, 0, 0, 1e5) } : undefined));
+  s.cards = pick(o.cards, k => has(QBY, k) || has(GBY, k), c => (isObj(c) ? migrateCard({ b: int(c.b, 0, 0, 5), due: num(c.due, 0, 0, 1e15), c: int(c.c, 0, 0, 1e5), w: int(c.w, 0, 0, 1e5), s: num(c.s, 0, 0, 36500), d: num(c.d, 0, 0, 10), l: num(c.l, 0, 0, 1e15), h: int(c.h, 0, 0, 1e5) }) : undefined));
+  s.figq = pick(o.figq, k => typeof FIGS !== 'undefined' && has(FIGS, k), v => (isObj(v) ? { best: int(v.best, 0, 0, 99), n: int(v.n, 1, 1, 99), at: num(v.at, now, 0, now) } : undefined));
+  s.examDate = typeof o.examDate === 'string' && DAYRE.test(o.examDate) ? o.examDate : '';
   s.nodes = pick(o.nodes, k => has(TOPICS, k), v => int(v, 0, 0, NODE_LEVELS));
   s.units = pick(o.units, k => has(DOMAINS, k), v => (v ? true : undefined));
   s.chests = pick(o.chests, k => /^c\d+\.\d+$/.test(k), v => (v ? 1 : undefined));
@@ -231,7 +242,8 @@ const boostOn = () => S.boostUntil > Date.now();
 
 const box = id => (S.cards[id] ? S.cards[id].b : 0);
 const domainMastery = d => { const qs = Q.filter(x => x.d === d); return qs.reduce((s, x) => s + box(x.id), 0) / (qs.length * 5); };
-const domainP = d => { const qs = Q.filter(x => x.d === d); return qs.reduce((s, x) => s + P_BY_BOX[box(x.id)], 0) / qs.length; };
+const pNow = id => { const c = S.cards[id]; if (!c || !c.s) return 0.25; return 0.25 + 0.75 * recall(c); };
+const domainP = d => { const qs = Q.filter(x => x.d === d); return qs.reduce((s, x) => s + pNow(x.id), 0) / qs.length; };
 const srsReadiness = () => UNITS.reduce((s, d) => s + domainP(d) * DOMAINS[d].w / 100, 0);
 // Forecast blends spaced-repetition strength with the last mock exams; null until there is enough data.
 function readiness() {
@@ -254,12 +266,53 @@ const unitTestUnlocked = d => S.unlockAll || unitTopics(d).every(t => nodeLevel(
 const pendingTest = () => { if (S.unlockAll || TKEYS.some(t => nodeUnlocked(t) && nodeLevel(t) === 0)) return null; return UNITS.find(d => !S.units[d] && unitTestUnlocked(d)) || null; };
 const currentNode = () => TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) === 0) || (pendingTest() ? null : TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS)) || null;
 
-function grade(id, ok) {
-  const c = S.cards[id] || { b: 0, due: 0, c: 0, w: 0 };
-  if (ok) { const top = c.b === 5; c.b = Math.min(c.b + 1, 5); c.due = Date.now() + (top ? 30 * DAY : INTERVAL[c.b]); c.c++; }
-  else { c.b = 1; c.due = Date.now() + INTERVAL[1]; c.w++; }
+// ── spaced repetition: FSRS-5 (open-source memory model; beats fixed Leitner boxes in large-scale benchmarks) ──
+// Each card keeps stability s (days until recall drops to 90%), difficulty d (1..10) and the last review l.
+// Ratings: 1 forgot, 2 recalled but unsure (or hard), 3 recalled, 4 easy. The old box b (0..5) is derived for the UI.
+const FW = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const F_DECAY = -0.5, F_FACTOR = 19 / 81, RETAIN = 0.9;
+const clampD = d => Math.min(10, Math.max(1, d));
+const d0 = g => clampD(FW[4] - Math.exp(FW[5] * (g - 1)) + 1);
+const recall = (c, t = Date.now()) => (c && c.s ? Math.pow(1 + F_FACTOR * Math.max(0, t - c.l) / DAY / c.s, F_DECAY) : 0);
+const intervalDays = st => Math.max(1, Math.min(365, Math.round(st / F_FACTOR * (Math.pow(RETAIN, 1 / F_DECAY) - 1))));
+const boxOf = st => (!st ? 0 : st < 1 ? 1 : st < 3 ? 2 : st < 7 ? 3 : st < 16 ? 4 : 5);
+// Progress saved by the old Leitner scheduler becomes an equivalent FSRS memory, so nobody loses anything.
+function migrateCard(c) {
+  if (c.s || !c.b) { c.b = boxOf(c.s); return c; }
+  c.s = [0, 0.4, 1, 3, 7, 16][c.b]; c.d = clampD(5 + Math.min(3, c.w) - Math.min(2, c.c / 4));
+  c.l = c.due ? Math.max(0, c.due - INTERVAL[c.b]) : Date.now();
+  return c;
+}
+function grade(id, ok, rating) {
+  const g = ok ? (rating || 3) : 1, now = Date.now();
+  const c = S.cards[id] || { b: 0, due: 0, c: 0, w: 0, s: 0, d: 0, l: 0, h: 0 };
+  if (!c.s) { c.s = FW[g - 1]; c.d = d0(g); }
+  else {
+    const elapsed = Math.max(0, now - c.l) / DAY, R = recall(c, now);
+    // difficulty moves toward the rating with linear damping, then reverts slightly to the mean
+    c.d = clampD(FW[7] * d0(4) + (1 - FW[7]) * (c.d - FW[6] * (g - 3) * (10 - c.d) / 9));
+    if (elapsed < 1) c.s = c.s * Math.exp(FW[17] * (g - 3 + FW[18]));
+    else if (g === 1) c.s = Math.min(c.s, FW[11] * Math.pow(c.d, -FW[12]) * (Math.pow(c.s + 1, FW[13]) - 1) * Math.exp(FW[14] * (1 - R)));
+    else c.s = c.s * (1 + Math.exp(FW[8]) * (11 - c.d) * Math.pow(c.s, -FW[9]) * (Math.exp(FW[10] * (1 - R)) - 1) * (g === 2 ? FW[15] : 1) * (g === 4 ? FW[16] : 1));
+  }
+  c.s = Math.min(36500, Math.max(0.05, c.s));
+  c.l = now;
+  // A miss comes back within the same session (10 min); everything else waits until recall would drop to 90%.
+  c.due = g === 1 ? now + INTERVAL[1] : now + intervalDays(c.s) * DAY;
+  if (ok) c.c++; else c.w++;
+  if (g === 2) c.h++;
+  c.b = boxOf(c.s);
   S.cards[id] = c;
 }
+
+// What a rating would schedule, for the labels under the buttons ("in 3 days").
+function previewDue(id, ok, rating) {
+  const keep = S.cards[id], copy = keep ? Object.assign({}, keep) : undefined;
+  grade(id, ok, rating); const due = S.cards[id].due;
+  if (copy) S.cards[id] = copy; else delete S.cards[id];
+  return due;
+}
+const fmtIn = due => { const m = Math.round((due - Date.now()) / MIN); if (m < 60) return tr('{0} мин', Math.max(1, m)); const dd = Math.round(m / 1440); return dd < 1 ? tr('{0} ч', Math.round(m / 60)) : dd < 31 ? days(dd) : tr('{0} мес', Math.round(dd / 30)); };
 
 // ── sound ──
 let actx = null;
@@ -377,7 +430,7 @@ const BADGES = [
   ...UNITS.map((d, i) => ['u' + (i + 1), DOMAINS[d].ru, tr('Контрольная раздела {0}', i + 1), () => !!S.units[d]]),
   ['gold', tr('Золотой путь'), tr('Все уроки на максимум'), () => TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS)],
   ['exam1', tr('Первый экзамен'), tr('Пройди пробный экзамен'), () => S.exams.length >= 1],
-  ['pass', tr('Сдано'), tr('70% на пробном экзамене'), () => S.exams.some(e => e.score >= 0.7)],
+  ['pass', tr('Сдано'), tr('{0}% на пробном экзамене', PASS_PCT), () => S.exams.some(e => e.score >= PASS)],
   ['ace', tr('Отличник'), tr('85% на пробном экзамене'), () => S.exams.some(e => e.score >= 0.85)],
 ];
 function perfectWeek() { let k = today(); if (!S.activeDays[k]) k = yesterday(); for (let i = 0; i < 7; i++) { if (!S.activeDays[k] || S.freezeDays.includes(k)) return false; k = addDays(k, -1); } return true; }
@@ -399,7 +452,7 @@ function statusBar() {
 function tabBar() {
   const qr = questsReady();
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, tr('Экзамен'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -519,7 +572,7 @@ function renderLearn() {
   page(`
     <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
     ${resumeCards()}${legendCard()}
-    ${reviewCTA()}
+    ${planCard()}${reviewCTA()}
     <button class="mini-quests" data-tab="quests">
       <div class="head"><span>${tr('Задания дня')}</span><span class="mono muted small">${qDone}/3</span></div>
       ${S.quests.list.map(q => { const def = QUEST_POOL.find(p => p.id === q.id); return `<div class="mq ${q.prog >= q.target ? 'done' : ''}"><span>${esc(def.txt(q.target))}</span><div class="meter"><i style="width:${q.prog / q.target * 100}%;background:${q.prog >= q.target ? 'var(--green)' : 'var(--gold)'}"></i></div></div>`; }).join('')}
@@ -570,6 +623,28 @@ function nextCourse() {
   if (!rest.length) return '';
   return `<div class="next-course"><h3>${tr('Следующий курс')}</h3><p class="muted small">${tr('Можно начать новый экзамен. Прогресс этого курса сохранится, вернуться можно в профиле.')}</p><div class="courses">${rest.map(k => `<button class="course" data-course="${k}"><span class="ccode mono">${COURSES[k].code}</span><b>${COURSES[k].name}</b><span class="muted small">${courseMeta(k)}</span></button>`).join('')}</div></div>`;
 }
+// ── exam date and today's plan: spread the remaining topics over the days left, keeping the last days for mock exams ──
+const examDaysLeft = () => (S.examDate ? Math.round((parseDay(S.examDate) - parseDay(today())) / DAY) : null);
+function planCard() {
+  const dl = examDaysLeft();
+  if (dl === null) return S.stats.lessons >= 1 ? `<button class="plan-cta" data-settings><span class="ic">${I.cal}</span><span><b>${VENDOR ? tr('Когда экзамен?') : tr('Когда итоговый тест?')}</b><span class="muted small">${tr('Укажи дату, и я разложу темы и повторения по дням')}</span></span></button>` : '';
+  if (dl < 0) return '';
+  const left = TKEYS.filter(t => nodeLevel(t) < 1).length, deep = TKEYS.filter(t => nodeLevel(t) < 2).length;
+  const now = Date.now(), due = Q.concat(G).filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length;
+  const studyDays = Math.max(1, dl - Math.min(3, Math.floor(dl / 4)));
+  const perDay = left ? Math.ceil(left / studyDays) : deep ? Math.ceil(deep / studyDays) : 0;
+  const r = readiness(), mockNow = !left && (dl <= 3 || !S.exams.length);
+  const items = [
+    perDay ? [left ? tr('Новые темы: {0}', perDay) : tr('Углубить темы: {0}', perDay), left ? tr('осталось {0} из {1}', left, TKEYS.length) : tr('второй уровень')] : null,
+    due ? [tr('Повторение: {0}', Math.min(due, 30)), tr('по графику памяти')] : null,
+    mockNow ? [examWord(), tr('{0} вопросов, {1} мин', CM.exam.n, CM.exam.min)] : null,
+  ].filter(Boolean);
+  const risk = left && perDay > 3;
+  return `<div class="plan card"><div class="plan-h"><span class="eyebrow">${tr('План на сегодня')}</span><span class="mono plan-d ${dl <= 7 ? 'soon' : ''}">${dl ? tr('до экзамена {0}', days(dl)) : tr('экзамен сегодня')}</span></div>
+    ${items.length ? `<ul class="plan-l">${items.map(([a, b]) => `<li><b>${a}</b><span class="muted small">${b}</span></li>`).join('')}</ul>` : `<p class="muted small">${tr('На сегодня всё сделано. Отдыхай или пройди пробный экзамен.')}</p>`}
+    ${r !== null ? `<div class="kv small"><span class="muted">${tr('Прогноз балла')}</span><span class="mono" style="color:var(--${r >= PASS ? 'green' : 'red'})">${Math.round(r * 100)}%</span></div>` : ''}
+    ${risk ? `<p class="plan-warn small">${tr('Темп высокий. Если не успеваешь, сдвинь дату: лучше прийти подготовленным.')}</p>` : ''}</div>`;
+}
 function reviewCTA() {
   const now = Date.now(), n = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length;
   if (!n) return '';
@@ -612,6 +687,13 @@ function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIG
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
 function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
+// "Check yourself" on a drawing: XP for each part found first try, more when the personal best improves.
+function figQuiz(id, ok, n) {
+  const prev = S.figq[id], best = prev ? prev.best : 0;
+  const xp = ok > best ? ok - best + 2 : ok === n ? 2 : 1;
+  S.figq[id] = { best: Math.max(best, ok), n, at: Date.now() };
+  addXP(xp); save(); toast(tr('+{0} XP за чертёж', xp));
+}
 let fig3d = null;
 function hasWebGL() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
 function openFigure(id, node) {
@@ -625,7 +707,7 @@ function openFigure(id, node) {
   }
   figCss = figCss || add('link', { rel: 'stylesheet', href: 'figs/view.css' }).catch(() => { figCss = null; });
   figJs = figJs || (window.FIGV ? Promise.resolve() : add('script', { src: 'figs/view.js' }).catch(e => { figJs = null; throw e; }));
-  Promise.all([figCss, figJs]).then(() => FIGV.open(id, { node, onSeen: figSeen })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
+  Promise.all([figCss, figJs]).then(() => FIGV.open(id, { node, onSeen: figSeen, onQuiz: figQuiz, onClose: () => { if (view === 'figs') { const y = window.scrollY; renderFigs(); window.scrollTo(0, y); } } })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
 }
 function renderFigs() {
   view = 'figs';
@@ -635,7 +717,10 @@ function renderFigs() {
     ${UNITS.map(d => `<h2 class="sub-h">${esc(DOMAINS[d].ru)} <span class="muted small">${esc(DOMAINS[d].name)}</span></h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span><span class="vx">${S.figs[id] ? '' : '+5'}</span></button>`).join('')}</div>`).join('')}
     <div style="height:24px"></div>`);
 }
+// Re-reading feels productive but recalling works better: on a repeat visit the definitions start covered.
+let theoryHide = null;
 function renderTheory(t, thenStart) {
+  if (view !== 'theory' || !glossFrom || glossFrom[0] !== t) theoryHide = nodeLevel(t) >= 1;
   view = 'theory'; glossFrom = [t, thenStart];
   const cards = G.filter(g => g.t === t);
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${esc(TOPICS[t])}</h2></div>
@@ -643,7 +728,8 @@ function renderTheory(t, thenStart) {
       <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${tr('Сначала пробеги ключевые понятия. Потом проверим, что запомнилось.')}</div></div>
       ${figsFor(t).map(figCard).join('')}
       ${TKEYS.indexOf(t) < 2 ? `<button class="btn sm dark gl-link" data-gloss>${tr('Новичок в IT? Сначала словарь базовых терминов')}</button>` : ''}
-      <div class="theory">${cards.map(g => `<div class="t"><b>${esc(g.term)}</b><span>${esc(g.def)}</span></div>`).join('') || tr('<p class="muted">Для этой подтемы карточек нет, учимся сразу на вопросах.</p>')}</div>
+      ${cards.length ? `<div class="seg2 thide" role="group" aria-label="${tr('Как читать')}"><button data-thide="0" aria-pressed="${!theoryHide}">${tr('Читать')}</button><button data-thide="1" aria-pressed="${theoryHide}">${tr('Вспомнить')}</button></div>${theoryHide ? `<p class="muted small">${tr('Попробуй вспомнить определение, потом нажми на карточку. Так запоминается прочнее, чем при перечитывании.')}</p>` : ''}` : ''}
+      <div class="theory ${theoryHide ? 'hide' : ''}">${cards.map(g => theoryHide ? `<button class="t" data-tcard aria-expanded="false"><b>${esc(g.term)}</b><span>${esc(g.def)}</span><em>${tr('Показать')}</em></button>` : `<div class="t"><b>${esc(g.term)}</b><span>${esc(g.def)}</span></div>`).join('') || tr('<p class="muted">Для этой подтемы карточек нет, учимся сразу на вопросах.</p>')}</div>
     </div>
     <div class="sheet"><div class="sheet-in"><button class="btn" data-start="${t}" data-skipintro="1">${thenStart ? tr('Понятно, к заданиям') : tr('Начать урок')}</button></div></div>`);
 }
@@ -824,9 +910,9 @@ function renderLesson() {
   const mark = (ok, label) => `<span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span><span class="sr">${label}</span>`;
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
-    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && LANG === 'es';
-    const qlang = LANG === 'ru' || orig ? ' lang="en"' : '';
-    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${LANG === 'es' ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
+    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && LANG === 'es' && ENG_ONLY;
+    const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
+    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${LANG === 'es' && ENG_ONLY ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
         let cls = '', mk = '';
@@ -855,16 +941,17 @@ function renderLesson() {
   if (L.fb) {
     const ok = L.fb.ok;
     let ex = '';
-    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && LANG === 'es'; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
+    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && LANG === 'es' && ENG_ONLY; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
     else if (it.type === 'tf') { const g = GBY[it.g]; ex = `<div class="ex"><b>${esc(g.term)}</b>: ${esc(g.def)}</div>`; }
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
     sheet = `<div class="sheet ${ok ? 'ok' : 'bad'}"><div class="sheet-in">
       <div class="verdict">${mascot(ok ? 'happy' : 'sad', 56)}<h3><span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span>${words[Math.floor(Math.random() * words.length)]}</h3></div>
+      ${L.conf === 'sure' ? `<div class="conf sure">${tr('Уверенная ошибка. Именно такие ошибки лучше всего исправляются, если сейчас вчитаться в объяснение.')}</div>` : L.conf === 'guess' ? `<div class="conf guess">${tr('Угадано. Вопрос вернётся раньше, чтобы знание закрепилось.')}</div>` : ''}
       ${ex}
       ${!ok && it.type === 'mcq' ? (fid => figBtn(fid, figNodeFor(fid, QBY[it.id].okeys[0], QBY[it.id].orig)))(figFor(QBY[it.id].t)) : ''}${!ok && it.type === 'tf' ? (fid => figBtn(fid, figNodeFor(fid, GBY[it.g].term)))(figFor(GBY[it.g].t)) : ''}
       <button class="btn ${ok ? '' : 'red'}" data-next id="go">${tr('Продолжить')}</button></div></div>`;
-  } else if (it.type !== 'match') sheet = `<div class="sheet"><div class="sheet-in"><button class="btn" data-check id="go" ${canCheck ? '' : 'disabled'}>${tr('Проверить')}</button></div></div>`;
+  } else if (it.type !== 'match') sheet = `<div class="sheet"><div class="sheet-in"><div class="check-row"><button class="unsure" data-unsure aria-pressed="${!!L.unsure}" title="${tr('Отметь, если выбираешь наугад: такой вопрос вернётся раньше')}"><span class="ub" aria-hidden="true">?</span><span>${tr('Не уверен')}</span></button><button class="btn" data-check id="go" ${canCheck ? '' : 'disabled'}>${tr('Проверить')}</button></div></div></div>`;
   full(top + `<div class="lesson-body">${body}</div>` + sheet);
 }
 let fbAt = 0;
@@ -872,8 +959,11 @@ function check() {
   const it = L.items[L.i];
   if (L.fb || L.sel === null || it.type === 'match') return;
   let ok;
-  if (it.type === 'mcq') { ok = it.order[L.sel] === 0; grade(it.id, ok); }
-  else { ok = (L.sel === 0) === it.truth; grade(it.g, ok); }
+  const r = L.unsure ? 2 : 3;
+  if (it.type === 'mcq') { ok = it.order[L.sel] === 0; grade(it.id, ok, r); }
+  else { ok = (L.sel === 0) === it.truth; grade(it.g, ok, r); }
+  L.conf = ok ? (L.unsure ? 'guess' : '') : (L.unsure ? '' : 'sure');
+  if (L.conf === 'sure') L.sureMiss = (L.sureMiss || 0) + 1;
   resolve(ok);
 }
 function resolve(ok) {
@@ -896,7 +986,7 @@ function resolve(ok) {
 }
 function next() {
   if (!L.fb) return;
-  L.fb = null; L.sel = null; L.i++;
+  L.fb = null; L.sel = null; L.unsure = false; L.conf = ''; L.i++;
   storeLesson();
   if (L.hearts && S.hearts <= 0 && L.i < L.items.length) return pauseNoHearts();
   if (L.i >= L.items.length) return finishLesson();
@@ -990,7 +1080,7 @@ function finishLesson() {
 function recap(ids) {
   if (!ids || !ids.length) return '';
   const rows = ids.slice(0, 4).map(id => QBY[id] ? `<div class="rc"><span class="rq">${esc(QBY[id].text)}</span><b>${esc(QBY[id].opts[0])}</b></div>` : GBY[id] ? `<div class="rc"><b>${esc(GBY[id].term)}</b><span class="rq">${esc(GBY[id].def)}</span></div>` : '').join('');
-  return `<div class="recap"><div class="eyebrow" style="color:var(--orange)">${tr('Запомни перед следующим уроком')}</div>${rows}<p class="muted sm">${tr('Эти вопросы вернутся в повторении: через 10 минут, завтра и через 3 дня.')}</p></div>`;
+  return `<div class="recap"><div class="eyebrow" style="color:var(--orange)">${tr('Запомни перед следующим уроком')}</div>${rows}<p class="muted sm">${tr('Эти вопросы вернутся в повторении через 10 минут, а потом по графику твоей памяти.')}</p></div>`;
 }
 function renderNoHearts(topic, paused) {
   view = 'nohearts';
@@ -1103,7 +1193,7 @@ function renderFlash() {
         ${F.flip ? `<div style="font-size:1.0625rem">${esc(g.def)}</div>` : tr('<div class="muted">Вспомни определение и нажми на карточку</div>')}
       </button>
     </div>
-    <div class="sheet"><div class="sheet-in">${F.flip ? `<div class="row"><button class="btn red" data-fl="0">${tr('Не помню')}</button><button class="btn" data-fl="1">${tr('Помню')}</button></div>` : `<button class="btn dark" data-flip>${tr('Показать ответ')}</button>`}</div></div>`);
+    <div class="sheet"><div class="sheet-in">${F.flip ? `<div class="row3">${[['0', 'red', tr('Не помню'), false, 1], ['2', 'gold', tr('С трудом'), true, 2], ['1', '', tr('Помню'), true, 3]].map(([v, cls, lbl, ok, r]) => `<button class="btn ${cls} fl" data-fl="${v}"><span>${lbl}</span><small>${fmtIn(previewDue(g.id, ok, r))}</small></button>`).join('')}</div>` : `<button class="btn dark" data-flip>${tr('Показать ответ')}</button>`}</div></div>`);
 }
 
 // ── QUESTS + SHOP ──
@@ -1155,25 +1245,29 @@ const domShort = by => UNITS.map((d, i) => `D${i + 1} ${by[d][0]}/${by[d][1]}`).
 function renderExamTab() {
   view = 'exam'; tab = 'exam';
   const r = readiness(), going = loadExam(), over = going && going.end <= Date.now();
-  const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= 0.7 ? 'ok' : 'no'}">${e.score >= 0.7 ? '≥ 70%' : '< 70%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
-  page(`<h1 class="section-title">${tr('Пробный экзамен')}</h1>
+  const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS ? 'ok' : 'no'}">${e.score >= PASS ? '≥ ' + PASS_PCT + '%' : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
+  const domRows = r === null ? '' : `<div class="dom-fc">${UNITS.map(d => { const p = domainP(d); return `<div class="dfc"><span class="muted small">${esc(DOMAINS[d].name)} <span class="mono">${DOMAINS[d].w}%</span></span><div class="meter"><i style="width:${Math.round(p * 100)}%;background:var(--${p >= PASS ? 'green' : p >= PASS - 0.15 ? 'gold' : 'red'})"></i></div><span class="mono small">${Math.round(p * 100)}%</span></div>`; }).join('')}</div>`;
+  page(`<h1 class="section-title">${examWord()}</h1>
     <div class="card">
-      <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:1.5rem;font-weight:800;color:${r === null ? 'var(--muted)' : r >= 0.7 ? 'var(--green)' : 'var(--red)'}">${r === null ? '—' : Math.round(r * 100) + '%'}</span></div>
-      <div class="meter"><i style="width:${(r || 0) * 100}%${r !== null && r < 0.7 ? ';background:var(--red)' : ''}"></i><span class="pass"></span></div>
-      <p class="muted small">${r === null ? tr('Прогноз появится после 30 ответов или первого пробного экзамена.') : tr('Учитывает повторения и последние пробные экзамены. Черта — ориентир 70%.')}</p>
+      <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:1.5rem;font-weight:800;color:${r === null ? 'var(--muted)' : r >= PASS ? 'var(--green)' : 'var(--red)'}">${r === null ? '—' : Math.round(r * 100) + '%'}</span></div>
+      <div class="meter"><i style="width:${(r || 0) * 100}%${r !== null && r < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
+      <p class="muted small">${r === null ? tr('Прогноз появится после 30 ответов или первого пробного экзамена.') : tr('Считает вероятность вспомнить каждый вопрос сегодня (модель памяти FSRS) и последние пробные экзамены. Черта — ориентир {0}%.', PASS_PCT)}</p>
+      ${domRows}
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>${tr('Как на настоящем')}</h3>
+      <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => tr('Раздел') + ' ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
       <p class="muted small">${tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.')}</p>
-      <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? tr('Продолжить экзамен') : tr('Начать экзамен')}</button>
+      <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))}</button>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>${tr('Сам экзамен {0}', CM.code)}</h3>
-      <p class="muted small">${tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.')}</p>
-      <div class="row"><a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a><a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${tr('Курс NVIDIA')} ↗</a></div>
-    </div>
+    ${examInfo()}
     ${hist ? `<h2 style="margin:22px 0 6px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
+}
+function examInfo() {
+  const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
+  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
+  if (!info && !links) return '';
+  return `<div class="card" style="margin-top:12px"><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</div>`;
 }
 function startExam() {
   exam = loadExam();
@@ -1209,13 +1303,13 @@ function tick() {
 function renderExam() {
   view = 'examrun';
   const it = exam.items[exam.i], q = QBY[it.id];
-  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && LANG === 'es';
-  const qlang = LANG === 'ru' || orig ? ' lang="en"' : '';
+  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && LANG === 'es' && ENG_ONLY;
+  const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
   const grid = exam.items.map((x, k) => `<button class="cell ${x.a !== null ? 'ans' : ''} ${x.f ? 'flag' : ''} ${k === exam.i ? 'cur' : ''}" data-cell="${k}" aria-label="${tr('Вопрос {0}', k + 1)}${x.a !== null ? ', ' + tr('есть ответ') : ''}${x.f ? ', ' + tr('отмечен') : ''}">${k + 1}</button>`).join('');
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Выйти, таймер идёт')}">${I.x}</button><div class="bar"><i style="width:${nAns / exam.items.length * 100}%"></i></div><span class="timer" id="timer" role="timer" aria-label="${tr('Осталось времени')}">--:--</span></div>
     <div class="lesson-body" style="padding-bottom:150px">
       <p class="xwarn" id="xwarn" role="status" hidden></p>
-      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${LANG === 'es' ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
+      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${LANG === 'es' && ENG_ONLY ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => `<button class="choice ${it.a === k ? 'sel' : ''}" data-xa="${k}" aria-pressed="${it.a === k}"><span class="n">${String.fromCharCode(65 + k)}</span><span>${esc(orig ? q.okeys[oi] : q.opts[oi])}</span></button>`).join('')}</div>
       <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/' + exam.items.length}</button>
@@ -1234,12 +1328,12 @@ function finishExam(timedOut) {
   const by = {}; UNITS.forEach(d => { by[d] = [0, 0]; });
   // Only questions the learner actually answered feed spaced repetition and the accuracy stats.
   res.forEach(r => { const d = QBY[r.id].d; by[d][1]++; if (r.ok) by[d][0]++; if (r.x.a !== null) grade(r.id, r.ok); });
-  const best = S.exams.reduce((m, e) => Math.max(m, e.score), 0), firstPass = !S.exams.some(e => e.score >= 0.7);
+  const best = S.exams.reduce((m, e) => Math.max(m, e.score), 0), firstPass = !S.exams.some(e => e.score >= PASS);
   // An exam with almost no answers is not a real attempt: it does not enter the history, forecast or badges.
   const counts = answered.length >= 10, today = new Date().toDateString(), again = S.exams.some(e => new Date(e.at).toDateString() === today);
   if (counts) S.exams.push({ at: Date.now(), score, by });
   S.stats.answered += answered.length; S.stats.correct += correct;
-  const pass = score >= 0.7;
+  const pass = score >= PASS;
   // Gems reward progress, not repetition: the first pass, then only a new personal best.
   const gems = counts && pass && firstPass ? 100 : counts && pass && score > best ? 20 : 0;
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.
@@ -1250,11 +1344,11 @@ function finishExam(timedOut) {
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Экзамен завершился сам через 60 минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.')}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира 70%') : tr('Ниже ориентира 70%')}</span><p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p><p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p></div>
-      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= 0.7 ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : tr('Ниже ориентира {0}%', PASS_PCT)}</span><p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p><p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p></div>
+      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= PASS ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
-      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
+      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
   if (pass) { sfx.done(); confetti(); }
@@ -1282,26 +1376,48 @@ function renderProfile() {
       <div class="stat-box"><b style="color:var(--green)">${S.stats.lessons}</b><span>${tr('Уроков пройдено')}</span></div>
       <div class="stat-box"><b>${acc}%</b><span>${tr('Точность ответов')}</span></div>
     </div>
-    <h2 style="margin:22px 0 10px">${tr('Цель дня')}</h2>
-    <div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
-    <p class="muted small" style="margin-top:6px">${tr('Урок даёт около 15–20 XP. 30 XP — это 2 урока, примерно 10 минут.')}</p>
     ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span></div>`).join('')}</div>` : ''}
     <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
     <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.')}</p>
-    <h2 style="margin:22px 0 10px">${tr('Язык')}</h2>${langPick()}
-    <h2 style="margin:22px 0 10px">${tr('Настройки')}</h2>
+    <button class="prac" data-settings style="margin-top:18px"><span class="ic" style="background:var(--surface-3);color:var(--ink)">${I.gear}</span><span><h3>${tr('Настройки')}</h3><span class="muted small">${tr('Язык, дата экзамена, цель дня, звук, ИИ-репетитор, перенос прогресса')}</span></span><span></span></button>
+    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()}</p>`);
+}
+
+// ── settings: everything that configures the app, apart from progress itself ──
+function renderSettings() {
+  view = 'settings';
+  const dl = examDaysLeft(), ft = (() => { try { return localStorage.getItem('aiio-figtheme') === 'light' ? 'light' : 'blueprint'; } catch (e) { return 'blueprint'; } })();
+  full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Назад')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Настройки')}</h2><span></span></div>
+    <div class="settings">
+    <h2 class="set-h">${tr('Язык')}</h2>${langPick()}
+    <h2 class="set-h">${VENDOR ? tr('Дата экзамена') : tr('Дата итогового теста')}</h2>
+    <div class="card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><input type="date" id="examDate" value="${S.examDate}" min="${today()}"></label>
+      <p class="muted small">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
+      ${S.examDate ? `<button class="btn sm dark" data-examdate-clear>${tr('Убрать дату')}</button>` : ''}</div>
+    <h2 class="set-h">${tr('Цель дня')}</h2>
+    <div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:6px">${tr('Урок даёт около 15–20 XP. 30 XP — это 2 урока, примерно 10 минут.')}</p>
+    <h2 class="set-h">${tr('Чертежи')}</h2>
+    <div class="seg2" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme-set="blueprint" aria-pressed="${ft === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme-set="light" aria-pressed="${ft === 'light'}">${tr('Иллюстрация')}</button></div>
+    <p class="muted small" style="margin-top:6px">${tr('«Чертёж» — синий инженерный лист со штампом, «Иллюстрация» — светлая бумага. Переключается и прямо на схеме.')}</p>
+    <h2 class="set-h">${tr('Обучение')}</h2>
     <div class="card">
-      <button class="btn dark" data-sound>${S.sound ? tr('Звук: включён') : tr('Звук: выключен')}</button>
-      <button class="btn dark" data-unlock>${S.unlockAll ? tr('Вернуть последовательный путь') : tr('Открыть все уроки')}</button>
+      <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span>${tr('Звуки')}</span><i class="sw"></i></button>
+      <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
+    </div>
+    ${typeof agentPanel === 'function' ? `<h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}` : ''}
+    <h2 class="set-h">${tr('Перенос прогресса')}</h2>
+    <div class="card">
       <p class="muted small">${tr('Прогресс хранится на этом устройстве. Чтобы перенести на другое, скопируй код и вставь его там.')}</p>
       <div class="row"><button class="btn sm dark" data-export>${tr('Скопировать код')}</button><button class="btn sm dark" data-import>${tr('Вставить код')}</button></div>
       <textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Здесь появится код прогресса, или вставь сюда код с другого устройства')}" hidden></textarea>
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
       ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве?')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
     </div>
-    <p class="muted small" style="margin-top:16px;text-align:center">${tr('Неофициальный тренажёр по открытой программе экзамена NVIDIA {0}. Не связан с NVIDIA.', CM.code)} ${tr('NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.')} ${tr('Прогресс хранится только в этом браузере и никуда не отправляется.')}</p>`);
+    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${tr('Прогресс хранится только в этом браузере и никуда не отправляется.')}</p>
+    </div>`);
 }
 
 // ── onboarding ──
@@ -1319,7 +1435,15 @@ function courseInfo(k) {
   return null;
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : tr('Ещё не начат'); };
-const coursePick = () => `<div class="courses" role="group" aria-label="${tr('Курс')}">${Object.entries(COURSES).map(([k, c]) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`).join('')}</div>`;
+const TRACKS = [['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
+const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
+const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
+function coursePick() {
+  const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
+  const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id)]).filter(g => g[1].length);
+  const flat = groups.length < 2;
+  return `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list]) => (flat ? '' : `<div class="ctrack">${tr(name)}</div>`) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
+}
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
@@ -1327,7 +1451,7 @@ const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язы�
 function renderOnboarding() {
   view = 'onb';
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name)}</p><p class="onb-q">${tr('Какой экзамен готовим?')}</p>${coursePick()}${LANG !== 'en' ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${tr('Неофициальный тренажёр, не связан с NVIDIA. NVIDIA и названия продуктов — товарные знаки NVIDIA Corporation.')}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
@@ -1364,7 +1488,8 @@ function renderMap() {
       <div class="tiles">${tiles}</div>
     </section>`;
   }).join('');
-  const certs = CERTS.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => {
+  const zones = CERTS.filter(z => (z.vendor === undefined ? 'NVIDIA' : z.vendor) === VENDOR && VENDOR);
+  const certs = zones.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => {
     const active = c.code === CM.code, other = !active && courseOf(c.code);
     const inner = `<div class="cert-top"><span class="ccode mono">${c.code}</span>${active ? `<span class="cbadge">${ready}%</span>` : other ? `<span class="cbadge go">${tr('В профиле')}</span>` : I.lock}</div>
       <div class="cname">${c.name}</div><div class="cmeta">${c.lvl} · ${c.price} · ${c.dur}</div>
@@ -1379,11 +1504,11 @@ function renderMap() {
     </div>
     <div class="campus-h"><span class="bld">${tr('Здание {0}', Object.keys(COURSES).indexOf(COURSE) + 1)}</span> ${CM.code} · ${CM.name}</div>
     ${rooms}
-    <h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
+    ${zones.length ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
     <p class="muted sm">${tr('Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.')}</p>
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
-    <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>
+    <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
     ${openObj ? objSheet(openObj) : ''}`);
 }
 function objSheet(t) {
@@ -1453,6 +1578,8 @@ $app.addEventListener('click', e => {
     S.introSeen[d.start] = 1; save(); return startLesson(d.start);
   }
   if (d.theory) return renderTheory(d.theory, false);
+  if (d.thide !== undefined) { theoryHide = d.thide === '1'; const [t, s0] = glossFrom; return renderTheory(t, s0); }
+  if ('tcard' in d) { const o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!o)); sfx.tap(); return; }
   if (d.test) { regenHearts(); if (!S.hearts) return renderNoHearts(null); return startTest(d.test); }
   if ('resume' in d) { const sl = loadLesson(); if (!sl) { toast(tr('Урок не найден, начни заново')); return home(); } return resumeLesson(sl); }
   if ('dropless' in d) { clearLesson(); return renderLearn(); }
@@ -1470,9 +1597,11 @@ $app.addEventListener('click', e => {
   if ('after' in d) { if (pendingBuild) return renderBuilt(); if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   // The glossary opened from a theory page closes back to that page.
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
+  if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
   if ('back' in d || 'home' in d) { if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); } L = null; F = null; return home(); }
   if ('quit' in d) { if (L && (L.kind === 'lesson' || L.kind === 'test') && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && (L.kind === 'lesson' || L.kind === 'test')) clearLesson(); L = null; return home(); }
   if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; sfx.tap(); renderLesson(); } return; }
+  if ('unsure' in d) { if (L && !L.fb) { L.unsure = !L.unsure; sfx.tap(); renderLesson(); } return; }
   if ('check' in d) return check();
   if ('next' in d) return next();
   if (d.mt) return matchTap('t', d.mt);
@@ -1482,7 +1611,7 @@ $app.addEventListener('click', e => {
   if ('service' in d) return startReview('service');
   if ('flash' in d) return startFlash();
   if ('flip' in d) { F.flip = !F.flip; return renderFlash(); }
-  if (d.fl !== undefined) { const id = F.items[F.i], ok = d.fl === '1'; grade(id, ok); S.stats.flash++; questEvent('flash'); if (ok) F.ok++; F.i++; F.flip = false; save(); return renderFlash(); }
+  if (d.fl !== undefined) { const id = F.items[F.i], ok = d.fl !== '0'; grade(id, ok, d.fl === '2' ? 2 : 3); S.stats.flash++; questEvent('flash'); if (ok) F.ok++; F.i++; F.flip = false; save(); return renderFlash(); }
   if (d.claim !== undefined) { const q = S.quests.list[+d.claim]; if (q && q.prog >= q.target && !q.claimed) { q.claimed = true; S.gems += 10; S.stats.quests++; checkBadges(); save(); sfx.coin(); } return renderQuests(); }
   if ('qchest' in d) { if (!S.quests.chest && S.quests.list.every(q => q.claimed)) { const g = 30 + Math.floor(Math.random() * 31); S.quests.chest = true; S.gems += g; save(); sfx.coin(); confetti(); toast(tr('Сундук дня: +') + g + tr(' кристаллов')); } return renderQuests(); }
   if (d.buy) { buy(d.buy); save(); if (view === 'streak') return renderStreak(false); if (view === 'nohearts') { const sl = loadLesson(); return S.hearts ? (sl ? resumeLesson(sl) : home()) : renderNoHearts(sl && sl.topic); } return renderQuests(); }
@@ -1498,9 +1627,12 @@ $app.addEventListener('click', e => {
   if ('fin' in d) { exam.confirm = true; renderExam(); const y = $app.querySelector('[data-fin-yes]'); if (y) y.focus(); return; }
   if ('finNo' in d) { exam.confirm = false; return renderExam(); }
   if ('finYes' in d) { finishExam(); return window.scrollTo(0, 0); }
-  if (d.goal) { S.goal = +d.goal; save(); return renderProfile(); }
-  if ('sound' in d) { S.sound = !S.sound; save(); sfx.tap(); return renderProfile(); }
-  if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderProfile(); }
+  if ('settings' in d) { resetAsk = false; return renderSettings(); }
+  if (d.goal) { S.goal = +d.goal; save(); return renderSettings(); }
+  if ('sound' in d) { S.sound = !S.sound; save(); sfx.tap(); return renderSettings(); }
+  if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderSettings(); }
+  if ('examdateClear' in d) { S.examDate = ''; save(); return renderSettings(); }
+  if (d.figthemeSet) { try { localStorage.setItem('aiio-figtheme', d.figthemeSet); } catch (e) {} return renderSettings(); }
   if ('install' in d && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; renderProfile(); }); return; }
   if ('export' in d) {
     const json = JSON.stringify(S), code = btoa(unescape(encodeURIComponent(JSON.stringify({ s: S, k: codeSum(json) }))));
@@ -1521,14 +1653,17 @@ $app.addEventListener('click', e => {
     const prev = S;
     S = normalize(obj); S.onboarded = true;
     if (!save()) { S = prev; toast(tr('Не удалось сохранить: в браузере нет места')); return; }
-    clearLesson(); onb.imp = false; toast(tr('Прогресс загружен')); tab = 'profile'; return renderProfile();
+    clearLesson(); onb.imp = false; toast(tr('Прогресс загружен')); tab = 'profile'; return view === 'settings' ? renderSettings() : renderProfile();
   }
-  if ('reset' in d) { resetAsk = true; return renderProfile(); }
-  if ('resetNo' in d) { resetAsk = false; return renderProfile(); }
+  if ('reset' in d) { resetAsk = true; return renderSettings(); }
+  if ('resetNo' in d) { resetAsk = false; return renderSettings(); }
   if ('resetYes' in d) { S = fresh(); clearExam(); clearLesson(); resetAsk = false; save(); toast(tr('Прогресс сброшен')); onb.step = 0; return renderOnboarding(); }
   if (d.ogoal) { S.goal = +d.ogoal; return renderOnboarding(); }
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
   if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; return renderTheory(TKEYS[0], true); }
+});
+$app.addEventListener('change', e => {
+  if (e.target.id === 'examDate') { const v = e.target.value; S.examDate = DAYRE.test(v) ? v : ''; save(); renderSettings(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -1546,9 +1681,10 @@ document.addEventListener('keydown', e => {
     const it = L.items[L.i];
     if (it.type !== 'match' && !L.fb && n >= 1 && n <= (it.type === 'tf' ? 2 : 4)) { L.sel = n - 1; renderLesson(); }
     else if (e.key === 'Enter') { e.preventDefault(); L.fb ? next() : check(); }
+    else if ((e.key === '?' || e.key === 'u' || e.key === 'U') && !L.fb && it.type !== 'match') { L.unsure = !L.unsure; renderLesson(); }
   } else if (view === 'flash' && F) {
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); F.flip = !F.flip; renderFlash(); }
-    else if (F.flip && (n === 1 || n === 2)) document.querySelector(`[data-fl="${n - 1}"]`).click();
+    else if (F.flip && n >= 1 && n <= 3) document.querySelector(`[data-fl="${['0', '2', '1'][n - 1]}"]`).click();
   } else if (view === 'examrun' && exam) {
     if (n >= 1 && n <= 4) { exam.items[exam.i].a = n - 1; storeExam(); renderExam(); }
     else if (e.key === 'ArrowRight' && exam.i < exam.items.length - 1) { exam.i++; exam.confirm = false; storeExam(); renderExam(); }
@@ -1571,7 +1707,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }).catch(() => {});
 }
 
-document.title = tr('{0} — подготовка к NVIDIA {1} (неофициально)', CM.app, CM.code);
+document.title = VENDOR ? tr('{0} — подготовка к {1} {2} (неофициально)', CM.app, VENDOR, CM.code) : CM.app + ' — ' + CM.name;
 // If anything in the saved data still breaks the first render, show a way out instead of a blank screen.
 function recovery(err) {
   let raw = brokenRaw; try { raw = raw || localStorage.getItem(LS); } catch (e) {}
@@ -1579,6 +1715,8 @@ function recovery(err) {
   document.getElementById('rcopy').onclick = () => { const t = document.getElementById('rawdata'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) {} };
   document.getElementById('rreset').onclick = () => { try { localStorage.setItem(LS + '-broken', raw || ''); localStorage.removeItem(LS); localStorage.removeItem(LS_EXAM); localStorage.removeItem(LS_LES); } catch (e) {} location.reload(); };
 }
+// A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
+window.APP = { page, full, esc, toast, I, save, home, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
   S = loadState();
   settleStreak(); regenHearts(); ensureQuests(); save();
