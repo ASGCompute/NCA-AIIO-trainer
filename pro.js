@@ -1,0 +1,169 @@
+// AIIO Path Pro: paywall, Stripe Checkout and license key. Self-contained, so the app shell only calls
+//   PRO.has(feature)        -> may the user use this now? (always true while ENFORCE is false)
+//   PRO.open(feature)       -> show the plans screen
+//   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
+// The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
+const PRO = (() => {
+  const API = '';            // e.g. 'https://aiio-billing.fly.dev' once deployed
+  const ENFORCE = false;     // turn on together with the prices Aidar picks
+  const FREE = new Set(['content', 'quiz', 'lesson']);
+  const GRACE = 7 * 86400e3; // works offline this long after the last successful check
+  const RECHECK = 12 * 3600e3;
+  const KEY = 'aiio-pro';
+  const L = typeof LANG === 'string' ? LANG : 'en';
+  const T = {
+    title: { en: 'AIIO Path Pro', ru: 'AIIO Path Pro', es: 'AIIO Path Pro' },
+    sub: { en: 'Everything you need to pass, for less than a retake.', ru: 'Всё, чтобы сдать с первого раза. Дешевле пересдачи.', es: 'Todo para aprobar a la primera, por menos que repetir el examen.' },
+    f1: { en: 'Unlimited hearts', ru: 'Безлимитные сердца', es: 'Corazones ilimitados' },
+    f2: { en: 'Full mock exams with domain breakdown', ru: 'Полные пробные экзамены с разбором по разделам', es: 'Exámenes de prueba completos con desglose por dominio' },
+    f3: { en: 'All courses: NVIDIA, AMD, data center build', ru: 'Все курсы: NVIDIA, AMD, строительство ЦОД', es: 'Todos los cursos: NVIDIA, AMD, construcción de centros de datos' },
+    f4: { en: 'Progress sync and your own AI tutor (MCP)', ru: 'Синхронизация прогресса и свой ИИ-репетитор (MCP)', es: 'Sincronización y tu propio tutor de IA (MCP)' },
+    monthly: { en: 'Monthly', ru: 'Месяц', es: 'Mensual' },
+    pass90: { en: 'Exam Pass · 90 days', ru: 'Exam Pass · 90 дней', es: 'Exam Pass · 90 días' },
+    lifetime: { en: 'Lifetime', ru: 'Навсегда', es: 'De por vida' },
+    per_month: { en: '/ month', ru: '/ мес', es: '/ mes' },
+    once: { en: 'one payment', ru: 'один платёж', es: 'un pago' },
+    best: { en: 'Best for one exam', ru: 'Лучше для одного экзамена', es: 'Ideal para un examen' },
+    buy: { en: 'Continue to payment', ru: 'Перейти к оплате', es: 'Ir al pago' },
+    have_key: { en: 'I have a license key', ru: 'У меня есть ключ', es: 'Tengo una clave' },
+    key_ph: { en: 'Paste your license key', ru: 'Вставь ключ лицензии', es: 'Pega tu clave de licencia' },
+    apply: { en: 'Activate', ru: 'Активировать', es: 'Activar' },
+    later: { en: 'Not now', ru: 'Не сейчас', es: 'Ahora no' },
+    active: { en: 'Pro is active', ru: 'Pro активен', es: 'Pro activo' },
+    until: { en: 'until', ru: 'до', es: 'hasta' },
+    forever: { en: 'forever', ru: 'навсегда', es: 'para siempre' },
+    manage: { en: 'Manage subscription', ru: 'Управлять подпиской', es: 'Gestionar suscripción' },
+    copy: { en: 'Copy license key', ru: 'Скопировать ключ', es: 'Copiar clave' },
+    copied: { en: 'Key copied. Keep it to restore Pro on another device.', ru: 'Ключ скопирован. Сохрани его, чтобы включить Pro на другом устройстве.', es: 'Clave copiada. Guárdala para activar Pro en otro dispositivo.' },
+    thanks: { en: 'Thank you! Pro is on.', ru: 'Спасибо! Pro включён.', es: '¡Gracias! Pro activado.' },
+    wait: { en: 'Confirming payment…', ru: 'Подтверждаем оплату…', es: 'Confirmando el pago…' },
+    fail: { en: 'Could not reach the payment server. Try again in a minute.', ru: 'Не удалось связаться с сервером оплаты. Попробуй через минуту.', es: 'No se pudo contactar con el servidor de pago. Inténtalo en un minuto.' },
+    bad_key: { en: 'This key is not valid or has expired.', ru: 'Ключ неверный или истёк.', es: 'La clave no es válida o ha caducado.' },
+    locked: { en: 'This is part of Pro', ru: 'Это часть Pro', es: 'Esto es parte de Pro' },
+    secure: { en: 'Secure payment by Stripe. Cancel any time.', ru: 'Безопасная оплата через Stripe. Отменить можно в любой момент.', es: 'Pago seguro con Stripe. Cancela cuando quieras.' },
+    teams: { en: 'Training a team? Write to us for seats and invoices.', ru: 'Обучаешь команду? Напиши нам: места и оплата по счёту.', es: '¿Formas a un equipo? Escríbenos: licencias y factura.' },
+  };
+  const CSS = `#pro-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;align-items:end;justify-items:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#pro-sheet .pro-card{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface,#121212);border:1px solid var(--line-2,#3d3d3d);border-radius:20px;padding:20px;display:grid;gap:12px}
+#pro-sheet h2{margin:0}#pro-sheet p{margin:0}.pro-lock{color:var(--gold,#ffc800);font-weight:700}
+.pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#76b900);font-weight:800}
+.pro-plans{display:grid;gap:8px}.pro-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;background:var(--surface-2,#1b1b1b);color:inherit;border:2px solid var(--line,#2c2c2c);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
+.pro-plan.on{border-color:var(--green,#76b900)}.pro-price{grid-row:1/3;grid-column:2;font-weight:800;text-align:right}.pro-price small{display:block;font-weight:500;color:var(--muted,#9a9a9a)}
+.pro-best{font-size:.75rem;color:var(--green,#76b900);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
+  (function () { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); })();
+  const t = k => (T[k] && (T[k][L] || T[k].en)) || k;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const store = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  let st = load();
+  let plans = null;
+  let host = {}; // set by app.js: { toast, refresh }
+
+  const active = () => !!(st.token && st.pro && (!st.until || st.until * 1000 > Date.now()) && Date.now() - (st.checked || 0) < GRACE);
+  const has = feature => !ENFORCE || FREE.has(feature) || active();
+
+  async function api(path, opts) {
+    const r = await fetch(API + path, opts);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || r.status), { code: j.error, status: r.status });
+    return j;
+  }
+  async function check(token) {
+    const j = await api(`/entitlement?feature=mock_exam&course=${encodeURIComponent(localStorage.getItem('aiio-course') || 'aiio')}`, { headers: { authorization: 'Bearer ' + token } });
+    st = { token, pro: !!j.ok, plan: j.ok ? j.plan : 'free', until: j.until || null, checked: Date.now(), reason: j.reason || null };
+    store(st);
+    return st.pro;
+  }
+  const money = (a, c) => { try { return new Intl.NumberFormat(typeof LOCALE === 'string' ? LOCALE : 'en-US', { style: 'currency', currency: c.toUpperCase() }).format(a / 100); } catch (e) { return (a / 100).toFixed(2) + ' ' + c.toUpperCase(); } };
+
+  function close() { const o = document.getElementById('pro-sheet'); if (o) o.remove(); }
+  function sheet(html) {
+    close();
+    const o = document.createElement('div');
+    o.id = 'pro-sheet'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', t('title'));
+    o.innerHTML = `<div class="pro-card">${html}</div>`;
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-pro-close]')) close(); });
+    document.body.appendChild(o);
+    const f = o.querySelector('button, input'); if (f) f.focus();
+    return o;
+  }
+  const note = msg => { const n = document.querySelector('#pro-sheet .pro-note'); if (n) n.textContent = msg; else if (host.toast) host.toast(msg); };
+
+  async function open(feature) {
+    if (!API) return;
+    if (active()) return openActive();
+    const o = sheet(`<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>
+      <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
+      <div class="pro-plans" role="radiogroup">${t('wait')}</div>
+      <button class="btn" data-pro-buy disabled>${t('buy')}</button>
+      <p class="pro-note muted small" aria-live="polite"></p>
+      <details class="pro-key"><summary>${t('have_key')}</summary><input id="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn sm dark" data-pro-key>${t('apply')}</button></details>
+      <p class="muted small">${t('secure')} ${t('teams')}</p>
+      <button class="btn dark" data-pro-close>${t('later')}</button>`);
+    try {
+      if (!plans) plans = (await api('/plans')).plans;
+      let pick = plans.some(p => p.id === 'pass90') ? 'pass90' : plans[0] && plans[0].id;
+      const box = o.querySelector('.pro-plans');
+      const draw = () => {
+        box.innerHTML = plans.map(p => `<button role="radio" aria-checked="${p.id === pick}" class="pro-plan${p.id === pick ? ' on' : ''}" data-plan="${p.id}"><b>${t(p.id)}</b>${p.id === 'pass90' ? `<span class="pro-best">${t('best')}</span>` : ''}<span class="pro-price">${money(p.amount, p.currency)} <small>${p.interval ? t('per_month') : t('once')}</small></span></button>`).join('');
+      };
+      draw();
+      box.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { pick = b.dataset.plan; draw(); } });
+      const buy = o.querySelector('[data-pro-buy]');
+      buy.disabled = !pick;
+      buy.addEventListener('click', async () => {
+        buy.disabled = true; note(t('wait'));
+        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); location.href = j.url; }
+        catch (e) { buy.disabled = false; note(t('fail')); }
+      });
+    } catch (e) { o.querySelector('.pro-plans').textContent = t('fail'); }
+    o.querySelector('[data-pro-key]').addEventListener('click', async () => {
+      const k = o.querySelector('#pro-key-in').value.trim();
+      if (!k) return;
+      try { if (await check(k)) { close(); done(t('thanks')); } else note(t('bad_key')); } catch (e) { note(t('fail')); }
+    });
+  }
+
+  function openActive() {
+    const until = st.until ? new Date(st.until * 1000).toLocaleDateString(typeof LOCALE === 'string' ? LOCALE : undefined) : null;
+    const o = sheet(`<h2>${t('active')}</h2><p class="muted">${esc(t(st.plan))} · ${until ? t('until') + ' ' + esc(until) : t('forever')}</p>
+      ${st.plan === 'monthly' ? `<button class="btn" data-pro-portal>${t('manage')}</button>` : ''}
+      <button class="btn dark" data-pro-copy>${t('copy')}</button><p class="pro-note muted small" aria-live="polite"></p>
+      <button class="btn dark" data-pro-close>${t('later')}</button>`);
+    o.querySelector('[data-pro-copy]').addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText(st.token) : Promise.reject()).then(() => note(t('copied')), () => note(st.token)); });
+    const p = o.querySelector('[data-pro-portal]');
+    if (p) p.addEventListener('click', async () => { try { const j = await api('/portal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: st.token }) }); location.href = j.url; } catch (e) { note(t('fail')); } });
+  }
+
+  function done(msg) { if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
+
+  function profileCard() {
+    if (!API) return '';
+    const on = active();
+    return `<button class="prac pro-row" data-pro-open style="margin-bottom:12px;width:100%"><span class="ic" style="background:var(--green)">★</span><span><h3>${on ? t('active') : t('title')}</h3><span class="muted small">${on ? esc(t(st.plan)) : t('sub')}</span></span><span></span></button>`;
+  }
+
+  // Back from Stripe Checkout (?pro_session=cs_...), or a #pro link (from the MCP server's upgradeUrl).
+  async function boot() {
+    document.addEventListener('click', e => { if (e.target.closest('[data-pro-open]')) { e.preventDefault(); open(); } });
+    if (!API) return;
+    const q = new URLSearchParams(location.search);
+    const sid = q.get('pro_session');
+    if (sid) {
+      history.replaceState(null, '', location.pathname);
+      for (let i = 0; i < 5; i++) {
+        try {
+          const j = await api('/claim?session_id=' + encodeURIComponent(sid));
+          st = { token: j.token, pro: j.pro, plan: j.plan, until: j.until, checked: Date.now() }; store(st);
+          return done(t('thanks'));
+        } catch (e) { if (e.status !== 402) break; await new Promise(r => setTimeout(r, 1500)); }
+      }
+      return note(t('fail'));
+    }
+    if (location.hash === '#pro') { history.replaceState(null, '', location.pathname); setTimeout(() => open(), 300); }
+    if (st.token && navigator.onLine !== false && Date.now() - (st.checked || 0) > RECHECK) check(st.token).catch(() => {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  return { attach: h => { host = h || {}; }, has, open, profileCard, active, get state() { return Object.assign({}, st); }, get enabled() { return !!API; } };
+})();

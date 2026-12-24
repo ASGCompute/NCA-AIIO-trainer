@@ -1,0 +1,20 @@
+# fly launch --no-deploy --copy-config --name aiio-billing
+# fly secrets set STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... LICENSE_SECRET=$(openssl rand -hex 32)
+app = "aiio-billing"
+primary_region = "fra"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
