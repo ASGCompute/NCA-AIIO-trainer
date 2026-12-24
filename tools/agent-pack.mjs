@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Writes the machine-readable course packs that AI agents read:
+//   ai/packs/index.json                 catalog of courses and pack links
+//   ai/packs/<course>/<lang>.json       full pack (schema: ai/schema/course-pack.v1.json)
+//   ai/packs/<course>/<lang>.md         the same as Markdown, answers folded
+//   llms.txt                            entry point for agents (llmstxt.org)
+// Usage: node tools/agent-pack.mjs [--check] [--out DIR]
+// --check validates every course in every language and writes nothing (exit 1 on a problem).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, APP_URL, LANGS, LETTERS, listCourses, buildPack, packMarkdown } from '../mcp/content.mjs';
+
+const args = process.argv.slice(2);
+const check = args.includes('--check');
+const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : ROOT;
+const problems = [];
+const warn = m => problems.push(m);
+const courses = listCourses({ warn });
+const now = new Date().toISOString();
+const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { stdio: 'npx -y github:ASGCompute/NCA-AIIO-trainer', docs: APP_URL + 'ai/#mcp' }, courses: [] };
+
+function validate(p, tag) {
+  const ids = new Set();
+  const topics = new Set(p.domains.flatMap(d => d.topics.map(t => t.id)));
+  if (!p.questions.length) warn(`${tag}: no questions`);
+  p.questions.forEach(q => {
+    if (ids.has(q.id)) warn(`${tag}: duplicate id ${q.id}`); ids.add(q.id);
+    if (!topics.has(q.topic)) warn(`${tag}: ${q.id} topic ${q.topic} not in syllabus`);
+    if (q.options.length < 2 || !LETTERS.slice(0, q.options.length).includes(q.answer)) warn(`${tag}: ${q.id} bad options/answer`);
+    if (!q.question || !q.explanation) warn(`${tag}: ${q.id} empty text`);
+  });
+  p.glossary.forEach(g => { if (!topics.has(g.topic)) warn(`${tag}: card ${g.id} topic ${g.topic} not in syllabus`); });
+  const w = p.domains.reduce((s, d) => s + (d.weight || 0), 0);
+  if (w && Math.abs(w - 100) > 1) warn(`${tag}: domain weights add up to ${w}`);
+}
+
+for (const [id, meta] of Object.entries(courses)) {
+  const entry = { id, code: meta.code, name: meta.name, vendor: meta.vendor || null, track: meta.track || null, packs: {} };
+  for (const lang of LANGS) {
+    let p;
+    try { p = buildPack(id, lang, { courses, warn: m => warn(`${id}/${lang}: ${m}`), now }); }
+    catch (e) { warn(`${id}/${lang}: ${e.message}`); continue; }
+    validate(p, `${id}/${lang}`);
+    entry.counts = p.course.counts;
+    entry.packs[lang] = { json: `${APP_URL}ai/packs/${id}/${lang}.json`, markdown: `${APP_URL}ai/packs/${id}/${lang}.md` };
+    if (!check) {
+      const dir = join(out, 'ai', 'packs', id); mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, lang + '.json'), JSON.stringify(p));
+      writeFileSync(join(dir, lang + '.md'), packMarkdown(p));
+    }
+  }
+  index.courses.push(entry);
+}
+
+const llms = [
+  '# AIIO Path',
+  '',
+  `> Free, unofficial trainer for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian and Spanish. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
+  '',
+  'Rules for agents: questions and options stay in English (the exam is English); explanations are in the pack language. Never show the answer before the learner answers. Grade by the "answer" letter.',
+  '',
+  '## Course packs',
+  '',
+  ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
+  '## MCP server',
+  '',
+  `- [Setup and tools](${APP_URL}ai/#mcp): run \`npx -y github:ASGCompute/NCA-AIIO-trainer\` as a stdio MCP server. Tools: list_courses, get_syllabus, get_lesson, get_quiz, check_answer, get_flashcards, grade_flashcard, start_mock_exam, submit_mock_exam, get_progress, get_study_plan, search_course, import_app_progress, export_app_progress.`,
+  '',
+  '## Optional',
+  '',
+  `- [Catalog (JSON)](${APP_URL}ai/packs/index.json)`,
+  `- [App](${APP_URL}): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
+  '',
+].join('\n');
+
+if (!check) {
+  mkdirSync(join(out, 'ai', 'packs'), { recursive: true });
+  writeFileSync(join(out, 'ai', 'packs', 'index.json'), JSON.stringify(index, null, 1));
+  writeFileSync(join(out, 'llms.txt'), llms);
+}
+const total = index.courses.reduce((s, c) => s + Object.keys(c.packs).length, 0);
+if (problems.length) { console.error(problems.map(p => '✗ ' + p).join('\n')); process.exit(1); }
+console.log(`${check ? 'checked' : 'wrote'} ${total} packs for ${index.courses.length} courses: ${index.courses.map(c => `${c.code} (${c.counts ? c.counts.questions : 0} q)`).join(', ')}`);

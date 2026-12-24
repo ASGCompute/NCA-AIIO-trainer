@@ -24,4 +24,10 @@
 
 Запуск локально: `python3 -m http.server` в корне репозитория.
 
+## ИИ-репетитор и MCP
+
+- В приложении: Профиль → «ИИ-репетитор». Промпт с прогрессом, файл курса (Markdown/JSON) и настройка MCP для Claude, ChatGPT, Cursor и VS Code (`agent.js`).
+- Страница для агентов и разработчиков: `ai/index.html`, машиночитаемые пакеты `ai/packs/<курс>/<язык>.json|.md` и `llms.txt` собираются в Pages-воркфлоу (`node tools/agent-pack.mjs`), схема в `ai/schema/`.
+- MCP-сервер без зависимостей: `npx -y github:ASGCompute/NCA-AIIO-trainer` (stdio) или `node mcp/server.mjs --http`. Подробности в `mcp/README.md`. Тесты: `npm test`.
+
 Неофициальный проект, не связан с NVIDIA.

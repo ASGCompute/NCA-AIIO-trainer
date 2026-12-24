@@ -23,6 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Machine-readable course packs for AI agents (ai/packs/*, llms.txt), rebuilt from the course files on every deploy.
+      - name: Build agent packs
+        run: node tools/agent-pack.mjs
+      - name: Test packs and MCP server
+        run: node --test tests/*.test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

@@ -1,0 +1,30 @@
+# Fly.io app for the remote MCP server. Deploy from the repo root:
+#   fly launch --no-deploy --copy-config --config mcp/fly.toml   (first time, pick a unique app name)
+#   fly deploy --config mcp/fly.toml --dockerfile mcp/Dockerfile
+app = "aiio-path-mcp"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  # NCA_ENTITLEMENT_URL = "https://<billing-host>/entitlement"   # enables Pro checks (see mcp/access.mjs)
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "3s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

@@ -1,0 +1,77 @@
+// Loads the trainer's course files the way the browser does and turns them into a machine-readable course pack.
+// Used by the MCP server (mcp/server.mjs) and by the static exporter (tools/agent-pack.mjs).
+// No dependencies: the course files are plain browser scripts, evaluated here in a sandbox with a stub document.
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { packFromRaw, packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION } from './pack-core.mjs';
+
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export { packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION };
+export const LANGS = ['en', 'ru', 'es'];
+
+const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+
+// Map art, figures and the map itself only draw pictures: the pack does not need them.
+const SKIP = f => /(^|\/)(figs|mapart|map)[^/]*\.js$/.test(f) || f.startsWith('figs/');
+
+function sandbox(course, lang) {
+  const queue = [];
+  const store = { 'aiio-lang': lang, 'aiio-course': course };
+  const el = () => ({ dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, appendChild() {}, addEventListener() {} });
+  const ctx = {
+    console: { log() {}, warn() {}, error() {} },
+    navigator: { language: lang, languages: [lang], userAgent: 'node' },
+    localStorage: { getItem: k => (has(store, k) ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    location: { reload() {}, href: APP_URL, search: '' },
+    document: {
+      documentElement: el(), head: el(), body: el(),
+      write: html => { const re = /<script[^>]*src="([^"]+)"/g; let m; while ((m = re.exec(html))) queue.push(m[1]); },
+      getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: el, addEventListener() {},
+    },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    addEventListener() {}, setTimeout() {}, clearTimeout() {},
+  };
+  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+  return { ctx: vm.createContext(ctx), queue };
+}
+
+function run(context, file, root, warn) {
+  const p = join(root, file);
+  if (!existsSync(p)) { warn(`missing ${file}`); return; }
+  try { vm.runInContext(readFileSync(p, 'utf8'), context, { filename: file }); }
+  catch (e) { warn(`${file}: ${e.message}`); }
+}
+
+// Evaluates i18n.js, course.js and the files they write in, in order, for one course and language.
+export function loadCourse(course, lang, { root = ROOT, warn = () => {} } = {}) {
+  const { ctx, queue } = sandbox(course, lang);
+  run(ctx, 'i18n.js', root, warn);
+  const drain = () => { while (queue.length) { const f = queue.shift(); if (!SKIP(f)) run(ctx, f, root, warn); } };
+  drain();
+  run(ctx, 'course.js', root, warn);
+  drain();
+  const pick = vm.runInContext(`({
+    COURSES: typeof COURSES !== 'undefined' ? COURSES : null, COURSE: typeof COURSE !== 'undefined' ? COURSE : null,
+    Q: typeof Q !== 'undefined' ? Q : [], G: typeof G !== 'undefined' ? G : [], DOMAINS: typeof DOMAINS !== 'undefined' ? DOMAINS : {},
+    TOPICS: typeof TOPICS !== 'undefined' ? TOPICS : {}, NOTES: typeof NOTES !== 'undefined' ? NOTES : {}, BASICS: typeof BASICS !== 'undefined' ? BASICS : [],
+    COURSE_UI: typeof COURSE_UI !== 'undefined' ? COURSE_UI : null, VIDEOS: typeof VIDEOS !== 'undefined' ? VIDEOS : null,
+  })`, ctx);
+  return JSON.parse(JSON.stringify(pick));
+}
+
+export function listCourses({ root = ROOT, warn } = {}) {
+  const { ctx } = sandbox('aiio', 'ru');
+  run(ctx, 'i18n.js', root, warn || (() => {}));
+  run(ctx, 'course.js', root, warn || (() => {}));
+  const c = vm.runInContext('typeof COURSES !== "undefined" ? COURSES : {}', ctx);
+  return JSON.parse(JSON.stringify(c));
+}
+
+// Builds the machine-readable pack for one course in one language.
+export function buildPack(course, lang, opts = {}) {
+  const meta = (opts.courses || listCourses(opts))[course];
+  if (!meta) throw new Error('unknown course ' + course);
+  return packFromRaw(loadCourse(course, lang, opts), meta, course, lang, opts);
+}

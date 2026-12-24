@@ -1,0 +1,16 @@
+{
+  "name": "aiio-path-mcp",
+  "version": "1.0.0",
+  "description": "AIIO Path: MCP tutor server and machine-readable course packs for AI infrastructure certification exams (NVIDIA, AMD and more). Unofficial.",
+  "license": "MIT",
+  "bin": { "aiio-path-mcp": "mcp/server.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "mcp": "node mcp/server.mjs",
+    "mcp:http": "node mcp/server.mjs --http",
+    "packs": "node tools/agent-pack.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": { "type": "git", "url": "https://github.com/ASGCompute/NCA-AIIO-trainer.git" },
+  "homepage": "https://asgcompute.github.io/NCA-AIIO-trainer/ai/"
+}

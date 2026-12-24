@@ -1288,6 +1288,7 @@ function renderProfile() {
     ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span></div>`).join('')}</div>` : ''}
+    ${typeof agentPanel === 'function' ? `<div style="margin-top:22px">${agentPanel()}</div>` : ''}
     <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
     <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.')}</p>
     <h2 style="margin:22px 0 10px">${tr('Язык')}</h2>${langPick()}
@@ -1587,4 +1588,6 @@ try {
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }
+// Shared with agent.js (AI tutor screen).
+window.APP = { page, esc, toast, I, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, save, home };
 })();
