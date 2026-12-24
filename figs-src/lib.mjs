@@ -1,4 +1,4 @@
-// Shared builder for the AIIO Path figures. Every figure is an isometric object in the anatomy style
+// Shared builder for the ASG Academy figures. Every figure is an isometric object in the anatomy style
 // (kit/ is vendored from github.com/wheresryan22/anatomy, MIT): solids painted back to front, keys settled
 // from true geometry, one lit part, and a readout driven by the same data. Words stay out of the drawing.
 import * as k from "./kit/iso-kit.mjs";
