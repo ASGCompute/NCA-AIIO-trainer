@@ -4,20 +4,53 @@ import { randomUUID } from 'node:crypto';
 import { hash, LETTERS } from './content.mjs';
 
 const MIN = 60e3, DAY = 864e5;
-// Same boxes as the app: 10 min, 1, 3, 7, 16 days, then 30 days for a card that stays in the top box.
+// Same scheduler as the app: FSRS-5 with the app's weights. A card keeps stability s (days until recall falls to 90%),
+// difficulty d, last review l, and the box b (0..5) the app derives for its UI. A miss comes back in 10 minutes.
 export const INTERVAL = [0, 10 * MIN, DAY, 3 * DAY, 7 * DAY, 16 * DAY];
-const STRENGTH = [0, 0.2, 0.45, 0.7, 0.9, 1];
+const FW = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const F_DECAY = -0.5, F_FACTOR = 19 / 81, RETAIN = 0.9;
+const clampD = d => Math.min(10, Math.max(1, d));
+const d0 = g => clampD(FW[4] - Math.exp(FW[5] * (g - 1)) + 1);
+export const recall = (c, t = Date.now()) => (c && c.s ? Math.pow(1 + F_FACTOR * Math.max(0, t - c.l) / DAY / c.s, F_DECAY) : 0);
+const intervalDays = st => Math.max(1, Math.min(365, Math.round(st / F_FACTOR * (Math.pow(RETAIN, 1 / F_DECAY) - 1))));
+const boxOf = st => (!st ? 0 : st < 1 ? 1 : st < 3 ? 2 : st < 7 ? 3 : st < 16 ? 4 : 5);
+// Cards saved by the old Leitner scheduler become an equivalent FSRS memory (same rule as the app).
+export function migrateCard(c, now = Date.now()) {
+  c = { b: c.b | 0, due: +c.due || 0, c: c.c | 0, w: c.w | 0, s: +c.s || 0, d: +c.d || 0, l: +c.l || 0, h: c.h | 0 };
+  if (c.s || !c.b) { c.b = boxOf(c.s); return c; }
+  c.s = [0, 0.4, 1, 3, 7, 16][c.b]; c.d = clampD(5 + Math.min(3, c.w) - Math.min(2, c.c / 4));
+  c.l = c.due ? Math.max(0, c.due - INTERVAL[c.b]) : now;
+  return c;
+}
+// Confidence maps to the FSRS rating: right but guessed = 2 (hard), right = 3, right and sure = 4 (easy); wrong = 1.
+export const ratingOf = (ok, confidence) => (!ok ? 1 : confidence === 1 ? 2 : confidence === 3 ? 4 : 3);
 
-export const freshState = () => ({ v: 1, lang: null, courses: {}, exams: {} });
+export const freshState = () => ({ v: 2, lang: null, courses: {}, exams: {} });
 export function courseState(st, id) {
   if (!st.courses[id]) st.courses[id] = { cards: {}, history: [], exams: [], answered: 0, correct: 0, xp: 0, app: null };
-  return st.courses[id];
+  const cs = st.courses[id];
+  if (!cs.fsrs) { Object.keys(cs.cards).forEach(k => { cs.cards[k] = migrateCard(cs.cards[k]); }); cs.fsrs = 1; }
+  return cs;
 }
 
-export function grade(cs, id, ok, now = Date.now()) {
-  const c = cs.cards[id] || (cs.cards[id] = { b: 0, due: 0, c: 0, w: 0 });
-  if (ok) { const top = c.b === 5; c.b = Math.min(c.b + 1, 5); c.due = now + (top ? 30 * DAY : INTERVAL[c.b]); c.c++; }
-  else { c.b = 1; c.due = now + INTERVAL[1]; c.w++; }
+export function grade(cs, id, ok, now = Date.now(), rating) {
+  const g = rating || (ok ? 3 : 1);
+  const c = cs.cards[id] || { b: 0, due: 0, c: 0, w: 0, s: 0, d: 0, l: 0, h: 0 };
+  if (!c.s) { c.s = FW[g - 1]; c.d = d0(g); }
+  else {
+    const elapsed = Math.max(0, now - c.l) / DAY, R = recall(c, now);
+    c.d = clampD(FW[7] * d0(4) + (1 - FW[7]) * (c.d - FW[6] * (g - 3) * (10 - c.d) / 9));
+    if (elapsed < 1) c.s = c.s * Math.exp(FW[17] * (g - 3 + FW[18]));
+    else if (g === 1) c.s = Math.min(c.s, FW[11] * Math.pow(c.d, -FW[12]) * (Math.pow(c.s + 1, FW[13]) - 1) * Math.exp(FW[14] * (1 - R)));
+    else c.s = c.s * (1 + Math.exp(FW[8]) * (11 - c.d) * Math.pow(c.s, -FW[9]) * (Math.exp(FW[10] * (1 - R)) - 1) * (g === 2 ? FW[15] : 1) * (g === 4 ? FW[16] : 1));
+  }
+  c.s = Math.min(36500, Math.max(0.05, c.s));
+  c.l = now;
+  c.due = g === 1 ? now + INTERVAL[1] : now + intervalDays(c.s) * DAY;
+  if (ok) c.c++; else c.w++;
+  if (g === 2) c.h++;
+  c.b = boxOf(c.s);
+  cs.cards[id] = c;
   return c;
 }
 
@@ -25,7 +58,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pct = x => Math.round(x * 100);
 
 export function mastery(pack, cs) {
-  const s = id => STRENGTH[(cs.cards[id] || {}).b || 0];
+  const now = Date.now(), s = id => recall(cs.cards[id], now);
   const topics = {}, domains = {};
   pack.domains.forEach(d => {
     d.topics.forEach(t => {
@@ -88,7 +121,7 @@ export function answer(pack, cs, qid, letter, confidence, now = Date.now()) {
   const L = String(letter || '').trim().toUpperCase().slice(0, 1);
   const ok = L === q.answer;
   const before = (cs.cards[qid] || {}).b || 0;
-  const c = grade(cs, qid, ok, now);
+  const c = grade(cs, qid, ok, now, ratingOf(ok, confidence));
   cs.answered++; if (ok) { cs.correct++; cs.xp += 2; }
   cs.history.push({ at: now, id: qid, ok, conf: confidence || null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
   const idx = LETTERS.indexOf(q.answer), chosen = LETTERS.indexOf(L);
@@ -226,8 +259,8 @@ export function mergeApp(cs, appState) {
   Object.entries(appState.cards || {}).forEach(([id, c]) => {
     if (!c || typeof c !== 'object') return;
     const mine = cs.cards[id];
-    if (!mine) { cs.cards[id] = { b: c.b | 0, due: +c.due || 0, c: c.c | 0, w: c.w | 0 }; added++; }
-    else if ((c.c | 0) + (c.w | 0) > mine.c + mine.w) { cs.cards[id] = { b: c.b | 0, due: +c.due || 0, c: c.c | 0, w: c.w | 0 }; updated++; }
+    if (!mine) { cs.cards[id] = migrateCard(c); added++; }
+    else if ((c.c | 0) + (c.w | 0) > mine.c + mine.w || ((c.c | 0) + (c.w | 0) === mine.c + mine.w && (+c.l || 0) > mine.l)) { cs.cards[id] = migrateCard(c); updated++; }
   });
   (appState.exams || []).forEach(e => { if (e && typeof e.score === 'number' && !cs.exams.some(x => Math.abs(x.at - e.at) < 1000)) cs.exams.push({ at: e.at, score: e.score, by: e.by || {} }); });
   cs.exams.sort((a, b) => a.at - b.at);

@@ -49,11 +49,15 @@ test('markdown pack folds answers and carries the tutor section', () => {
   assert.match(md, /<details><summary>Ответ<\/summary>/);
 });
 
-test('spaced repetition follows the app boxes', () => {
-  const st = T.freshState(), cs = T.courseState(st, 'aiio'), now = 1e12;
-  T.grade(cs, 'q1', true, now); assert.equal(cs.cards.q1.b, 1); assert.equal(cs.cards.q1.due, now + T.INTERVAL[1]);
-  T.grade(cs, 'q1', true, now); assert.equal(cs.cards.q1.b, 2);
-  T.grade(cs, 'q1', false, now); assert.equal(cs.cards.q1.b, 1); assert.equal(cs.cards.q1.w, 1);
+test('spaced repetition uses the app FSRS model', () => {
+  const st = T.freshState(), cs = T.courseState(st, 'aiio'), now = 1e12, DAY = 864e5;
+  T.grade(cs, 'q1', true, now, 3);
+  assert.ok(Math.abs(cs.cards.q1.s - 3.173) < 1e-9); assert.equal(cs.cards.q1.due, now + 3 * DAY); assert.equal(cs.cards.q1.b, 3);
+  T.grade(cs, 'q1', false, now + 3 * DAY, 1);
+  assert.equal(cs.cards.q1.due, now + 3 * DAY + T.INTERVAL[1]); assert.equal(cs.cards.q1.w, 1); assert.ok(cs.cards.q1.s < 3.173);
+  assert.equal(T.ratingOf(true, 1), 2); assert.equal(T.ratingOf(true, 3), 4); assert.equal(T.ratingOf(false, 3), 1);
+  const old = T.migrateCard({ b: 3, due: now, c: 2, w: 1 });
+  assert.equal(old.s, 3); assert.equal(old.l, now - T.INTERVAL[3]);
 });
 
 test('quiz puts due reviews first and never leaks answers', () => {
@@ -67,7 +71,7 @@ test('quiz puts due reviews first and never leaks answers', () => {
 });
 
 test('app progress code round-trips through the server engine', () => {
-  const S = { v: 2, onboarded: true, xp: 120, stats: { answered: 3, correct: 2 }, cards: { qabc: { b: 2, due: 5, c: 1, w: 0 } }, exams: [] };
+  const S = { v: 2, onboarded: true, xp: 120, stats: { answered: 3, correct: 2 }, cards: { qabc: { b: 2, due: 5, c: 1, w: 0, s: 1.2, d: 5, l: 4, h: 0 } }, exams: [] };
   const json = JSON.stringify(S), k = hash('aiio-path-amad:' + json + ':' + json.length);
   const code = Buffer.from(JSON.stringify({ s: S, k })).toString('base64');
   const d = T.decodeAppCode(code, courses);

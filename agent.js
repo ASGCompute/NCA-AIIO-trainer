@@ -113,12 +113,13 @@ async function buildPack() {
   return { m, pack: m.packFromRaw(JSON.parse(JSON.stringify(raw)), meta(), COURSE, LANG) };
 }
 // Learner snapshot from the app state, in the same terms the MCP server uses.
-const STRENGTH = [0, 0.2, 0.45, 0.7, 0.9, 1];
+// Recall probability with the app's FSRS model (same formula as app.js and mcp/tutor.mjs).
+const recallOf = (c, t) => { if (!c) return 0; let s = c.s, l = c.l; if (!s && c.b) { s = [0, 0.4, 1, 3, 7, 16][c.b]; l = c.due ? c.due - [0, 6e5, 864e5, 2592e5, 6048e5, 13824e5][c.b] : t; } return s ? Math.pow(1 + 19 / 81 * Math.max(0, t - l) / 864e5 / s, -0.5) : 0; };
 function snapshot() {
   const S = A() && A().S; if (!S) return null;
   const cards = S.cards || {}, now = Date.now();
   const ids = Q.map(q => ({ id: 'q' + hash(q.key), t: q.t, d: q.d }));
-  const topics = Object.keys(TOPICS).map(k => { const qs = ids.filter(q => q.t === k); const m = qs.length ? qs.reduce((a, q) => a + STRENGTH[(cards[q.id] || {}).b || 0], 0) / qs.length : 0; return { id: k, title: TOPICS[k], mastery: Math.round(m * 100), seen: qs.filter(q => cards[q.id]).length }; });
+  const topics = Object.keys(TOPICS).map(k => { const qs = ids.filter(q => q.t === k); const m = qs.length ? qs.reduce((a, q) => a + recallOf(cards[q.id], now), 0) / qs.length : 0; return { id: k, title: TOPICS[k], mastery: Math.round(m * 100), seen: qs.filter(q => cards[q.id]).length }; });
   const doms = Object.keys(DOMAINS).map(d => { const ts = topics.filter(x => 'd' + x.id.split('.')[0] === d); return { id: d, w: DOMAINS[d].w || 1, m: ts.length ? ts.reduce((a, x) => a + x.mastery, 0) / ts.length : 0 }; });
   const wsum = doms.reduce((a, d) => a + d.w, 0) || 1;
   const due = Object.values(cards).filter(c => c && c.due <= now).length;
