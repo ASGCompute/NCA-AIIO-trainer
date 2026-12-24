@@ -1,0 +1,115 @@
+@6.1
+Q: Чем аспирационный детектор (VESDA/ASD) лучше обычных точечных дымовых извещателей в машинном зале?
+O: Видит дым на самой ранней стадии | Он сам тушит пожар | Он определяет по IP-адресу, какой сервер перегрелся, и отключает его | Он работает без электропитания за счёт потока воздуха в зале
+R: Аспирационная система (ASD, например VESDA) по трубам постоянно отбирает воздух и анализирует его лазерным детектором. Она в сотни раз чувствительнее точечных датчиков и видит тление кабеля задолго до открытого огня, даже при сильных потоках воздуха в зале.
+QE: Why is an aspirating detector (VESDA/ASD) better than spot smoke detectors in a data hall?
+OE: It sees smoke at the earliest stage | It puts out the fire itself | It finds which server overheated by IP address and shuts it down | It runs without power, driven by the hall's airflow
+E: An aspirating system (ASD, such as VESDA) continuously draws air through pipes and analyzes it with a laser detector. It is hundreds of times more sensitive than spot detectors and catches smoldering cable long before open flame, even with strong airflow in the hall.
+QS: ¿Por qué un detector por aspiración (VESDA/ASD) es mejor que los detectores puntuales en una sala de datos?
+OS: Ve el humo en la fase más temprana | Apaga el fuego él solo | Detecta por IP qué servidor se recalentó y lo apaga | Funciona sin energía gracias al flujo de aire de la sala
+ES: Un sistema por aspiración (ASD, como VESDA) toma aire continuamente por tubos y lo analiza con un detector láser. Es cientos de veces más sensible que los puntuales y detecta un cable humeante mucho antes de la llama, incluso con mucho flujo de aire en la sala.
+
+@6.1
+Q: Почему автоматика газового пожаротушения обычно ждёт срабатывания двух извещателей?
+O: Чтобы ложный сигнал одного датчика не выпустил газ | Чтобы газ нагрелся | Так требуют страховые компании, чтобы дать скидку на полис | Чтобы дежурная смена успела перенести серверы в другой зал
+R: Логика «двух сигналов» (cross-zoning, double knock): первый сигнал — тревога и оповещение, второй из другой зоны или другого типа — обратный отсчёт и выпуск. Это защищает от дорогого и опасного ложного выпуска агента.
+QE: Why does gas suppression logic usually wait for two detectors to trigger?
+OE: So one false sensor alarm cannot release gas | So the gas warms up | Insurers require it to give a discount on the policy | So the shift has time to move servers to another hall
+E: "Double knock" (cross-zoning) logic: the first signal raises an alarm, the second from another zone or detector type starts the countdown and release. This guards against a costly and dangerous false discharge.
+QS: ¿Por qué la lógica de extinción por gas suele esperar a que disparen dos detectores?
+OS: Para que una falsa alarma de un sensor no libere el gas | Para que el gas se caliente | Lo exigen las aseguradoras para descontar la póliza | Para que el turno pueda mover los servidores a otra sala
+ES: La lógica de «doble detección» (cross-zoning): la primera señal da alarma y la segunda, de otra zona o tipo de detector, inicia la cuenta atrás y la descarga. Protege de una descarga falsa cara y peligrosa.
+
+@6.1
+Q: Какая опасность связана с кнопкой аварийного отключения питания (EPO) в машинном зале?
+O: Случайное нажатие обесточит зал | Не работает при пожаре | Кнопка разряжает батареи ИБП обратно в сеть и повреждает трансформатор | Она запускает генераторы вне очереди и сбивает синхронизацию
+R: EPO отключает питание IT (в США его требуют некоторые варианты норм NEC 645). Случайные нажатия — известная причина аварий, поэтому кнопки закрывают крышками, ставят с сигнализацией, обучают персонал, а проекты часто выбирают путь, где EPO не обязателен.
+QE: What risk comes with an emergency power off (EPO) button in a data hall?
+OE: An accidental press blacks out the hall | It fails during a fire | It discharges UPS batteries back into the grid and damages the transformer | It starts generators out of turn and breaks synchronization
+E: An EPO cuts power to IT (some US code paths, NEC 645, require it). Accidental presses are a known cause of outages, so buttons get covers and alarms, staff get training, and designs often take a route where EPO is not mandatory.
+QS: ¿Qué riesgo trae el pulsador de corte de emergencia (EPO) en la sala?
+OS: Una pulsación accidental deja la sala sin energía | Falla en un incendio | Descarga las baterías del SAI a la red y daña el transformador | Arranca los generadores fuera de turno y rompe la sincronización
+ES: El EPO corta la energía de la TI (algunas vías de la norma estadounidense NEC 645 lo exigen). Las pulsaciones accidentales son una causa conocida de caídas, así que se ponen tapas y alarmas, se forma al personal y los diseños suelen elegir una vía donde el EPO no es obligatorio.
+
+@6.2
+Q: Как работает спринклерная система с предварительным заполнением (pre-action, двойная блокировка)?
+O: Вода идёт в трубы только после детекции и вскрытия спринклера | Трубы всегда полны воды | Вода подаётся во все спринклеры зала сразу, как только сработал один извещатель | Вместо воды из спринклеров подаётся инертный газ
+R: В pre-action с двойной блокировкой трубы заполнены воздухом. Клапан открывается только при двух условиях: сработала пожарная сигнализация и вскрылся спринклер (упало давление воздуха). Случайный удар по спринклеру или детектор сами по себе не зальют зал. Подаёт воду только вскрытый спринклер.
+QE: How does a double-interlock pre-action sprinkler system work?
+OE: Water enters pipes only after detection and an opened head | Pipes are always full | Water goes to every sprinkler in the hall as soon as one detector trips | Inert gas comes out of the sprinklers instead of water
+E: In a double-interlock pre-action system the pipes hold air. The valve opens only when both happen: the fire alarm activates and a sprinkler head opens (air pressure drops). An accidental knock on a head or a detector alone will not flood the hall. Only the opened head discharges water.
+QS: ¿Cómo funciona un sistema de rociadores de preacción con doble enclavamiento?
+OS: El agua entra solo tras la detección y la apertura de un rociador | Las tuberías siempre están llenas | El agua sale por todos los rociadores en cuanto dispara un detector | Por los rociadores sale gas inerte en lugar de agua
+ES: En una preacción de doble enclavamiento las tuberías tienen aire. La válvula se abre solo si ocurren ambas cosas: se activa la alarma y se abre un rociador (cae la presión de aire). Un golpe accidental en un rociador o un detector solo no inundan la sala. Solo el rociador abierto descarga agua.
+
+@6.2
+Q: Как тушат инертные газы (IG-541, IG-55, азот)?
+O: Снижают кислород до ~12–14 % | Создают пену на серверах | Охлаждают оборудование до −40 °C и замораживают очаг горения вместе с кабелями | Химически связывают дым и делают его безопасным для дыхания
+R: Инертные газы вытесняют кислород до уровня, где горение прекращается (~12–14 %), но человек короткое время может дышать. Нужны баллоны с большим объёмом газа и клапаны сброса избыточного давления. Химические агенты (HFC-227ea, FK-5-1-12) тушат в основном отбором тепла и требуют меньше места.
+QE: How do inert gases (IG-541, IG-55, nitrogen) extinguish fire?
+OE: They cut oxygen to ~12–14% | They foam the servers | They chill equipment to −40 °C, freezing the fire together with the cables | They chemically bind the smoke and make it safe to breathe
+E: Inert gases displace oxygen to a level where combustion stops (~12–14%), while people can still breathe for a short time. They need many cylinders and overpressure relief vents. Chemical agents (HFC-227ea, FK-5-1-12) work mainly by removing heat and need less space.
+QS: ¿Cómo extinguen los gases inertes (IG-541, IG-55, nitrógeno)?
+OS: Bajan el oxígeno a ~12–14 % | Hacen espuma sobre los servidores | Enfrían los equipos a −40 °C y congelan el fuego junto con los cables | Fijan químicamente el humo y lo hacen respirable
+ES: Los gases inertes desplazan el oxígeno hasta un nivel en que la combustión se detiene (~12–14 %), aunque las personas aún pueden respirar un tiempo corto. Necesitan muchas botellas y compuertas de alivio de sobrepresión. Los agentes químicos (HFC-227ea, FK-5-1-12) actúan sobre todo retirando calor y ocupan menos.
+
+@6.2
+Q: Зачем проводят тест герметичности помещения (door fan test) для газового пожаротушения?
+O: Проверить, что концентрация газа продержится ~10 мин | Проверить замки | Чтобы измерить шум вентиляторов и убедиться, что он ниже санитарной нормы | Чтобы проверить скорость интернета в зале перед запуском
+R: Газ тушит, только пока держится расчётная концентрация. Тест вентилятором в двери измеряет утечки и рассчитывает время удержания (hold time, по NFPA 2001 / ISO 14520 обычно не менее 10 минут). Щели в кабельных проходах и фальшпотолке — главные утечки.
+QE: Why run a room integrity (door fan) test for gas suppression?
+OE: To confirm the gas concentration holds ~10 min | To check the locks | To measure fan noise and make sure it is below the health limit | To test the hall's internet speed before launch
+E: Gas works only while the design concentration holds. A door fan test measures leakage and computes the hold time (under NFPA 2001 / ISO 14520 usually at least 10 minutes). Gaps in cable penetrations and the ceiling void are the main leaks.
+QS: ¿Para qué se hace la prueba de estanqueidad (door fan test) en la extinción por gas?
+OS: Confirmar que la concentración de gas dura ~10 min | Revisar cerraduras | Medir el ruido de los ventiladores y comprobar que cumple el límite sanitario | Probar la velocidad de internet de la sala antes de abrir
+ES: El gas extingue solo mientras se mantiene la concentración de diseño. La prueba con ventilador en la puerta mide las fugas y calcula el tiempo de retención (según NFPA 2001 / ISO 14520 normalmente al menos 10 minutos). Las rendijas en pasos de cables y el falso techo son las fugas principales.
+
+@6.2
+Q: Что важно знать про агент FK-5-1-12 (известен как Novec 1230) при новом проекте?
+O: 3M прекратила выпуск в 2025 году, учитывают регулирование PFAS | Это самый дешёвый способ тушения водой | Его запрещено применять в Европе с 1990-х годов, ещё со времён запрета галонов | Он полностью вытесняет кислород, поэтому людям в зале нельзя находиться никогда
+R: 3M вышла из производства PFAS и прекратила выпуск Novec 1230 к концу 2025 года. FK-5-1-12 выпускают и другие компании, но из-за регулирования PFAS проектировщики заранее проверяют доступность заправки и альтернативы: инертные газы, HFC-227ea, водяной туман, pre-action.
+QE: What should you know about the FK-5-1-12 agent (known as Novec 1230) on a new project?
+OE: 3M stopped making it in 2025; PFAS rules apply | It is the cheapest water method | It has been banned in Europe since the 1990s, back from the halon ban | It fully displaces oxygen, so people may never be in the hall
+E: 3M exited PFAS manufacturing and ended Novec 1230 production by the end of 2025. Other companies still make FK-5-1-12, but because of PFAS regulation designers check refill availability and alternatives up front: inert gases, HFC-227ea, water mist, pre-action.
+QS: ¿Qué hay que saber del agente FK-5-1-12 (conocido como Novec 1230) en un proyecto nuevo?
+OS: 3M dejó de fabricarlo en 2025; aplica la regulación PFAS | Es el método con agua más barato | Está prohibido en Europa desde los años 90, desde la prohibición de halones | Desplaza todo el oxígeno, así que nunca puede haber personas en la sala
+ES: 3M abandonó la fabricación de PFAS y dejó de producir Novec 1230 a finales de 2025. Otras empresas siguen fabricando FK-5-1-12, pero por la regulación de PFAS los proyectistas comprueban de antemano la recarga y las alternativas: gases inertes, HFC-227ea, agua nebulizada, preacción.
+
+@6.2
+Q: Чем особенна пожарная защита помещений с литий-ионными батареями?
+O: Тепловой разгон: газоанализ, разнос модулей, UL 9540A | Литий не горит | Достаточно одного порошкового огнетушителя у двери и таблички на ней | Их тушат только песком вручную, автоматика запрещена нормами
+R: Повреждённая или перегретая ячейка Li-ion может уйти в тепловой разгон: выделяются горючие газы, огонь распространяется на соседние модули. Применяют BMS, датчики газов (off-gas) для раннего отключения, огнестойкие перегородки, разнос, вентиляцию и системы, подтверждённые испытаниями UL 9540A.
+QE: What is special about fire protection for lithium-ion battery rooms?
+OE: Thermal runaway: off-gas detection, spacing, UL 9540A | Lithium does not burn | One powder extinguisher and a sign by the door are enough | They are put out only with sand by hand; automatic systems are banned
+E: A damaged or overheated Li-ion cell can go into thermal runaway: flammable gases are released and fire spreads to nearby modules. Measures include a BMS, off-gas sensors for early shutdown, fire-rated barriers, spacing, ventilation and systems validated by UL 9540A tests.
+QS: ¿Qué tiene de especial la protección contra incendios de salas con baterías de litio?
+OS: Fuga térmica: detección de gases, separación, UL 9540A | El litio no arde | Basta un extintor de polvo y un cartel junto a la puerta | Solo se apagan con arena a mano; los sistemas automáticos están prohibidos
+ES: Una celda de litio dañada o recalentada puede entrar en fuga térmica: libera gases inflamables y el fuego se propaga a los módulos vecinos. Se usan BMS, sensores de gases (off-gas) para el corte temprano, barreras resistentes al fuego, separación, ventilación y sistemas validados con ensayos UL 9540A.
+
+@6.3
+Q: Что такое «шлюз» (mantrap) на входе в машинный зал?
+O: Две взаимоблокированные двери: проход по одному | Ловушка для грызунов | Комната с запасом инструментов и расходников рядом с машинным залом | Дверь, которая открывается только при пожаре для эвакуации персонала
+R: Шлюз (mantrap) из двух взаимоблокированных дверей пропускает одного человека после проверки (карта + биометрия, иногда весы или датчики против «прохода хвостом» — tailgating). Это один из слоёв многоуровневой защиты: периметр → здание → зал → клетка → стойка.
+QE: What is a mantrap at the data hall entrance?
+OE: Two interlocked doors: one person at a time | A rodent trap | A room with spare tools and supplies next to the data hall | A door that opens only during a fire, to evacuate staff
+E: A mantrap of two interlocked doors lets one person through after checks (badge + biometrics, sometimes scales or anti-tailgating sensors). It is one layer of defense in depth: perimeter → building → hall → cage → rack.
+QS: ¿Qué es una esclusa (mantrap) a la entrada de la sala?
+OS: Dos puertas enclavadas: pasa una persona | Una trampa para roedores | Una sala con herramientas y consumibles junto a la sala de datos | Una puerta que solo se abre en un incendio para evacuar
+ES: Una esclusa (mantrap) de dos puertas enclavadas deja pasar a una persona tras los controles (tarjeta + biometría, a veces básculas o sensores anti tailgating). Es una capa de la defensa en profundidad: perímetro → edificio → sala → jaula → rack.
+
+@6.3
+Q: Какой принцип лежит в основе физической безопасности ЦОД?
+O: Многослойная защита до самой стойки | Один прочный забор | Только видеонаблюдение с записью, без контроля доступа по картам и журналов | Секретность адреса объекта вместо охраны и пропускного режима
+R: Defense in depth: периметр (забор, противотаранные барьеры, освещение), КПП и охрана, вход в здание по картам, шлюз в зал, клетки и замки стоек, видео и журналы доступа на каждом уровне. Требования формализуют, например, EN 50600-2-5 (классы защиты), ISO/IEC 27001, SOC 2.
+QE: What principle underlies data center physical security?
+OE: Layered defense down to the rack | One strong fence | Video recording only, with no badge access control or logs | Keeping the address secret instead of guards and access control
+E: Defense in depth: perimeter (fence, anti-ram barriers, lighting), gatehouse and guards, badge entry to the building, a mantrap into the hall, cages and rack locks, with video and access logs at every layer. Requirements are formalized in EN 50600-2-5 (protection classes), ISO/IEC 27001 and SOC 2, for example.
+QS: ¿Qué principio sostiene la seguridad física de un centro de datos?
+OS: Defensa por capas hasta el rack | Una valla resistente | Solo grabación de vídeo, sin control de acceso por tarjeta ni registros | Mantener la dirección en secreto en vez de vigilantes y control de acceso
+ES: Defensa en profundidad: perímetro (valla, barreras antiembestida, iluminación), control de entrada y vigilantes, acceso al edificio con tarjeta, esclusa a la sala, jaulas y cerraduras de rack, con vídeo y registros en cada capa. Los requisitos se formalizan en EN 50600-2-5 (clases de protección), ISO/IEC 27001 y SOC 2, por ejemplo.
+
+G 6.1: VESDA / ASD | Аспирационное обнаружение дыма: трубы с пробами воздуха, самая ранняя тревога. | Aspirating smoke detection: sampling pipes, the earliest alarm. | Detección de humo por aspiración: tubos de muestreo, la alarma más temprana.
+G 6.1: Double knock | Выпуск агента только после сигналов двух извещателей. | Agent release only after two detectors signal. | Descarga del agente solo tras la señal de dos detectores.
+G 6.2: Pre-action | Сухие трубы; вода — только после детекции и вскрытия спринклера. | Dry pipes; water only after detection and an opened head. | Tuberías secas; agua solo tras la detección y un rociador abierto.
+G 6.2: Clean agent / inert gas | HFC-227ea, FK-5-1-12 — отбор тепла; IG-541, IG-55 — снижение O₂ до ~12–14 %. | HFC-227ea, FK-5-1-12 remove heat; IG-541, IG-55 lower O₂ to ~12–14%. | HFC-227ea, FK-5-1-12 retiran calor; IG-541, IG-55 bajan el O₂ a ~12–14 %.
+G 6.3: Mantrap | Шлюз из двух взаимоблокированных дверей против прохода «хвостом». | Two interlocked doors that stop tailgating. | Dos puertas enclavadas que impiden el tailgating.

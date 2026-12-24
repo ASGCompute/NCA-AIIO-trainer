@@ -1,0 +1,149 @@
+@4.1
+Q: Стойка потребляет 10 кВт. Сколько тепла должна отвести система охлаждения?
+O: ≈ 10 кВт | ≈ 1 кВт: почти вся энергия уходит в вычисления | ≈ 3 кВт, остальное уходит с данными по сети | ≈ 30 кВт, потому что тепло умножается на COP чиллера
+R: Практически вся электроэнергия, потреблённая IT, превращается в тепло: 10 кВт электричества = ~10 кВт тепла (≈ 34 000 BTU/ч, ≈ 2,8 т холода). Энергия, «уходящая с данными», ничтожна. COP чиллера влияет на расход энергии охлаждения, а не на тепловую нагрузку.
+QE: A rack draws 10 kW. How much heat must the cooling system remove?
+OE: ≈ 10 kW | ≈ 1 kW: nearly all energy goes into computation | ≈ 3 kW, the rest leaves with the data over the network | ≈ 30 kW, because heat is multiplied by the chiller COP
+E: Almost all electricity consumed by IT turns into heat: 10 kW of power = ~10 kW of heat (≈ 34,000 BTU/h, ≈ 2.8 tons of refrigeration). Energy "leaving with the data" is negligible. Chiller COP affects how much energy cooling uses, not the heat load.
+QS: Un rack consume 10 kW. ¿Cuánto calor debe retirar la refrigeración?
+OS: ≈ 10 kW | ≈ 1 kW: casi toda la energía se va en el cómputo | ≈ 3 kW, el resto sale con los datos por la red | ≈ 30 kW, porque el calor se multiplica por el COP de la enfriadora
+ES: Casi toda la electricidad que consume la TI se convierte en calor: 10 kW eléctricos = ~10 kW de calor (≈ 34 000 BTU/h, ≈ 2,8 toneladas de refrigeración). La energía que «sale con los datos» es despreciable. El COP de la enfriadora influye en cuánta energía gasta la refrigeración, no en la carga térmica.
+
+@4.1
+Q: Какой рекомендуемый диапазон температуры воздуха на входе серверов даёт ASHRAE для классов A1–A4?
+O: 18–27 °C | 10–15 °C | 27–35 °C | 0–10 °C
+R: Рекомендуемый диапазон ASHRAE TC 9.9 для A1–A4 — 18–27 °C на входе оборудования. Допустимые шире (например, A1 до 32 °C, A2 до 35 °C). В 5-й редакции добавили класс H1 для плотного оборудования с рекомендуемыми 18–22 °C. Чем теплее разрешено, тем больше часов free cooling.
+QE: What recommended server inlet air temperature range does ASHRAE give for classes A1–A4?
+OE: 18–27 °C | 10–15 °C | 27–35 °C | 0–10 °C
+E: The ASHRAE TC 9.9 recommended range for A1–A4 is 18–27 °C at the equipment inlet. Allowable ranges are wider (A1 up to 32 °C, A2 up to 35 °C). The 5th edition added class H1 for dense equipment, with 18–22 °C recommended. The warmer you may run, the more free cooling hours.
+QS: ¿Qué rango recomendado de temperatura de entrada de aire a los servidores da ASHRAE para las clases A1–A4?
+OS: 18–27 °C | 10–15 °C | 27–35 °C | 0–10 °C
+ES: El rango recomendado de ASHRAE TC 9.9 para A1–A4 es 18–27 °C en la entrada del equipo. Los permitidos son más amplios (A1 hasta 32 °C, A2 hasta 35 °C). La 5.ª edición añadió la clase H1 para equipos densos, con 18–22 °C recomendados. Cuanto más cálido se permite, más horas de free cooling.
+
+@4.1
+Q: Где правильно измерять температуру для контроля условий ASHRAE?
+O: На входе воздуха в серверы | На выходе горячего воздуха за стойкой, где температура максимальна | Под потолком машинного зала, где собирается горячий воздух | На улице
+R: Рекомендации ASHRAE относятся к воздуху, который входит в серверы. Датчики ставят на фронте стоек (обычно на трёх высотах). Температура возврата в кондиционер или под потолком говорит о работе системы, но не о том, что видит IT.
+QE: Where should temperature be measured to check ASHRAE conditions?
+OE: At the server air inlets | At the hot air exhaust behind the rack, where it is hottest | Under the data hall ceiling, where hot air collects | Outdoors
+E: ASHRAE guidance applies to the air entering servers. Sensors go on the rack fronts (usually at three heights). Return air temperature or ceiling readings say how the system works, not what IT sees.
+QS: ¿Dónde se debe medir la temperatura para verificar las condiciones de ASHRAE?
+OS: En la entrada de aire de los servidores | En la salida de aire caliente tras el rack, donde está más caliente | Bajo el techo de la sala, donde se acumula el aire caliente | En el exterior
+ES: Las recomendaciones de ASHRAE se refieren al aire que entra en los servidores. Los sensores van en el frente de los racks (normalmente a tres alturas). La temperatura de retorno al climatizador o bajo el techo dice cómo trabaja el sistema, no lo que ve la TI.
+
+@4.1
+Q: Сколько воздуха нужно стойке 10 кВт при перепаде температуры 10 К?
+O: ≈ 3000 м³/ч | ≈ 30 м³/ч | ≈ 300 м³/ч | ≈ 30 000 м³/ч
+R: Расход воздуха ≈ 300 м³/ч на каждый кВт при ΔT = 10 К (из Q = m · cp · ΔT, плотность ~1,2 кг/м³). Для 10 кВт — ~3000 м³/ч. При меньшем ΔT воздуха нужно больше: поэтому важно не смешивать горячий и холодный потоки.
+QE: How much air does a 10 kW rack need at a 10 K temperature rise?
+OE: ≈ 3,000 m³/h | ≈ 30 m³/h | ≈ 300 m³/h | ≈ 30,000 m³/h
+E: Airflow ≈ 300 m³/h per kW at ΔT = 10 K (from Q = m · cp · ΔT, density ~1.2 kg/m³). For 10 kW that is ~3,000 m³/h. A smaller ΔT needs more air, which is why hot and cold streams must not mix.
+QS: ¿Cuánto aire necesita un rack de 10 kW con un salto de temperatura de 10 K?
+OS: ≈ 3000 m³/h | ≈ 30 m³/h | ≈ 300 m³/h | ≈ 30 000 m³/h
+ES: Caudal ≈ 300 m³/h por kW con ΔT = 10 K (de Q = m · cp · ΔT, densidad ~1,2 kg/m³). Para 10 kW son ~3000 m³/h. Con menor ΔT hace falta más aire, por eso no deben mezclarse las corrientes fría y caliente.
+
+@4.2
+Q: Чем CRAC отличается от CRAH?
+O: У CRAC свой компрессор, CRAH работает на воде от чиллеров | CRAC ставят только в США, а CRAH — только в Европе и Азии из-за разных норм | CRAH охлаждает только батареи ИБП, а CRAC — серверы в машинном зале | Это одно и то же устройство, просто у разных брендов разные названия
+R: CRAC (computer room air conditioner) — прецизионный кондиционер с собственным фреоновым контуром (DX) и выносным конденсатором. CRAH (computer room air handler) — только вентиляторы и водяной теплообменник, холод приходит от чиллерной станции. CRAH проще масштабировать на крупных объектах.
+QE: How does a CRAC differ from a CRAH?
+OE: A CRAC has its own compressor; a CRAH uses chilled water | CRACs are used only in the US and CRAHs only in Europe and Asia, due to codes | A CRAH cools only UPS batteries while a CRAC cools servers in the hall | They are the same device; brands just give it different names
+E: A CRAC (computer room air conditioner) is a precision unit with its own refrigerant (DX) circuit and a remote condenser. A CRAH (computer room air handler) is just fans and a water coil; cooling comes from the chiller plant. CRAHs scale more easily on large sites.
+QS: ¿En qué se diferencia un CRAC de un CRAH?
+OS: El CRAC tiene compresor propio; el CRAH usa agua de enfriadoras | Los CRAC solo se usan en EE. UU. y los CRAH en Europa y Asia por normativa | El CRAH enfría solo baterías del SAI y el CRAC los servidores de la sala | Son el mismo equipo; cada marca le da un nombre distinto
+ES: El CRAC (computer room air conditioner) es un equipo de precisión con circuito de refrigerante propio (DX) y condensador remoto. El CRAH (computer room air handler) son solo ventiladores y una batería de agua; el frío llega de la planta de enfriadoras. Los CRAH escalan mejor en sitios grandes.
+
+@4.2
+Q: Что делает водяной экономайзер (waterside free cooling) зимой?
+O: Охлаждает воду снаружи без чиллера | Подогревает воду для офиса и душевых за счёт тепла выхлопа генераторов | Переводит серверы в спящий режим, пока на улице холодно | Греет зал
+R: Когда снаружи достаточно холодно, вода охлаждается в сухой градирне или градирне и через пластинчатый теплообменник идёт в контур, минуя компрессоры чиллера. Частичный режим — предохлаждение воды перед чиллером. Чем выше температура воды в контуре, тем больше часов фрикулинга.
+QE: What does a waterside economizer do in winter?
+OE: Chills the water outdoors without the chiller | Heats office and shower water using generator exhaust heat | Puts the servers to sleep while it is cold outside | Heats the hall
+E: When it is cold enough outside, water is cooled in a dry cooler or cooling tower and passes through a plate heat exchanger into the loop, bypassing the chiller compressors. Partial mode pre-cools water ahead of the chiller. The higher the loop water temperature, the more free cooling hours.
+QS: ¿Qué hace en invierno un economizador por agua (waterside free cooling)?
+OS: Enfría el agua fuera sin la enfriadora | Calienta agua de oficinas y duchas con el calor del escape de los generadores | Pone los servidores en reposo mientras hace frío fuera | Calienta la sala
+ES: Cuando hace bastante frío fuera, el agua se enfría en un aerorrefrigerador o una torre y pasa por un intercambiador de placas al circuito sin usar los compresores de la enfriadora. En modo parcial preenfría el agua antes de la enfriadora. Cuanto más alta la temperatura del agua del circuito, más horas de free cooling.
+
+@4.2
+Q: Чем градирня (cooling tower) отличается от сухой градирни (dry cooler) для ЦОД?
+O: Градирня испаряет воду, сухая — нет | Сухая градирня работает только на фреоне и требует компрессора | Мокрая градирня нужна только при отрицательных температурах наружного воздуха | Сухая градирня охлаждает только генераторы, а не воду контура
+R: Мокрая градирня охлаждает за счёт испарения: вода может стать холоднее сухого воздуха (до температуры мокрого термометра), но расходуется много воды и нужна водоподготовка. Сухая градирня (dry cooler) — радиатор с вентиляторами, воды не тратит, но холоднее наружного воздуха воду не сделает. Есть гибриды с адиабатическим орошением в жару.
+QE: How does a cooling tower differ from a dry cooler for a data center?
+OE: A tower evaporates water, a dry cooler does not | A dry cooler runs only on refrigerant and needs a compressor | A wet cooling tower is needed only when outdoor air is below freezing | A dry cooler cools only the generators, not the loop water
+E: A wet cooling tower cools by evaporation: water can get colder than dry air (down toward wet-bulb temperature), but it uses a lot of water and needs water treatment. A dry cooler is a fan coil radiator: no water use, but it cannot cool below outside air. Hybrids add adiabatic spray on hot days.
+QS: ¿En qué se diferencia una torre de refrigeración de un aerorrefrigerador (dry cooler)?
+OS: La torre evapora agua; el aerorrefrigerador no | El aerorrefrigerador solo funciona con refrigerante y necesita compresor | La torre húmeda solo hace falta cuando el aire exterior está bajo cero | El aerorrefrigerador solo enfría los generadores, no el agua del circuito
+ES: La torre húmeda enfría por evaporación: el agua puede quedar más fría que el aire seco (hacia la temperatura de bulbo húmedo), pero consume mucha agua y necesita tratamiento. El aerorrefrigerador es un radiador con ventiladores: no gasta agua, pero no enfría por debajo del aire exterior. Hay híbridos con rociado adiabático en días calurosos.
+
+@4.2
+Q: Зачем в системе охлаждения Tier IV ставят баки-аккумуляторы холода?
+O: Держать холод, пока перезапускаются чиллеры | Чтобы хранить запас воды для пожаротушения и мойки оборудования | Чтобы подогревать воду зимой и не давать ей замёрзнуть в трубах | Для увлажнения
+R: После пропадания сети чиллеры перезапускаются минутами, а плотный зал перегревается быстрее. Аккумулирующие баки с холодной водой и насосы на ИБП обеспечивают непрерывное охлаждение (continuous cooling) до восстановления холодильной машины. Это требование Tier IV и хорошая практика при высокой плотности.
+QE: Why does a Tier IV cooling system include chilled water storage tanks?
+OE: To keep cooling while chillers restart | To store water for firefighting and equipment washing | To heat water in winter so it does not freeze in pipes | For humidity
+E: After a power loss chillers take minutes to restart, while a dense hall overheats faster. Chilled water storage tanks plus pumps on UPS keep continuous cooling running until the chillers are back. It is a Tier IV requirement and good practice at high density.
+QS: ¿Por qué un sistema de refrigeración Tier IV incluye tanques de agua fría?
+OS: Mantener el frío mientras rearrancan las enfriadoras | Para guardar agua contra incendios y para lavar equipos | Para calentar el agua en invierno y que no se congele en las tuberías | Para humedad
+ES: Tras un corte de energía, las enfriadoras tardan minutos en rearrancar, y una sala densa se calienta antes. Los tanques de agua fría y las bombas en SAI mantienen una refrigeración continua hasta que vuelven las enfriadoras. Es requisito del Tier IV y buena práctica con alta densidad.
+
+@4.3
+Q: Что такое «bypass air» в машинном зале?
+O: Холод, который проходит мимо IT | Горячий воздух, который снова попадает на вход серверов после стойки | Воздух, проходящий через фильтры и увлажнитель кондиционера | Воздух в офисе
+R: Bypass — холодный воздух уходит обратно в кондиционер мимо серверов: через лишние перфоплитки, кабельные проходы без щёток, пустые юниты. Recirculation — обратная проблема: горячий выхлоп снова попадает на вход. Обе снижают эффективность и создают горячие точки.
+QE: What is "bypass air" in a data hall?
+OE: Cold air that skips the IT | Hot air that gets back into server inlets after the rack | Air passing through the cooling unit's filters and humidifier | Office air
+E: Bypass is cold air going back to the cooling unit past the servers: through extra perforated tiles, cable cutouts without brushes, empty rack units. Recirculation is the opposite: hot exhaust re-enters the inlets. Both cut efficiency and create hot spots.
+QS: ¿Qué es el «aire de bypass» en una sala de datos?
+OS: Aire frío que no pasa por la TI | Aire caliente que vuelve a entrar en los servidores tras el rack | Aire que pasa por los filtros y el humidificador del climatizador | Aire de oficina
+ES: El bypass es aire frío que vuelve al climatizador sin pasar por los servidores: por baldosas perforadas de más, pasos de cables sin cepillo, unidades vacías del rack. La recirculación es lo contrario: el aire caliente vuelve a las entradas. Ambos bajan la eficiencia y crean puntos calientes.
+
+@4.3
+Q: Зачем закрывать пустые юниты в стойке заглушками (blanking panels)?
+O: Против перетока горячего воздуха на вход | Чтобы стойка выглядела аккуратно при визите заказчика и на фото | Чтобы уменьшить вес стойки и нагрузку на фальшпол | Чтобы защитить серверы от пыли из холодного коридора
+R: Без заглушек горячий воздух сзади стойки протекает через пустые юниты на фронт и поднимает температуру входа соседних серверов (recirculation). Заглушки — самое дешёвое и эффективное улучшение воздушного баланса.
+QE: Why cover empty rack units with blanking panels?
+OE: To stop hot air flowing back to the inlets | So the rack looks tidy for client visits and photos | To cut rack weight and the load on the raised floor | To shield servers from cold aisle dust
+E: Without blanking panels, hot air from the rear flows through empty units to the front and raises inlet temperatures for nearby servers (recirculation). Blanking panels are the cheapest and most effective airflow fix.
+QS: ¿Por qué se tapan con paneles ciegos las unidades vacías del rack?
+OS: Para que el aire caliente no vuelva a la entrada | Para que el rack se vea ordenado en visitas y fotos | Para bajar el peso del rack y la carga sobre el falso suelo | Para proteger los servidores del polvo del pasillo frío
+ES: Sin paneles ciegos, el aire caliente de atrás pasa por las unidades vacías al frente y sube la temperatura de entrada de los servidores vecinos (recirculación). Los paneles ciegos son la mejora de flujo de aire más barata y eficaz.
+
+@4.3
+Q: Что выбрать: изоляцию холодного коридора (CAC) или горячего (HAC)?
+O: Обе работают, у каждой свои плюсы | CAC запрещена в залах, где установлены спринклеры с предварительным заполнением | HAC подходит только для стоек до 3 кВт и не работает при высокой плотности | Изолировать коридоры имеет смысл только в офисных серверных
+R: CAC закрывает холодный коридор: остальной зал становится горячим (людям жарко, но легко внедрить с подачей из-под пола). HAC собирает горячий воздух в коридор и потолочный плинум: зал остаётся комфортным, возврат горячее — выше КПД. Важны совместимость с пожаротушением и детекцией.
+QE: Which to choose: cold aisle containment (CAC) or hot aisle containment (HAC)?
+OE: Both work, each with its own pros | CAC is forbidden in halls fitted with pre-action sprinklers | HAC suits only racks under 3 kW and fails at high density | Containment makes sense only in office server rooms
+E: CAC encloses the cold aisle, so the rest of the room runs hot (warm for people, but easy to add with underfloor supply). HAC captures hot air into an aisle and ceiling plenum: the room stays comfortable and hotter return air raises efficiency. Fire suppression and detection must work with either.
+QS: ¿Qué elegir: confinamiento de pasillo frío (CAC) o caliente (HAC)?
+OS: Ambos funcionan, cada uno con sus ventajas | El CAC está prohibido en salas con rociadores de preacción | El HAC solo sirve para racks de menos de 3 kW y falla con alta densidad | El confinamiento solo tiene sentido en salas de servidores de oficina
+ES: El CAC cierra el pasillo frío, así que el resto de la sala queda caliente (incómodo para las personas, pero fácil de añadir con impulsión bajo el suelo). El HAC recoge el aire caliente en un pasillo y un plenum en el techo: la sala queda cómoda y el retorno más caliente sube la eficiencia. La extinción y la detección deben funcionar con cualquiera.
+
+@4.3
+Q: После внедрения изоляции коридоров что обычно делают с уставками охлаждения?
+O: Поднимают температуру подачи и снижают обороты вентиляторов | Опускают температуру подачи до 12 °C на всякий случай | Выключают половину кондиционеров без проверки | Ничего не меняют, изоляция работает сама
+R: Когда холодный и горячий потоки разделены, на входе серверов температура стабильная, и подачу можно поднять ближе к 22–27 °C, а вентиляторы перевести на поддержание перепада давления. Это расширяет фрикулинг и снижает энергию вентиляторов (она растёт примерно как куб скорости).
+QE: After adding aisle containment, what is usually done with cooling setpoints?
+OE: Raise the supply temperature and slow the fans | Drop supply to 12 °C just in case | Switch off half the cooling units without checks | Change nothing, containment works by itself
+E: Once hot and cold streams are separated, server inlet temperature is stable, so supply can rise toward 22–27 °C and fans can run on pressure differential control. This widens free cooling and cuts fan energy (which rises roughly with the cube of speed).
+QS: Tras confinar los pasillos, ¿qué se suele hacer con las consignas de refrigeración?
+OS: Subir la temperatura de impulsión y bajar la velocidad de los ventiladores | Bajar la impulsión a 12 °C por si acaso | Apagar la mitad de los climatizadores sin comprobar | No cambiar nada, el confinamiento funciona solo
+ES: Separadas las corrientes fría y caliente, la temperatura de entrada es estable, así que la impulsión puede subir hacia 22–27 °C y los ventiladores pueden regularse por presión diferencial. Amplía el free cooling y reduce la energía de los ventiladores (que crece aproximadamente con el cubo de la velocidad).
+
+@4.3
+Q: Где должны лежать перфорированные плитки фальшпола?
+O: Только в холодном коридоре перед стойками | В горячем коридоре за стойками | Под кондиционерами | В проходах у стен, где нет стоек
+R: Перфоплитки подают холодный воздух туда, где его забирают серверы — в холодный коридор. Плитка в горячем коридоре или у стен — прямой bypass. Число плиток подбирают по нагрузке стоек ряда, а отверстия в полу под кабели закрывают щётками.
+QE: Where should perforated raised-floor tiles go?
+OE: Only in the cold aisle in front of the racks | In the hot aisle behind the racks | Under the cooling units | In walkways along the walls with no racks
+E: Perforated tiles deliver cold air where servers draw it in: the cold aisle. A tile in the hot aisle or by a wall is pure bypass. Tile count follows the row's rack load, and cable cutouts in the floor get brush grommets.
+QS: ¿Dónde deben ir las baldosas perforadas del falso suelo?
+OS: Solo en el pasillo frío, delante de los racks | En el pasillo caliente, detrás de los racks | Debajo de los climatizadores | En los pasillos junto a las paredes, sin racks
+ES: Las baldosas perforadas llevan aire frío a donde lo aspiran los servidores: el pasillo frío. Una baldosa en el pasillo caliente o junto a una pared es puro bypass. El número de baldosas sigue la carga de la fila, y los pasos de cables del suelo llevan cepillos.
+
+G 4.1: ASHRAE A1–A4 | Рекомендуемо 18–27 °C на входе IT; H1 (плотное оборудование) — 18–22 °C. | Recommended 18–27 °C at IT inlet; H1 (dense equipment) 18–22 °C. | Recomendado 18–27 °C en la entrada de TI; H1 (equipos densos) 18–22 °C.
+G 4.1: Airflow rule | ≈ 300 м³/ч воздуха на 1 кВт при ΔT 10 К. | ≈ 300 m³/h of air per kW at ΔT 10 K. | ≈ 300 m³/h de aire por kW con ΔT de 10 K.
+G 4.2: CRAC / CRAH | CRAC — с компрессором (DX); CRAH — вентиляторы и водяной теплообменник от чиллеров. | CRAC: with compressor (DX); CRAH: fans and a water coil fed by chillers. | CRAC: con compresor (DX); CRAH: ventiladores y batería de agua de las enfriadoras.
+G 4.2: Free cooling | Охлаждение наружным воздухом или водой без компрессоров. | Cooling with outside air or water, without compressors. | Refrigeración con aire o agua exterior, sin compresores.
+G 4.3: Bypass / recirculation | Холод мимо IT / горячий выхлоп обратно на вход. | Cold air skipping IT / hot exhaust back to inlets. | Aire frío que evita la TI / aire caliente que vuelve a la entrada.
+G 4.3: HAC / CAC | Изоляция горячего или холодного коридора, чтобы потоки не смешивались. | Hot or cold aisle containment so streams do not mix. | Confinamiento de pasillo caliente o frío para que las corrientes no se mezclen.

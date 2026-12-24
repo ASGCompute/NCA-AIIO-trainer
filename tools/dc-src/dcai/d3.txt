@@ -1,0 +1,150 @@
+@3.1
+Q: Какая технология жидкостного охлаждения сегодня основная для стоек GB200/GB300 NVL72?
+O: Однофазные холодные пластины на чипах | Погружение серверов в минеральное масло в открытых ваннах прямо в машинном зале | Только воздух | Испарение фреона прямо внутри кристалла GPU без каких-либо пластин
+R: NVL72 используют direct-to-chip (DLC): на GPU, CPU и сетевых чипах стоят холодные пластины, через них течёт теплоноситель (обычно PG25 или подготовленная вода) без смены фазы. Остаток тепла (блоки питания, диски, часть компонентов) уходит в воздух. Погружение и двухфазные пластины существуют, но реже.
+QE: Which liquid cooling technology is the mainstream for GB200/GB300 NVL72 racks today?
+OE: Single-phase cold plates on the chips | Servers dipped in mineral oil in open tanks right in the hall | Air only | Refrigerant boiling right inside the GPU die with no plates at all
+E: NVL72 uses direct-to-chip (DLC): cold plates sit on GPUs, CPUs and network chips, and coolant (usually PG25 or treated water) flows through them without changing phase. The remaining heat (power supplies, drives, some parts) goes to air. Immersion and two-phase cold plates exist but are less common.
+QS: ¿Qué tecnología de refrigeración líquida es hoy la principal para racks GB200/GB300 NVL72?
+OS: Placas frías monofásicas sobre los chips | Servidores sumergidos en aceite mineral en tanques abiertos en la sala | Solo aire | Refrigerante hirviendo dentro del chip de la GPU sin ninguna placa
+ES: NVL72 usa direct-to-chip (DLC): sobre GPU, CPU y chips de red hay placas frías por las que circula refrigerante (normalmente PG25 o agua tratada) sin cambio de fase. El calor restante (fuentes, discos, algunos componentes) va al aire. La inmersión y las placas bifásicas existen, pero son menos comunes.
+
+@3.1
+Q: Почему залу с жидкостным охлаждением GPU всё равно нужен воздушный контур?
+O: 10–20 % тепла и сетевые стойки — на воздухе | Воздух нужен только для дыхания персонала и по санитарным нормам для рабочих мест | Жидкость отводит 1 % | Воздушный контур не даёт теплоносителю замёрзнуть зимой в трубах над рядами
+R: Холодные пластины снимают большую часть тепла, но блоки питания, память, накопители, трансиверы и вентиляторы лотков греют воздух. Плюс в зале стоят воздушные стойки сети, хранилища и управления. Поэтому проект — гибридный: жидкость + воздушное охлаждение заметной мощности.
+QE: Why does a hall with liquid-cooled GPUs still need an air cooling system?
+OE: 10–20% of heat and network racks stay on air | Air is only for staff breathing and workplace health rules | Liquid removes 1% | The air system keeps coolant in overhead pipes from freezing in winter
+E: Cold plates take most of the heat, but power supplies, memory, drives, transceivers and tray fans heat the air. The hall also holds air-cooled network, storage and management racks. So the design is hybrid: liquid plus sizeable air cooling.
+QS: ¿Por qué una sala con GPU refrigeradas por líquido sigue necesitando refrigeración por aire?
+OS: El 10–20 % del calor y los racks de red van por aire | El aire solo sirve para que respire el personal y por normas laborales | El líquido retira el 1 % | El aire evita que el refrigerante de las tuberías se congele en invierno
+ES: Las placas frías retiran la mayor parte del calor, pero las fuentes, la memoria, los discos, los transceptores y los ventiladores de las bandejas calientan el aire. Además hay racks de red, almacenamiento y gestión refrigerados por aire. El diseño es híbrido: líquido más una refrigeración por aire considerable.
+
+@3.1
+Q: Чем двухфазное охлаждение отличается от однофазного?
+O: Жидкость кипит на чипе и конденсируется | Теплоноситель течёт в две стороны одновременно по двум параллельным трубам | Две стойки | Охлаждение включается только на половину суток, ночью стойки греются сами
+R: В двухфазных системах (пластины или погружение) диэлектрическая жидкость кипит при низкой температуре, скрытая теплота испарения снимает много тепла при малом расходе. Минусы — сложность, герметичность, стоимость и регулирование ряда хладагентов (PFAS, GWP). Однофазные системы проще и сейчас распространены больше.
+QE: How does two-phase cooling differ from single-phase?
+OE: The fluid boils on the chip, then condenses | The coolant flows both ways at once through two parallel pipes | Two racks | Cooling runs half the day; at night racks warm up on their own
+E: In two-phase systems (cold plates or immersion) a dielectric fluid boils at a low temperature, and latent heat of vaporization removes a lot of heat at low flow. Downsides: complexity, sealing, cost and regulation of some refrigerants (PFAS, GWP). Single-phase systems are simpler and more widespread today.
+QS: ¿En qué se diferencia la refrigeración bifásica de la monofásica?
+OS: El fluido hierve sobre el chip y se condensa | El refrigerante circula en dos sentidos a la vez por dos tubos paralelos | Dos racks | La refrigeración funciona medio día; de noche los racks se calientan solos
+ES: En los sistemas bifásicos (placas o inmersión) un fluido dieléctrico hierve a baja temperatura y el calor latente de vaporización retira mucho calor con poco caudal. Desventajas: complejidad, estanqueidad, coste y regulación de algunos refrigerantes (PFAS, GWP). Los monofásicos son más simples y hoy más extendidos.
+
+@3.1
+Q: Когда уместен теплообменник в задней двери стойки (RDHx)?
+O: Поднять воздушные стойки до десятков кВт | Для охлаждения стоек мощностью 1 МВт следующего поколения без холодных пластин | Вместо пластин NVL72 | Только для пустых стоек без серверов и сетевого оборудования
+R: RDHx — водяной радиатор на месте задней двери: горячий выхлоп серверов охлаждается сразу у стойки. Это хороший способ поднять плотность воздушного оборудования до десятков кВт или «нейтрализовать» тепло в зале. Для 130+ кВт на GPU всё равно нужны холодные пластины.
+QE: When does a rear-door heat exchanger (RDHx) make sense?
+OE: To push air-cooled racks to tens of kW | To cool next-generation 1 MW racks without cold plates | Instead of NVL72 plates | Only for empty racks with no servers or network gear
+E: An RDHx is a water coil in place of the rear door: hot server exhaust is cooled right at the rack. It is a good way to push air-cooled equipment to tens of kW or to "neutralize" heat in the hall. For 130+ kW GPU racks you still need cold plates.
+QS: ¿Cuándo tiene sentido un intercambiador en la puerta trasera (RDHx)?
+OS: Llevar racks por aire a decenas de kW | Para refrigerar racks de 1 MW de próxima generación sin placas frías | En vez de placas NVL72 | Solo para racks vacíos sin servidores ni red
+ES: El RDHx es una batería de agua en lugar de la puerta trasera: el aire caliente se enfría junto al rack. Es una buena forma de llevar equipos por aire a decenas de kW o de «neutralizar» el calor en la sala. Para 130+ kW en GPU siguen haciendo falta placas frías.
+
+@3.2
+Q: Что делает CDU (coolant distribution unit)?
+O: Теплообменник и насосы между контуром объекта и стоек | Распределяет электропитание по стойкам ряда вместо шинопровода и PDU | Хранит топливо | Управляет сетью InfiniBand и раздаёт адреса узлам кластера
+R: CDU стоит между FWS (facility water system — контур объекта) и TCS (technology cooling system — контур к холодным пластинам). Внутри — теплообменник, насосы (обычно с резервом), фильтры, датчики и регулирование температуры, давления и расхода. Бывают CDU в стойке, в ряду и большие на зал; также жидкость-воздух для залов без воды.
+QE: What does a CDU (coolant distribution unit) do?
+OE: Heat exchanger and pumps between facility and rack loops | Distributes electrical power to the row's racks instead of busway and PDUs | Stores fuel | Manages the InfiniBand network and assigns node addresses
+E: A CDU sits between the FWS (facility water system) and the TCS (technology cooling system, the loop to the cold plates). Inside: a heat exchanger, pumps (usually redundant), filters, sensors and control of temperature, pressure and flow. There are in-rack, in-row and large hall-level CDUs, plus liquid-to-air units for halls without water.
+QS: ¿Qué hace una CDU (coolant distribution unit)?
+OS: Intercambiador y bombas entre el circuito de la instalación y el de racks | Reparte la energía a los racks de la fila en lugar del busway y las PDU | Guarda combustible | Gestiona la red InfiniBand y asigna direcciones a los nodos
+ES: La CDU está entre el FWS (facility water system, circuito de la instalación) y el TCS (technology cooling system, circuito a las placas frías). Dentro hay un intercambiador, bombas (normalmente redundantes), filtros, sensores y control de temperatura, presión y caudal. Hay CDU en rack, en fila y grandes por sala, además de unidades líquido-aire para salas sin agua.
+
+@3.2
+Q: Какой расход теплоносителя нужен примерно на 1 кВт тепла при перепаде 10 К?
+O: ≈ 1,5 л/мин | ≈ 15 л/мин | ≈ 0,1 л/мин | ≈ 150 л/мин
+R: Q = ṁ · c · ΔT → для воды 1 кВт / (4,18 кДж/(кг·К) × 10 К) ≈ 0,024 кг/с ≈ 1,4 л/мин; у PG25 теплоёмкость чуть ниже, поэтому ~1,5 л/мин. Стойке 130 кВт — около 190–200 л/мин. Меньший ΔT требует большего расхода и мощнее насосы.
+QE: Roughly what coolant flow is needed per 1 kW of heat at a 10 K temperature rise?
+OE: ≈ 1.5 L/min | ≈ 15 L/min | ≈ 0.1 L/min | ≈ 150 L/min
+E: Q = ṁ · c · ΔT → for water 1 kW / (4.18 kJ/(kg·K) × 10 K) ≈ 0.024 kg/s ≈ 1.4 L/min; PG25 has slightly lower heat capacity, so ~1.5 L/min. A 130 kW rack needs about 190–200 L/min. A smaller ΔT needs more flow and bigger pumps.
+QS: ¿Qué caudal de refrigerante hace falta aproximadamente por 1 kW de calor con un salto de 10 K?
+OS: ≈ 1,5 L/min | ≈ 15 L/min | ≈ 0,1 L/min | ≈ 150 L/min
+ES: Q = ṁ · c · ΔT → para agua 1 kW / (4,18 kJ/(kg·K) × 10 K) ≈ 0,024 kg/s ≈ 1,4 L/min; el PG25 tiene algo menos de capacidad térmica, así que ~1,5 L/min. Un rack de 130 kW necesita unos 190–200 L/min. Un ΔT menor exige más caudal y bombas mayores.
+
+@3.2
+Q: Почему NVIDIA подчёркивает подачу воды 45 °C для Blackwell и Vera Rubin?
+O: Её охлаждают сухими охладителями без чиллеров | При 45 °C GPU работают быстрее, чем при 20 °C, и дают больше токенов | Это точка кипения | Это нужно, чтобы вода не замерзала зимой в наружных трубах
+R: Если стойки принимают тёплую воду (класс ASHRAE W45), её можно охлаждать наружным воздухом в сухих охладителях почти круглый год: компрессорные чиллеры не нужны или нужны лишь как подстраховка. Это снижает PUE, капитальные затраты и расход воды. Хуанг на CES 2026: «при 45 °C ЦОДу не нужен чиллер».
+QE: Why does NVIDIA stress 45 °C supply water for Blackwell and Vera Rubin?
+OE: Dry coolers can chill it without chillers | GPUs run faster at 45 °C than at 20 °C and produce more tokens | It is the boiling point | It keeps water in outdoor pipes from freezing in winter
+E: If racks accept warm water (ASHRAE class W45), it can be cooled by outside air in dry coolers almost all year: compressor chillers are unnecessary or only a backup. That lowers PUE, capital cost and water use. Huang at CES 2026: "At 45 degrees Celsius, the data center doesn't need a chiller."
+QS: ¿Por qué NVIDIA insiste en agua de impulsión a 45 °C para Blackwell y Vera Rubin?
+OS: Se enfría con aerorrefrigeradores sin enfriadoras | Las GPU van más rápido a 45 °C que a 20 °C y generan más tokens | Es el punto de ebullición | Evita que el agua de las tuberías exteriores se congele
+ES: Si los racks aceptan agua templada (clase ASHRAE W45), se puede enfriar con aire exterior en aerorrefrigeradores casi todo el año: las enfriadoras de compresor sobran o quedan de respaldo. Eso baja el PUE, la inversión y el consumo de agua. Huang en el CES 2026: «a 45 grados, el centro de datos no necesita enfriadora».
+
+@3.2
+Q: Что такое «подход» (approach) теплообменника CDU и почему он важен?
+O: Разница температур по обе стороны теплообменника | Скорость, с которой техник подходит к CDU по тревоге, по регламенту смены | Расстояние до стойки | Время прогрева насосов после пуска до выхода на рабочий расход
+R: Если стойкам нужна подача 45 °C, а подход теплообменника 3–5 К, то вода объекта должна быть не теплее ~40–42 °C. Чем меньше подход, тем теплее может быть контур объекта и тем больше часов сухого охлаждения, но тем крупнее и дороже теплообменник.
+QE: What is a CDU heat exchanger's "approach" and why does it matter?
+OE: The temperature gap across the heat exchanger | How fast a technician must reach the CDU on an alarm, per shift rules | Distance to the rack | Pump warm-up time after start until working flow
+E: If racks need 45 °C supply and the exchanger's approach is 3–5 K, facility water must be no warmer than ~40–42 °C. A smaller approach allows a warmer facility loop and more dry cooling hours, but means a larger, costlier exchanger.
+QS: ¿Qué es la «aproximación» (approach) del intercambiador de la CDU y por qué importa?
+OS: La diferencia de temperatura a ambos lados del intercambiador | La rapidez con que un técnico debe llegar a la CDU ante una alarma | Distancia al rack | El tiempo de calentamiento de las bombas hasta el caudal de trabajo
+ES: Si los racks necesitan impulsión a 45 °C y la aproximación del intercambiador es de 3–5 K, el agua de la instalación no debe superar ~40–42 °C. Con menos aproximación, el circuito de la instalación puede ir más caliente y hay más horas de enfriamiento seco, pero el intercambiador es mayor y más caro.
+
+@3.3
+Q: Почему в контуре TCS нужна тонкая фильтрация (порядка 25–50 мкм)?
+O: Частицы забивают микроканалы пластин | Чтобы теплоноситель лучше пах и не раздражал персонал при обслуживании | Фильтры греют воду | Без фильтров нельзя включить сеть кластера и сервер управления
+R: Каналы внутри холодных пластин — доли миллиметра. Окалина, стружка после монтажа, частицы коррозии или биоплёнка забивают их, расход падает, температура GPU растёт. Поэтому в CDU ставят фильтры (часто 25–50 мкм), контролируют их перепад давления и тщательно промывают трубы до подключения стоек.
+QE: Why does the TCS loop need fine filtration (around 25–50 µm)?
+OE: Particles clog cold plate microchannels | So the coolant smells better and does not bother staff during service | Filters heat the water | Without filters the cluster network and management server cannot start
+E: Channels inside cold plates are fractions of a millimeter. Scale, swarf from installation, corrosion particles or biofilm clog them, flow drops and GPU temperature rises. So CDUs have filters (often 25–50 µm), their pressure drop is monitored, and pipes are flushed thoroughly before racks connect.
+QS: ¿Por qué el circuito TCS necesita filtración fina (del orden de 25–50 µm)?
+OS: Las partículas tapan los microcanales de las placas | Para que el refrigerante huela mejor y no moleste al personal | Los filtros calientan el agua | Sin filtros no arranca la red del clúster ni el servidor de gestión
+ES: Los canales de las placas frías miden fracciones de milímetro. La cascarilla, las virutas del montaje, las partículas de corrosión o la biopelícula los tapan, baja el caudal y sube la temperatura de la GPU. Por eso las CDU llevan filtros (a menudo de 25–50 µm), se vigila su pérdida de carga y se limpian bien las tuberías antes de conectar los racks.
+
+@3.3
+Q: Что такое PG25 и зачем его используют?
+O: Вода + 25 % пропиленгликоля и ингибиторы | Чистый пропан для двухфазного охлаждения в герметичных пластинах с давлением 25 бар | Тип насоса CDU | Марка медных труб для контура стоек
+R: PG25 — водный раствор с 25 % пропиленгликоля и пакетом ингибиторов. Гликоль подавляет биологический рост и даёт запас от замерзания, ингибиторы защищают металлы. Теплоёмкость чуть ниже, чем у воды. Важно согласовать химию и материалы контура (медь, нержавейка, уплотнения) с производителем стоек.
+QE: What is PG25 and why is it used?
+OE: Water + 25% propylene glycol and inhibitors | Pure propane for two-phase cooling in sealed plates at 25 bar | A CDU pump type | A brand of copper pipe for the rack loop
+E: PG25 is a water solution with 25% propylene glycol and an inhibitor package. Glycol suppresses biological growth and gives freeze margin; inhibitors protect metals. Heat capacity is a little lower than water. Chemistry and wetted materials (copper, stainless steel, seals) must be agreed with the rack vendor.
+QS: ¿Qué es el PG25 y para qué se usa?
+OS: Agua + 25 % de propilenglicol e inhibidores | Propano puro para refrigeración bifásica en placas selladas a 25 bar | Un tipo de bomba de CDU | Una marca de tubo de cobre para el circuito de racks
+ES: El PG25 es una solución acuosa con 25 % de propilenglicol y un paquete de inhibidores. El glicol frena el crecimiento biológico y da margen ante la congelación; los inhibidores protegen los metales. La capacidad térmica es algo menor que la del agua. La química y los materiales mojados (cobre, inoxidable, juntas) deben acordarse con el fabricante del rack.
+
+@3.3
+Q: Как защищают зал от протечек жидкостного охлаждения?
+O: Безкапельные разъёмы, датчики, контроль давления, клапаны | Стойки поднимают на постаменты высотой 2 метра над полом | Ночью без охлаждения | Используют только морскую воду, потому что она не проводит ток
+R: Стандартные меры: безкапельные быстроразъёмные соединения (UQD по OCP), ленточные и точечные датчики протечки под коллекторами и в поддонах, мониторинг давления и расхода в CDU, автоматические отсечные клапаны, поддоны под трубами над стойками. Некоторые системы работают при отрицательном давлении, чтобы при повреждении воздух засасывался внутрь.
+QE: How is a hall protected against liquid cooling leaks?
+OE: Dripless couplings, sensors, pressure monitoring, valves | Racks are raised on 2-meter plinths above the floor | No cooling at night | Only seawater is used because it does not conduct electricity
+E: Standard measures: dripless quick disconnects (OCP UQD), rope and spot leak sensors under manifolds and in drip trays, pressure and flow monitoring in the CDU, automatic isolation valves, drip trays under overhead pipes. Some systems run at negative pressure so a breach draws air in.
+QS: ¿Cómo se protege la sala de fugas de la refrigeración líquida?
+OS: Conectores sin goteo, sensores, control de presión, válvulas | Se suben los racks a pedestales de 2 metros sobre el suelo | Sin frío de noche | Solo agua de mar, porque no conduce la electricidad
+ES: Medidas habituales: conectores rápidos sin goteo (UQD de OCP), sensores de fuga de cable y puntuales bajo los colectores y en bandejas, monitoreo de presión y caudal en la CDU, válvulas de corte automáticas y bandejas bajo las tuberías aéreas. Algunos sistemas trabajan con presión negativa para que una rotura aspire aire hacia dentro.
+
+@3.4
+Q: Почему при тёплой воде 40–45 °C можно часто обойтись сухими охладителями вместо градирен?
+O: Воздух снаружи почти всегда холоднее 40 °C | Сухие охладители по конструкции работают только с тёплой водой и ломаются на холодной | Градирни запрещены | При тёплой воде тепла почти не выделяется, и отводить нечего
+R: Чем теплее вода, тем больше разница с наружным воздухом и тем чаще хватает сухого охладителя. Воды почти не тратится (WUE ≈ 0), нет водоподготовки градирни. В самые жаркие часы помогают адиабатическое орошение или небольшой чиллер-«доводчик».
+QE: Why can warm 40–45 °C water often be cooled by dry coolers instead of cooling towers?
+OE: Outside air is almost always below 40 °C | By design dry coolers work only with warm water and break on cold water | Towers are banned | Warm water means almost no heat is released, so there is little to remove
+E: The warmer the water, the bigger the difference to outside air and the more often a dry cooler is enough. Almost no water is used (WUE ≈ 0) and there is no tower water treatment. In the hottest hours, adiabatic spray or a small trim chiller helps.
+QS: ¿Por qué el agua templada a 40–45 °C puede enfriarse a menudo con aerorrefrigeradores en vez de torres?
+OS: El aire exterior casi siempre está por debajo de 40 °C | Por diseño los aerorrefrigeradores solo funcionan con agua templada y fallan con fría | Las torres están prohibidas | Con agua templada casi no hay calor que retirar
+ES: Cuanto más templada el agua, mayor la diferencia con el aire exterior y más a menudo basta un aerorrefrigerador. Casi no se gasta agua (WUE ≈ 0) ni hace falta tratar el agua de una torre. En las horas más calurosas ayudan el rociado adiabático o una pequeña enfriadora de apoyo.
+
+@3.4
+Q: Почему жидкостное охлаждение облегчает утилизацию тепла AI-фабрики?
+O: Тепло выходит концентрированным потоком горячей воды | Потому что жидкость не содержит тепла и отдаёт его сразу в атмосферу | GPU не греются | Потому что утилизация тепла запрещена законом для воздушных залов
+R: С холодных пластин тепло уходит водой 45–60 °C концентрированным потоком — его можно подать в теплообменник городской сети, теплицы или промышленный процесс, при необходимости подняв тепловым насосом. От воздушного зала тепло низкопотенциальное и рассеянное. Это помогает выполнять требования ERF (например, EnEfG).
+QE: Why does liquid cooling make AI factory heat reuse easier?
+OE: Heat leaves as a concentrated hot water stream | Because liquid holds no heat and releases it straight to the atmosphere | GPUs stop heating | Because heat reuse is banned by law for air-cooled halls
+E: From cold plates, heat leaves as a concentrated stream of 45–60 °C water: it can feed a district heating exchanger, greenhouses or an industrial process, boosted by a heat pump if needed. Heat from an air-cooled hall is low-grade and diffuse. This helps meet ERF requirements (for example, the EnEfG).
+QS: ¿Por qué la refrigeración líquida facilita reutilizar el calor de una fábrica de IA?
+OS: El calor sale en un flujo concentrado de agua caliente | Porque el líquido no guarda calor y lo suelta directo a la atmósfera | Las GPU no se calientan | Porque la ley prohíbe reutilizar calor en salas por aire
+ES: Desde las placas frías, el calor sale como un flujo concentrado de agua a 45–60 °C: puede alimentar un intercambiador de calefacción urbana, invernaderos o un proceso industrial, elevado con bomba de calor si hace falta. El calor de una sala por aire es de baja temperatura y disperso. Ayuda a cumplir requisitos de ERF (por ejemplo, la EnEfG).
+
+G 3.1: DLC | Direct-to-chip: холодные пластины на GPU/CPU, теплоноситель без смены фазы. | Direct-to-chip: cold plates on GPUs/CPUs, coolant with no phase change. | Directo al chip: placas frías en GPU/CPU, refrigerante sin cambio de fase.
+G 3.1: RDHx | Водяной теплообменник в задней двери: воздушные стойки до десятков кВт. | A water coil in the rear door: air-cooled racks up to tens of kW. | Batería de agua en la puerta trasera: racks por aire hasta decenas de kW.
+G 3.2: CDU | Теплообменник + насосы + фильтры между контуром объекта (FWS) и стоек (TCS). | Heat exchanger + pumps + filters between facility (FWS) and rack (TCS) loops. | Intercambiador + bombas + filtros entre el circuito de la instalación (FWS) y el de racks (TCS).
+G 3.2: Liquid flow rule | ≈ 1,5 л/мин на кВт при ΔT 10 К; стойка 130 кВт ≈ 200 л/мин. | ≈ 1.5 L/min per kW at ΔT 10 K; a 130 kW rack ≈ 200 L/min. | ≈ 1,5 L/min por kW con ΔT 10 K; un rack de 130 kW ≈ 200 L/min.
+G 3.2: W45 | Класс ASHRAE: вода до 45 °C — сухое охлаждение без чиллеров. | ASHRAE class: water up to 45 °C, dry cooling without chillers. | Clase ASHRAE: agua hasta 45 °C, enfriamiento seco sin enfriadoras.
+G 3.3: PG25 | Вода + 25 % пропиленгликоля + ингибиторы; фильтрация ~25–50 мкм. | Water + 25% propylene glycol + inhibitors; ~25–50 µm filtration. | Agua + 25 % de propilenglicol + inhibidores; filtración ~25–50 µm.
+G 3.4: Dry cooler | Сухой охладитель: радиатор с вентиляторами, вода не испаряется (WUE ≈ 0). | A fan-coil radiator; no water evaporates (WUE ≈ 0). | Radiador con ventiladores; no se evapora agua (WUE ≈ 0).
