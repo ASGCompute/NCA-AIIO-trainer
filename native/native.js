@@ -26,9 +26,9 @@
   const REMINDER_ID = 4201;
   const lang = () => (document.documentElement.lang || 'en').slice(0, 2);
   const TEXT = {
-    en: ['Time for your 5 minutes', 'Keep your streak: one short lesson today.', 'Daily reminder set for', 'Notifications are off. Turn them on in iOS Settings → AIIO Path.'],
-    ru: ['Пора на 5 минут', 'Сохраните серию: один короткий урок сегодня.', 'Ежедневное напоминание в', 'Уведомления выключены. Включите их в Настройках iOS → AIIO Path.'],
-    es: ['Tus 5 minutos de hoy', 'Mantén tu racha: una lección corta hoy.', 'Recordatorio diario a las', 'Las notificaciones están desactivadas. Actívalas en Ajustes de iOS → AIIO Path.']
+    en: ['Time for your 5 minutes', 'Keep your streak: one short lesson today.', 'Daily reminder set for', 'Notifications are off. Turn them on in iOS Settings → ASG Academy.'],
+    ru: ['Пора на 5 минут', 'Сохраните серию: один короткий урок сегодня.', 'Ежедневное напоминание в', 'Уведомления выключены. Включите их в Настройках iOS → ASG Academy.'],
+    es: ['Tus 5 minutos de hoy', 'Mantén tu racha: una lección corta hoy.', 'Recordatorio diario a las', 'Las notificaciones están desactivadas. Actívalas en Ajustes de iOS → ASG Academy.']
   };
 
   // The app keeps one state object per course in localStorage; take the reminder time from any of them.
@@ -45,7 +45,22 @@
 
   let lastPlanned = '';
   // The app's own toast (app.js); the button is labelled "Add to calendar", so say what happened instead.
-  const say = (msg) => { if (typeof window.toast === 'function') window.toast(msg); };
+  // app.js keeps toast and state inside its closure; window.APP is the bridge it exposes.
+  const say = (msg) => { const A = window.APP; if (A && typeof A.toast === 'function') A.toast(msg); };
+  // The web app saves the reminder time only in its .ics handler, which the app replaces below, so save it here:
+  // in the current course state and in every other course's saved state (remindAt() reads any of them).
+  function keepTime() {
+    const el = document.getElementById('remind');
+    const v = el && el.value;
+    if (!v || !/^\d\d:\d\d$/.test(v)) return;
+    const A = window.APP;
+    if (A && A.S) { A.S.remindAt = v; if (typeof A.save === 'function') A.save(); }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf('aiio-path') !== 0) continue;
+      try { const o = JSON.parse(localStorage.getItem(k)); if (o && typeof o === 'object' && 'remindAt' in o && o.remindAt !== v) { o.remindAt = v; localStorage.setItem(k, JSON.stringify(o)); } } catch (e) {}
+    }
+  }
   async function plan(ask, confirm) {
     if (!LN) return;
     try {
@@ -73,7 +88,7 @@
     const done = Object.keys(localStorage).some(k => { try { const o = JSON.parse(localStorage.getItem(k)); return k.indexOf('aiio-path') === 0 && o.onboarded && o.stats && o.stats.lessons >= 1; } catch (e) { return false; } });
     if (done) { asked = true; plan(true); }
   }
-  document.addEventListener('change', e => { if (e.target && e.target.id === 'remind') { lastPlanned = ''; asked = true; plan(true); } });
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'remind') { keepTime(); lastPlanned = ''; asked = true; plan(true); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') plan(false); });
   setTimeout(() => plan(false), 1500);
   setInterval(maybeAsk, 5000);
@@ -81,7 +96,7 @@
   // "Add to calendar" downloads an .ics file in the browser; in the app a real notification replaces it.
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ics]');
-    if (b) { e.preventDefault(); e.stopImmediatePropagation(); lastPlanned = ''; asked = true; plan(true, true); }
+    if (b) { e.preventDefault(); e.stopImmediatePropagation(); keepTime(); lastPlanned = ''; asked = true; plan(true, true); }
     if (HP && e.target.closest && e.target.closest('.opt, .choice, .answer, button.btn')) HP.impact({ style: 'LIGHT' }).catch(() => {});
   }, true);
 })();
