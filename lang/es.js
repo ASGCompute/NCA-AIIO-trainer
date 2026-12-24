@@ -2844,4 +2844,6 @@ Object.assign(DICT, {
   "Или выбери отдельный курс": "O elige un curso suelto",
 "Конфиденциальность": "Privacidad",
 "Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.": "El progreso se guarda solo en este dispositivo. Solo se envían contadores anónimos, si están activados arriba.",
+  "Начат · вопросов: {0}": "Empezado · preguntas: {0}",
+  "Выбери дату, и план покажет, сколько заниматься каждый день.": "Elige una fecha y el plan te mostrará cuánto estudiar cada día.",
 });
