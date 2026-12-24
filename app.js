@@ -116,7 +116,7 @@ const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes
   streak: { day: '', count: 0, best: 0 }, freezes: 1, freezeDays: [], activeDays: {}, lostStreak: 0, milestones: [],
   quests: { day: '', list: [], chest: false }, boostUntil: 0, sound: true, remindAt: '20:00',
   stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 },
-  exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 } });
+  exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 }, fab: 0 });
 let S = fresh();
 // Saved state and imported codes are untrusted: every field is type-checked, clamped and rebuilt from fresh().
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -170,6 +170,8 @@ function normalize(o) {
   s.examDate = typeof o.examDate === 'string' && DAYRE.test(o.examDate) ? o.examDate : '';
   s.nodes = pick(o.nodes, k => has(TOPICS, k), v => int(v, 0, 0, NODE_LEVELS));
   s.units = pick(o.units, k => has(DOMAINS, k), v => (v ? true : undefined));
+  // Factory stages built: never more than the XP total could have paid for.
+  s.fab = Math.min(int(o.fab, 0, 0, FAC.length), facMaxFor(s.xp));
   s.chests = pick(o.chests, k => /^c\d+\.\d+$/.test(k), v => (v ? 1 : undefined));
   return s;
 }
@@ -404,6 +406,7 @@ function addXP(n) {
   if (n <= 0) return 0;
   const before = levelInfo().n, t = today();
   const wasBelow = todayXP() < S.goal;
+  const couldBuild = facCanBuild();
   S.xp += n; S.activeDays[t] = (S.activeDays[t] || 0) + n;
   if (S.streak.day !== t && !(S.streak.day && parseDay(S.streak.day) > parseDay(t))) {
     S.streak.count = S.streak.day === yesterday() && S.streak.count ? S.streak.count + 1 : 1;
@@ -416,6 +419,7 @@ function addXP(n) {
   const L = levelInfo();
   if (L.n > before) moment({ kind: 'level', badge: `<div class="lvl-badge">${I.chip}<b>${L.n}</b></div>`, title: tr('Новый уровень {0}', L.n), sub: L.name, sound: 'level' });
   else if (wasBelow && todayXP() >= S.goal) goalHit = true;
+  if (!couldBuild && facCanBuild()) setTimeout(() => toast(tr('Хватает бюджета на этап «{0}». Загляни на вкладку ЦОД.', facTxt(FAC[S.fab], 'n'))), 900);
   return n;
 }
 const BADGES = [
@@ -452,7 +456,7 @@ function statusBar() {
 function tabBar() {
   const qr = questsReady();
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'))}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), facCanBuild())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -1588,9 +1592,58 @@ const DC_RANKS = CU.ranks || [[0, tr('Пустой ангар')], [1, tr('Гар
 const dcRank = n => DC_RANKS.filter(([k]) => n >= k).pop()[1];
 let openObj = null, pendingBuild = null;
 
+// ── AI Factory (factory.js): XP is the build budget ──
+const facBudget = () => Math.max(0, S.xp - facCost(S.fab || 0));
+const facCanBuild = () => (S.fab || 0) < FAC.length && facBudget() >= FAC[S.fab || 0].c;
+let facOpen = null, facNew = -1, facJust = -1, facT = 0;
+const facStatsHTML = (n, hot) => {
+  const gpu = facStat(n, 'gpu'), pf = Math.round(gpu * 2 * (hot ? 0.5 : 1));
+  return `<div class="fac-hud"><div><b class="mono">${facStat(n, 'mw')}</b><span>${tr('МВт')}</span></div><div><b class="mono">${gpu.toLocaleString(LOCALE)}</b><span>${tr('GPU')}</span></div><div class="${hot && gpu ? 'hot' : ''}"><b class="mono">${pf.toLocaleString(LOCALE)}</b><span>${tr('PFLOPS')}</span></div><div><b class="mono">${n}/${FAC.length}</b><span>${tr('этап')}</span></div></div>`;
+};
+function facNext() {
+  const n = S.fab || 0;
+  if (n >= FAC.length) return `<div class="fac-next done"><b>${tr('Фабрика построена полностью')}</b><span class="muted small">${tr('Все 20 этапов готовы. Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
+  const x = FAC[n], bud = facBudget(), ok = bud >= x.c, short = x.c - bud, les = Math.max(1, Math.ceil(short / 15));
+  const next = TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
+  return `<div class="fac-next ${ok ? 'ready' : ''}">
+    <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${tr(FAC_PH[x.ph])}</span><span class="fn-bud mono">${I.bolt}${bud} XP</span></div>
+    <button class="fn-name" data-fstage="${n}"><b>${facTxt(x, 'n')}</b><span class="muted small">${facTxt(x, 's')}</span></button>
+    <div class="meter"><i style="width:${Math.min(100, bud / x.c * 100)}%"></i></div>
+    ${ok ? `<button class="btn fn-go" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<div class="fn-row"><span class="muted small">${tr('Не хватает {0} XP', short)} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
+  </div>`;
+}
+function facPlan() {
+  const n = S.fab || 0;
+  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${FAC_PH.map((ph, i) => {
+    const ids = FAC.map((x, k) => [x, k]).filter(([x]) => x.ph === i), got = ids.filter(([, k]) => k < n).length, cur = ids.some(([, k]) => k === n);
+    return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(ph)}</span><span class="fp-d">${ids.map(([, k]) => `<i class="${k < n ? 'f' : k === n ? 'c' : ''}"></i>`).join('')}</span></div>`;
+  }).join('')}</div>`;
+}
+function facSheet(k) {
+  const x = FAC[k], n = S.fab || 0, built = k < n, justNow = k === facJust, nx = FAC[n];
+  return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
+    <div class="eyebrow">${justNow ? tr('Построено!') : tr('Этап {0}', k + 1)} · ${tr(FAC_PH[x.ph])}</div><h3 id="fach">${facTxt(x, 'n')}</h3><div class="muted sm">${facTxt(x, 's')}</div>
+    <div class="fact"><b>${tr('Что это и зачем')}.</b> ${facTxt(x, 'f')}</div>
+    ${justNow && nx ? `<div class="kv"><span>${tr('Следующий этап')}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
+    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
+  </div></div>`;
+}
+function facBuild() {
+  const n = S.fab || 0;
+  if (n >= FAC.length || facBudget() < FAC[n].c) return;
+  S.fab = n + 1; facNew = n; facJust = n; facOpen = null; save();
+  if (typeof FX !== 'undefined' && FX.play) { FX.play('build'); if (FX.haptic) FX.haptic('success'); } else sfx.coin();
+  renderMap(); confetti();
+  const sc = $app.querySelector('.fac-scene'); if (sc) sc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (sc && typeof FX !== 'undefined' && FX.burstAt) setTimeout(() => FX.burstAt(sc, { n: 28, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 650);
+  // The new part drops into the scene first; the card with what was built and why follows once it has landed.
+  facNew = -1; clearTimeout(facT);
+  facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
+}
+
 function renderMap() {
   view = 'map';
-  const built = TKEYS.filter(t => lvOf(t) >= 1).length, pf = pfTotal(), on = Math.round(pfOnline()), max = pfMax(), ready = Math.round((readiness() || 0) * 100), svc = svcList();
+  const built = TKEYS.filter(t => lvOf(t) >= 1).length, svc = svcList(), n = S.fab || 0, hot = svc.length > 0, ready = Math.round((readiness() || 0) * 100);
   const rooms = ROOMS.map(r => {
     const ts = unitTopics(r.d), lit = ts.some(t => lvOf(t) >= 1), cert = !!S.units[r.d];
     const tiles = ts.map(t => {
@@ -1611,12 +1664,17 @@ function renderMap() {
       ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
     return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
-  page(`<div class="dc-hero">
-      <div class="dc-top"><div><div class="eyebrow">${VENDOR ? tr('Твой AI-ЦОД') : tr('Твой ЦОД')}</div><h1 class="dc-rank">${dcRank(built)}</h1></div>${DUCK}</div>
-      <div class="dc-stats"><div><b class="mono" data-count="${on}">0</b><span>${tr('PF онлайн')}</span></div><div><b class="mono">${built}/${TKEYS.length}</b><span>${tr('объектов')}</span></div><div><b class="mono" data-count="${ready}" data-suffix="%">0</b><span>${tr('готовность')}</span></div></div>
-      <div class="meter dual"><i class="nom" style="width:${pf / max * 100}%"></i><i style="width:${on / max * 100}%"></i></div>
-      ${svc.length ? `<div class="svc-bar"><div><b>${hotTxt(svc.length)}</b><span>${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : `<p class="muted sm">${tr('Каждый урок строит или прокачивает объект по своей теме. Если не повторять темы вовремя, объекты перегреваются и теряют половину мощности.')}</p>`}
+  page(`<div class="fac-hero">
+      <div class="fac-top"><div><div class="eyebrow">${tr('Твоя AI-фабрика')} · ${CM.code}</div><h1 class="dc-rank">${facRank(n)}</h1></div><span class="fac-stage mono">${tr('Этап {0} из {1}', n, FAC.length)}</span></div>
+      <div class="fac-scene">${facScene(n, { fresh: facNew, hot })}</div>
+      ${facStatsHTML(n, hot)}
+      ${hot ? `<div class="svc-bar"><div><b>${tr('Перегрев: мощность −50%')}</b><span>${hotTxt(svc.length)}. ${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : ''}
+      ${facNext()}
+      ${facPlan()}
+      ${n < 2 ? `<p class="muted small">${tr('Каждый урок, тренировка и экзамен дают XP. XP — это бюджет стройки: построй фабрику от пустого участка до GPU, софта и клиентов.')}</p>` : ''}
     </div>
+    <h2 class="sec-h">${tr('Оборудование по темам')} <span class="room-c mono">${built}/${TKEYS.length}</span></h2>
+    <p class="muted sm">${tr('Уроки по темам ставят и прокачивают оборудование в залах. Повторяй темы вовремя, иначе оборудование перегревается.')}</p>
     <div class="campus-h"><span class="bld">${tr('Здание {0}', Object.keys(COURSES).indexOf(COURSE) + 1)}</span> ${CM.code} · ${CM.name}</div>
     ${rooms}
     ${zones.length ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
@@ -1624,7 +1682,7 @@ function renderMap() {
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
-    ${openObj ? objSheet(openObj) : ''}`);
+    ${openObj ? objSheet(openObj) : facOpen !== null ? facSheet(facOpen) : ''}`);
 }
 function objSheet(t) {
   const o = OBJ[t], lv = lvOf(t), un = nodeUnlocked(t);
@@ -1668,6 +1726,8 @@ $app.addEventListener('click', e => {
   sync();
   const a = e.target.closest('a[data-vid]');
   if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
+  const fst = e.target.closest('svg [data-fstage]');
+  if (fst && view === 'map') { facOpen = +fst.dataset.fstage; sfx.tap(); return renderMap(); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   // A fast double tap must not skip the answer sheet or pick something on the screen that just appeared.
@@ -1677,7 +1737,7 @@ $app.addEventListener('click', e => {
   if (d.fig) return openFigure(d.fig, d.fignode);
   if (d.tab) {
     if (d.tab !== tab) fx.play('tab');
-    tab = d.tab; resetAsk = false;
+    tab = d.tab; resetAsk = false; facOpen = null;
     // the Path tab always starts from the top of the path
     if (d.tab === 'learn') { const here = view === 'learn'; openNode = null; learnY = here ? window.scrollY : 0; home(); return window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     return home();
@@ -1710,6 +1770,9 @@ $app.addEventListener('click', e => {
   if ('figs' in d) return renderFigs();
   if (d.obj) { openObj = d.obj; sfx.tap(); renderMap(); return; }
   if ('objclose' in d) { openObj = null; return renderMap(); }
+  if (d.fstage !== undefined) { facOpen = +d.fstage; sfx.tap(); return renderMap(); }
+  if ('fbuild' in d) return facBuild();
+  if ('fclose' in d) { facOpen = null; facJust = -1; return renderMap(); }
   if ('gomap' in d) { tab = 'map'; if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   if ('after' in d) { if (pendingBuild) return renderBuilt(); if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   // The glossary opened from a theory page closes back to that page.
@@ -1795,6 +1858,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const ls = $app.querySelector('details.lsel[open]'); if (ls) { ls.open = false; ls.querySelector('summary').focus(); return; }
     if (view === 'learn' && openNode) { const t = openNode; openNode = null; renderLearn(); const b = $app.querySelector(`[data-node="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
+    if (view === 'map' && facOpen !== null) { facOpen = null; facJust = -1; return renderMap(); }
     if (view === 'map' && openObj) { const t = openObj; openObj = null; renderMap(); const b = $app.querySelector(`[data-obj="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
     if (view === 'examrun' && exam && exam.confirm) { exam.confirm = false; renderExam(); const b = $app.querySelector('[data-fin]'); if (b) b.focus(); return; }
   }
