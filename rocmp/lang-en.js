@@ -316,5 +316,6 @@ Object.assign(DICT, {
   "Стойка Helios": "Helios rack",
   "MI355X ~1400 Вт — жидкость. Helios: 72 GPU, UALoE, Vulcano 800G, OCP ORW.": "MI355X ~1400 W needs liquid. Helios: 72 GPUs, UALoE, Vulcano 800G, OCP ORW.",
   "Робот на edge": "Edge robot",
-  "NPU Ryzen AI для локального AI, Ryzen AI Max для больших LLM, Versal для роботов.": "Ryzen AI NPU for local AI, Ryzen AI Max for large LLMs, Versal for robots."
+  "NPU Ryzen AI для локального AI, Ryzen AI Max для больших LLM, Versal для роботов.": "Ryzen AI NPU for local AI, Ryzen AI Max for large LLMs, Versal for robots.",
+  "лекция AMD": "AMD lecture"
 });

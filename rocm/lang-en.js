@@ -399,5 +399,6 @@ Object.assign(DICT, {
   "Пульт профилирования": "Profiling desk",
   "rocprofv3 — трасса и счётчики, rocprof-compute — roofline, rocprof-systems — шкала CPU+GPU.": "rocprofv3 for traces and counters, rocprof-compute for roofline, rocprof-systems for a CPU+GPU timeline.",
   "Тюнинг-стенд": "Tuning bench",
-  "BF16 autocast, TunableOp, torch.compile, HIP graphs и быстрый DataLoader.": "BF16 autocast, TunableOp, torch.compile, HIP graphs and a fast DataLoader."
+  "BF16 autocast, TunableOp, torch.compile, HIP graphs и быстрый DataLoader.": "BF16 autocast, TunableOp, torch.compile, HIP graphs and a fast DataLoader.",
+  "лекция AMD": "AMD lecture"
 });
