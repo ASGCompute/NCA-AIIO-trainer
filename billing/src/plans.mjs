@@ -6,6 +6,9 @@ export const PLANS = {
     lookupKey: 'aiio_pro_monthly',
     mode: 'subscription',
     amount: 999, currency: 'usd', interval: 'month',
+    // Free trial before the first charge (card required, Stripe emails a reminder before it ends).
+    // TRIAL_DAYS on the server overrides it; 0 turns the trial off.
+    trialDays: 7,
     name: 'ASG Academy Pro',
   },
   pass90: {
