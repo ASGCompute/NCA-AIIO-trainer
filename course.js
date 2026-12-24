@@ -2,23 +2,23 @@
 // Course texts are Russian originals passed through tr(), like the rest of the UI.
 const COURSES = {
   aiio: {
-    code: 'NCA-AIIO', name: 'AI Infrastructure and Operations', app: 'AIIO Path', ls: '',
+    code: 'NCA-AIIO', name: 'AI Infrastructure and Operations', app: 'ASG Academy', ls: '',
     files: ['data.js', 'figs/index.js', 'mapart.js', 'map.js', 'videos.js'],
     exam: { n: 50, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/', course: 'https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15139841' },
   },
   amad: {
-    code: 'NCA-AMAD', name: 'AI Model and Application Development', app: 'AMAD Path', ls: '-amad',
+    code: 'NCA-AMAD', name: 'AI Model and Application Development', app: 'ASG Academy', ls: '-amad',
     files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
   // Data center build track: independent courses (no vendor exam), questions written in Russian and translated, final test instead of a mock exam.
   dcb: {
-    code: 'DC-BUILD', name: 'Data Center Design and Construction', app: 'DC Build Path', ls: '-dcb', vendor: null, track: 'dc', qlang: 'all',
+    code: 'DC-BUILD', name: 'Data Center Design and Construction', app: 'ASG Academy', ls: '-dcb', vendor: null, track: 'dc', qlang: 'all',
     files: ['dcb/data.js', 'dcb/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'dcb/map.js', 'dcb/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 40, min: 50, pass: 0.7, info: 'Итоговый тест курса, а не официальная сертификация. Он проверяет, что ты уверенно знаешь материал. Следующий шаг для карьеры — профильные программы: CDCP от EPI, DCDC от BICSI или курсы Uptime Institute (ATD, AOS).' },
   },
   dcai: {
-    code: 'DC-AI', name: 'AI Factory Design and Build', app: 'AI Factory Path', ls: '-dcai', vendor: null, track: 'dc', qlang: 'all',
+    code: 'DC-AI', name: 'AI Factory Design and Build', app: 'ASG Academy', ls: '-dcai', vendor: null, track: 'dc', qlang: 'all',
     files: ['dcai/data.js', 'dcai/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'dcai/map.js', 'dcai/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 40, pass: 0.7, info: 'Итоговый тест курса, а не официальная сертификация. Данные о стойках и питании меняются с каждым поколением GPU: сверяйся с актуальными руководствами NVIDIA, ASHRAE и OCP перед проектом.' },
   },
