@@ -11,6 +11,19 @@ const COURSES = {
     files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
+  // AMD ROCm Certified Associate: free, 5 AI Academy modules, 30-question exam with an 80% pass mark.
+  rocm: {
+    code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ROCm Path', ls: '-rocm', vendor: 'AMD', track: 'amd',
+    files: ['rocm/data.js', 'rocm/figs-index.js', 'mapart.js', 'rocm/map.js', 'rocm/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
+      info: 'Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.' },
+  },
+  rocmp: {
+    code: 'ROCM-CP', name: 'ROCm Certified Professional (prep)', app: 'ROCm Pro Path', ls: '-rocmp', vendor: 'AMD', track: 'amd', soon: true,
+    files: ['rocmp/data.js', 'rocmp/figs-index.js', 'mapart.js', 'rocmp/map.js', 'rocmp/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
+      info: 'AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.' },
+  },
   // Data center build track: independent courses (no vendor exam), questions written in Russian and translated, final test instead of a mock exam.
   dcb: {
     code: 'DC-BUILD', name: 'Data Center Design and Construction', app: 'ASG Academy', ls: '-dcb', vendor: null, track: 'dc', qlang: 'all',
@@ -45,6 +58,12 @@ const CERTS = [
   ] },
   { zone: 'Simulation and Physical AI', items: [
     { code: 'NCP-OUSD', name: 'OpenUSD Development', lvl: 'Professional', price: '$200', dur: tr('2 ч') },
+  ] },
+  // AMD ROCm Certified (developer.amd.com/rocm-certified): Associate is live and free; Professional and Expert are announced.
+  { zone: 'AMD ROCm Certified', vendor: 'AMD', items: [
+    { code: 'ROCM-CA', name: 'ROCm Certified Associate', lvl: 'Associate', price: tr('Бесплатно'), dur: tr('1 ч'), vendor: 'AMD' },
+    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: '—', dur: tr('с I кв. 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: '—', dur: tr('капстоун, 2027'), vendor: 'AMD' },
   ] },
 ];
 const COURSE = (() => {
