@@ -1,0 +1,125 @@
+@1.2
+Q: Что такое NVIDIA Kyber и почему он важен для проектировщиков площадок?
+O: Следующее стоечное поколение (с 2027) под Rubin Ultra: до 576 GPU в стойке, 800 VDC и жидкостное охлаждение | Новая версия фальшпола для тяжёлых стоек | Программа для расчёта PUE | Тип оптического разъёма
+R: Kyber — преемник стойки Oberon (NVL72): вертикальные вычислительные блейды, коммутаторы NVLink сзади через безкабельный midplane, до 576 GPU Rubin Ultra. Такие стойки рассчитаны на питание 800 VDC и жидкость. Площадки, которые строят сейчас, закладывают трассы, пол и электрику с расчётом на это поколение.
+QE: What is NVIDIA Kyber and why does it matter to site designers?
+OE: The next rack generation (from 2027) for Rubin Ultra: up to 576 GPUs per rack, 800 VDC and liquid cooling | A new raised floor for heavy racks | A PUE calculator | A fiber connector type
+E: Kyber succeeds the Oberon rack (NVL72): vertical compute blades, NVLink switches at the back through a cable-free midplane, up to 576 Rubin Ultra GPUs. These racks are built for 800 VDC power and liquid. Sites built today plan routes, floors and electrical systems with this generation in mind.
+QS: ¿Qué es NVIDIA Kyber y por qué importa a quienes diseñan sitios?
+OS: La siguiente generación de rack (desde 2027) para Rubin Ultra: hasta 576 GPU por rack, 800 VCC y líquido | Un nuevo falso suelo para racks pesados | Una calculadora de PUE | Un tipo de conector de fibra
+ES: Kyber sucede al rack Oberon (NVL72): blades de cómputo verticales, switches NVLink detrás mediante un midplane sin cables, hasta 576 GPU Rubin Ultra. Estos racks están pensados para 800 VCC y líquido. Los sitios que se construyen hoy planifican recorridos, suelos y electricidad pensando en esta generación.
+
+@2.1
+Q: Зачем полки питания в стойке GPU резервируют по схеме N+N?
+O: Каждая половина полок от своего пути A или B может держать всю стойку | Так стойка потребляет вдвое меньше энергии | Это нужно только для шума | Чтобы подключить стойку к генератору без ИБП
+R: При N+N половина полок питается от пути A, половина — от пути B, и каждая половина рассчитана на всю нагрузку стойки. Потеря целого пути или половины полок не останавливает GPU. Схемы N+1 экономнее, но не защищают от потери пути.
+QE: Why are power shelves in a GPU rack made N+N redundant?
+OE: Each half of the shelves, on its own path A or B, can carry the whole rack | The rack uses half the energy | It only matters for noise | To connect the rack to a generator without UPS
+E: With N+N, half the shelves are fed from path A and half from path B, and each half is sized for the full rack load. Losing a whole path or half the shelves does not stop the GPUs. N+1 schemes are cheaper but do not protect against losing a path.
+QS: ¿Por qué los estantes de energía de un rack de GPU son redundantes N+N?
+OS: Cada mitad de los estantes, en su ruta A o B, puede llevar todo el rack | El rack consume la mitad de energía | Solo importa por el ruido | Para conectar el rack a un generador sin SAI
+ES: Con N+N, la mitad de los estantes se alimenta de la ruta A y la otra mitad de la B, y cada mitad se dimensiona para toda la carga del rack. Perder una ruta entera o la mitad de los estantes no detiene las GPU. Los esquemas N+1 son más baratos pero no protegen ante la pérdida de una ruta.
+
+@2.2
+Q: Какой новый риск появляется у эксплуатации при переходе на 800 VDC?
+O: Постоянный ток высокого напряжения: другая дуга, другие аппараты защиты и обучение персонала | Стойки перестают нагреваться | Сеть InfiniBand перестаёт работать | Риск протечек исчезает полностью
+R: Дуга постоянного тока не гаснет сама при переходе через ноль, как у переменного, поэтому нужны специальные автоматы, разъёмы, правила работы под напряжением и новые расчёты дугового разряда. Поставщики и стандарты (в том числе OCP) сейчас формируют эту экосистему.
+QE: What new risk does operations face with 800 VDC?
+OE: High-voltage DC: different arcs, different protection devices and staff training | Racks stop heating up | The InfiniBand network stops working | Leak risk disappears completely
+E: A DC arc does not self-extinguish at a zero crossing like AC does, so you need special breakers, connectors, live-work rules and new arc flash studies. Vendors and standards bodies (including OCP) are building this ecosystem now.
+QS: ¿Qué riesgo nuevo afronta la operación con 800 VCC?
+OS: CC de alta tensión: arcos distintos, otras protecciones y formación del personal | Los racks dejan de calentarse | La red InfiniBand deja de funcionar | El riesgo de fugas desaparece por completo
+ES: Un arco de CC no se apaga solo al pasar por cero como en CA, así que hacen falta interruptores, conectores, reglas de trabajo en tensión y estudios de arc flash nuevos. Los fabricantes y los organismos de normas (incluido OCP) están formando ese ecosistema ahora.
+
+@2.2
+Q: Что NVIDIA заявляет про КПД и надёжность архитектуры 800 VDC по сравнению с 54 В в стойке?
+O: До ~5 % выше сквозной КПД и заметно меньше отказов блоков питания и затрат на обслуживание | КПД ниже, зато дешевле медь | Разницы нет | КПД выше на 50 %
+R: По данным NVIDIA: до ~5 % лучше сквозной КПД, до ~70 % ниже затраты на обслуживание (меньше блоков питания в стойках), до ~30 % ниже TCO. Это оценки производителя, их сверяют с реальными проектами, но направление понятно: меньше ступеней и меньше меди.
+QE: What does NVIDIA claim about 800 VDC efficiency and reliability compared with 54 V in the rack?
+OE: Up to ~5% better end-to-end efficiency and far fewer power supply failures and maintenance costs | Lower efficiency but cheaper copper | No difference | 50% higher efficiency
+E: NVIDIA reports up to ~5% better end-to-end efficiency, up to ~70% lower maintenance costs (fewer power supplies in racks) and up to ~30% lower TCO. These are vendor estimates to check against real projects, but the direction is clear: fewer stages and less copper.
+QS: ¿Qué afirma NVIDIA sobre la eficiencia y fiabilidad de 800 VCC frente a 54 V en el rack?
+OS: Hasta ~5 % más de eficiencia total y muchas menos fallas de fuentes y costes de mantenimiento | Menos eficiencia pero cobre más barato | No hay diferencia | Un 50 % más de eficiencia
+ES: NVIDIA indica hasta ~5 % más de eficiencia total, hasta ~70 % menos coste de mantenimiento (menos fuentes en los racks) y hasta ~30 % menos TCO. Son estimaciones del fabricante a contrastar con proyectos reales, pero la dirección es clara: menos etapas y menos cobre.
+
+@3.1
+Q: Какие минусы у иммерсионного охлаждения для площадки?
+O: Тяжёлые ванны с жидкостью, особое обслуживание серверов и совместимость материалов | Оно не отводит тепло | Его нельзя использовать с переменным током | Оно требует холодной воды 5 °C
+R: Серверы погружают в диэлектрическую жидкость: тепло снимается со всех компонентов, но ванны тяжёлые (нагрузка на пол), обслуживание идёт с подъёмом серверов и стеканием жидкости, нужна совместимость кабелей и пластиков, а гарантия и вендорская поддержка есть не для всего оборудования. TIA-942-C добавила приложение по иммерсии.
+QE: What are the downsides of immersion cooling for a site?
+OE: Heavy fluid-filled tanks, special server servicing and material compatibility | It does not remove heat | It cannot be used with AC power | It needs 5 °C cold water
+E: Servers sit in a dielectric fluid: heat is taken from every component, but tanks are heavy (floor load), servicing means lifting servers and letting fluid drain, cables and plastics must be compatible, and warranties and vendor support do not cover all equipment. TIA-942-C added an immersion annex.
+QS: ¿Qué desventajas tiene la refrigeración por inmersión para el sitio?
+OS: Tanques pesados llenos de fluido, mantenimiento especial y compatibilidad de materiales | No retira calor | No puede usarse con CA | Necesita agua fría a 5 °C
+ES: Los servidores van sumergidos en un fluido dieléctrico: se retira calor de todos los componentes, pero los tanques pesan (carga del suelo), el mantenimiento implica sacar servidores y dejar escurrir el fluido, cables y plásticos deben ser compatibles y no todo equipo tiene garantía y soporte. TIA-942-C añadió un anexo de inmersión.
+
+@3.3
+Q: Почему материалы, контактирующие с теплоносителем, согласуют с производителем стоек?
+O: Смешение несовместимых металлов и уплотнений вызывает коррозию и засорение каналов | Это нужно только для цвета труб | Материалы не влияют на работу | Так требует оператор связи
+R: Медь в пластинах, алюминий, нержавейка в коллекторах и CDU, разные уплотнения — при неправильной химии появляется гальваническая коррозия, частицы и отложения, которые забивают микроканалы. Поэтому список допустимых материалов и требования к теплоносителю берут из документации производителя и OCP.
+QE: Why are wetted materials agreed with the rack vendor?
+OE: Mixing incompatible metals and seals causes corrosion and clogged channels | Only for pipe color | Materials do not affect operation | The carrier requires it
+E: Copper in cold plates, aluminum, stainless steel in manifolds and CDUs, various seals: with the wrong chemistry you get galvanic corrosion, particles and deposits that clog microchannels. So the allowed materials list and coolant requirements come from vendor and OCP documentation.
+QS: ¿Por qué los materiales en contacto con el refrigerante se acuerdan con el fabricante del rack?
+OS: Mezclar metales y juntas incompatibles provoca corrosión y canales obstruidos | Solo por el color de las tuberías | Los materiales no influyen | Lo exige el operador de telecomunicaciones
+ES: Cobre en las placas, aluminio, inoxidable en colectores y CDU, juntas diversas: con la química equivocada aparecen corrosión galvánica, partículas y depósitos que tapan los microcanales. Por eso la lista de materiales permitidos y los requisitos del refrigerante salen de la documentación del fabricante y de OCP.
+
+@3.4
+Q: Зачем AI-площадке с сухими охладителями всё же иногда нужен небольшой чиллер?
+O: Чтобы доохлаждать воду в самые жаркие часы и обслуживать воздушную часть нагрузки | Чтобы нагревать воду зимой | Чиллер нужен только для офиса | Чтобы GPU работали быстрее
+R: В жаркие дни наружный воздух может приблизиться к температуре воды, и сухого охладителя не хватит. Небольшой чиллер-«доводчик» или адиабатика страхуют этот режим, а воздушные стойки и CRAH часто требуют более холодной воды, чем DLC. Проект проверяют по климатическим экстремумам площадки.
+QE: Why might an AI site with dry coolers still need a small chiller?
+OE: To trim water temperature in the hottest hours and serve the air-cooled part of the load | To heat water in winter | A chiller is only for offices | To make GPUs run faster
+E: On hot days outside air can approach the water temperature, and a dry cooler alone will not cope. A small trim chiller or adiabatic assist covers that, and air-cooled racks and CRAHs often need colder water than DLC. The design is checked against the site's climate extremes.
+QS: ¿Por qué un sitio de IA con aerorrefrigeradores puede necesitar aún una pequeña enfriadora?
+OS: Para ajustar la temperatura del agua en las horas más calurosas y atender la parte de la carga por aire | Para calentar agua en invierno | La enfriadora solo es para oficinas | Para que las GPU vayan más rápido
+ES: En días calurosos el aire exterior puede acercarse a la temperatura del agua y el aerorrefrigerador solo no basta. Una pequeña enfriadora de apoyo o el rociado adiabático cubren ese caso, y los racks por aire y los CRAH suelen necesitar agua más fría que el DLC. El diseño se verifica con los extremos climáticos del sitio.
+
+@3.4
+Q: Как жидкостное охлаждение тёплой водой влияет на расход воды площадки (WUE)?
+O: С сухими охладителями воды почти не тратится, WUE близок к нулю | WUE всегда растёт втрое | Вода нужна для каждого GPU отдельно | WUE не зависит от системы охлаждения
+R: Замкнутые контуры TCS и FWS не теряют воду, а сухие охладители отдают тепло воздуху без испарения. Испарительные градирни, наоборот, расходуют много воды. Поэтому тёплая вода + сухое охлаждение — частый выбор там, где вода дефицитна или дорога.
+QE: How does warm-water liquid cooling affect a site's water use (WUE)?
+OE: With dry coolers almost no water is used, so WUE is close to zero | WUE always triples | Each GPU needs its own water | WUE does not depend on cooling
+E: Closed TCS and FWS loops do not lose water, and dry coolers reject heat to air without evaporation. Evaporative towers, by contrast, use a lot of water. So warm water plus dry cooling is a common choice where water is scarce or expensive.
+QS: ¿Cómo afecta la refrigeración líquida con agua templada al consumo de agua del sitio (WUE)?
+OS: Con aerorrefrigeradores casi no se gasta agua, el WUE es cercano a cero | El WUE siempre se triplica | Cada GPU necesita su propia agua | El WUE no depende de la refrigeración
+ES: Los circuitos cerrados TCS y FWS no pierden agua y los aerorrefrigeradores ceden calor al aire sin evaporar. Las torres evaporativas, en cambio, gastan mucha agua. Por eso agua templada + enfriamiento seco es una elección habitual donde el agua escasea o es cara.
+
+@4.2
+Q: Когда между стойками выбирают AOC, а когда трансиверы с отдельными оптическими кабелями?
+O: AOC проще для фиксированных коротких связей, трансиверы с патч-кордами гибче для структурированной разводки | AOC работают только по меди | Трансиверы нельзя использовать в ЦОД | Разницы нет никакой
+R: AOC (active optical cable) — кабель с впаянными оптическими модулями: просто и дёшево на фиксированной длине. Трансиверы + структурированная оптика (MPO-магистрали, патч-панели) позволяют менять скорость и маршрут без перетяжки, удобнее при росте и ремонте. Для меди внутри стойки — DAC до нескольких метров.
+QE: When are AOCs chosen between racks, and when transceivers with separate fiber?
+OE: AOCs suit fixed short links; transceivers with patch cords are more flexible for structured cabling | AOCs work only over copper | Transceivers cannot be used in data centers | There is no difference
+E: An AOC (active optical cable) has optics fused to the cable: simple and cheap at a fixed length. Transceivers plus structured fiber (MPO trunks, patch panels) let you change speed and route without re-pulling, which helps with growth and repairs. For copper inside a rack there is DAC up to a few meters.
+QS: ¿Cuándo se eligen AOC entre racks y cuándo transceptores con fibra aparte?
+OS: Los AOC sirven para enlaces cortos fijos; los transceptores con latiguillos son más flexibles en cableado estructurado | Los AOC solo funcionan por cobre | Los transceptores no se usan en centros de datos | No hay ninguna diferencia
+ES: Un AOC (active optical cable) lleva la óptica unida al cable: simple y barato a una longitud fija. Los transceptores con fibra estructurada (troncales MPO, paneles) permiten cambiar velocidad y ruta sin volver a tender, útil para crecer y reparar. Para cobre dentro del rack está el DAC de pocos metros.
+
+@5.2
+Q: Почему в AI-зале часто выделяют отдельные зоны разной плотности?
+O: Сеть, хранилище и управление остаются воздушными и малой плотности, а GPU — жидкостными | Так требует TIA-606 | Чтобы стойки разного цвета не стояли рядом | Плотность одинакова для всех стоек
+R: Кроме GPU-стоек на 130+ кВт в зале нужны сетевые, хранилищные и управляющие стойки на 10–30 кВт с воздухом. Разделение по зонам упрощает охлаждение (жидкость там, где она нужна), питание и обслуживание, и позволяет менять поколение GPU, не трогая остальную инфраструктуру.
+QE: Why do AI halls often have separate zones of different density?
+OE: Network, storage and management stay air-cooled and low density, while GPUs are liquid-cooled | TIA-606 requires it | So different colored racks never sit together | Density is the same for every rack
+E: Besides 130+ kW GPU racks the hall needs network, storage and management racks at 10–30 kW on air. Zoning simplifies cooling (liquid only where needed), power and maintenance, and lets you swap GPU generations without touching the rest.
+QS: ¿Por qué las salas de IA suelen tener zonas separadas de distinta densidad?
+OS: Red, almacenamiento y gestión siguen por aire y con baja densidad, mientras las GPU van con líquido | Lo exige TIA-606 | Para que racks de colores distintos no estén juntos | La densidad es igual en todos los racks
+ES: Además de racks de GPU de 130+ kW, la sala necesita racks de red, almacenamiento y gestión de 10–30 kW por aire. Zonificar simplifica la refrigeración (líquido solo donde hace falta), la energía y el mantenimiento, y permite cambiar de generación de GPU sin tocar lo demás.
+
+@6.2
+Q: Зачем подключать телеметрию стоек GPU (Redfish, DCGM) к системе эксплуатации здания?
+O: Чтобы видеть реальную мощность и тепло по стойкам и вовремя ограничивать мощность или перераспределять нагрузку | Чтобы показывать рекламу на мониторах | Это нужно только для бухгалтерии | Телеметрия стоек мешает работе BMS
+R: BMS видит CDU и щиты, а GPU-стойки знают собственную мощность, температуру чипов и потоки. Объединение в DCIM даёт раннее предупреждение (растёт температура чипов при нормальной воде — забиваются пластины), позволяет ограничивать мощность (power capping) при аварии в охлаждении или питании и точно планировать ёмкость.
+QE: Why connect GPU rack telemetry (Redfish, DCGM) to the building operations system?
+OE: To see real power and heat per rack and cap power or shift load in time | To show ads on monitors | It is only for accounting | Rack telemetry interferes with the BMS
+E: The BMS sees CDUs and switchboards, while GPU racks know their own power, chip temperatures and flows. Combining them in DCIM gives early warning (chip temperature rising with normal water means clogging plates), enables power capping during a cooling or power incident, and makes capacity planning precise.
+QS: ¿Por qué conectar la telemetría de los racks de GPU (Redfish, DCGM) al sistema de operación del edificio?
+OS: Para ver la potencia y el calor reales por rack y limitar potencia o mover carga a tiempo | Para mostrar anuncios en los monitores | Solo sirve para contabilidad | La telemetría de racks estorba al BMS
+ES: El BMS ve las CDU y los cuadros, mientras que los racks de GPU conocen su potencia, la temperatura de los chips y los caudales. Unirlos en el DCIM da alertas tempranas (si sube la temperatura del chip con agua normal, se tapan las placas), permite limitar potencia (power capping) ante incidentes de frío o energía y planificar la capacidad con precisión.
+
+G 1.2: Kyber | Стойка следующего поколения (2027): до 576 GPU Rubin Ultra, 800 VDC, жидкость. | Next-generation rack (2027): up to 576 Rubin Ultra GPUs, 800 VDC, liquid. | Rack de próxima generación (2027): hasta 576 GPU Rubin Ultra, 800 VCC, líquido.
+G 3.1: Immersion | Погружение в диэлектрик: всё тепло в жидкость, но тяжёлые ванны и особое обслуживание. | Dipping in a dielectric: all heat to fluid, but heavy tanks and special servicing. | Inmersión en dieléctrico: todo el calor al fluido, pero tanques pesados y mantenimiento especial.
+G 4.2: AOC / DAC | Активный оптический кабель / медный кабель до нескольких метров. | Active optical cable / copper cable up to a few meters. | Cable óptico activo / cable de cobre de pocos metros.
+G 6.2: Power capping | Ограничение мощности GPU по команде при аварии питания или охлаждения. | Limiting GPU power on command during a power or cooling incident. | Limitar la potencia de las GPU ante incidentes de energía o refrigeración.

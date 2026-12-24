@@ -654,6 +654,8 @@ Object.assign(DICT, {
 "Региональный ЦОД": "Regional data center",
 "Сертифицирована": "Certified",
 "Свет выключен. Пройди первый урок темы «{0}», чтобы запустить комнату.": "Lights off. Finish the first lesson of “{0}” to power up this room.",
+"Привет, я <b>Тензор</b>! Пройдём курс {0} вместе. Жми на первый урок.": "Hi, I'm <b>Tensor</b>! Let's go through the {0} course together. Tap the first lesson.",
+"Твой ЦОД": "Your data center",
 "Твой AI-ЦОД": "Your AI factory",
 "PF онлайн": "PF online",
 "объектов": "objects",

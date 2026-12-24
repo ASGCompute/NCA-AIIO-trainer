@@ -1,0 +1,70 @@
+@6.1
+Q: С чего начинают пусконаладку контура жидкостного охлаждения перед подключением стоек?
+O: Опрессовка, промывка, заполнение, химия | Сразу подключают стойки и смотрят, что будет, а промывают уже потом при первой проблеме | Красят трубы | Проверяют скорость интернета и сетевые порты на стойках
+R: Порядок: гидравлические испытания давлением, промывка (часто временными байпасами вместо стоек) до нормы частиц и чистых фильтров, заполнение рабочим теплоносителем с удалением воздуха, проверка химии (pH, проводимость, ингибиторы, бактерии). Только потом открывают подачу к IT. Грязь в контуре — частая причина проблем на старте.
+QE: How does commissioning of a liquid cooling loop start, before racks are connected?
+OE: Pressure test, flush, fill, chemistry | Connect racks right away and see; flush later at the first problem | Paint the pipes | Check internet speed and the racks' network ports
+E: Sequence: hydrostatic pressure testing, flushing (often with temporary bypasses instead of racks) until particle counts and filters are clean, filling with the working coolant while venting air, and chemistry checks (pH, conductivity, inhibitors, bacteria). Only then is supply opened to IT. Dirt in the loop is a common start-up problem.
+QS: ¿Cómo empieza la puesta en marcha de un circuito de refrigeración líquida antes de conectar los racks?
+OS: Prueba de presión, lavado, llenado, química | Conectar racks enseguida y lavar luego, al primer problema | Pintar tuberías | Revisar internet y los puertos de red de los racks
+ES: Secuencia: prueba hidrostática de presión, lavado (a menudo con bypass temporales en lugar de racks) hasta que el conteo de partículas y los filtros estén limpios, llenado con el refrigerante de trabajo purgando el aire y control químico (pH, conductividad, inhibidores, bacterias). Solo entonces se abre la impulsión a la TI. La suciedad del circuito es un problema frecuente al arrancar.
+
+@6.1
+Q: Как испытать охлаждение AI-зала на расчётной нагрузке до прихода GPU?
+O: Жидкостные и воздушные нагрузочные модули | Только воздушными тепловентиляторами, расставленными по проходам машинного зала | Включить свет | Испытания возможны только после запуска первой задачи обучения на всех GPU
+R: Для DLC нужны нагрузочные модули с водяным теплообменом, подключённые к коллекторам вместо стоек: они проверяют CDU, расход, температуры и автоматику при реальной тепловой мощности. Одновременно воздушные модули имитируют остаточное тепло. В IST добавляют сценарии: отказ насоса, отказ CDU, пропадание сети.
+QE: How do you test an AI hall's cooling at design load before the GPUs arrive?
+OE: Liquid and air load banks | Only with air heaters placed along the hall walkways | Turn on the lights | Testing is possible only after the first training job runs on every GPU
+E: DLC needs load banks with water heat exchange, connected to the manifolds in place of racks: they test CDUs, flow, temperatures and controls at real heat output. Air load banks simulate the residual heat at the same time. IST adds scenarios: pump failure, CDU failure, utility loss.
+QS: ¿Cómo se prueba la refrigeración de una sala de IA a carga de diseño antes de que lleguen las GPU?
+OS: Bancos de carga líquidos y de aire | Solo con calefactores de aire colocados por los pasillos de la sala | Encender la luz | Solo se puede probar tras el primer entrenamiento en todas las GPU
+ES: El DLC necesita bancos de carga con intercambio por agua, conectados a los colectores en lugar de los racks: prueban CDU, caudal, temperaturas y controles con calor real. A la vez, bancos de aire simulan el calor residual. El IST añade escenarios: falla de bomba, falla de CDU, corte de red.
+
+@6.1
+Q: Почему burn-in (прогон под полной нагрузкой) новых GPU-стоек — тоже проверка инженерии?
+O: Первые реальные пики мощности и тепла | Он нужен только для проверки драйверов и прошивок GPU, инженерия тут ни при чём | Отключает охлаждение | Это проверка цвета индикаторов на лицевой панели лотков
+R: При прогоне стойки работают на пике, а синхронные задачи дают реальные броски мощности. Это проверяет полки питания, шинопроводы, селективность, CDU и сглаживание мощности так, как не проверят нагрузочные модули. Поэтому burn-in планируют вместе с эксплуатацией и смотрят телеметрию всей цепочки.
+QE: Why is burn-in (full-load soak) of new GPU racks also a test of the facility?
+OE: The first real power and heat peaks | It only checks GPU drivers and firmware; facilities play no part | It shuts cooling off | It checks LED colors on the tray front panels
+E: During burn-in racks run at peak, and synchronized jobs create real power swings. That tests power shelves, busway, selectivity, CDUs and power smoothing in ways load banks cannot. So burn-in is planned with operations, and telemetry for the whole chain is watched.
+QS: ¿Por qué el burn-in (prueba a plena carga) de los racks nuevos de GPU también prueba la instalación?
+OS: Los primeros picos reales de potencia y calor | Solo comprueba drivers y firmware de las GPU; la instalación no influye | Apaga el frío | Comprueba el color de los LED del frontal de las bandejas
+ES: Durante el burn-in los racks trabajan al máximo y los trabajos sincronizados crean picos reales. Eso prueba estantes de energía, busway, selectividad, CDU y suavizado de potencia de un modo que los bancos de carga no pueden. Por eso se planifica con operación y se vigila la telemetría de toda la cadena.
+
+@6.2
+Q: Какие параметры жидкостного контура дежурная смена отслеживает постоянно?
+O: Температуры, расход, давление, фильтры, химия | Только температура воздуха в офисе дежурной смены и в переговорной | Цвет раз в год | Количество GPU в каждой стойке и их серийные номера
+R: Ключевые сигналы: температура подачи и возврата (и ΔT), расход и давление по контуру и стойкам, перепад давления на фильтрах (засорение), уровень в расширительном баке, датчики протечки, плюс периодический анализ pH, проводимости, ингибиторов и бактерий. Данные CDU интегрируют в BMS/DCIM рядом с телеметрией стоек.
+QE: Which liquid loop parameters does the operations shift watch continuously?
+OE: Temperatures, flow, pressure, filters, chemistry | Only the air temperature in the shift office and meeting room | Color once a year | The number of GPUs per rack and their serial numbers
+E: Key signals: supply and return temperature (and ΔT), flow and pressure across the loop and racks, filter pressure drop (clogging), expansion tank level, leak sensors, plus periodic analysis of pH, conductivity, inhibitors and bacteria. CDU data is integrated into the BMS/DCIM next to rack telemetry.
+QS: ¿Qué parámetros del circuito líquido vigila continuamente el turno de operación?
+OS: Temperaturas, caudal, presión, filtros, química | Solo la temperatura del aire en la oficina del turno y la sala de reuniones | El color una vez al año | El número de GPU por rack y sus números de serie
+ES: Señales clave: temperatura de impulsión y retorno (y ΔT), caudal y presión del circuito y de los racks, pérdida de carga de los filtros (obstrucción), nivel del vaso de expansión, sensores de fuga y análisis periódicos de pH, conductividad, inhibidores y bacterias. Los datos de las CDU se integran en el BMS/DCIM junto a la telemetría de los racks.
+
+@6.2
+Q: Какой PUE реально достижим для нового AI-зала с жидкостным охлаждением тёплой водой?
+O: Около 1,1–1,2 | Около 2,5 | Ровно 1,0 | Около 3,0
+R: С тёплой водой (W40–W45), сухими охладителями и малой долей воздушного охлаждения потери на холод небольшие, поэтому годовой PUE 1,1–1,2 реален в умеренном климате. 1,0 недостижим: есть потери в трансформаторах, ИБП, насосах и вентиляторах. Важно помнить, что вентиляторы и насосы внутри стоек считаются как IT.
+QE: What PUE is realistic for a new AI hall with warm-water liquid cooling?
+OE: About 1.1–1.2 | About 2.5 | Exactly 1.0 | About 3.0
+E: With warm water (W40–W45), dry coolers and a small share of air cooling, cooling overhead is low, so an annual PUE of 1.1–1.2 is realistic in a temperate climate. 1.0 is unreachable: transformers, UPS, pumps and fans have losses. Remember that fans and pumps inside racks count as IT.
+QS: ¿Qué PUE es realista para una sala de IA nueva con refrigeración líquida de agua templada?
+OS: Alrededor de 1,1–1,2 | Alrededor de 2,5 | Exactamente 1,0 | Alrededor de 3,0
+ES: Con agua templada (W40–W45), aerorrefrigeradores y poca refrigeración por aire, el gasto en frío es bajo, así que un PUE anual de 1,1–1,2 es realista en clima templado. 1,0 es inalcanzable: hay pérdidas en transformadores, SAI, bombas y ventiladores. Recuerde que los ventiladores y bombas dentro de los racks cuentan como TI.
+
+@6.2
+Q: Что делать смене при срабатывании датчика протечки под коллектором GPU-стойки?
+O: Действовать по EOP и локализовать участок | Немедленно обесточить весь зал и все соседние залы, не разбираясь в причине тревоги | Игнорировать | Долить воды в контур из ближайшего крана и продолжить работу без записи в журнал
+R: Заранее написанный EOP определяет: подтвердить сигнал (визуально, по давлению и уровню), локализовать участок отсечными клапанами, согласовать с владельцем задачи остановку стойки, избегая одновременного отключения соседних. Полное обесточивание зала из-за одной капли — сам по себе инцидент.
+QE: What should the shift do when a leak sensor trips under a GPU rack manifold?
+OE: Follow the EOP and isolate the section | Cut power to the whole hall and all neighboring halls at once, without checking the cause | Ignore it | Top up the loop from the nearest tap and carry on without a log entry
+E: A pre-written EOP says: confirm the alarm (visually, by pressure and level), isolate the section with valves, agree the rack shutdown with the job owner and avoid dropping neighbors at the same time. Blacking out the whole hall over one drop is an incident in itself.
+QS: ¿Qué debe hacer el turno cuando salta un sensor de fuga bajo el colector de un rack de GPU?
+OS: Seguir el EOP y aislar el tramo | Cortar al instante la energía de toda la sala y las vecinas sin revisar la causa | Ignorarlo | Rellenar el circuito desde el grifo más cercano y seguir sin anotar nada
+ES: Un EOP escrito de antemano indica: confirmar la alarma (a la vista, por presión y nivel), aislar el tramo con válvulas, acordar la parada del rack con el dueño del trabajo y evitar tumbar a los vecinos a la vez. Dejar sin energía toda la sala por una gota es un incidente en sí mismo.
+
+G 6.1: Flushing | Промывка контура до чистых фильтров и нормы частиц до подключения стоек. | Flushing the loop until filters and particle counts are clean before racks connect. | Lavar el circuito hasta que filtros y partículas estén limpios antes de conectar racks.
+G 6.1: Liquid load bank | Нагрузочный модуль, отдающий тепло в воду: испытания CDU и DLC без GPU. | A load bank that dumps heat into water: tests CDUs and DLC without GPUs. | Banco de carga que cede calor al agua: prueba CDU y DLC sin GPU.
+G 6.2: Loop telemetry | Подача/возврат, ΔT, расход, давление, фильтры, протечки, химия — в BMS/DCIM. | Supply/return, ΔT, flow, pressure, filters, leaks, chemistry, all in BMS/DCIM. | Impulsión/retorno, ΔT, caudal, presión, filtros, fugas, química, en BMS/DCIM.
+G 6.2: AI hall PUE | С тёплой водой и сухими охладителями — около 1,1–1,2 за год. | With warm water and dry coolers, about 1.1–1.2 over a year. | Con agua templada y aerorrefrigeradores, unos 1,1–1,2 al año.
