@@ -7,7 +7,7 @@ const LANGS = new Set(['en', 'ru', 'es']);
 const COURSES = /^[a-z0-9-]{2,24}$/;
 const CACHE_MS = 5 * 60 * 1000;
 
-export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [], now = () => Date.now(), log = console }) {
+export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [], now = () => Date.now(), log = console, ab = null }) {
   if (!stripe) throw new Error('stripe client required');
   if (!secret || secret.length < 32) throw new Error('LICENSE_SECRET must be at least 32 characters');
   const allowed = new Set([new URL(appUrl).origin, ...origins]);
@@ -217,7 +217,8 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       res.writeHead(204, { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' });
       return res.end();
     }
-    const route = routes[`${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`];
+    const path = `${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`;
+    const route = routes[path] || (ab && ab.routes[path]);
     const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors }); res.end(JSON.stringify(obj)); };
     if (!route) return send(404, { error: 'not_found' });
     try {
@@ -226,7 +227,9 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       if (raw.length && url.pathname !== '/webhook') {
         try { body = JSON.parse(raw.toString('utf8')) || {}; } catch { return send(400, { error: 'bad_json' }); }
       }
-      send(200, await route({ query: url.searchParams, headers: req.headers, body, raw }));
+      const out = await route({ query: url.searchParams, headers: req.headers, body, raw });
+      if (out && out.__html) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); return res.end(out.__html); }
+      send(200, out);
     } catch (e) {
       if (e.status && e.code) return send(e.status, { error: e.code, message: e.message });
       if (e.type && String(e.type).startsWith('Stripe')) { log.error && log.error('stripe', e.message); return send(502, { error: 'stripe_error' }); }

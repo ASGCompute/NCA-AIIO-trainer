@@ -3,6 +3,8 @@
 //   PRO.open(feature)       -> show the plans screen
 //   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
 // The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
+// Sends pending A/B counters before the page leaves for Stripe (ab.js loads after this file).
+const AB_FLUSH = () => (typeof AB !== 'undefined' ? Promise.race([AB.flush(), new Promise(r => setTimeout(r, 800))]) : Promise.resolve());
 const PRO = (() => {
   const BRAND = 'ASG Academy';
   const SERVER = 'https://asg-aiio-billing.fly.dev';
@@ -118,10 +120,12 @@ const PRO = (() => {
   }
   const note = msg => { const n = document.querySelector('#pro-sheet .pro-note'); if (n) n.textContent = msg; else if (host.toast) host.toast(msg); };
 
+  const goal = g => { try { if (typeof AB !== 'undefined') AB.goal(g); } catch (e) {} };
   async function open(feature) {
     if (!API) return;
     if (active()) return openActive();
     if (NATIVE) return openKeyOnly();
+    goal('paywall');
     const o = sheet(`<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>
       <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <div class="pro-plans" role="radiogroup">${t('wait')}</div>
@@ -146,7 +150,7 @@ const PRO = (() => {
       buy.disabled = !pick;
       buy.addEventListener('click', async () => {
         buy.disabled = true; note(t('wait'));
-        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); location.href = j.url; }
+        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); goal('checkout'); await AB_FLUSH(); location.href = j.url; }
         catch (e) { buy.disabled = false; note(t('fail')); }
       });
     } catch (e) { o.querySelector('.pro-plans').textContent = t('fail'); }
@@ -208,7 +212,7 @@ const PRO = (() => {
     });
   }
 
-  function done(msg) { if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
+  function done(msg) { if (msg === t('thanks')) goal('pro'); if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
 
   function profileCard() {
     if (!API) return '';

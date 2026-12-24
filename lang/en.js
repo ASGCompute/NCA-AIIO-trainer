@@ -1794,4 +1794,6 @@ Object.assign(DICT, {
   'курс': 'course',
   'курса': 'courses',
   'курсов': 'courses',
+"Конфиденциальность": "Privacy",
+"Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.": "Progress stays on this device only. Only anonymous counters are sent, if switched on above.",
 });

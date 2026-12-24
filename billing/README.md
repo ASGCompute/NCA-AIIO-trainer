@@ -42,3 +42,9 @@ fly deploy
 Потерянный ключ: найти клиента по почте в Stripe, в метаданных `aiio_session` есть сессия; ключ выдаётся заново через `/claim?session_id=...`.
 
 Команды: покупатель тарифа `team` получает ключ администратора. Им он выдаёт ключи сотрудникам в приложении (Профиль → Pro). Счётчик выданных ключей и номера отозванных хранятся в метаданных клиента Stripe (`aiio_team_issued`, `aiio_team_revoked`), имена сотрудников только на устройстве администратора. Места добавляются в портале Stripe («Управлять подпиской»).
+
+## A/B tests (`src/ab.mjs`)
+The app (`ab.js`) sends anonymous counters `[experiment, variant, goal]`, each at most once per device, so counts are people. No ids or IPs are stored.
+- `POST /ab` takes counters; `GET /ab/report?key=$AB_ADMIN_KEY` shows the report (p-value, people needed per variant, verdict).
+- Deploy once: `fly volumes create ab_data -a asg-aiio-billing -r fra -s 1`, `fly secrets set -a asg-aiio-billing AB_ADMIN_KEY=$(openssl rand -hex 16)`, then deploy. After that set `SEND = true` in `ab.js`.
+- New experiment: add it to `EXPS` in `ab.js` and to `CONTROL`/`METRIC` in `src/ab.mjs`.

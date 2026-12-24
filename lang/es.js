@@ -2833,4 +2833,6 @@ Object.assign(DICT, {
   'курс': 'curso',
   'курса': 'cursos',
   'курсов': 'cursos',
+"Конфиденциальность": "Privacidad",
+"Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.": "El progreso se guarda solo en este dispositivo. Solo se envían contadores anónimos, si están activados arriba.",
 });
