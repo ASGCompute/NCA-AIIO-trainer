@@ -2,15 +2,15 @@
   "appId": "com.asgcompute.academy",
   "appName": "ASG Academy",
   "webDir": "www",
-  "backgroundColor": "#050505",
+  "backgroundColor": "#080808",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#050505",
+    "backgroundColor": "#080808",
     "scheme": "ASG Academy",
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#050505", "showSpinner": false, "launchAutoHide": true },
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#080808", "showSpinner": false, "launchAutoHide": true },
     "StatusBar": { "style": "DARK", "overlaysWebView": true },
     "LocalNotifications": { "iconColor": "#76B900" }
   }
