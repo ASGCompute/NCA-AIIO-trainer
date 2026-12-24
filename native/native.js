@@ -8,15 +8,27 @@
   const P = C.Plugins || {};
   const LN = P.LocalNotifications, HP = P.Haptics, SB = P.StatusBar;
   document.documentElement.classList.add('native', 'native-' + C.getPlatform());
+  // Feel like an app, not a web page: no text selection/callout on long press, no double-tap zoom. Fields stay editable.
+  const st = document.createElement('style');
+  st.textContent = 'html.native body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.native input,html.native textarea{-webkit-user-select:text;user-select:text}html.native *{touch-action:manipulation}';
+  document.head.appendChild(st);
 
-  if (SB) { SB.setStyle({ style: 'DARK' }).catch(() => {}); }
+  if (SB) {
+    SB.setStyle({ style: 'DARK' }).catch(() => {});
+    // The 3D rack viewer (.n3) is a light sheet: switch to dark status bar text while it is open.
+    let light = false;
+    new MutationObserver(() => {
+      const on = !!document.querySelector('.n3');
+      if (on !== light) { light = on; SB.setStyle({ style: on ? 'LIGHT' : 'DARK' }).catch(() => {}); }
+    }).observe(document.body, { childList: true });
+  }
 
   const REMINDER_ID = 4201;
   const lang = () => (document.documentElement.lang || 'en').slice(0, 2);
   const TEXT = {
-    en: ['Time for your 5 minutes', 'Keep your streak: one short lesson today.'],
-    ru: ['Пора на 5 минут', 'Сохраните серию: один короткий урок сегодня.'],
-    es: ['Tus 5 minutos de hoy', 'Mantén tu racha: una lección corta hoy.']
+    en: ['Time for your 5 minutes', 'Keep your streak: one short lesson today.', 'Daily reminder set for', 'Notifications are off. Turn them on in iOS Settings → AIIO Path.'],
+    ru: ['Пора на 5 минут', 'Сохраните серию: один короткий урок сегодня.', 'Ежедневное напоминание в', 'Уведомления выключены. Включите их в Настройках iOS → AIIO Path.'],
+    es: ['Tus 5 minutos de hoy', 'Mantén tu racha: una lección corta hoy.', 'Recordatorio diario a las', 'Las notificaciones están desactivadas. Actívalas en Ajustes de iOS → AIIO Path.']
   };
 
   // The app keeps one state object per course in localStorage; take the reminder time from any of them.
@@ -32,19 +44,23 @@
   }
 
   let lastPlanned = '';
-  async function plan(ask) {
+  // The app's own toast (app.js); the button is labelled "Add to calendar", so say what happened instead.
+  const say = (msg) => { if (typeof window.toast === 'function') window.toast(msg); };
+  async function plan(ask, confirm) {
     if (!LN) return;
     try {
       let perm = await LN.checkPermissions();
       if (perm.display === 'prompt' && ask) perm = await LN.requestPermissions();
-      if (perm.display !== 'granted') return;
+      const words = TEXT[lang()] || TEXT.en;
+      if (perm.display !== 'granted') { if (confirm) say(words[3]); return; }
       const t = remindAt(), l = lang(), key = t + l;
-      if (key === lastPlanned) return;
+      if (key === lastPlanned) { if (confirm) say(words[2] + ' ' + t); return; }
       const [h, m] = t.split(':').map(Number);
       const [title, body] = TEXT[l] || TEXT.en;
       await LN.cancel({ notifications: [{ id: REMINDER_ID }] }).catch(() => {});
       await LN.schedule({ notifications: [{ id: REMINDER_ID, title, body, schedule: { on: { hour: h, minute: m }, allowWhileIdle: true } }] });
       lastPlanned = key;
+      if (confirm) say(words[2] + ' ' + t);
     } catch (e) { console.warn('reminder', e); }
   }
 
@@ -63,7 +79,7 @@
   // "Add to calendar" downloads an .ics file in the browser; in the app a real notification replaces it.
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ics]');
-    if (b) { e.preventDefault(); e.stopImmediatePropagation(); lastPlanned = ''; asked = true; plan(true); }
+    if (b) { e.preventDefault(); e.stopImmediatePropagation(); lastPlanned = ''; asked = true; plan(true, true); }
     if (HP && e.target.closest && e.target.closest('.opt, .choice, .answer, button.btn')) HP.impact({ style: 'LIGHT' }).catch(() => {});
   }, true);
 })();
