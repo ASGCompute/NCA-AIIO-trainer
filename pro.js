@@ -47,6 +47,10 @@ const PRO = (() => {
     active: { en: 'Pro is active', ru: 'Pro активен', es: 'Pro activo' },
     until: { en: 'until', ru: 'до', es: 'hasta' },
     forever: { en: 'forever', ru: 'навсегда', es: 'para siempre' },
+    agree: { en: 'By paying you agree to the', ru: 'Оплачивая, вы соглашаетесь с', es: 'Al pagar aceptas los' },
+    terms: { en: 'Terms', ru: 'условиями', es: 'Términos' },
+    privacy: { en: 'Privacy', ru: 'Конфиденциальность', es: 'Privacidad' },
+    refunds: { en: 'Refunds', ru: 'Возвраты', es: 'Reembolsos' },
     manage: { en: 'Manage subscription', ru: 'Управлять подпиской', es: 'Gestionar suscripción' },
     copy: { en: 'Copy license key', ru: 'Скопировать ключ', es: 'Copiar clave' },
     copied: { en: 'Key copied. Keep it to restore Pro on another device.', ru: 'Ключ скопирован. Сохрани его, чтобы включить Pro на другом устройстве.', es: 'Clave copiada. Guárdala para activar Pro en otro dispositivo.' },
@@ -71,6 +75,7 @@ const PRO = (() => {
   };
   const CSS = `#pro-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;align-items:end;justify-items:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #pro-sheet .pro-card{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface,#121212);border:1px solid var(--line-2,#3d3d3d);border-radius:20px;padding:20px;display:grid;gap:12px}
+.pro-legal a{color:inherit;text-decoration:underline}
 #pro-sheet h2{margin:0}#pro-sheet p{margin:0}.pro-lock{color:var(--gold,#ffc800);font-weight:700}
 .pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#76b900);font-weight:800}
 .pro-plans{display:grid;gap:8px}.pro-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;background:var(--surface-2,#1b1b1b);color:inherit;border:2px solid var(--line,#2c2c2c);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
@@ -129,6 +134,7 @@ const PRO = (() => {
       <p class="pro-note muted small" aria-live="polite"></p>
       <details class="pro-key"><summary>${t('have_key')}</summary><input id="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn sm dark" data-pro-key>${t('apply')}</button></details>
       <p class="muted small">${t('secure')} ${t('teams')}</p>
+      <p class="muted small pro-legal">${t('agree')} <a href="./legal/terms.html#${L}" target="_blank" rel="noopener">${t('terms')}</a>. <a href="./legal/privacy.html#${L}" target="_blank" rel="noopener">${t('privacy')}</a> · <a href="./legal/refunds.html#${L}" target="_blank" rel="noopener">${t('refunds')}</a></p>
       <button class="btn dark" data-pro-close>${t('later')}</button>`);
     try {
       if (!plans) plans = (await api('/plans')).plans;
