@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asgcompute.github.io/NCA-AIIO-trainer/ai/schema/course-pack.v1.json",
+  "title": "ASG Academy course pack v1",
+  "description": "Machine-readable course for AI tutors: syllabus, notes, flashcards and a question bank with answers. Options are pre-shuffled; grade by the answer letter.",
+  "type": "object",
+  "required": ["schemaVersion", "course", "tutor", "domains", "notes", "glossary", "questions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "app": { "type": "object", "properties": { "name": { "type": "string" }, "url": { "type": "string" }, "mcp": { "type": "string" } } },
+    "course": {
+      "type": "object",
+      "required": ["id", "code", "name", "language"],
+      "properties": {
+        "id": { "type": "string", "examples": ["aiio", "amad"] },
+        "code": { "type": "string", "examples": ["NCA-AIIO"] },
+        "name": { "type": "string" },
+        "vendor": { "type": ["string", "null"] },
+        "track": { "type": ["string", "null"] },
+        "language": { "enum": ["en", "ru", "es"], "description": "Language of explanations, notes and flashcards." },
+        "examLanguage": { "type": "string" },
+        "exam": { "type": "object", "properties": { "questions": { "type": ["integer", "null"] }, "minutes": { "type": ["integer", "null"] }, "url": { "type": ["string", "null"] }, "officialCourse": { "type": ["string", "null"] }, "passingScoreNote": { "type": "string" } } },
+        "counts": { "type": "object" },
+        "disclaimer": { "type": "string" }
+      }
+    },
+    "tutor": {
+      "type": "object",
+      "description": "How an agent should teach with this pack.",
+      "properties": {
+        "instructions": { "type": "string" },
+        "method": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "how": { "type": "string" } } } },
+        "sessionPlan": { "type": "array", "items": { "type": "string" } },
+        "answerFormat": { "type": "string" }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "topics"],
+        "properties": {
+          "id": { "type": "string", "examples": ["d1"] },
+          "name": { "type": "string" },
+          "weight": { "type": "number", "description": "Percent of the exam." },
+          "examQuestions": { "type": ["integer", "null"] },
+          "topics": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "examples": ["1.1"] }, "title": { "type": "string" }, "questions": { "type": "integer" }, "cards": { "type": "integer" } } } }
+        }
+      }
+    },
+    "notes": { "type": "object", "description": "Cheat sheet per domain id.", "additionalProperties": { "type": "array", "items": { "type": "object", "properties": { "heading": { "type": "string" }, "points": { "type": "array", "items": { "type": "string" } } } } } },
+    "basics": { "type": "array", "items": { "type": "object", "properties": { "term": { "type": "string" }, "definition": { "type": "string" } } } },
+    "glossary": { "type": "array", "items": { "type": "object", "required": ["id", "topic", "term", "definition"], "properties": { "id": { "type": "string" }, "topic": { "type": "string" }, "domain": { "type": "string" }, "term": { "type": "string" }, "termOriginal": { "type": "string" }, "definition": { "type": "string" } } } },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "topic", "question", "options", "answer", "explanation"],
+        "properties": {
+          "id": { "type": "string", "description": "Stable id, the same as in the app and the MCP server." },
+          "topic": { "type": "string" },
+          "domain": { "type": "string" },
+          "question": { "type": "string" },
+          "questionEn": { "type": "string", "description": "English original when question is translated." },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "optionsEn": { "type": "array", "items": { "type": "string" } },
+          "answer": { "type": "string", "pattern": "^[A-H]$" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "videos": { "type": ["object", "null"] },
+    "tips": { "type": "array", "items": { "type": "string" } }
+  }
+}
