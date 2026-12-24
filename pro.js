@@ -4,7 +4,7 @@
 //   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
 // The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
 const PRO = (() => {
-  const BRAND = 'AIIO Path';  // app name; will change with the new brand
+  const BRAND = 'ASG Academy';
   const SERVER = 'https://asg-aiio-billing.fly.dev';
   // Stripe is in test mode for now. Until LIVE is true the Pro screen shows only on devices opened once with ?pro_test=1
   // (?pro_test=0 hides it again), so regular users see no change.
