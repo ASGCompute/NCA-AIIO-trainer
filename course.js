@@ -13,13 +13,13 @@ const COURSES = {
   },
   // AMD ROCm Certified Associate: free, 5 AI Academy modules, 30-question exam with an 80% pass mark.
   rocm: {
-    code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ROCm Path', ls: '-rocm', vendor: 'AMD', track: 'amd',
+    code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ASG Academy', ls: '-rocm', vendor: 'AMD', track: 'amd',
     files: ['rocm/data.js', 'rocm/figs-index.js', 'mapart.js', 'rocm/map.js', 'rocm/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
       info: 'Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.' },
   },
   rocmp: {
-    code: 'ROCM-CP', name: 'ROCm Certified Professional (prep)', app: 'ROCm Pro Path', ls: '-rocmp', vendor: 'AMD', track: 'amd', soon: true,
+    code: 'ROCM-CP', name: 'ROCm Certified Professional (prep)', app: 'ASG Academy', ls: '-rocmp', vendor: 'AMD', track: 'amd', soon: true,
     files: ['rocmp/data.js', 'rocmp/figs-index.js', 'mapart.js', 'rocmp/map.js', 'rocmp/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
       info: 'AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.' },

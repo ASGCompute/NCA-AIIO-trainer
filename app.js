@@ -1444,9 +1444,11 @@ const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA
 const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
 function coursePick() {
   const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
-  const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id)]).filter(g => g[1].length);
+  const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id), id]).filter(g => g[1].length);
   const flat = groups.length < 2;
-  return `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list]) => (flat ? '' : `<div class="ctrack">${tr(name)}</div>`) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
+  // Vendor headings are a name badge in the vendor's colour, never a logo (logo use needs the vendor's written permission).
+  const head = (name, list, id) => `<div class="ctrack"><span class="vbadge vb-${esc(id)}">${tr(name)}</span><span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
+  return `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list, id]) => (flat ? '' : head(name, list, id)) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;

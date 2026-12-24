@@ -1791,4 +1791,7 @@ Object.assign(DICT, {
 "Время теста вышло": "Test time is up",
 "тест сегодня": "test today",
 "до теста {0}": "{0} to the test",
+  'курс': 'course',
+  'курса': 'courses',
+  'курсов': 'courses',
 });

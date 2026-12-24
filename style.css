@@ -772,7 +772,12 @@ button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(
 .dfc .meter { margin: 0; }
 .dfc > span:last-child { text-align: right; }
 /* course groups */
-.ctrack { font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 10px 2px 2px; }
+.ctrack { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 2px 4px; }
+.vbadge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 7px; font: 800 .75rem/1 var(--sans, inherit); letter-spacing: .06em; color: #fff; background: #3a4150; }
+.vb-nvidia { background: #76b900; color: #0b0f06; }
+.vb-amd { background: #111; color: #fff; border: 1px solid rgba(255,255,255,.22); border-left: 4px solid #ed1c24; }
+.vb-dc { background: linear-gradient(135deg, #2f6df6, #19a7c9); }
+.ccount { font-weight: 700; letter-spacing: .04em; text-transform: none; }
 .ctrack:first-child { margin-top: 0; }
 .soon { font: 700 .625rem var(--f); text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255,200,0,.4); border-radius: 6px; padding: 1px 5px; margin-left: 4px; }
 /* theory: recall mode */
