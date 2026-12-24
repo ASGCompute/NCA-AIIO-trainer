@@ -602,7 +602,7 @@ window.addEventListener('scroll', () => { if (view === 'learn') learnY = window.
 function resumeCards() {
   const ex = loadExam(), sl = loadLesson();
   let h = '';
-  if (ex) { const left = Math.max(0, Math.ceil((ex.end - Date.now()) / MIN)); h += `<button class="resume-card" data-exam><span class="ic">${I.exam}</span><span class="tx"><b>${left ? tr('Идёт пробный экзамен') : tr('Время экзамена вышло')}</b><span>${left ? tr('Осталось {0} мин · таймер не останавливается', left) : tr('Открой, чтобы увидеть результат')}</span></span></button>`; }
+  if (ex) { const left = Math.max(0, Math.ceil((ex.end - Date.now()) / MIN)); h += `<button class="resume-card" data-exam><span class="ic">${I.exam}</span><span class="tx"><b>${left ? (VENDOR ? tr('Идёт пробный экзамен') : tr('Идёт итоговый тест')) : (VENDOR ? tr('Время экзамена вышло') : tr('Время теста вышло'))}</b><span>${left ? tr('Осталось {0} мин · таймер не останавливается', left) : tr('Открой, чтобы увидеть результат')}</span></span></button>`; }
   if (sl) h += `<div class="resume-card"><span class="ic">${I.play}</span><span class="tx"><b>${tr('Незаконченный урок')}</b><span>${esc(sl.topic ? sl.topic + ' ' + TOPICS[sl.topic] : tr('Контрольная раздела'))} · ${Math.min(sl.i, sl.items.filter(x => !x.again).length)}/${sl.items.filter(x => !x.again).length}</span></span><button class="btn sm" data-resume>${tr('Продолжить')}</button><button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button></div>`;
   return h;
 }
@@ -642,7 +642,7 @@ function planCard() {
     mockNow ? [examWord(), tr('{0} вопросов, {1} мин', CM.exam.n, CM.exam.min)] : null,
   ].filter(Boolean);
   const risk = left && perDay > 3;
-  return `<div class="plan card"><div class="plan-h"><span class="eyebrow">${tr('План на сегодня')}</span><span class="mono plan-d ${dl <= 7 ? 'soon' : ''}">${dl ? tr('до экзамена {0}', days(dl)) : tr('экзамен сегодня')}</span></div>
+  return `<div class="plan card"><div class="plan-h"><span class="eyebrow">${tr('План на сегодня')}</span><span class="mono plan-d ${dl <= 7 ? 'soon' : ''}">${dl ? (VENDOR ? tr('до экзамена {0}', days(dl)) : tr('до теста {0}', days(dl))) : (VENDOR ? tr('экзамен сегодня') : tr('тест сегодня'))}</span></div>
     ${items.length ? `<ul class="plan-l">${items.map(([a, b]) => `<li><b>${a}</b><span class="muted small">${b}</span></li>`).join('')}</ul>` : `<p class="muted small">${tr('На сегодня всё сделано. Отдыхай или пройди пробный экзамен.')}</p>`}
     ${r !== null ? `<div class="kv small"><span class="muted">${tr('Прогноз балла')}</span><span class="mono" style="color:var(--${r >= PASS ? 'green' : 'red'})">${Math.round(r * 100)}%</span></div>` : ''}
     ${risk ? `<p class="plan-warn small">${tr('Темп высокий. Если не успеваешь, сдвинь дату: лучше прийти подготовленным.')}</p>` : ''}</div>`;
@@ -1317,7 +1317,7 @@ function renderExam() {
       <div class="choices"${qlang}>${it.order.map((oi, k) => `<button class="choice ${it.a === k ? 'sel' : ''}" data-xa="${k}" aria-pressed="${it.a === k}"><span class="n">${String.fromCharCode(65 + k)}</span><span>${esc(orig ? q.okeys[oi] : q.opts[oi])}</span></button>`).join('')}</div>
       <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/' + exam.items.length}</button>
       ${exam.grid ? `<div class="grid50">${grid}</div>` : ''}
-      ${exam.confirm ? `<div class="confirm" role="alert"><span>${exam.items.length - nAns ? tr('Без ответа: ') + (exam.items.length - nAns) + '. ' : ''}${tr('Завершить экзамен?')}</span><div class="row"><button class="btn red" data-fin-yes>${tr('Завершить')}</button><button class="btn dark" data-fin-no>${tr('Вернуться к экзамену')}</button></div></div>` : `<button class="btn sm dark" style="justify-self:start;color:var(--red)" data-fin>${tr('Завершить экзамен')}</button>`}
+      ${exam.confirm ? `<div class="confirm" role="alert"><span>${exam.items.length - nAns ? tr('Без ответа: ') + (exam.items.length - nAns) + '. ' : ''}${(VENDOR ? tr('Завершить экзамен?') : tr('Завершить тест?'))}</span><div class="row"><button class="btn red" data-fin-yes>${tr('Завершить')}</button><button class="btn dark" data-fin-no>${(VENDOR ? tr('Вернуться к экзамену') : tr('Вернуться к тесту'))}</button></div></div>` : `<button class="btn sm dark" style="justify-self:start;color:var(--red)" data-fin>${(VENDOR ? tr('Завершить экзамен') : tr('Завершить тест'))}</button>`}
     </div>
     <div class="sheet"><div class="sheet-in"><div class="row"><button class="btn dark" data-xprev ${exam.i === 0 ? 'disabled' : ''}>${tr('Назад')}</button><button class="btn" data-xnext ${exam.i === exam.items.length - 1 ? 'disabled' : ''}>${tr('Далее')}</button></div></div></div>`);
   tick();

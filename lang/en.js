@@ -1780,4 +1780,11 @@ Object.assign(DICT, {
 "Прогресс хранится только на этом устройстве и никуда не отправляется.": "Progress stays on this device only and is never sent anywhere.",
 "Поставь ежедневное напоминание, чтобы не терять серию.": "Set a daily reminder so you don't lose your streak.",
 "Напомнить": "Set reminder",
+"Завершить тест?": "Finish the test?",
+"Вернуться к тесту": "Back to the test",
+"Завершить тест": "Finish test",
+"Идёт итоговый тест": "Final test in progress",
+"Время теста вышло": "Test time is up",
+"тест сегодня": "test today",
+"до теста {0}": "{0} to the test",
 });
