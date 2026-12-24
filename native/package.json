@@ -1,0 +1,22 @@
+{
+  "name": "aiio-path-native",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iOS (and later Android) wrapper of AIIO Path built with Capacitor. The web app in the repo root is copied into www/ and bundled offline.",
+  "scripts": {
+    "sync-web": "node sync-web.mjs",
+    "ios": "node sync-web.mjs && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/status-bar": "9.0.3",
+    "@capacitor/splash-screen": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "appId": "com.asgcompute.aiiopath",
+  "appName": "AIIO Path",
+  "webDir": "www",
+  "backgroundColor": "#050505",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#050505",
+    "scheme": "AIIO Path",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#050505", "showSpinner": false, "launchAutoHide": true },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true },
+    "LocalNotifications": { "iconColor": "#76B900" }
+  }
+}
