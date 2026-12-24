@@ -341,7 +341,7 @@ const sfx = {
 // ── toast + confetti ──
 let toastT;
 // Toasts wait while a lesson or exam question is on screen, so they never cover the question or the answer sheet.
-if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () => { if (view === 'profile') renderProfile(); } });
+if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () => { if (view === 'profile') renderProfile(); }, sfx: k => { if (sfx[k]) sfx[k](); }, confetti: () => confetti() });
 const toastQ = [];
 function toast(msg) { if (view === 'lesson' || view === 'examrun') { toastQ.push(msg); setTimeout(() => { if (view !== 'lesson' && view !== 'examrun' && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
@@ -1038,7 +1038,7 @@ function finishLesson() {
     gems = lvl >= NODE_LEVELS ? 0 : perfect ? 15 : 8;
     S.nodes[L.topic] = Math.min(NODE_LEVELS, lvl + 1);
     if (lvl < NODE_LEVELS && OBJ[L.topic]) pendingBuild = { t: L.topic, lv: lvl + 1 };
-    S.stats.lessons++; questEvent('lesson'); if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
+    S.stats.lessons++; questEvent('lesson'); if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (typeof PRO !== 'undefined') PRO.moment('lesson', S.stats.lessons); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
     if (lvl + 1 === NODE_LEVELS) note = tr('Тема пройдена на максимум!');
   } else if (k === 'test') {
     const had = !!S.units[L.d], last = UNITS.indexOf(L.d) === UNITS.length - 1;
@@ -1096,7 +1096,7 @@ function renderNoHearts(topic, paused) {
     <h1 style="color:var(--red)">${tr('Сердца закончились')}</h1>
     <p class="muted">${paused || loadLesson() ? tr('Урок сохранён, продолжишь с того же места.') + ' ' : ''}${tr('Новое сердце через {0} мин. Или верни его сразу: ответь на 3 вопроса повторения, сердца на них не тратятся.', m)}</p>
   </div>
-  <div style="display:grid;gap:12px"><button class="btn" data-refill>${tr('Вернуть сердце: 3 вопроса')}</button>${topic ? `<button class="btn dark" data-theory="${topic}">${tr('Перечитать теорию')}</button>` : ''}<button class="btn ice" data-buy="hearts" ${S.gems < PRICES.hearts ? 'disabled' : ''}>${tr('Все сердца за')} ${PRICES.hearts} ${I.gem.replace('<svg', '<svg width="16" height="16"')}</button><button class="btn dark" data-home>${tr('Не сейчас')}</button></div>`);
+  <div style="display:grid;gap:12px">${typeof PRO !== 'undefined' ? PRO.inline('hearts') : ''}<button class="btn" data-refill>${tr('Вернуть сердце: 3 вопроса')}</button>${topic ? `<button class="btn dark" data-theory="${topic}">${tr('Перечитать теорию')}</button>` : ''}<button class="btn ice" data-buy="hearts" ${S.gems < PRICES.hearts ? 'disabled' : ''}>${tr('Все сердца за')} ${PRICES.hearts} ${I.gem.replace('<svg', '<svg width="16" height="16"')}</button><button class="btn dark" data-home>${tr('Не сейчас')}</button></div>`);
   L = null;
 }
 
@@ -1342,6 +1342,7 @@ function finishExam(timedOut) {
   S.stats.answered += answered.length; S.stats.correct += correct;
   const pass = score >= PASS;
   if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
+  if (counts && typeof PRO !== 'undefined') PRO.moment('exam', { pass, score });
   // Gems reward progress, not repetition: the first pass, then only a new personal best.
   const gems = counts && pass && firstPass ? 100 : counts && pass && score > best ? 20 : 0;
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.

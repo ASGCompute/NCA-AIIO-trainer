@@ -23,9 +23,13 @@ const AB = (() => {
     onb_goal: { v: ['g30', 'g10'], who: 'new', metric: 'ret7' },
     // Pretesting: start the very first topic with questions instead of the theory cards. (judged by lesson3)
     first_step: { v: ['theory', 'quiz'], who: 'new', metric: 'lesson3' },
+    // Paywall: preselect the one-off Exam Pass (control) or the monthly plan with its free trial. (judged by pro)
+    pw_default: { v: ['pass90', 'trial'], who: 'all', metric: 'pro' },
+    // Gentle Pro offers after milestones (5, 15, 30 lessons; a finished mock exam). Off = control. (judged by pro; watch ret7)
+    pw_nudge: { v: ['off', 'on'], who: 'all', metric: 'pro' },
   };
   // Goals a device can reach. Retention goals are worked out here from the days the app was opened.
-  const GOALS = ['start', 'onb_done', 'lesson1', 'lesson3', 'lesson10', 'exam1', 'exam_pass', 'ret1', 'ret7', 'ret30', 'paywall', 'checkout', 'pro'];
+  const GOALS = ['start', 'onb_done', 'lesson1', 'lesson3', 'lesson10', 'exam1', 'exam_pass', 'ret1', 'ret7', 'ret30', 'paywall', 'nudge', 'checkout', 'trial', 'pro'];
   const KEY = 'asg-ab';
   const DAY = 864e5;
   const L = typeof LANG === 'string' ? LANG : 'en';
