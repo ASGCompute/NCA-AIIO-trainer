@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset=utf-8>
+<!-- Dev page for figs-src/poster.cjs: opens one 3D figure in poster mode so its still can be captured. -->
+<link rel=stylesheet href="../fonts.css"><link rel=stylesheet href="../figs/3d/engine.css">
+<script>window.DICT={};function tr(s,...a){s=DICT[s]||s;return String(s).replace(/\{(\d)\}/g,(m,i)=>a[i]);}
+const q=new URLSearchParams(location.search);document.write('<script src="../'+q.get('idx')+'"><\/script>');</script>
+<script src="../figs/3d/three.min.js"></script><script src="../figs/3d/OrbitControls.js"></script><script src="../figs/3d/lib.js"></script><script src="../figs/3d/engine.js"></script>
+</head><body style="margin:0;background:#071a30"><script>addEventListener('load',()=>{FIG3D.base='../';FIG3D.open(q.get('id'),{poster:true,accent:q.get('accent')||'#ff6a13'});});</script></body></html>
