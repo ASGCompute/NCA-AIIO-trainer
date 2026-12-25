@@ -1051,3 +1051,9 @@ html.calm .shr, html.calm .shr * { animation: none !important; }
 .vl-amd { padding: 0 12px; }
 .vl-amd svg.wm { height: 15px; color: #fff; }
 .vl-asg svg.asg { height: 12px; }
+.course .ccode.clogo { display: inline-flex; align-items: center; gap: 6px; height: 20px; color: var(--ink); }
+.course .clogo svg { height: 16px; width: auto; }
+.course .clogo svg.wm { height: 13px; color: #fff; }
+.course .clogo svg.asg { height: 11px; }
+.course .clogo i { font-style: normal; font-weight: 800; font-size: 0.8125rem; letter-spacing: .02em; }
+.course .clogo > svg:first-child:not(.wm):not(.asg) { color: #76B900; }
