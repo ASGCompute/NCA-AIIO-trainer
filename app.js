@@ -419,7 +419,7 @@ let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = n
 // reloads so nothing kept in memory (S, career totals read once at load) can bring the old progress back.
 function resetAll() {
   try {
-    const keys = [LS_OLD, LS_LES, 'asg-career-v1', 'aiio-done', 'aiio-role', 'aiio-fac-story'];
+    const keys = [LS_OLD, LS_LES, 'asg-career-v1', CAMPUS_LS, 'aiio-done', 'aiio-role', 'aiio-fac-story'];
     Object.values(COURSES).forEach(c => keys.push('aiio-path-v2' + c.ls, 'aiio-path-exam-v1' + c.ls, 'aiio-path-v2' + c.ls + '-broken'));
     keys.forEach(k => localStorage.removeItem(k));
     Object.keys(localStorage).filter(k => k.startsWith('asg-streakpop-') || k.startsWith('aiio-ennote-')).forEach(k => localStorage.removeItem(k));
@@ -435,7 +435,7 @@ function statusBar() {
 }
 function tabBar() {
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), careerReady())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), careerReady() || campusReady())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -1100,7 +1100,7 @@ function finishLesson() {
   const xpBefore = todayXP();
   addXP(xp); checkBadges();
   // A new career stage is the one big moment of this result: unit and streak moments then wait quietly in the profile.
-  if (careerReady()) { momentQ.length = 0; pendingStreak = false; }
+  if (careerReady() || campusReady()) { momentQ.length = 0; pendingStreak = false; }
   if (k === 'test' && title === tr('Контрольная сдана!')) moment(Object.assign({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' }, shareOpt('unit:' + L.d)));
   const shareable = !failed && (k === 'lesson' || (k === 'test' && title === tr('Контрольная сдана!')));
   if (shareable) lastDone = { test: k === 'test', acc, name: k === 'test' ? DOMAINS[L.d].name : TOPICS[L.topic] };
@@ -1276,7 +1276,7 @@ function partB() {
   const best = S.exams.filter(e => !domFail(e.by).length).reduce((m, e) => Math.max(m, e.score), 0);
   const c = S.caseB || { role: 'eng', text: '', checks: [] }, long = c.text.trim().length >= CASE_MIN;
   // The practical part counts once the shared career reaches the launch of the first model (end of the build chapter).
-  const fab = Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)), cs = long ? c.checks.length / 5 : 0, b = (fab + cs) / 2;
+  const fab = COURSE === CAMPUS_COURSE ? Math.min(1, campusBuilt() / CAMPUS_N) : Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)), cs = long ? c.checks.length / 5 : 0, b = (fab + cs) / 2;
   const total = 0.6 * best + 0.4 * b;
   return { a: best, aOk: best >= PASS, fab, cs, b, total, done: best >= PASS && fab >= 1 && long && total >= PASS, c, long };
 }
@@ -1287,7 +1287,7 @@ function partBCard() {
   return `<div class="card partb" style="margin-top:12px">
       <h3>${tr('Итог курса: часть A и часть B')}</h3>
       ${row(p.aOk, tr('Часть A · тест (60%)'), p.a ? pc(p.a) : '—')}
-      ${row(p.fab >= 1, tr('Часть B · фабрика запущена'), Math.round(Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)) * 100) + '%')}
+      ${row(p.fab >= 1, COURSE === CAMPUS_COURSE ? tr('Часть B · кампус запущен') : tr('Часть B · фабрика запущена'), Math.round(p.fab * 100) + '%')}
       ${row(p.long && p.c.checks.length === 5, tr('Часть B · кейс по критериям'), p.long ? p.c.checks.length + '/5' : '—')}
       <div class="meter"><i style="width:${p.total * 100}%${p.total < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
       <div class="kv"><b>${p.done ? tr('Курс сдан') : tr('Итог')}</b><span class="mono" style="font-weight:800;color:var(--${p.done ? 'green' : 'muted'})">${pc(p.total)}</span></div>
@@ -1631,19 +1631,23 @@ const hotTxt = n => n + ' ' + plural(n, tr('тема ждёт повтора'), 
 const svcList = () => TKEYS.filter(t => lvOf(t) && svcDue(t));
 
 // ── Career (career.js): one story and one campus for every course; XP opens the stages in order ──
-const careerXP = () => careerOtherXP.xp + S.xp;
+// XP of the Agentic course builds only its campus (campus.js); every other course builds the data center career.
+const dcXP = () => careerOtherXP.xp + (COURSE === CAMPUS_COURSE ? 0 : S.xp);
+const campusXP = () => campusOtherXP + (COURSE === CAMPUS_COURSE ? S.xp : 0);
+// What the learner has earned in all courses, for the top bar and the profile.
+const careerXP = () => dcXP() + campusXP();
 let CAR = { b: 0 };
 function careerInit() {
   const o = careerRead();
   if (o) { CAR = { b: Math.min(CAREER_N, Math.max(0, o.b | 0)) }; return; }
   // First start with the shared career: everything already earned or built stands, with no cascade of screens.
   const old = Math.max(careerOtherXP.fab, S.fab || 0);
-  CAR = { b: Math.min(CAREER_N, Math.max(careerAvailFor(careerXP()), old ? old + CAREER_PRE_N : 0)) };
+  CAR = { b: Math.min(CAREER_N, Math.max(careerAvailFor(dcXP()), old ? old + CAREER_PRE_N : 0)) };
   if (S.onboarded || CAR.b) careerWrite(CAR);
 }
 // Another tab (or course page) may have built further: never go back.
 const careerBuilt = () => { const o = careerRead(); if (o && o.b > CAR.b) CAR = { b: Math.min(CAREER_N, o.b | 0) }; return CAR.b; };
-const careerAvail = () => Math.max(careerBuilt(), careerAvailFor(careerXP()));
+const careerAvail = () => Math.max(careerBuilt(), careerAvailFor(dcXP()));
 const careerReady = () => careerAvail() > careerBuilt();
 function careerBuild() {
   const b = careerBuilt();
@@ -1651,6 +1655,17 @@ function careerBuild() {
   CAR = { b: b + 1 }; careerWrite(CAR);
   return b;
 }
+// The Agentic campus: its own built count, opened in order by the Agentic course's XP.
+let CAMP = { b: 0 };
+function campusInit() { const o = campusRead(); CAMP = { b: o ? Math.min(CAMPUS_N, Math.max(0, o.b | 0)) : 0 }; }
+const campusBuilt = () => { const o = campusRead(); if (o && o.b > CAMP.b) CAMP = { b: Math.min(CAMPUS_N, o.b | 0) }; return CAMP.b; };
+const campusAvail = () => Math.max(campusBuilt(), campusAvailFor(campusXP()));
+const campusReady = () => campusAvail() > campusBuilt();
+// The campus exists for a learner only once the Agentic course has given it XP (or something stands).
+const campusShown = () => campusXP() > 0 || campusBuilt() > 0;
+function campusBuild() { const b = campusBuilt(); if (b >= campusAvail()) return -1; CAMP = { b: b + 1 }; campusWrite(CAMP); return b; }
+// Which place the Factory tab shows: the campus while the Agentic course is open, the data center otherwise.
+let facSeg = COURSE === CAMPUS_COURSE ? 'campus' : 'dc', stageKind = 'dc';
 let facOpen = null, facNew = -1, facStep = 0, stageDone = -1;
 const facStatsHTML = (n, hot) => {
   // Only what already exists is shown: power once the substation stands, GPUs and PFLOPS once servers arrive.
@@ -1669,7 +1684,7 @@ function stagePic(i, built, fresh) {
 function careerNext() {
   const b = careerBuilt();
   if (b >= CAREER_N) return `<div class="fac-next done"><b>${tr('Карьера пройдена: фабрика построена и растёт.')}</b><span class="muted small">${tr('Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
-  const ready = careerReady(), xp = careerXP(), need = CAREER_T[b], prev = b ? CAREER_T[b - 1] : 0;
+  const ready = careerReady(), xp = dcXP(), need = CAREER_T[b], prev = b ? CAREER_T[b - 1] : 0;
   const les = Math.max(1, Math.ceil((need - xp) / 18)), next = currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
   return `<div class="fac-next ${ready ? 'ready' : ''}">
     <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${chTag(b)}</span></div>
@@ -1700,6 +1715,7 @@ function careerSheet(i) {
 // The one big moment after a lesson that opened a stage: Tensor tells what comes next, one tap builds it,
 // then the same screen shows what was built, why it matters and, at the end of a chapter, the new role.
 function renderStage() {
+  if (stageKind === 'campus') return renderCampusStage();
   view = 'stage';
   const done = stageDone >= 0, i = done ? stageDone : careerBuilt();
   if (i >= CAREER_N) return home();
@@ -1739,7 +1755,7 @@ function fac3dAttach(n, fresh, ghost, hot) {
   const add = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
   fac3dLoad = fac3dLoad || (window.THREE ? Promise.resolve() : add('figs/3d/three.min.js')).then(() => (window.FAC3D ? null : add('factory3d.js'))).catch(e => { fac3dLoad = null; throw e; });
   fac3dLoad.then(() => {
-    const slot2 = $app.querySelector('.fac-scene'); if (!slot2 || view !== 'map') return;
+    const slot2 = $app.querySelector('.fac-scene'); if (!slot2 || view !== 'map' || facSeg !== 'dc') return;
     const vendor = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
     if (!fac3dHost) { fac3dHost = document.createElement('div'); fac3dHost.className = 'fac3d-host'; }
     slot2.innerHTML = ''; slot2.appendChild(fac3dHost); slot2.classList.add('is3d');
@@ -1752,6 +1768,8 @@ function fac3dAttach(n, fresh, ghost, hot) {
 }
 
 function renderMap() {
+  if (!campusShown()) facSeg = 'dc';
+  if (facSeg === 'campus') return renderCampus();
   view = 'map';
   const b = careerBuilt(), n = careerFab(b), svc = svcList(), gpuOn = facStat(n, 'gpu') > 0, hot = gpuOn && svc.length > 0, ready = Math.round((readiness() || 0) * 100);
   const zones = CERTS.filter(z => (z.vendor === undefined ? 'NVIDIA' : z.vendor) === VENDOR && VENDOR);
@@ -1773,7 +1791,8 @@ function renderMap() {
   const colo = !campus && careerColo(b);
   const hud = colo ? `<div class="fac-hud" style="grid-template-columns:repeat(2,1fr)"><div><b class="mono">${colo.kw}</b><span>${tr('кВт')}</span></div><div><b class="mono">${colo.gpu}</b><span>GPU</span></div></div>`
     : b > CAREER_POST_AT ? facStatsHTML(n, hot).replace(/<b class="mono">[\d.,\s]+<\/b><span>[^<]*<\/span>/, `<b class="mono">1</b><span>${tr('ГВт')}</span>`) : campus ? facStatsHTML(n, hot) : '';
-  page(`<div class="fac-hero ${intro ? 'intro' : ''}">
+  if (campus3d) { campus3d.dispose(); campus3d = null; campus3dKey = ''; }
+  page(`${facSegHTML()}<div class="fac-hero ${intro ? 'intro' : ''}">
       <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя карьера') : tr('Твоя роль')}</div><h1 class="dc-rank">${careerRole(b)}</h1></div></div>
       <div class="fac-scene ${flatNow ? 'flat' : ''}">${scene}</div>
       ${intro ? story : `${hud}
@@ -1788,6 +1807,88 @@ function renderMap() {
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
     ${facOpen !== null ? careerSheet(facOpen) : ''}`);
   if (!flatNow) fac3dAttach(n, facNew, !intro && b < CAREER_POST_AT, hot);
+}
+
+// ── Agentic campus on the Factory tab ──
+const facSegHTML = () => campusShown() ? `<div class="seg fac-seg" role="group" aria-label="${tr('ЦОД')}"><button class="${facSeg === 'dc' ? 'on' : ''}" data-facseg="dc" aria-pressed="${facSeg === 'dc'}">${tr('ЦОД')}${careerReady() ? '<span class="dot"></span>' : ''}</button><button class="${facSeg === 'campus' ? 'on' : ''}" data-facseg="campus" aria-pressed="${facSeg === 'campus'}">${tr('Кампус')}${campusReady() ? '<span class="dot"></span>' : ''}</button></div>` : '';
+let campus3d = null, campus3dHost = null, campus3dLoad = null, campus3dKey = '';
+function campus3dAttach(n, fresh, ghost, sel = '.fac-scene.campus', where = 'map') {
+  const slot = $app.querySelector(sel); if (!slot || !hasWebGL()) return;
+  const add = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  campus3dLoad = campus3dLoad || (window.THREE ? Promise.resolve() : add('figs/3d/three.min.js')).then(() => (window.CAMPUS3D ? null : add('campus3d.js'))).catch(e => { campus3dLoad = null; throw e; });
+  campus3dLoad.then(() => {
+    const slot2 = $app.querySelector(sel); if (!slot2 || view !== where || (where === 'map' && facSeg !== 'campus')) return;
+    if (!campus3dHost) { campus3dHost = document.createElement('div'); campus3dHost.className = 'fac3d-host'; }
+    slot2.innerHTML = ''; slot2.appendChild(campus3dHost); slot2.classList.add('is3d');
+    const key = [n, ghost, where].join(':');
+    if (!campus3d) { campus3d = CAMPUS3D.mount(campus3dHost, n, { ghost, onPick: k => { if (view === 'map' && facSeg === 'campus') { facOpen = k; sfx.tap(); renderMap(); } } }); if (fresh >= 0 && campus3d) campus3d.set(n, fresh); }
+    else if (key !== campus3dKey || fresh >= 0) campus3d.set(n, fresh, { ghost });
+    else campus3d.resume();
+    campus3dKey = key;
+  }).catch(() => {});
+}
+function campusNext() {
+  const b = campusBuilt();
+  if (b >= CAMPUS_N) return `<div class="fac-next done"><b>${tr('Кампус запущен: команды на местах, агенты работают.')}</b></div>`;
+  const ready = campusReady(), xp = campusXP(), need = CAMPUS_T[b], prev = b ? CAMPUS_T[b - 1] : 0;
+  const les = Math.max(1, Math.ceil((need - xp) / 18)), here = COURSE === CAMPUS_COURSE, next = here && (currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS));
+  return `<div class="fac-next ${ready ? 'ready' : ''}">
+    <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${tr('Agentic-кампус')}</span></div>
+    <div class="fn-say">${mascot(ready ? 'happy' : 'idle', 44)}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${campusTxt(b, 'say')}</span></button></div>
+    ${ready ? `<button class="btn fn-go" data-sbuild>${campusTxt(b, 'go')}</button>` : `<div class="meter"><i style="width:${Math.max(0, Math.min(100, (xp - prev) / Math.max(1, need - prev) * 100))}%"></i></div>
+    <div class="fn-row"><span class="muted small">${campusTxt(b, 'n')} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : ''}</div>`}
+  </div>`;
+}
+function campusPlan() {
+  const b = campusBuilt();
+  if (b < 2) return '';
+  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}"><div class="fp ${b >= CAMPUS_N ? 'full' : 'cur'}" role="listitem"><span class="fp-n">${tr('Agentic-кампус')}</span><span class="fp-d">${CAMPUS.map((_, k) => `<i class="${k < b ? 'f' : k === b ? 'c' : ''}"></i>`).join('')}</span></div></div>`;
+}
+function campusSheet(i) {
+  const b = campusBuilt(), built = i < b;
+  return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
+    <div class="eyebrow">${tr('Agentic-кампус')}</div><h3 id="fach">${campusTxt(i, 'n')}</h3><div class="muted sm">${campusTxt(i, 's')}</div>
+    ${built || i === b ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${campusTxt(i, 'f')}</div>` : ''}
+    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : i === b && campusReady() ? `<button class="btn" data-sbuild>${campusTxt(i, 'go')}</button>` : i === b ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : `<button class="btn" disabled>${I.lock} ${tr('Сначала открой этап «{0}»', campusTxt(b, 'n'))}</button>`}
+  </div></div>`;
+}
+function renderCampus() {
+  view = 'map';
+  const b = campusBuilt(), gl = hasWebGL();
+  if (fac3d) { fac3d.dispose(); fac3d = null; fac3dKey = ''; }
+  page(`${facSegHTML()}<div class="fac-hero">
+      <div class="fac-top"><div><div class="eyebrow">${tr('Курс Agentic')}</div><h1 class="dc-rank">${tr('Agentic-кампус')}</h1></div></div>
+      <div class="fac-scene campus ${gl ? '' : 'flat'}">${gl ? '<div class="fac3d-wait"></div>' : campusArt(b)}</div>
+      ${campusNext()}
+      ${campusPlan()}
+    </div>
+    ${facOpen !== null ? campusSheet(Math.min(facOpen, CAMPUS_N - 1)) : ''}`);
+  if (gl) campus3dAttach(b, facNew, b < CAMPUS_N);
+}
+// The campus moment after an Agentic lesson that opened a stage: the same screen as the career's, with the campus picture.
+function renderCampusStage() {
+  view = 'stage';
+  const done = stageDone >= 0, i = done ? stageDone : campusBuilt();
+  if (i >= CAMPUS_N) { stageKind = 'dc'; return home(); }
+  full(`<div class="done-screen stage-screen">
+    <div class="eyebrow">${tr('Agentic-кампус')}</div>
+    <div class="stage-pic ${done ? 'built' : 'ghost'} art">${campusArt(done ? i + 1 : i)}</div>
+    <h1>${campusTxt(i, 'n')}</h1>
+    ${done ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${campusTxt(i, 'f')}</div>`
+      : `<div class="fn-say">${mascot('happy', 52)}<div class="bubble"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${campusTxt(i, 'say')}</span></div></div>`}
+  </div>
+  ${done ? `<button class="btn" data-stagedone>${tr('Дальше')}</button>` : `<button class="btn fn-go" data-sbuild>${campusTxt(i, 'go')}</button>`}`);
+  // The 3D campus takes the place of the flat drawing once it has loaded: the next stage as a blueprint, then the new part landing.
+  if (hasWebGL()) campus3dAttach(done ? i + 1 : i, done ? i : -1, !done, '.stage-pic', 'stage');
+  if (done) { fx.play('build'); fx.haptic('heavy'); confetti(); setTimeout(() => fx.burstAt($app.querySelector('.stage-pic'), { n: 36, speed: 8, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 500); }
+}
+function campusStageBuild() {
+  const k = campusBuild();
+  if (k < 0) return view === 'stage' ? (stageKind = 'dc', home()) : renderMap();
+  if (view === 'stage') { stageDone = k; return renderCampusStage(); }
+  facNew = k; facOpen = null; fx.play('build'); fx.haptic('success');
+  renderMap(); confetti(); facNew = -1;
+  setTimeout(() => { if (view === 'map' && facSeg === 'campus' && facOpen === null) { facOpen = k; renderMap(); } }, 1300);
 }
 
 // ── router ──
@@ -1844,12 +1945,13 @@ $app.addEventListener('click', e => {
   if (d.notes !== undefined) return renderNotes(d.notes || notesD);
   if ('figs' in d) return renderFigs();
   if (d.cstage !== undefined) { facOpen = +d.cstage; sfx.tap(); return renderMap(); }
-  if ('sbuild' in d) return stageBuild();
-  if ('stagedone' in d) { stageDone = -1; return home(); }
+  if (d.facseg) { if (facSeg !== d.facseg) { facSeg = d.facseg; facOpen = null; sfx.tap(); renderMap(); } return; }
+  if ('sbuild' in d) return (view === 'stage' ? stageKind === 'campus' : view === 'map' && facSeg === 'campus') ? campusStageBuild() : stageBuild();
+  if ('stagedone' in d) { stageDone = -1; stageKind = 'dc'; return home(); }
   if ('fstory' in d) { if (facStep < CAREER_INTRO.length - 1) { facStep++; sfx.tap(); return renderMap(); } facStoryDone(); facStep = 0; if (typeof FX !== 'undefined' && FX.play) FX.play('whoosh'); return renderMap(); }
   if ('fskip' in d) { facStep = CAREER_INTRO.length - 1; return renderMap(); }
   if ('fclose' in d) { facOpen = null; return renderMap(); }
-  if ('after' in d) { if (careerReady()) { bigShown = false; stageDone = -1; return renderStage(); } const pop = pendingStreak && !bigShown; pendingStreak = false; bigShown = false; home(); if (pop) streakPop('done'); return; }
+  if ('after' in d) { if (campusReady() || careerReady()) { stageKind = campusReady() ? 'campus' : 'dc'; bigShown = false; stageDone = -1; return renderStage(); } const pop = pendingStreak && !bigShown; pendingStreak = false; bigShown = false; home(); if (pop) streakPop('done'); return; }
   // The glossary opened from a theory page closes back to that page.
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
   if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
@@ -2034,7 +2136,7 @@ function enExamNote() {
 window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
   S = loadState();
-  settleStreak(); careerInit(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
+  settleStreak(); careerInit(); campusInit(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
