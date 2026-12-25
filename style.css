@@ -278,6 +278,8 @@ textarea { min-height: 90px; font-size: 0.75rem; }
 .mile.got b { color: var(--orange); }
 
 /* theory / notes */
+.lesson-txt { display: grid; gap: 10px; }
+.lesson-txt p { margin: 0; font-size: 1rem; line-height: 1.55; }
 .theory { display: grid; gap: 10px; }
 .theory .t { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; background: var(--surface); }
 .theory .t b { color: var(--green); font-size: 1rem; font-family: var(--f-display); }

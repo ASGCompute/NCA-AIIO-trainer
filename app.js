@@ -704,9 +704,12 @@ function renderTheory(t, thenStart) {
   if (view !== 'theory' || !glossFrom || glossFrom[0] !== t) theoryHide = nodeLevel(t) >= 1;
   view = 'theory'; glossFrom = [t, thenStart];
   const cards = G.filter(g => g.t === t);
+  // A course may give each topic a short connected text (LESSONS in its data.js); it comes before the cards.
+  const lesson = typeof LESSONS !== 'undefined' && Array.isArray(LESSONS[t]) && LESSONS[t].length ? LESSONS[t] : null;
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${esc(TOPICS[t])}</h2></div>
     <div class="lesson-body" style="padding-bottom:110px">
-      <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${tr('Сначала пробеги ключевые понятия. Потом проверим, что запомнилось.')}</div></div>
+      <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${lesson ? tr('Прочитай коротко о теме и пробеги понятия. Потом проверим, что запомнилось.') : tr('Сначала пробеги ключевые понятия. Потом проверим, что запомнилось.')}</div></div>
+      ${lesson ? `<div class="lesson-txt">${lesson.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
       ${figsFor(t).map(figCard).join('')}
       ${TKEYS.indexOf(t) < 2 ? `<button class="btn sm dark gl-link" data-gloss>${tr('Новичок в IT? Сначала словарь базовых терминов')}</button>` : ''}
       ${cards.length ? `<div class="seg2 thide" role="group" aria-label="${tr('Как читать')}"><button data-thide="0" aria-pressed="${!theoryHide}">${tr('Читать')}</button><button data-thide="1" aria-pressed="${theoryHide}">${tr('Вспомнить')}</button></div>${theoryHide ? `<p class="muted small">${tr('Попробуй вспомнить определение, потом нажми на карточку. Так запоминается прочнее, чем при перечитывании.')}</p>` : ''}` : ''}
