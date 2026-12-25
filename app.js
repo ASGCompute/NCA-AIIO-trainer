@@ -345,7 +345,7 @@ if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () =
 const toastQ = [];
 // The result screens stay clear too: their recap card is what the learner should read, so toasts wait for the path.
 const quietView = () => view === 'lesson' || view === 'examrun' || view === 'done' || view === 'built';
-function toast(msg) { if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
+function toast(msg) { if (!msg) return; if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
 let confettiRun = 0;
 function confetti() {
@@ -571,19 +571,12 @@ function renderLearn() {
     const tCur = pendingTest() === d;
     nodes += `<div class="node-wrap">${tCur && !tOpen ? `<span class="start-bubble">${tr('Дальше')}</span>` : ''}<button class="node test ${!tUn ? 'locked' : passed ? 'done' : ''} ${tCur ? 'cur' : ''}" data-node="test-${d}" aria-label="${tr('Контрольная раздела')}">${tUn ? I.trophy : I.lock}</button><span class="node-label">${tr('Контрольная раздела')}</span></div>${tOpen ? popTest(d, tUn, passed) : ''}`;
     return `<section class="u${ui + 1}">
-      <div class="unit"><div><div class="k">${tr('Раздел {0} · {1}% экзамена', ui + 1, D.w)}</div><h2>${esc(D.name)}</h2><div class="ru">${LANG === 'ru' && D.ru !== D.name ? esc(D.ru) + ' · ' : ''}${tr('освоено {0}%', Math.round(domainMastery(d) * 100))}</div></div><button class="notes-btn" data-notes="${d}">${tr('Конспект')}</button></div>
+      <div class="unit"><div><div class="k">${tr('Раздел')} ${ui + 1}</div><h2>${esc(D.name)}</h2></div><button class="notes-btn" data-notes="${d}" aria-label="${tr('Конспект')}" title="${tr('Конспект')}">${I.book}</button><i class="u-prog" style="width:${Math.round(domainMastery(d) * 100)}%" aria-hidden="true"></i></div>
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
   const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
-  page(`
-    <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
-    ${resumeCards()}${legendCard()}${remindAsk()}
-    ${planCard()}${reviewCTA()}
-    <button class="mini-quests" data-tab="quests">
-      <div class="head"><span>${tr('Задания дня')}</span><span class="mono muted small">${qDone}/3</span></div>
-      ${S.quests.list.map(q => { const def = QUEST_POOL.find(p => p.id === q.id); return `<div class="mq ${q.prog >= q.target ? 'done' : ''}"><span>${esc(def.txt(q.target))}</span><div class="meter"><i style="width:${q.prog / q.target * 100}%;background:${q.prog >= q.target ? 'var(--green)' : 'var(--gold)'}"></i></div></div>`; }).join('')}
-    </button>
+  page(`${coachCard(ms, line, cur, qDone)}${remindAsk()}
     ${units}${pathDone()}`);
   if (streakEvent) { streakEvent = null; }
   const curEl = document.querySelector('.node.cur');
@@ -604,6 +597,38 @@ function renderLearn() {
 // The path remembers where it was scrolled, so coming back to the app does not jump to the top.
 let learnY = null;
 window.addEventListener('scroll', () => { if (view === 'learn') learnY = window.scrollY; }, { passive: true });
+// One card on top of the path: Tensor names the single next step (running exam > unfinished lesson > due review > next lesson),
+// with today's quests and the exam countdown folded into one footer row. Fewer choices, one obvious tap (100-learner test, Aidar's feedback).
+function coachCard(ms, line, cur, qDone) {
+  const ex = loadExam(), sl = loadLesson(), now = Date.now();
+  const due = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length, test = pendingTest();
+  const risk = atRisk() ? tr('Серия {0} под угрозой. ', days(S.streak.count)) : '';
+  let say, btn, extra = '';
+  if (ex) {
+    const left = Math.max(0, Math.ceil((ex.end - now) / MIN));
+    say = left ? tr('Идёт {0}, осталось {1} мин. Таймер не ждёт.', VENDOR ? tr('пробный экзамен') : tr('итоговый тест'), left) : tr('Время вышло. Открой, чтобы увидеть результат.');
+    btn = `<button class="btn" data-exam>${tr('Вернуться')}</button>`;
+  } else if (sl) {
+    const total = sl.items.filter(x => !x.again).length, done = Math.min(sl.i, total);
+    say = risk + tr('Закончим «{0}»? Осталось {1}.', sl.topic ? TOPICS[sl.topic] : tr('Контрольная раздела'), total - done);
+    btn = `<button class="btn" data-resume>${tr('Продолжить урок')}</button>`;
+    extra = `<button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button>`;
+  } else if (due >= 3 || (due && !cur && !test)) {
+    const n = Math.min(due, 10), hot = svcList().length;
+    say = risk + tr('Пора повторить {0}, пока не забылось.', n + ' ' + plural(n, tr('вопрос'), tr('вопроса'), tr('вопросов')));
+    btn = `<button class="btn" data-service>${tr('Повторить · 2 мин')}</button>`;
+  } else if (test) {
+    say = risk + tr('Раздел пройден. Сдай контрольную, чтобы открыть следующий.');
+    btn = `<button class="btn" data-test="${test}">${tr('Контрольная раздела')}</button>`;
+  } else if (cur && risk) {
+    say = risk + tr('Один урок, и огонь горит дальше.');
+    btn = `<button class="btn" data-start="${cur}">${tr('Начать урок')}</button>`;
+  } else return ''; // nothing special: the glowing START node is the one thing to tap
+  return `<section class="coach">
+    <div class="coach-top">${mascot(ms, 56)}<div class="bubble">${say}</div>${extra}</div>
+    ${btn}
+  </section>`;
+}
 function resumeCards() {
   const ex = loadExam(), sl = loadLesson();
   let h = '';
@@ -611,8 +636,9 @@ function resumeCards() {
   if (sl) h += `<div class="resume-card"><span class="ic">${I.play}</span><span class="tx"><b>${tr('Незаконченный урок')}</b><span>${esc(sl.topic ? sl.topic + ' ' + TOPICS[sl.topic] : tr('Контрольная раздела'))} · ${Math.min(sl.i, sl.items.filter(x => !x.again).length)}/${sl.items.filter(x => !x.again).length}</span></span><button class="btn sm" data-resume>${tr('Продолжить')}</button><button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button></div>`;
   return h;
 }
+let legendOpen = false;
 function legendCard() {
-  if (S.legendSeen || S.stats.lessons) return '';
+  if (!legendOpen || S.legendSeen) return '';
   return `<div class="card legend"><h3>${tr('Что значат значки')}</h3>
     <div class="lg"><span class="stat fire">${I.fire}</span><span>${tr('Серия: сколько дней подряд ты занимаешься')}</span></div>
     <div class="lg"><span class="stat gem">${I.gem}</span><span>${tr('Кристаллы: награда за уроки, тратятся в магазине')}</span></div>
@@ -750,13 +776,26 @@ function renderTheory(t, thenStart) {
     </div>
     <div class="sheet"><div class="sheet-in"><button class="btn" data-start="${t}" data-skipintro="1">${thenStart ? tr('Понятно, к заданиям') : tr('Начать урок')}</button></div></div>`);
 }
+// Notes = the unit's cheat sheet. Open it before a lesson or a unit test, or after mistakes; every topic leads straight back
+// to practice, and the weakest one is marked, so reading always ends in retrieval (testing beats re-reading).
 function renderNotes(d) {
   view = 'notes'; notesD = d;
+  const tps = unitTopics(d), open = tps.filter(t => nodeUnlocked(t));
+  const weak = open.slice().sort((a, b) => nodeLevel(a) - nodeLevel(b))[0] || null, ui = UNITS.indexOf(d), m = Math.round(domainMastery(d) * 100);
+  const figs = tps.flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('');
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Конспект')}</h2></div>
-    <div class="row" style="margin-bottom:14px">${UNITS.map((u, i) => `<button class="btn sm ${u === d ? '' : 'dark'}" data-notes="${u}">${tr('Раздел')} ${i + 1}</button>`).join('')}</div>
-    <h2>${esc(DOMAINS[d].name)} · ${DOMAINS[d].w}%</h2>
-    ${unitTopics(d).some(t => figsFor(t).length) ? `<div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${unitTopics(d).flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('')}</div>` : ''}
-    <div class="notes">${NOTES[d].map(([h, items]) => `<h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div>`);
+    <div class="ntabs" role="tablist">${UNITS.map((u, i) => `<button role="tab" aria-selected="${u === d}" class="${u === d ? 'on' : ''}" data-notes="${u}"><b>${i + 1}</b><i style="--m:${Math.round(domainMastery(u) * 100)}%"></i></button>`).join('')}</div>
+    <div class="n-head"><div class="k">${tr('Раздел')} ${ui + 1}</div><h2>${esc(DOMAINS[d].name)}</h2>
+      <div class="n-m"><div class="meter"><i style="width:${m}%"></i></div><span class="mono small">${tr('освоено {0}%', m)}</span></div>
+      <p class="muted small">${tr('Пробеги глазами, потом проверь себя: так запоминается лучше.')}</p></div>
+    <div class="n-topics">${tps.map(t => { const un = nodeUnlocked(t), lv = nodeLevel(t); return `<div class="n-t ${t === weak && lv < NODE_LEVELS ? 'weak' : ''} ${un ? '' : 'locked'}">
+      <div class="n-tt"><span class="mono small muted">${t}</span><b>${esc(TOPICS[t])}</b><span class="lvl-dots">${Array.from({ length: NODE_LEVELS }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span>${t === weak && lv < NODE_LEVELS ? `<span class="n-weak">${tr('слабое место')}</span>` : ''}</div>
+      ${un ? `<div class="n-tb"><button class="btn sm dark" data-theory="${t}">${tr('Теория')}</button><button class="btn sm" data-start="${t}">${lv ? tr('Проверить себя') : tr('Начать урок')}</button></div>` : `<span class="muted small">${tr('Откроется по пути')}</span>`}</div>`; }).join('')}</div>
+    ${figs ? `<div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${figs}</div>` : ''}
+    <div class="notes">${NOTES[d].map(([h, items]) => `<h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div>
+    ${weak ? `<div class="n-cta"><button class="btn" data-start="${weak}">${tr('Проверить себя: {0}', esc(TOPICS[weak]))}</button></div>` : ''}`);
+  const on = document.querySelector('.ntabs .on'), strip = document.querySelector('.ntabs');
+  if (on && strip) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
 }
 
 function renderGloss() {
@@ -1217,7 +1256,7 @@ function renderPractice() {
   const item = (act, color, icon, title, sub, badge, dis) => `<button class="prac" data-${act} ${dis ? 'disabled' : ''}><span class="ic" style="background:${color}">${icon}</span><span><h3>${title}</h3><span class="muted small">${sub}</span></span>${badge ? `<span class="badge">${badge}</span>` : '<span></span>'}</button>`;
   const nV = vidTotal(), seen = Object.keys(S.vids || {}).filter(k => VIDS_ALL.includes(k)).length;
   const seg = `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>`;
-  const train = `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('idle', 72)}<div class="bubble">${tr('Тренировки не тратят сердца. Если верно хотя бы половина, вернётся <b>одно</b> сердце.')}</div></div>
+  const train = `<p class="muted small" style="margin:-2px 2px 14px">${tr('Тренировки не тратят сердца. Если верно хотя бы половина, вернётся <b>одно</b> сердце.')}</p>
     <h2 class="sub-h">${tr('Закрепить')}</h2>
     <div class="list">
       ${item('review', 'var(--green)', I.target, tr('Повторение'), due ? tr('{0} {1} пора повторить', due, plural(due, tr('вопрос'), tr('вопроса'), tr('вопросов'))) : tr('Слабые и новые вопросы'), due || '', false)}
@@ -1344,7 +1383,7 @@ function renderExamTab() {
   const r = readiness(), going = loadExam(), over = going && going.end <= Date.now();
   const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS ? 'ok' : 'no'}">${e.score >= PASS ? '≥ ' + PASS_PCT + '%' : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
   const domRows = r === null ? '' : `<div class="dom-fc">${UNITS.map(d => { const p = domainP(d); return `<div class="dfc"><span class="muted small">${esc(DOMAINS[d].name)} <span class="mono">${DOMAINS[d].w}%</span></span><div class="meter"><i style="width:${Math.round(p * 100)}%;background:var(--${p >= PASS ? 'green' : p >= PASS - 0.15 ? 'gold' : 'red'})"></i></div><span class="mono small">${Math.round(p * 100)}%</span></div>`; }).join('')}</div>`;
-  page(`<h1 class="section-title">${examWord()}</h1>
+  page(`<h1 class="section-title">${examWord()}</h1>${planCard()}
     <div class="card">
       <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:1.5rem;font-weight:800;color:${r === null ? 'var(--muted)' : r >= PASS ? 'var(--green)' : 'var(--red)'}">${r === null ? '—' : Math.round(r * 100) + '%'}</span></div>
       <div class="meter"><i style="width:${(r || 0) * 100}%${r !== null && r < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
@@ -1353,8 +1392,7 @@ function renderExamTab() {
     </div>
     <div class="card" style="margin-top:12px">
       <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
-      <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min) + ' · ' + UNITS.map((d, i) => tr('Раздел') + ' ' + (i + 1) + ': ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.')}</p>
-      <p class="muted small">${tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.')}</p>
+      <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min)} · ${tr('разбор в конце')}</p>
       <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))}</button>
     </div>
     ${examInfo()}
@@ -1363,8 +1401,8 @@ function renderExamTab() {
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
   const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
-  if (!info && !links) return '';
-  return `<div class="card" style="margin-top:12px"><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</div>`;
+  const rules = tr('Вопросов по разделам') + ': ' + UNITS.map((d, i) => (i + 1) + ' — ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
+  return `<details class="card xinfo" style="margin-top:12px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
 }
 function startExam() {
   if (typeof PRO !== 'undefined' && !PRO.has('mock_exam')) return PRO.open('mock_exam');
@@ -1601,10 +1639,12 @@ let openObj = null, pendingBuild = null;
 // ── AI Factory (factory.js): XP is the build budget ──
 const facBudget = () => Math.max(0, S.xp - facCost(S.fab || 0));
 const facCanBuild = () => (S.fab || 0) < FAC.length && facBudget() >= FAC[S.fab || 0].c;
-let facOpen = null, facNew = -1, facJust = -1, facT = 0;
+let facOpen = null, facNew = -1, facJust = -1, facT = 0, facStep = 0;
 const facStatsHTML = (n, hot) => {
-  const gpu = facStat(n, 'gpu'), pf = Math.round(gpu * 2 * (hot ? 0.5 : 1));
-  return `<div class="fac-hud"><div><b class="mono">${facStat(n, 'mw')}</b><span>${tr('МВт')}</span></div><div><b class="mono">${gpu.toLocaleString(LOCALE)}</b><span>${tr('GPU')}</span></div><div class="${hot && gpu ? 'hot' : ''}"><b class="mono">${pf.toLocaleString(LOCALE)}</b><span>${tr('PFLOPS')}</span></div><div><b class="mono">${n}/${FAC.length}</b><span>${tr('этап')}</span></div></div>`;
+  // Only what already exists is shown: power once the substation stands, GPUs and PFLOPS once servers arrive.
+  const gpu = facStat(n, 'gpu'), pf = Math.round(gpu * 2 * (hot ? 0.5 : 1)), mw = facStat(n, 'mw');
+  const cells = [mw && [mw, tr('МВт'), ''], gpu && [gpu.toLocaleString(LOCALE), tr('GPU'), ''], gpu && [pf.toLocaleString(LOCALE), tr('PFLOPS'), hot ? 'hot' : '']].filter(Boolean);
+  return cells.length ? `<div class="fac-hud" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([v, l, c]) => `<div class="${c}"><b class="mono">${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
 };
 function facNext() {
   const n = S.fab || 0;
@@ -1612,25 +1652,31 @@ function facNext() {
   const x = FAC[n], bud = facBudget(), ok = bud >= x.c, short = x.c - bud, les = Math.max(1, Math.ceil(short / 15));
   const next = TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
   return `<div class="fac-next ${ok ? 'ready' : ''}">
-    <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${tr(FAC_PH[x.ph])}</span><span class="fn-bud mono">${I.bolt}${bud} XP</span></div>
-    <button class="fn-name" data-fstage="${n}"><b>${facTxt(x, 'n')}</b><span class="muted small">${facTxt(x, 's')}</span></button>
+    <div class="fn-top"><span class="eyebrow">${tr('Глава {0}', n + 1)} · ${facTxt(x, 'n')}</span></div>
+    <div class="fn-say">${mascot(ok ? 'happy' : 'idle', 44)}<button class="fn-name" data-fstage="${n}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${tr(FAC_STORY[n])}</span></button></div>
+    <div class="fn-cost"><span class="fn-bud mono">${I.bolt}${tr('Есть {0} XP · нужно {1}', bud, x.c)}</span></div>
     <div class="meter"><i style="width:${Math.min(100, bud / x.c * 100)}%"></i></div>
     ${ok ? `<button class="btn fn-go" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<div class="fn-row"><span class="muted small">${tr('Не хватает {0} XP', short)} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
   </div>`;
 }
 function facPlan() {
   const n = S.fab || 0;
-  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${FAC_PH.map((ph, i) => {
-    const ids = FAC.map((x, k) => [x, k]).filter(([x]) => x.ph === i), got = ids.filter(([, k]) => k < n).length, cur = ids.some(([, k]) => k === n);
+  // Only phases already reached are named; the rest stay a mystery, counted in one line.
+  const seen = FAC_PH.map((ph, i) => [ph, i, FAC.map((x, k) => [x, k]).filter(([x]) => x.ph === i)]).filter(([, , ids]) => ids.some(([, k]) => k <= n));
+  const left = FAC_PH.length - seen.length;
+  if (n < 2) return '';
+  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${seen.map(([ph, , ids]) => {
+    const got = ids.filter(([, k]) => k < n).length, cur = ids.some(([, k]) => k === n);
     return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(ph)}</span><span class="fp-d">${ids.map(([, k]) => `<i class="${k < n ? 'f' : k === n ? 'c' : ''}"></i>`).join('')}</span></div>`;
-  }).join('')}</div>`;
+  }).join('')}${left ? `<div class="fp more" role="listitem"><span class="fp-n">${tr('Впереди ещё {0}', left + ' ' + plural(left, tr('глава'), tr('главы'), tr('глав')))}</span><span class="fp-d"><i></i></span></div>` : ''}</div>`;
 }
 function facSheet(k) {
   const x = FAC[k], n = S.fab || 0, built = k < n, justNow = k === facJust, nx = FAC[n];
   return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
-    <div class="eyebrow">${justNow ? tr('Построено!') : tr('Этап {0}', k + 1)} · ${tr(FAC_PH[x.ph])}</div><h3 id="fach">${facTxt(x, 'n')}</h3><div class="muted sm">${facTxt(x, 's')}</div>
+    <div class="eyebrow">${justNow ? tr('Построено!') : tr('Глава {0}', k + 1)} · ${tr(FAC_PH[x.ph])}</div><h3 id="fach">${facTxt(x, 'n')}</h3><div class="muted sm">${facTxt(x, 's')}</div>
+    ${justNow && facRole(k + 1) !== facRole(k) ? `<div class="fac-promo">${mascot('cheer', 52)}<div><span class="eyebrow">${tr('Новая роль: {0}', '')}</span><b>${facRole(k + 1)}</b></div></div>` : ''}
     <div class="fact"><b>${tr('Что это и зачем')}.</b> ${facTxt(x, 'f')}</div>
-    ${justNow && nx ? `<div class="kv"><span>${tr('Следующий этап')}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
+    ${justNow && nx ? `<div class="kv"><span>${tr('Глава {0}', n + 1)}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
     ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
   </div></div>`;
 }
@@ -1650,14 +1696,14 @@ function facBuild() {
 function renderMap() {
   view = 'map';
   const built = TKEYS.filter(t => lvOf(t) >= 1).length, svc = svcList(), n = S.fab || 0, hot = svc.length > 0, ready = Math.round((readiness() || 0) * 100);
-  const rooms = ROOMS.map(r => {
-    const ts = unitTopics(r.d), lit = ts.some(t => lvOf(t) >= 1), cert = !!S.units[r.d];
+  const rooms = ROOMS.filter(r => unitTopics(r.d).some(t => lvOf(t) >= 1)).map(r => {
+    const ts = unitTopics(r.d), lit = true, cert = !!S.units[r.d];
     const tiles = ts.map(t => {
       const lv = lvOf(t), sv = lv ? svcDue(t) : 0;
       return `<button class="tile tilt ${lv ? 'on' : ''} ${lv === 3 ? 'max' : ''} ${sv ? 'warn' : ''}" data-obj="${t}" aria-label="${esc(OBJ[t].name)}">${sv ? `<span class="svc">${sv}</span>` : ''}<span class="stage">${objSVG(OBJ[t].k, lv, OBJ[t].lb)}${lv ? '' : `<span class="lock">${I.lock}</span>`}</span><span class="hw mono">${esc(OBJ[t].hw)}</span><span class="tn">${esc(OBJ[t].name)}</span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></button>`;
     }).join('');
     return `<section class="room ${lit ? 'lit' : 'dark'} ${cert ? 'cert' : ''}">
-      <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${tr('· {0}% экзамена', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
+      <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${VENDOR ? tr('· {0}% экзамена', DOMAINS[r.d].w) : tr('· {0}% курса', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
       ${lit ? '' : `<div class="room-off">${tr('Свет выключен. Пройди первый урок темы «{0}», чтобы запустить комнату.', esc(TOPICS[ts[0]]))}</div>`}
       <div class="tiles">${tiles}</div>
     </section>`;
@@ -1670,20 +1716,21 @@ function renderMap() {
       ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
     return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
-  page(`<div class="fac-hero">
-      <div class="fac-top"><div><div class="eyebrow">${tr('Твоя AI-фабрика')} · ${CM.code}</div><h1 class="dc-rank">${facRank(n)}</h1></div><span class="fac-stage mono">${tr('Этап {0} из {1}', n, FAC.length)}</span></div>
-      <div class="fac-scene">${facScene(n, { fresh: facNew, hot })}</div>
-      ${facStatsHTML(n, hot)}
+  const intro = n === 0 && !facStorySeen(), lit = ROOMS.filter(r => unitTopics(r.d).some(t => lvOf(t) >= 1)), darkN = ROOMS.length - lit.length;
+  const story = `<div class="fac-story">${mascot(facStep === 2 ? 'happy' : 'idle', 64)}<div class="fs-txt"><span class="fn-who">${tr('Тензор, прораб')}</span><p>${tr(FAC_INTRO[facStep])}</p><span class="fs-dots">${FAC_INTRO.map((_, i) => `<i class="${i <= facStep ? 'f' : ''}"></i>`).join('')}</span></div></div>
+    <div class="row2">${facStep < FAC_INTRO.length - 1 ? `<button class="btn dark" data-fskip>${tr('Пропустить')}</button><button class="btn" data-fstory>${tr('Дальше')}</button>` : `<button class="btn fn-go" data-fstory style="grid-column:1/-1">${tr('Начать стройку')}</button>`}</div>`;
+  page(`<div class="fac-hero ${intro ? 'intro' : ''}">
+      <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя AI-фабрика') : tr('Твоя роль') + ' · ' + CM.code}</div><h1 class="dc-rank">${intro ? facRank(0) : facRole(n)}</h1></div>${n ? `<span class="fac-stage mono">${tr('Глава {0}', Math.min(n + 1, FAC.length))}</span>` : ''}</div>
+      <div class="fac-scene">${facScene(n, { fresh: facNew, hot, ghost: !intro })}</div>
+      ${intro ? story : `${facStatsHTML(n, hot)}
       ${hot ? `<div class="svc-bar"><div><b>${tr('Перегрев: мощность −50%')}</b><span>${hotTxt(svc.length)}. ${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : ''}
       ${facNext()}
-      ${facPlan()}
-      ${n < 2 ? `<p class="muted small">${tr('Каждый урок, тренировка и экзамен дают XP. XP — это бюджет стройки: построй фабрику от пустого участка до GPU, софта и клиентов.')}</p>` : ''}
+      ${facPlan()}`}
     </div>
-    <h2 class="sec-h">${tr('Оборудование по темам')} <span class="room-c mono">${built}/${TKEYS.length}</span></h2>
+    ${intro || n < 3 || !lit.length ? '' : `<h2 class="sec-h">${tr('Оборудование по темам')} <span class="room-c mono">${built}/${TKEYS.length}</span></h2>
     <p class="muted sm">${tr('Уроки по темам ставят и прокачивают оборудование в залах. Повторяй темы вовремя, иначе оборудование перегревается.')}</p>
-    <div class="campus-h"><span class="bld">${tr('Здание {0}', Object.keys(COURSES).indexOf(COURSE) + 1)}</span> ${CM.code} · ${CM.name}</div>
-    ${rooms}
-    ${zones.length ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
+    ${rooms}${darkN ? `<p class="muted small">${tr('Ещё {0} откроются по мере уроков.', darkN + ' ' + plural(darkN, tr('зал'), tr('зала'), tr('залов')))}</p>` : ''}`}
+    ${zones.length && n >= 9 ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
     <p class="muted sm">${tr('Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.')}</p>
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
@@ -1768,6 +1815,7 @@ $app.addEventListener('click', e => {
   if ('dropless' in d) { clearLesson(); return renderLearn(); }
   if ('refill' in d) return startReview('refill');
   if ('gloss' in d) { if (view !== 'theory') glossFrom = null; return renderGloss(); }
+  if ('legendOpen' in d) { legendOpen = !legendOpen; return renderLearn(); }
   if ('legendOk' in d) { S.legendSeen = true; save(); return renderLearn(); }
   if ('orig' in d) { showOrig = !showOrig; return view === 'examrun' ? renderExam() : renderLesson(); }
   if ('onbback' in d) { onb.step = Math.max(0, onb.step - 1); return renderOnboarding(); }
@@ -1778,6 +1826,8 @@ $app.addEventListener('click', e => {
   if ('objclose' in d) { openObj = null; return renderMap(); }
   if (d.fstage !== undefined) { facOpen = +d.fstage; sfx.tap(); return renderMap(); }
   if ('fbuild' in d) return facBuild();
+  if ('fstory' in d) { if (facStep < FAC_INTRO.length - 1) { facStep++; sfx.tap(); return renderMap(); } facStoryDone(); facStep = 0; if (typeof FX !== 'undefined' && FX.play) FX.play('whoosh'); return renderMap(); }
+  if ('fskip' in d) { facStep = FAC_INTRO.length - 1; return renderMap(); }
   if ('fclose' in d) { facOpen = null; facJust = -1; return renderMap(); }
   if ('gomap' in d) { tab = 'map'; if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   if ('after' in d) { if (pendingBuild) return renderBuilt(); if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
