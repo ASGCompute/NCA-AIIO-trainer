@@ -18,8 +18,9 @@ const CAMPUS = [
   { go: 'Запустить кампус', n: 'Кампус запущен', s: 'Сад, солнечная крыша, команды на местах.', f: 'В агентной экономике агенты сами находят сервисы, платят за них и работают вместе с людьми. Команды кампуса строят для этого агентов, облако и платёжные рельсы.', say: 'Всё готово. Открываем кампус: команды на местах, агенты работают.' },
 ];
 const CAMPUS_N = CAMPUS.length;
-// XP of the Agentic course needed for each stage: the first lesson lays the foundation, then about one stage per module.
-const CAMPUS_T = [1, 40, 90, 140, 190, 245, 300, 355, 410, 470, 540];
+// XP of the Agentic course needed for each stage: the first lesson lays the foundation, then about one stage per module
+// (35 topics and 9 unit tests give about 900-950 XP in one pass, so the campus opens fully at the end of the course).
+const CAMPUS_T = [1, 70, 150, 240, 330, 420, 510, 600, 690, 790, 900];
 const CAMPUS_LS = 'asg-campus-v1';
 const campusRead = () => { try { const o = JSON.parse(localStorage.getItem(CAMPUS_LS) || 'null'); return o && typeof o.b === 'number' ? o : null; } catch (e) { return null; } };
 const campusWrite = o => { try { localStorage.setItem(CAMPUS_LS, JSON.stringify(o)); } catch (e) {} };
