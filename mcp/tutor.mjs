@@ -22,8 +22,8 @@ export function migrateCard(c, now = Date.now()) {
   c.l = c.due ? Math.max(0, c.due - INTERVAL[c.b]) : now;
   return c;
 }
-// Confidence maps to the FSRS rating: right but guessed = 2 (hard), right = 3, right and sure = 4 (easy); wrong = 1.
-export const ratingOf = (ok, confidence) => (!ok ? 1 : confidence === 1 ? 2 : confidence === 3 ? 4 : 3);
+// FSRS rating, same rule as the app: wrong = 1, right but slower than 30 s = 2 (hard), right = 3.
+export const ratingOf = (ok, seconds) => (!ok ? 1 : seconds > 30 ? 2 : 3);
 
 export const freshState = () => ({ v: 2, lang: null, courses: {}, exams: {} });
 export function courseState(st, id) {
@@ -77,8 +77,9 @@ export function mastery(pack, cs) {
 }
 
 const publicQ = (q, pack) => {
-  const o = { id: q.id, topic: q.topic, domain: q.domain, topicTitle: (pack.domains.flatMap(d => d.topics).find(t => t.id === q.topic) || {}).title, question: q.questionEn || q.question, options: (q.optionsEn || q.options).map((t, i) => ({ letter: LETTERS[i], text: t })) };
-  if (q.questionEn) o.translation = { question: q.question, options: q.options };
+  const o = { id: q.id, topic: q.topic, domain: q.domain, topicTitle: (pack.domains.flatMap(d => d.topics).find(t => t.id === q.topic) || {}).title, question: q.question, options: q.options.map((t, i) => ({ letter: LETTERS[i], text: t })) };
+  // Everything in the learner's language; the exam-language original rides along for an optional peek.
+  if (q.questionEn) o.original = { question: q.questionEn, options: q.optionsEn || q.options };
   return o;
 };
 
@@ -115,23 +116,21 @@ export function pickQuiz(pack, cs, { topic, domain, count = 5, mode = 'auto' } =
   return out.map(q => publicQ(q, pack));
 }
 
-export function answer(pack, cs, qid, letter, confidence, now = Date.now()) {
+export function answer(pack, cs, qid, letter, seconds, now = Date.now()) {
   const q = pack.questions.find(x => x.id === qid);
   if (!q) return null;
   const L = String(letter || '').trim().toUpperCase().slice(0, 1);
   const ok = L === q.answer;
   const before = (cs.cards[qid] || {}).b || 0;
-  const c = grade(cs, qid, ok, now, ratingOf(ok, confidence));
+  const c = grade(cs, qid, ok, now, ratingOf(ok, seconds));
   cs.answered++; if (ok) { cs.correct++; cs.xp += 2; }
-  cs.history.push({ at: now, id: qid, ok, conf: confidence || null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
+  cs.history.push({ at: now, id: qid, ok, sec: seconds > 0 ? Math.round(seconds) : null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
   const idx = LETTERS.indexOf(q.answer), chosen = LETTERS.indexOf(L);
-  const opts = q.optionsEn || q.options;
+  const opts = q.options;
   const m = mastery(pack, cs).topics[q.topic];
   return {
     kind: 'answer', id: qid, correct: ok, chosen: L || null, answer: q.answer, answerText: opts[idx], chosenText: chosen >= 0 ? opts[chosen] : null,
-    explanation: q.explanation, confidence: confidence || null,
-    hypercorrection: !ok && confidence === 3,
-    luckyGuess: ok && confidence === 1,
+    explanation: q.explanation, slow: ok && seconds > 30,
     box: c.b, boxBefore: before, nextReview: new Date(c.due).toISOString(),
     topic: { id: q.topic, title: m.title, mastery: pct(m.mastery) },
   };
@@ -171,7 +170,7 @@ export function finishExam(pack, st, examId, answers, now = Date.now()) {
     const a = String((answers || {})[id] || '').toUpperCase().slice(0, 1), ok = a === q.answer;
     by[q.domain][1]++; if (ok) { by[q.domain][0]++; correct++; }
     grade(cs, id, ok, now);
-    if (!ok) mistakes.push({ id, topic: q.topic, question: q.questionEn || q.question, yours: a || null, answer: q.answer, answerText: (q.optionsEn || q.options)[LETTERS.indexOf(q.answer)], explanation: q.explanation });
+    if (!ok) mistakes.push({ id, topic: q.topic, question: q.question, yours: a || null, answer: q.answer, answerText: q.options[LETTERS.indexOf(q.answer)], explanation: q.explanation });
   });
   const score = x.ids.length ? correct / x.ids.length : 0;
   cs.exams.push({ at: now, score, by }); cs.answered += x.ids.length; cs.correct += correct; cs.xp += 50 + 2 * correct;
@@ -191,12 +190,14 @@ export function progress(pack, cs, now = Date.now()) {
   const cards = Object.entries(cs.cards).filter(([k]) => ids.has(k));
   const dueNow = cards.filter(([, c]) => c.due <= now).length;
   const topics = Object.values(m.topics);
-  const weak = topics.filter(t => t.seen).sort((a, b) => a.mastery - b.mastery || b.wrong - a.wrong).slice(0, 5);
+  const weak = topics.filter(t => t.seen && t.mastery < 0.8).sort((a, b) => a.mastery - b.mastery || b.wrong - a.wrong).slice(0, 5);
   const last = cs.exams[cs.exams.length - 1];
+  // Answers given in the app count too (after import or sync); the app's totals already include the agent's after a round trip.
+  const as = (cs.app && cs.app.stats) || {}, answered = Math.max(cs.answered, as.answered | 0), correct = answered === cs.answered ? cs.correct : Math.max(cs.correct, as.correct | 0);
   const next = dueNow ? { action: 'review', why: `${dueNow} items are due for review` } : (topics.find(t => !t.seen) ? { action: 'learn', topic: topics.find(t => !t.seen).id, why: 'next topic in the syllabus' } : weak[0] && weak[0].mastery < 0.8 ? { action: 'practice', topic: weak[0].id, why: 'weakest topic' } : { action: 'mock_exam', why: 'every topic has been practised' });
   return {
     kind: 'progress', course: pack.course.id, code: pack.course.code, name: pack.course.name,
-    readiness: pct(m.readiness), answered: cs.answered, accuracy: cs.answered ? pct(cs.correct / cs.answered) : null, xp: cs.xp + ((cs.app && cs.app.xp) || 0),
+    readiness: pct(m.readiness), answered, accuracy: answered ? pct(correct / answered) : null, xp: cs.xp + ((cs.app && cs.app.xp) || 0),
     dueNow, seenQuestions: topics.reduce((a, t) => a + t.seen, 0), totalQuestions: pack.questions.length,
     lastExam: last ? { at: new Date(last.at).toISOString(), score: pct(last.score) } : null, exams: cs.exams.slice(-5).map(e => ({ at: new Date(e.at).toISOString(), score: pct(e.score) })),
     domains: pack.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight, mastery: pct(m.domains[d.id].mastery), topics: d.topics.map(t => ({ id: t.id, title: t.title, mastery: pct(m.topics[t.id].mastery), seen: m.topics[t.id].seen, total: m.topics[t.id].total })) })),
@@ -217,10 +218,12 @@ export function plan(pack, cs, { minutesPerDay = 20, examDate } = {}, now = Date
   for (let i = 0; i < total; i++) {
     const last = i === total - 1, nearEnd = days && i >= total - 3;
     const topics = queue.slice((i * perSession) % Math.max(1, queue.length), (i * perSession) % Math.max(1, queue.length) + perSession).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) }));
-    sessions.push({ day: i + 1, minutes: minutesPerDay, steps: last || (nearEnd && i % 2 === 0) ? ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] : ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'], topics });
+    const isExam = last || (nearEnd && i % 2 === 0);
+    sessions.push({ day: i + 1, minutes: minutesPerDay, type: isExam ? 'exam' : 'learn', topics: isExam ? [] : topics, steps: isExam ? ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] : ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'], topics });
   }
   return {
     kind: 'plan', course: pack.course.id, code: pack.course.code, readiness: pct(m.readiness), daysUntilExam: days, minutesPerDay,
+    adviceCode: days && days < learnDays ? 'short' : 'book',
     advice: days && days < learnDays ? 'Not enough days to cover every weak topic: focus on the highest-weight domains and take a mock exam every other day.' : 'Book the exam once mock exams are steadily at 80% or more.',
     priorities: queue.slice(0, 8).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) })),
     sessions,
@@ -235,7 +238,7 @@ export function search(packs, query, limit = 12) {
   packs.forEach(p => {
     p.glossary.forEach(g => { const s = score(g.term) * 3 + score(g.definition); if (s) out.push({ s, type: 'flashcard', course: p.course.id, topic: g.topic, id: g.id, title: g.term, text: g.definition }); });
     Object.entries(p.notes).forEach(([d, list]) => list.forEach(n => n.points.forEach(x => { const s = score(x) + score(n.heading); if (s) out.push({ s, type: 'note', course: p.course.id, domain: d, title: n.heading, text: x }); })));
-    p.questions.forEach(q => { const s = score(q.questionEn || q.question); if (s) out.push({ s: s - 0.5, type: 'question', course: p.course.id, topic: q.topic, id: q.id, title: q.questionEn || q.question }); });
+    p.questions.forEach(q => { const s = score(q.question + ' ' + (q.questionEn || '')); if (s) out.push({ s: s - 0.5, type: 'question', course: p.course.id, topic: q.topic, id: q.id, title: q.question }); });
     p.basics.forEach(b => { const s = score(b.term) * 3 + score(b.definition); if (s) out.push({ s, type: 'basic', course: p.course.id, title: b.term, text: b.definition }); });
   });
   return out.sort((a, b) => b.s - a.s).slice(0, limit).map(({ s, ...r }) => r);
@@ -254,6 +257,33 @@ export function decodeAppCode(code, courses) {
   if (!course) return { error: 'The code was edited or is incomplete (checksum does not match).' };
   return { course, state: obj.s };
 }
+// Two copies of the app's state for one course (two devices, or a device and the account): nothing earned is lost.
+// Counters and levels take the maximum, sets are joined, cards keep the copy with more reviews, and settings come from
+// the copy saved last (_t, stamped by the app's account sync).
+const isO = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const moreReviewed = (a, b) => { if (!isO(a)) return b; if (!isO(b)) return a; const na = (a.c | 0) + (a.w | 0), nb = (b.c | 0) + (b.w | 0); return nb > na || (nb === na && (+b.l || 0) > (+a.l || 0)) ? b : a; };
+export function mergeAppState(a, b) {
+  if (!isO(a)) return b; if (!isO(b)) return a;
+  const bNewer = (+b._t || 0) >= (+a._t || 0), newer = bNewer ? b : a, older = bNewer ? a : b;
+  const out = { ...older, ...newer };
+  const maxMap = (x, y) => { const o = { ...(isO(x) ? x : {}) }; if (isO(y)) for (const [k, v] of Object.entries(y)) o[k] = typeof v === 'number' && typeof o[k] === 'number' ? Math.max(o[k], v) : (o[k] ?? v); return o; };
+  const join = (x, y) => ({ ...(isO(x) ? x : {}), ...(isO(y) ? y : {}) });
+  const union = (x, y) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])].map(v => JSON.stringify(v)))].map(v => JSON.parse(v));
+  out.xp = Math.max(+a.xp || 0, +b.xp || 0);
+  out.onboarded = !!(a.onboarded || b.onboarded);
+  out.nodes = maxMap(older.nodes, newer.nodes);
+  out.stats = maxMap(older.stats, newer.stats);
+  for (const k of ['units', 'chests', 'introSeen', 'vids', 'figs', 'figq', 'activeDays']) if (isO(a[k]) || isO(b[k])) out[k] = join(older[k], newer[k]);
+  for (const k of ['badges', 'milestones', 'freezeDays']) if (Array.isArray(a[k]) || Array.isArray(b[k])) out[k] = union(older[k], newer[k]);
+  if (isO(a.streak) && isO(b.streak)) { const s = String(b.streak.day || '') > String(a.streak.day || '') ? b.streak : String(a.streak.day || '') > String(b.streak.day || '') ? a.streak : newer.streak; out.streak = { ...s, best: Math.max(+a.streak.best || 0, +b.streak.best || 0) }; }
+  const cards = { ...(isO(older.cards) ? older.cards : {}) };
+  if (isO(newer.cards)) for (const [k, v] of Object.entries(newer.cards)) cards[k] = moreReviewed(cards[k], v);
+  out.cards = cards;
+  const ex = [...(Array.isArray(a.exams) ? a.exams : []), ...(Array.isArray(b.exams) ? b.exams : [])].filter(e => isO(e) && typeof e.at === 'number');
+  out.exams = ex.filter((e, i) => ex.findIndex(x => Math.abs(x.at - e.at) < 1000) === i).sort((x, y) => x.at - y.at).slice(-100);
+  out._t = Math.max(+a._t || 0, +b._t || 0);
+  return out;
+}
 export function mergeApp(cs, appState) {
   let added = 0, updated = 0;
   Object.entries(appState.cards || {}).forEach(([id, c]) => {
@@ -264,10 +294,11 @@ export function mergeApp(cs, appState) {
   });
   (appState.exams || []).forEach(e => { if (e && typeof e.score === 'number' && !cs.exams.some(x => Math.abs(x.at - e.at) < 1000)) cs.exams.push({ at: e.at, score: e.score, by: e.by || {} }); });
   cs.exams.sort((a, b) => a.at - b.at);
-  cs.app = appState; cs.agentXpAtImport = cs.xp;
+  cs.app = mergeAppState(cs.app, appState); cs.agentXpAtImport = cs.xp;
   return { added, updated, exams: cs.exams.length };
 }
-export function encodeAppCode(courseMeta, cs) {
+// The app's own state for this course with the agent's reviews, exams and XP folded in (used by account sync and the code).
+export function appStateOf(cs) {
   const base = cs.app ? JSON.parse(JSON.stringify(cs.app)) : { v: 2, onboarded: true, xp: 0, gems: 50, stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 } };
   base.onboarded = true;
   base.cards = { ...(base.cards || {}), ...cs.cards };
@@ -276,7 +307,10 @@ export function encodeAppCode(courseMeta, cs) {
   base.exams = cs.exams.slice(-100).map(e => ({ at: e.at, score: e.score, by: e.by }));
   const st = base.stats || (base.stats = {});
   st.answered = Math.max(st.answered || 0, cs.answered); st.correct = Math.max(st.correct || 0, cs.correct);
-  const json = JSON.stringify(base);
   cs.app = base; cs.agentXpAtImport = cs.xp;
+  return base;
+}
+export function encodeAppCode(courseMeta, cs) {
+  const base = appStateOf(cs), json = JSON.stringify(base);
   return b64(JSON.stringify({ s: base, k: codeSum(courseMeta.ls || '', json) }));
 }

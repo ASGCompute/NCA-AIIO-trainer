@@ -1,0 +1,211 @@
+@2.1
+Q: Чем CPU отличается от GPU по устройству?
+O: CPU — десятки сложных ядер, GPU — тысячи простых | CPU — тысячи простых ядер для параллели, GPU — десятки мощных для логики | У GPU нет своей памяти, поэтому он всегда работает через RAM процессора | CPU и GPU одинаковы внутри и отличаются только системой охлаждения
+R: CPU оптимизирован для последовательной логики: десятки мощных ядер, большие кэши, быстрые ветвления. GPU — это тысячи простых ядер и тензорные ядра для одинаковых операций над массивами чисел. В AI-сервере CPU управляет, готовит данные и сеть, а считают GPU.
+QE: How does a CPU differ from a GPU in design?
+OE: A CPU has dozens of complex cores, a GPU thousands of simple ones | A CPU has thousands of simple parallel cores, a GPU dozens of powerful ones | A GPU has no memory of its own, so it always works through CPU RAM | CPUs and GPUs are the same inside and differ only in cooling
+E: A CPU is optimized for sequential logic: dozens of powerful cores, large caches, fast branching. A GPU has thousands of simple cores plus tensor cores for identical operations on arrays of numbers. In an AI server the CPU orchestrates, feeds data and handles the network, while the GPUs compute.
+QS: ¿En qué se diferencia una CPU de una GPU por su diseño?
+OS: La CPU tiene decenas de núcleos complejos; la GPU, miles de simples | La CPU tiene miles de núcleos simples en paralelo y la GPU decenas de potentes | La GPU no tiene memoria propia, así que siempre usa la RAM de la CPU | CPU y GPU son iguales por dentro y solo cambia la refrigeración
+ES: La CPU está optimizada para lógica secuencial: decenas de núcleos potentes, cachés grandes y saltos rápidos. La GPU tiene miles de núcleos simples y núcleos tensoriales para operaciones iguales sobre arreglos de números. En un servidor de IA la CPU coordina, prepara datos y red, y las GPU calculan.
+
+@2.1
+Q: Что такое тензорные ядра?
+O: Блоки GPU для быстрого умножения матриц | Отдельные процессоры на плате, которые готовят данные и разгружают CPU | Блоки памяти HBM, которые хранят веса модели рядом с кристаллом | Встроенные сетевые порты GPU для связи с соседними узлами
+R: Тензорные ядра — специализированные блоки внутри GPU, которые за такт умножают целые маленькие матрицы. Они особенно быстры в пониженной точности: FP16, FP8, FP4. Именно они дают «петафлопсы» в спецификациях, а не обычные ядра.
+QE: What are tensor cores?
+OE: GPU units for fast matrix multiplication | Separate processors on the board that prepare data and offload the CPU | HBM memory blocks that keep model weights next to the die | Built-in GPU network ports for links to neighboring nodes
+E: Tensor cores are specialized units inside a GPU that multiply whole small matrices per clock. They are especially fast at reduced precision: FP16, FP8, FP4. They deliver the "petaflops" in spec sheets, not the regular cores.
+QS: ¿Qué son los núcleos tensoriales?
+OS: Unidades de la GPU para multiplicar matrices rápido | Procesadores aparte en la placa que preparan datos y descargan la CPU | Bloques de memoria HBM que guardan los pesos junto al chip | Puertos de red integrados de la GPU para unirse a nodos vecinos
+ES: Los núcleos tensoriales son unidades especializadas dentro de la GPU que multiplican pequeñas matrices enteras en cada ciclo. Son muy rápidos en precisión reducida: FP16, FP8, FP4. Ellos dan los «petaflops» de las fichas técnicas, no los núcleos normales.
+
+@2.1
+Q: Зачем снижают точность чисел (FP16 → FP8 → FP4)?
+O: Меньше бит — меньше памяти и быстрее расчёты | Чтобы модель точнее отвечала: низкая точность убирает шум из весов | Так требуют производители: FP16 больше не поддерживается новыми GPU | Только ради экономии электричества, скорость расчётов не меняется
+R: Каждый вес в FP16 занимает 2 байта, в FP8 — 1, в FP4 — половину. Модель занимает меньше памяти, а тензорные ядра считают в разы быстрее. Цена — небольшая потеря точности, поэтому FP8/FP4 чаще используют для инференса, а обучение ведут в BF16/FP8.
+QE: Why lower the number precision (FP16 → FP8 → FP4)?
+OE: Fewer bits mean less memory and faster math | So the model answers more accurately: low precision removes noise from weights | Vendors require it: new GPUs no longer support FP16 | Only to save electricity; compute speed does not change
+E: Each weight takes 2 bytes in FP16, 1 in FP8 and half a byte in FP4. The model takes less memory and tensor cores compute many times faster. The cost is a small loss of accuracy, so FP8/FP4 are common for inference while training runs in BF16/FP8.
+QS: ¿Por qué se reduce la precisión de los números (FP16 → FP8 → FP4)?
+OS: Menos bits: menos memoria y cálculo más rápido | Para que el modelo acierte más: la baja precisión quita ruido de los pesos | Lo exigen los fabricantes: las GPU nuevas ya no soportan FP16 | Solo para ahorrar luz; la velocidad de cálculo no cambia
+ES: Cada peso ocupa 2 bytes en FP16, 1 en FP8 y medio en FP4. El modelo usa menos memoria y los núcleos tensoriales calculan varias veces más rápido. El precio es una pequeña pérdida de exactitud, por eso FP8/FP4 se usan sobre todo en inferencia y el entrenamiento va en BF16/FP8.
+
+@2.2
+Q: Сколько памяти HBM у одной GPU H100, H200, B200 и B300?
+O: 80, 141, ~180–192 и 288 ГБ | 16, 24, 32 и 48 ГБ | 1, 2, 4 и 8 ТБ | Одинаково, по 80 ГБ у всех
+R: H100 (Hopper) — 80 ГБ HBM3, H200 — 141 ГБ HBM3e, B200 (Blackwell) — около 180–192 ГБ HBM3e, B300 (Blackwell Ultra) — 288 ГБ HBM3e. Объём памяти решает, сколько GPU нужно, чтобы модель вообще поместилась, поэтому в продажах это одна из первых цифр.
+QE: How much HBM memory does one H100, H200, B200 and B300 GPU have?
+OE: 80, 141, ~180–192 and 288 GB | 16, 24, 32 and 48 GB | 1, 2, 4 and 8 TB | The same, 80 GB each
+E: H100 (Hopper) has 80 GB HBM3, H200 141 GB HBM3e, B200 (Blackwell) about 180–192 GB HBM3e, B300 (Blackwell Ultra) 288 GB HBM3e. Memory size decides how many GPUs a model needs just to fit, so in sales it is one of the first numbers.
+QS: ¿Cuánta memoria HBM tiene una GPU H100, H200, B200 y B300?
+OS: 80, 141, ~180–192 y 288 GB | 16, 24, 32 y 48 GB | 1, 2, 4 y 8 TB | Lo mismo, 80 GB cada una
+ES: H100 (Hopper) tiene 80 GB HBM3, H200 141 GB HBM3e, B200 (Blackwell) unos 180–192 GB HBM3e y B300 (Blackwell Ultra) 288 GB HBM3e. La memoria decide cuántas GPU necesita un modelo solo para caber, por eso en ventas es una de las primeras cifras.
+
+@2.2
+Q: Чем H200 отличается от H100?
+O: Та же архитектура Hopper, но больше и быстрее память | Новая архитектура в два раза мощнее по расчётам | H200 — версия для ноутбуков | H200 работает только на воздухе, H100 только на жидкости
+R: H200 — это Hopper с той же вычислительной частью, что у H100, но с 141 ГБ памяти HBM3e и пропускной способностью 4,8 ТБ/с вместо 80 ГБ и 3,35 ТБ/с. Для больших моделей и длинного контекста это даёт заметный прирост скорости инференса без смены платформы.
+QE: How does H200 differ from H100?
+OE: Same Hopper architecture, but more and faster memory | A new architecture with twice the compute | H200 is the laptop version | H200 runs only on air, H100 only on liquid
+E: H200 is Hopper with the same compute as H100 but 141 GB of HBM3e at 4.8 TB/s instead of 80 GB at 3.35 TB/s. For large models and long context that gives a clear inference speedup without changing platforms.
+QS: ¿En qué se diferencia la H200 de la H100?
+OS: Misma arquitectura Hopper, pero más memoria y más rápida | Una arquitectura nueva con el doble de cálculo | La H200 es la versión para laptops | La H200 solo funciona por aire y la H100 solo con líquido
+ES: La H200 es Hopper con el mismo cálculo que la H100, pero con 141 GB de HBM3e a 4,8 TB/s en lugar de 80 GB a 3,35 TB/s. Para modelos grandes y contexto largo acelera bastante la inferencia sin cambiar de plataforma.
+
+@2.2
+Q: Что такое HGX-узел на 8 GPU (например, HGX B300)?
+O: Сервер с 8 GPU на одной плате, связанными NVLink | Восемь отдельных серверов по одной GPU, которые связаны обычной сетью Ethernet | Половина стойки NVL72, которую можно поставить отдельно от второй половины | Рабочая станция NVIDIA с 8 видеокартами PCIe для офиса
+R: HGX — базовая плата NVIDIA с 8 GPU и коммутаторами NVLink, которую OEM (Supermicro, Dell, HPE и др.) ставят в свои серверы с двумя CPU, сетью и дисками. Это «стандартный кирпич» GPU-облаков: 8 GPU, ~10–15 кВт, часто 8–10U, бывает с воздушным и с жидкостным охлаждением.
+QE: What is an 8-GPU HGX node (for example HGX B300)?
+OE: A server with 8 GPUs on one board, linked by NVLink | Eight separate one-GPU servers linked by a regular Ethernet network | Half an NVL72 rack that can stand apart from the other half | An NVIDIA office workstation with 8 PCIe graphics cards
+E: HGX is NVIDIA's baseboard with 8 GPUs and NVLink switches that OEMs (Supermicro, Dell, HPE and others) put into servers with two CPUs, networking and drives. It is the "standard brick" of GPU clouds: 8 GPUs, ~10–15 kW, often 8–10U, in air- or liquid-cooled versions.
+QS: ¿Qué es un nodo HGX de 8 GPU (por ejemplo, HGX B300)?
+OS: Un servidor con 8 GPU en una placa, unidas por NVLink | Ocho servidores de una GPU unidos por una red Ethernet común | Medio rack NVL72 que puede instalarse separado de la otra mitad | Una estación de trabajo de NVIDIA con 8 tarjetas PCIe para oficina
+ES: HGX es la placa base de NVIDIA con 8 GPU y switches NVLink que los OEM (Supermicro, Dell, HPE y otros) montan en servidores con dos CPU, red y discos. Es el «ladrillo estándar» de las nubes de GPU: 8 GPU, ~10–15 kW, a menudo 8–10U, por aire o con líquido.
+
+@2.2
+Q: Чем стойка GB200/GB300 NVL72 отличается от набора HGX-серверов?
+O: 72 GPU в одной стойке работают как один NVLink-домен | Это просто 9 серверов HGX, поставленных в одну стойку | В NVL72 нет GPU, только процессоры Grace | NVL72 охлаждается воздухом и ставится в офис
+R: В HGX NVLink связывает 8 GPU внутри сервера. В NVL72 медная «спина» NVLink объединяет 72 GPU и 36 CPU Grace всей стойки в один домен, как огромный ускоритель. Стойка весит ~1,4 т, потребляет ~120–140 кВт и охлаждается жидкостью. Это продают и ставят целиком.
+QE: How does a GB200/GB300 NVL72 rack differ from a set of HGX servers?
+OE: 72 GPUs in one rack act as one NVLink domain | It is just 9 HGX servers placed in one rack | NVL72 has no GPUs, only Grace CPUs | NVL72 is air-cooled and goes in an office
+E: In HGX, NVLink joins 8 GPUs inside one server. In NVL72 a copper NVLink spine joins all 72 GPUs and 36 Grace CPUs of the rack into one domain, like a giant accelerator. The rack weighs ~1.4 t, draws ~120–140 kW and is liquid-cooled. It is sold and installed as a whole.
+QS: ¿En qué se diferencia un rack GB200/GB300 NVL72 de un grupo de servidores HGX?
+OS: Las 72 GPU de un rack funcionan como un solo dominio NVLink | Son solo 9 servidores HGX puestos en un rack | El NVL72 no tiene GPU, solo CPU Grace | El NVL72 se enfría por aire y se instala en una oficina
+ES: En HGX, NVLink une 8 GPU dentro de un servidor. En el NVL72 una columna NVLink de cobre une las 72 GPU y 36 CPU Grace del rack en un solo dominio, como un acelerador gigante. El rack pesa ~1,4 t, consume ~120–140 kW y se enfría con líquido. Se vende e instala entero.
+
+@2.2
+Q: Какое поколение NVIDIA идёт после Blackwell?
+O: Rubin (Vera Rubin NVL72, память HBM4) | Hopper Next: та же архитектура, что у H200, но с памятью HBM4 | Ampere Ultra, который заменит B300 в стойках NVL72 | Grace: новое поколение GPU, которое придёт вместо Blackwell
+R: Порядок поколений: Ampere (A100) → Hopper (H100/H200) → Blackwell (B200, GB200) → Blackwell Ultra (B300, GB300) → Rubin. Стойка Vera Rubin NVL72 — 72 GPU Rubin по 288 ГБ HBM4 и 36 CPU Vera, NVLink 6, примерно вдвое быстрее, чем у Blackwell. Она полностью на жидкости и выходит на рынок с конца 2026 года.
+QE: Which NVIDIA generation comes after Blackwell?
+OE: Rubin (Vera Rubin NVL72, HBM4 memory) | Hopper Next: the H200 architecture with HBM4 memory | Ampere Ultra, which will replace B300 in NVL72 racks | Grace: the new GPU generation that replaces Blackwell
+E: The order is Ampere (A100) → Hopper (H100/H200) → Blackwell (B200, GB200) → Blackwell Ultra (B300, GB300) → Rubin. The Vera Rubin NVL72 rack has 72 Rubin GPUs with 288 GB HBM4 each and 36 Vera CPUs, with NVLink 6, roughly twice as fast as Blackwell's. It is fully liquid-cooled and reaches the market from late 2026.
+QS: ¿Qué generación de NVIDIA viene después de Blackwell?
+OS: Rubin (Vera Rubin NVL72, memoria HBM4) | Hopper Next: la arquitectura de la H200 con memoria HBM4 | Ampere Ultra, que reemplazará a la B300 en los racks NVL72 | Grace: la nueva generación de GPU que sustituye a Blackwell
+ES: El orden es Ampere (A100) → Hopper (H100/H200) → Blackwell (B200, GB200) → Blackwell Ultra (B300, GB300) → Rubin. El rack Vera Rubin NVL72 tiene 72 GPU Rubin con 288 GB de HBM4 cada una y 36 CPU Vera, con NVLink 6, cerca del doble de rápido que en Blackwell. Es totalmente líquido y llega al mercado desde finales de 2026.
+
+@2.3
+Q: Что такое AMD Instinct?
+O: Ускорители AMD для ЦОД: MI300X, MI325X, MI355X | Серверные процессоры AMD EPYC, которые ставят в узлы рядом с GPU NVIDIA | Сетевые карты AMD Pensando для AI-фабрики на Ethernet | Программная платформа AMD, аналог CUDA, для переноса кода
+R: Instinct — серия ускорителей AMD для AI и HPC, главный конкурент NVIDIA в ЦОД. MI300X — 192 ГБ HBM3, MI325X — 256 ГБ HBM3E, MI350X/MI355X — 288 ГБ HBM3E. Платформа ПО — ROCm. Обычно это тоже серверы на 8 GPU, а стойка Helios на 72 MI450 идёт следующим шагом.
+QE: What is AMD Instinct?
+OE: AMD data center accelerators: MI300X, MI325X, MI355X | AMD EPYC server CPUs that sit in nodes next to NVIDIA GPUs | AMD Pensando network cards for an Ethernet AI fabric | AMD's software platform, a CUDA equivalent, for porting code
+E: Instinct is AMD's accelerator series for AI and HPC, NVIDIA's main data center rival. MI300X has 192 GB HBM3, MI325X 256 GB HBM3E, MI350X/MI355X 288 GB HBM3E. The software platform is ROCm. These are usually 8-GPU servers too, with the 72-GPU Helios rack on MI450 as the next step.
+QS: ¿Qué es AMD Instinct?
+OS: Aceleradores de AMD para centros de datos: MI300X, MI325X, MI355X | Las CPU de servidor AMD EPYC que van en nodos junto a GPU de NVIDIA | Las tarjetas de red AMD Pensando para una red de IA en Ethernet | La plataforma de software de AMD, equivalente a CUDA, para portar código
+ES: Instinct es la serie de aceleradores de AMD para IA y HPC, el principal rival de NVIDIA en el centro de datos. La MI300X tiene 192 GB HBM3, la MI325X 256 GB HBM3E y la MI350X/MI355X 288 GB HBM3E. La plataforma de software es ROCm. Suelen ser servidores de 8 GPU, y el rack Helios de 72 MI450 es el paso siguiente.
+
+@2.3
+Q: Какой главный аргумент AMD Instinct при сравнении с NVIDIA?
+O: Больше памяти на GPU и цена; минус — экосистема ПО меньше | Instinct запускает код CUDA без изменений, поэтому переносить ничего не нужно | Instinct охлаждается только воздухом, а NVIDIA требует жидкость всегда | У Instinct выше FLOPS при любой точности, а память у обеих одинакова
+R: AMD традиционно даёт больше HBM на GPU (192–288 ГБ, у MI450 до 432 ГБ HBM4) и выгодную цену, что хорошо для инференса больших моделей. Но экосистема CUDA у NVIDIA шире: часть ПО нужно переносить на ROCm/HIP. Клиенту честно говорят и о плюсах, и о минусах.
+QE: What is AMD Instinct's main argument against NVIDIA?
+OE: More memory per GPU and price; the minus is a smaller software ecosystem | Instinct runs CUDA code unchanged, so nothing has to be ported | Instinct is air-cooled only, while NVIDIA always needs liquid | Instinct has higher FLOPS at any precision, and memory is equal on both
+E: AMD traditionally offers more HBM per GPU (192–288 GB, up to 432 GB HBM4 on MI450) and attractive pricing, which suits inference of big models. But NVIDIA's CUDA ecosystem is broader: some software must be ported to ROCm/HIP. A client should hear both the pros and the cons.
+QS: ¿Cuál es el argumento principal de AMD Instinct frente a NVIDIA?
+OS: Más memoria por GPU y precio; la contra es un ecosistema de software menor | Instinct ejecuta código CUDA sin cambios, así que no hay que portar nada | Instinct solo va por aire y NVIDIA siempre necesita líquido | Instinct tiene más FLOPS en cualquier precisión y la memoria es igual
+ES: AMD suele ofrecer más HBM por GPU (192–288 GB, hasta 432 GB de HBM4 en la MI450) y buen precio, lo que conviene para inferir modelos grandes. Pero el ecosistema CUDA de NVIDIA es más amplio: parte del software debe portarse a ROCm/HIP. Al cliente se le cuentan ventajas y desventajas.
+
+@2.3
+Q: Что такое CUDA и ROCm?
+O: Платформы ПО для GPU: CUDA у NVIDIA, ROCm у AMD | Две версии драйвера NVIDIA: CUDA для обучения, ROCm для инференса | Форматы чисел для тензорных ядер, как FP8 и FP4 | Протоколы связи GPU: CUDA внутри узла, ROCm между узлами
+R: CUDA — платформа NVIDIA для программирования GPU, на которой построено большинство AI-библиотек. ROCm — открытая платформа AMD с языком HIP, на который код CUDA во многом переносится. PyTorch и vLLM работают на обеих, но экзотические библиотеки чаще есть только под CUDA.
+QE: What are CUDA and ROCm?
+OE: GPU software platforms: CUDA from NVIDIA, ROCm from AMD | Two NVIDIA driver versions: CUDA for training, ROCm for inference | Number formats for tensor cores, like FP8 and FP4 | GPU link protocols: CUDA inside the node, ROCm between nodes
+E: CUDA is NVIDIA's GPU programming platform, on which most AI libraries are built. ROCm is AMD's open platform with the HIP language, to which CUDA code largely ports. PyTorch and vLLM run on both, but niche libraries more often exist only for CUDA.
+QS: ¿Qué son CUDA y ROCm?
+OS: Plataformas de software para GPU: CUDA de NVIDIA, ROCm de AMD | Dos versiones del driver de NVIDIA: CUDA para entrenar y ROCm para inferir | Formatos numéricos para núcleos tensoriales, como FP8 y FP4 | Protocolos de enlace de GPU: CUDA dentro del nodo y ROCm entre nodos
+ES: CUDA es la plataforma de NVIDIA para programar GPU, sobre la que se construyen casi todas las bibliotecas de IA. ROCm es la plataforma abierta de AMD con el lenguaje HIP, al que el código CUDA se porta en gran parte. PyTorch y vLLM funcionan en ambas, pero las bibliotecas raras suelen existir solo para CUDA.
+
+@2.4
+Q: Что такое HBM и почему её пропускная способность так важна?
+O: Память рядом с кристаллом GPU; от её скорости зависит инференс | Кэш процессора на сервере, от которого зависит скорость загрузки модели | Быстрые NVMe-диски в узле, с которых модель читают при каждом запросе | Память на сетевой карте, которая ускоряет обмен между узлами
+R: HBM (High Bandwidth Memory) — стопки памяти прямо на подложке рядом с кристаллом GPU. При генерации каждого токена GPU читает веса модели из памяти, поэтому скорость инференса часто упирается не в FLOPS, а в ТБ/с памяти: H100 — 3,35, H200 — 4,8, B200/B300 — около 8 ТБ/с.
+QE: What is HBM, and why does its bandwidth matter so much?
+OE: Memory next to the GPU die; inference speed depends on it | The server CPU cache, which sets how fast the model loads | Fast NVMe drives in the node that the model is read from on every request | Memory on the NIC that speeds up exchange between nodes
+E: HBM (High Bandwidth Memory) is stacks of memory on the package right next to the GPU die. For every generated token the GPU reads the model weights from memory, so inference speed is often limited by memory TB/s, not FLOPS: H100 3.35, H200 4.8, B200/B300 about 8 TB/s.
+QS: ¿Qué es la HBM y por qué su ancho de banda importa tanto?
+OS: Memoria junto al chip de la GPU; de su velocidad depende la inferencia | La caché de la CPU del servidor, que define cuánto tarda en cargar el modelo | Discos NVMe rápidos del nodo desde los que se lee el modelo en cada solicitud | Memoria de la tarjeta de red que acelera el intercambio entre nodos
+ES: La HBM (High Bandwidth Memory) son pilas de memoria en el encapsulado junto al chip de la GPU. Para cada token generado la GPU lee los pesos del modelo, así que la velocidad de inferencia suele depender de los TB/s de memoria y no de los FLOPS: H100 3,35, H200 4,8, B200/B300 unos 8 TB/s.
+
+@2.4
+Q: Модель на 70 млрд параметров в FP16. Хватит ли одной GPU H100 на 80 ГБ?
+O: Нет: одни веса ~140 ГБ, нужно минимум 2–4 GPU или FP8 | Да, с большим запасом: модель занимает 7 ГБ | Да, ровно 80 ГБ, потому что параметры не занимают память | Нет, такие модели работают только на CPU
+R: Простое правило: FP16 = 2 байта на параметр, значит 70 млрд × 2 = ~140 ГБ только на веса. Ещё нужна память под KV-кэш и активации. Варианты: разделить модель на 2–4 GPU H100, взять H200/B200 с большей памятью или квантовать в FP8 (~70 ГБ).
+QE: A 70-billion-parameter model in FP16. Is one 80 GB H100 enough?
+OE: No: the weights alone are ~140 GB; you need at least 2–4 GPUs or FP8 | Yes, with room to spare: the model takes 7 GB | Yes, exactly 80 GB, because parameters take no memory | No, such models run only on CPUs
+E: Rule of thumb: FP16 is 2 bytes per parameter, so 70 billion × 2 = ~140 GB for weights alone. KV cache and activations need memory too. Options: split the model across 2–4 H100s, use H200/B200 with more memory, or quantize to FP8 (~70 GB).
+QS: Un modelo de 70 mil millones de parámetros en FP16. ¿Basta una H100 de 80 GB?
+OS: No: solo los pesos son ~140 GB; hacen falta 2–4 GPU o FP8 | Sí, de sobra: el modelo ocupa 7 GB | Sí, justo 80 GB, porque los parámetros no ocupan memoria | No, esos modelos solo funcionan en CPU
+ES: Regla práctica: FP16 son 2 bytes por parámetro, así que 70 mil millones × 2 = ~140 GB solo de pesos. Además se necesita memoria para la caché KV y las activaciones. Opciones: repartir el modelo en 2–4 H100, usar H200/B200 con más memoria o cuantizar a FP8 (~70 GB).
+
+@2.4
+Q: Для чего нужен NVLink?
+O: Быстрая связь GPU с GPU внутри узла или стойки | Сеть между стойками кластера, которая заменяет InfiniBand и Ethernet | Подключение GPU к процессору вместо PCIe в обычных офисных ПК | Связь хранилища с узлами, чтобы быстрее читать датасет
+R: Когда модель или обучение разбиты на несколько GPU, им постоянно нужно обмениваться данными. NVLink даёт на порядок больше скорости, чем PCIe или обычная сеть: у Hopper 900 ГБ/с на GPU, у Blackwell 1,8 ТБ/с, у Rubin примерно вдвое больше. NVSwitch соединяет все GPU узла (или стойки NVL72) каждый с каждым.
+QE: What is NVLink for?
+OE: Fast GPU-to-GPU links inside a node or rack | The network between cluster racks, replacing InfiniBand and Ethernet | Connecting a GPU to the CPU instead of PCIe in ordinary office PCs | Linking storage to nodes to read the dataset faster
+E: When a model or a training job is split across several GPUs, they constantly exchange data. NVLink is an order of magnitude faster than PCIe or a normal network: 900 GB/s per GPU on Hopper, 1.8 TB/s on Blackwell, and roughly double on Rubin. NVSwitch links every GPU of the node (or NVL72 rack) to every other.
+QS: ¿Para qué sirve NVLink?
+OS: Enlace rápido GPU con GPU dentro del nodo o el rack | La red entre racks del clúster, en lugar de InfiniBand y Ethernet | Conectar la GPU a la CPU en vez de PCIe en PC de oficina comunes | Unir el almacenamiento con los nodos para leer el dataset más rápido
+ES: Cuando un modelo o un entrenamiento se reparte entre varias GPU, estas intercambian datos sin parar. NVLink es un orden de magnitud más rápido que PCIe o una red normal: 900 GB/s por GPU en Hopper, 1,8 TB/s en Blackwell y cerca del doble en Rubin. NVSwitch une todas las GPU del nodo (o del rack NVL72) entre sí.
+
+@2.5
+Q: Клиент сравнивает два предложения по «петафлопсам». Что нужно уточнить в первую очередь?
+O: Точность FLOPS и учтена ли разреженность | Число GPU в узле, потому что FLOPS всегда указывают на весь сервер целиком | Частоту CPU в узле, ведь от неё зависят итоговые петафлопсы GPU | Версию CUDA, так как в новых версиях FLOPS у тех же GPU вдвое выше
+R: Производители часто пишут пиковые FLOPS в FP4 и «со sparsity», что вдвое больше обычной (dense) цифры. Сравнивать можно только одинаковые величины: одна точность, dense против dense. И помнить, что для инференса не меньше важны память и её скорость.
+QE: A client compares two offers by "petaflops". What should you clarify first?
+OE: The FLOPS precision and whether sparsity is counted | GPUs per node, since FLOPS are always quoted for the whole server | The node's CPU clock, which sets the GPU's final petaflops | The CUDA version, since newer versions double FLOPS on the same GPUs
+E: Vendors often quote peak FLOPS in FP4 and "with sparsity", which is twice the regular (dense) figure. Only like-for-like numbers compare: the same precision, dense against dense. And remember that for inference memory and its bandwidth matter just as much.
+QS: Un cliente compara dos ofertas por «petaflops». ¿Qué hay que aclarar primero?
+OS: La precisión de los FLOPS y si cuentan la dispersión | Las GPU por nodo, porque los FLOPS siempre se dan para el servidor entero | La frecuencia de la CPU del nodo, que define los petaflops de la GPU | La versión de CUDA, ya que las nuevas duplican los FLOPS de las mismas GPU
+ES: Los fabricantes suelen dar FLOPS pico en FP4 y «con sparsity», el doble de la cifra normal (dense). Solo se comparan valores iguales: la misma precisión, dense contra dense. Y para inferencia importan igual la memoria y su velocidad.
+
+@2.5
+Q: Какие параметры узла сравнивают для AI-нагрузки, кроме модели GPU?
+O: Память GPU, NVLink, сеть, CPU/RAM, диски и мощность | Только число GPU: если модель одна, остальные параметры у всех узлов одинаковые | Только цену за час, потому что технические параметры у OEM не отличаются | Только тип охлаждения, ведь от него зависит вся производительность
+R: Два узла «8× B200» могут сильно отличаться: сеть 400 или 800 Гбит/с на GPU, объём RAM и NVMe, CPU, воздушное или жидкостное охлаждение, мощность и требования к стойке. Для клиента итог — сколько полезной работы (токенов, шагов обучения) он получит за доллар и за кВт.
+QE: Besides the GPU model, which node specs do you compare for an AI workload?
+OE: GPU memory, NVLink, network, CPU/RAM, storage and power | Only the GPU count: with the same model, all other specs are identical | Only the hourly price, since OEM specs do not differ | Only the cooling type, since all performance depends on it
+E: Two "8× B200" nodes can differ a lot: 400 or 800 Gb/s network per GPU, RAM and NVMe capacity, CPU, air or liquid cooling, power and rack requirements. For the client the bottom line is how much useful work (tokens, training steps) they get per dollar and per kW.
+QS: Además del modelo de GPU, ¿qué datos del nodo se comparan para una carga de IA?
+OS: Memoria de GPU, NVLink, red, CPU/RAM, discos y potencia | Solo el número de GPU: con el mismo modelo, lo demás es idéntico | Solo el precio por hora, porque los datos técnicos de los OEM no cambian | Solo el tipo de refrigeración, porque de él depende todo el rendimiento
+ES: Dos nodos «8× B200» pueden ser muy distintos: red de 400 u 800 Gb/s por GPU, RAM y NVMe, CPU, refrigeración por aire o líquido, potencia y requisitos del rack. Para el cliente lo que cuenta es cuánto trabajo útil (tokens, pasos de entrenamiento) obtiene por dólar y por kW.
+
+@2.5
+Q: Что показывает команда nvidia-smi?
+O: GPU, их загрузку, память, температуру и мощность | Скорость сети между узлами и ошибки InfiniBand на всех коммутаторах | Очередь задач Slurm и то, сколько GPU-часов осталось у пользователя | Загрузку CPU и RAM сервера, но не самих GPU
+R: nvidia-smi — первая команда инженера на GPU-сервере. Она показывает каждую GPU: модель, использование памяти, загрузку вычислений (GPU-Util), температуру, потребление в ваттах против лимита, версию драйвера и CUDA, а также процессы, которые занимают GPU.
+QE: What does the nvidia-smi command show?
+OE: The GPUs with their load, memory, temperature and power | Network speed between nodes and InfiniBand errors on every switch | The Slurm job queue and how many GPU-hours a user has left | The server's CPU and RAM load, but not the GPUs themselves
+E: nvidia-smi is an engineer's first command on a GPU server. It shows each GPU: model, memory used, compute load (GPU-Util), temperature, power draw against its cap, driver and CUDA versions, and the processes using the GPU.
+QS: ¿Qué muestra el comando nvidia-smi?
+OS: Las GPU con su carga, memoria, temperatura y potencia | La velocidad de red entre nodos y los errores InfiniBand de cada switch | La cola de Slurm y cuántas horas-GPU le quedan al usuario | La carga de CPU y RAM del servidor, pero no de las GPU
+ES: nvidia-smi es el primer comando de un ingeniero en un servidor GPU. Muestra cada GPU: modelo, memoria usada, carga de cálculo (GPU-Util), temperatura, consumo en vatios frente a su límite, versiones del driver y de CUDA, y los procesos que usan la GPU.
+
+@2.5
+Q: В nvidia-smi у всех 8 GPU загрузка 0 %, память почти пустая, а клиент говорит, что «обучение идёт». Что это скорее всего значит?
+O: Задача не дошла до GPU: ждёт данных, упала или идёт на CPU | Всё нормально: при обучении GPU загружаются только в момент записи checkpoint | GPU работают в режиме MIG, и nvidia-smi в этом режиме всегда показывает ноль | GPU перешли в энергосбережение, потому что задача почти закончилась
+R: Во время обучения у GPU обычно высокая загрузка и занятая память. Ноль и пустая память значат, что процесс до GPU не дошёл: ошибка драйвера или контейнера, задача ждёт данные с хранилища, упала, или код случайно считает на CPU. Дальше смотрят логи задачи и процессы в nvidia-smi.
+QE: In nvidia-smi all 8 GPUs show 0% load and almost empty memory, yet the client says "training is running". What does it most likely mean?
+OE: The job never reached the GPUs: waiting on data, crashed or on CPU | All is fine: in training GPUs load up only while writing checkpoints | The GPUs are in MIG mode, where nvidia-smi always shows zero | The GPUs went into power saving because the job is almost done
+E: During training GPUs usually show high load and full memory. Zero load and empty memory mean the process never reached the GPU: a driver or container error, the job waiting on storage, a crash, or code accidentally running on CPU. Next, check the job logs and the processes in nvidia-smi.
+QS: En nvidia-smi las 8 GPU muestran 0 % de carga y memoria casi vacía, pero el cliente dice que «el entrenamiento corre». ¿Qué significa probablemente?
+OS: El trabajo no llegó a las GPU: espera datos, falló o va en CPU | Todo bien: al entrenar las GPU solo se cargan al escribir checkpoints | Las GPU están en modo MIG, donde nvidia-smi siempre muestra cero | Las GPU entraron en ahorro de energía porque el trabajo casi terminó
+ES: Al entrenar, las GPU suelen tener carga alta y memoria llena. Cero y memoria vacía significan que el proceso no llegó a la GPU: error de driver o contenedor, el trabajo espera al almacenamiento, falló o el código corre por error en CPU. Luego se revisan los logs y los procesos en nvidia-smi.
+
+G 2.1: CPU | Центральный процессор: десятки сложных ядер, управляет сервером. | Central processor: dozens of complex cores, runs the server. | Procesador central: decenas de núcleos complejos, dirige el servidor.
+G 2.1: Tensor Core | Блок GPU для быстрого умножения матриц в низкой точности. | A GPU unit for fast low-precision matrix math. | Unidad de la GPU para multiplicar matrices rápido en baja precisión.
+G 2.1: FP8 / FP4 | Форматы чисел в 1 байт и полбайта: меньше памяти, больше скорости. | Number formats of 1 byte and half a byte: less memory, more speed. | Formatos de 1 byte y medio byte: menos memoria, más velocidad.
+G 2.2: H100 / H200 | Hopper: 80 ГБ и 141 ГБ памяти, до ~700 Вт. | Hopper: 80 GB and 141 GB of memory, up to ~700 W. | Hopper: 80 GB y 141 GB de memoria, hasta ~700 W.
+G 2.2: B200 / B300 | Blackwell и Blackwell Ultra: ~180–192 ГБ и 288 ГБ HBM3e. | Blackwell and Blackwell Ultra: ~180–192 GB and 288 GB HBM3e. | Blackwell y Blackwell Ultra: ~180–192 GB y 288 GB HBM3e.
+G 2.2: HGX | Плата NVIDIA с 8 GPU и NVLink для серверов OEM. | NVIDIA's 8-GPU NVLink board for OEM servers. | La placa de NVIDIA con 8 GPU y NVLink para servidores OEM.
+G 2.2: NVL72 | Стойка с 72 GPU в одном NVLink-домене, ~130 кВт, жидкость. | A rack with 72 GPUs in one NVLink domain, ~130 kW, liquid. | Un rack con 72 GPU en un dominio NVLink, ~130 kW, líquido.
+G 2.3: AMD Instinct | Ускорители AMD для ЦОД: MI300X, MI325X, MI355X, MI450. | AMD data center accelerators: MI300X, MI325X, MI355X, MI450. | Aceleradores de AMD para centros de datos: MI300X, MI325X, MI355X, MI450.
+G 2.3: ROCm | Открытая программная платформа AMD для GPU. | AMD's open GPU software platform. | La plataforma abierta de software de AMD para GPU.
+G 2.4: HBM | Быстрая память рядом с кристаллом GPU, ТБ/с. | Fast memory next to the GPU die, in TB/s. | Memoria rápida junto al chip de la GPU, en TB/s.
+G 2.4: NVLink | Связь GPU с GPU: 900 ГБ/с (Hopper), 1,8 ТБ/с (Blackwell). | GPU-to-GPU link: 900 GB/s (Hopper), 1.8 TB/s (Blackwell). | Enlace GPU a GPU: 900 GB/s (Hopper), 1,8 TB/s (Blackwell).
+G 2.5: nvidia-smi | Команда: GPU, загрузка, память, температура, ватты. | Command: GPUs, load, memory, temperature, watts. | Comando: GPU, carga, memoria, temperatura, vatios.
+G 2.5: Sparsity | «Разреженность»: пиковые FLOPS с ней вдвое выше реальных dense. | Sparsity: peak FLOPS with it are twice the real dense figure. | Dispersión: los FLOPS pico con ella duplican la cifra dense real.

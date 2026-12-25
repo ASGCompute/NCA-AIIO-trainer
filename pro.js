@@ -31,7 +31,7 @@ const PRO = (() => {
   const T = {
     title: { en: BRAND + ' Pro', ru: BRAND + ' Pro', es: BRAND + ' Pro' },
     sub: { en: 'Everything you need to pass, for less than a retake.', ru: 'Всё, чтобы сдать с первого раза. Дешевле пересдачи.', es: 'Todo para aprobar a la primera, por menos que repetir el examen.' },
-    f1: { en: 'Unlimited hearts', ru: 'Безлимитные сердца', es: 'Corazones ilimitados' },
+    f1: { en: 'Unlimited mock exams, every day', ru: 'Пробные экзамены без лимита, каждый день', es: 'Exámenes de prueba sin límite, cada día' },
     f2: { en: 'Full mock exams with domain breakdown', ru: 'Полные пробные экзамены с разбором по разделам', es: 'Exámenes de prueba completos con desglose por dominio' },
     f3: { en: 'All courses: NVIDIA, AMD, data center build', ru: 'Все курсы: NVIDIA, AMD, строительство ЦОД', es: 'Todos los cursos: NVIDIA, AMD, construcción de centros de datos' },
     f4: { en: 'Progress sync and your own AI tutor (MCP)', ru: 'Синхронизация прогресса и свой ИИ-репетитор (MCP)', es: 'Sincronización y tu propio tutor de IA (MCP)' },

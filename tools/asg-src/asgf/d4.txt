@@ -1,0 +1,154 @@
+@4.1
+Q: Чем кВт отличается от кВт·ч?
+O: кВт — мощность сейчас, кВт·ч — энергия за время | кВт·ч — мощность за один час, поэтому для ЦОД это то же самое, что кВт | кВт измеряют на стороне сети, а кВт·ч — на стороне серверов | кВт — мощность постоянного тока, кВт·ч — переменного
+R: Киловатт — сколько потребляется прямо сейчас. Киловатт-час — сколько энергии ушло за время: узел на 10 кВт за 24 часа потребит 240 кВт·ч. Площадку проектируют по пиковым кВт и МВт, а счёт за электричество приходит в кВт·ч или МВт·ч.
+QE: How does kW differ from kWh?
+OE: kW is power now; kWh is energy over time | kWh is power over one hour, so for a data center it equals kW | kW is measured on the grid side and kWh on the server side | kW is DC power and kWh is AC power
+E: A kilowatt is how much is drawn right now. A kilowatt-hour is how much energy was used over time: a 10 kW node running 24 hours uses 240 kWh. A site is designed around peak kW and MW, while the power bill comes in kWh or MWh.
+QS: ¿En qué se diferencia kW de kWh?
+OS: kW es potencia ahora; kWh es energía en el tiempo | kWh es la potencia de una hora, así que para un centro equivale a kW | kW se mide del lado de la red y kWh del lado de los servidores | kW es potencia en corriente continua y kWh en alterna
+ES: Un kilovatio es cuánto se consume ahora mismo. Un kilovatio-hora es cuánta energía se usó en un tiempo: un nodo de 10 kW durante 24 horas consume 240 kWh. Un sitio se diseña por kW y MW pico, y la factura llega en kWh o MWh.
+
+@4.1
+Q: Сколько кВт на стойку закладывали в обычный корпоративный ЦОД и сколько нужно AI-стойке?
+O: 5–10 кВт против 40–140 кВт и больше | 100 кВт против 10 кВт: AI потребляет меньше | 1 кВт против 2 кВт | Одинаково, около 20 кВт
+R: Классический зал рассчитан на 5–10 кВт на стойку. Стойка из 4 серверов HGX H100 — уже ~40 кВт, а GB200/GB300 NVL72 — около 120–140 кВт. Следующие поколения идут к сотням киловатт. Поэтому старые ЦОД часто не могут принять AI-оборудование без переделки питания и охлаждения.
+QE: How many kW per rack did a typical enterprise data center plan, and how much does an AI rack need?
+OE: 5–10 kW versus 40–140 kW and more | 100 kW versus 10 kW: AI uses less | 1 kW versus 2 kW | The same, about 20 kW
+E: A classic hall is designed for 5–10 kW per rack. A rack of 4 HGX H100 servers is already ~40 kW, and GB200/GB300 NVL72 about 120–140 kW. Next generations head to hundreds of kilowatts. That is why older data centers often cannot take AI gear without reworking power and cooling.
+QS: ¿Cuántos kW por rack se preveían en un centro de datos corporativo y cuántos necesita un rack de IA?
+OS: 5–10 kW frente a 40–140 kW o más | 100 kW frente a 10 kW: la IA consume menos | 1 kW frente a 2 kW | Lo mismo, unos 20 kW
+ES: Una sala clásica se diseña para 5–10 kW por rack. Un rack de 4 servidores HGX H100 ya ronda 40 kW, y un GB200/GB300 NVL72 unos 120–140 kW. Las próximas generaciones van hacia cientos de kilovatios. Por eso los centros antiguos a menudo no pueden recibir equipos de IA sin rehacer energía y frío.
+
+@4.1
+Q: Сколько IT-мощности займут 1 000 GPU B200 в узлах HGX (≈14 кВт на узел из 8 GPU)?
+O: Около 1,75 МВт: 125 узлов × 14 кВт | Около 14 кВт: столько же, сколько один узел | Около 140 МВт | Около 175 кВт
+R: 1 000 GPU / 8 = 125 узлов. 125 × 14 кВт = 1 750 кВт ≈ 1,75 МВт только IT-нагрузки, без сети хранения и коммутаторов. С охлаждением и потерями (PUE ~1,3) площадке понадобится от сети уже около 2,3 МВт.
+QE: How much IT power do 1,000 B200 GPUs in HGX nodes take (≈14 kW per 8-GPU node)?
+OE: About 1.75 MW: 125 nodes × 14 kW | About 14 kW, the same as one node | About 140 MW | About 175 kW
+E: 1,000 GPUs / 8 = 125 nodes. 125 × 14 kW = 1,750 kW ≈ 1.75 MW of IT load alone, before storage and switches. With cooling and losses (PUE ~1.3) the site will need about 2.3 MW from the grid.
+QS: ¿Cuánta potencia de TI ocupan 1.000 GPU B200 en nodos HGX (≈14 kW por nodo de 8 GPU)?
+OS: Unos 1,75 MW: 125 nodos × 14 kW | Unos 14 kW, lo mismo que un nodo | Unos 140 MW | Unos 175 kW
+ES: 1.000 GPU / 8 = 125 nodos. 125 × 14 kW = 1.750 kW ≈ 1,75 MW solo de carga de TI, sin almacenamiento ni switches. Con frío y pérdidas (PUE ~1,3) el sitio necesitará unos 2,3 MW de la red.
+
+@4.1
+Q: Что означает «площадка на 20 МВт»?
+O: IT-мощность или подключение от сети — уточняют, что именно | Всегда только мощность серверов, охлаждение считают отдельно и сверху | Всегда полное подключение, и серверам достанутся все 20 МВт | Пиковую мощность генераторов при аварии
+R: Цифру в МВт всегда уточняют: это критическая IT-мощность (для серверов) или полная мощность подключения от сети, включая охлаждение. При PUE 1,3 подключение 20 МВт даст лишь ~15 МВт IT. Ошибка в этом месте меняет число стоек на треть.
+QE: What does "a 20 MW site" mean?
+OE: IT power or grid connection; you ask which | Always server power only; cooling is counted separately on top | Always the full connection, and servers get all 20 MW | The generators' peak power during an outage
+E: A MW figure always needs clarifying: is it critical IT power (for servers) or the total grid connection, including cooling? At PUE 1.3 a 20 MW connection gives only ~15 MW of IT. Getting this wrong changes the rack count by a third.
+QS: ¿Qué significa «un sitio de 20 MW»?
+OS: Potencia de TI o acometida de red; se pregunta cuál | Siempre solo la potencia de servidores; el frío se suma aparte | Siempre la acometida total, y los servidores reciben los 20 MW | La potencia pico de los generadores en una emergencia
+ES: Una cifra en MW siempre se aclara: ¿es potencia crítica de TI (para servidores) o la conexión total a la red, con la refrigeración? Con PUE 1,3, una conexión de 20 MW da solo ~15 MW de TI. Equivocarse aquí cambia el número de racks en un tercio.
+
+@4.2
+Q: Какой порядок у цепочки питания от сети до сервера?
+O: Сеть → трансформатор → щит → ИБП → PDU → сервер | Сеть → ИБП → трансформатор → генератор → щит → сервер | Генератор → трансформатор → ИБП → сеть → сервер | Сеть → PDU → ИБП → трансформатор → сервер
+R: Энергия приходит от сети на среднем напряжении, трансформатор понижает его, главный распределительный щит раздаёт по линиям, ИБП держит нагрузку при пропадании сети, а PDU или шинопровод доводит питание до стоек. Параллельно стоят дизель-генераторы с автоматическим вводом резерва (ATS).
+QE: What is the order of the power chain from the grid to the server?
+OE: Grid → transformer → switchboard → UPS → PDU → server | Grid → UPS → transformer → generator → switchboard → server | Generator → transformer → UPS → grid → server | Grid → PDU → UPS → transformer → server
+E: Power arrives from the grid at medium voltage, a transformer steps it down, the main switchboard distributes it to circuits, the UPS carries the load if the grid drops, and PDUs or busway bring power to the racks. Diesel generators stand alongside with automatic transfer switches (ATS).
+QS: ¿Cuál es el orden de la cadena de energía de la red al servidor?
+OS: Red → transformador → tablero → SAI → PDU → servidor | Red → SAI → transformador → generador → tablero → servidor | Generador → transformador → SAI → red → servidor | Red → PDU → SAI → transformador → servidor
+ES: La energía llega de la red en media tensión, un transformador la baja, el tablero principal la distribuye en circuitos, el SAI sostiene la carga si cae la red y las PDU o barras llevan energía a los racks. En paralelo hay generadores diésel con transferencia automática (ATS).
+
+@4.2
+Q: Зачем ЦОД нужен ИБП, если есть дизель-генераторы?
+O: Держит нагрузку, пока запускаются генераторы | Чтобы генераторы не включались совсем: батарей хватает на несколько дней работы | Он сглаживает скачки напряжения от генератора, а при отключении сети не помогает | Генераторы заряжают ИБП, а серверы питаются только от ИБП всегда
+R: Генератору нужно 10–15 секунд, чтобы запуститься и выйти на режим, а серверы без питания выключаются за миллисекунды. ИБП с батареями (или маховиком) мгновенно подхватывает нагрузку и держит её несколько минут, пока ATS не переключит ЦОД на генераторы.
+QE: Why does a data center need a UPS if it has diesel generators?
+OE: It carries the load while generators start | So generators never start: batteries last for several days | It smooths generator voltage spikes but does not help in a grid outage | Generators charge the UPS, and servers always run only on the UPS
+E: A generator needs 10–15 seconds to start and stabilize, while unpowered servers shut down in milliseconds. A UPS with batteries (or a flywheel) picks up the load instantly and holds it for a few minutes until the ATS moves the data center onto the generators.
+QS: ¿Para qué necesita un SAI un centro de datos si tiene generadores diésel?
+OS: Sostiene la carga mientras arrancan los generadores | Para que los generadores nunca arranquen: las baterías duran varios días | Suaviza los picos del generador, pero no ayuda si cae la red | Los generadores cargan el SAI y los servidores siempre van solo con el SAI
+ES: Un generador tarda 10–15 segundos en arrancar y estabilizarse, y los servidores sin energía se apagan en milisegundos. Un SAI con baterías (o volante de inercia) toma la carga al instante y la sostiene unos minutos hasta que el ATS pasa el centro a los generadores.
+
+@4.2
+Q: Для чего на площадке ставят ATS?
+O: Переключает питание между сетью и генератором | Распределяет нагрузку между стойками так, чтобы ни одна не перегрелась | Поддерживает напряжение несколько минут после отключения сети | Отключает IT, если PUE поднимается выше нормы
+R: ATS (Automatic Transfer Switch, АВР) следит за сетью. При пропадании напряжения он даёт команду генераторам на запуск и переключает нагрузку на них, а когда сеть вернулась и стабильна — обратно. Без него переключение пришлось бы делать вручную.
+QE: What is an ATS on site for?
+OE: It switches power between grid and generator | It spreads the load across racks so none overheats | It holds voltage for a few minutes after the grid drops | It cuts IT if PUE rises above the norm
+E: An ATS (Automatic Transfer Switch) watches the grid. When voltage drops it signals the generators to start and moves the load onto them, and when the grid returns and is stable, back again. Without it, switching would be manual.
+QS: ¿Para qué sirve un ATS en el sitio?
+OS: Cambia la energía entre la red y el generador | Reparte la carga entre racks para que ninguno se caliente | Mantiene la tensión unos minutos tras caer la red | Corta la TI si el PUE sube por encima de lo normal
+ES: Un ATS (Automatic Transfer Switch) vigila la red. Si cae la tensión, ordena arrancar los generadores y pasa la carga a ellos, y cuando la red vuelve estable, de regreso. Sin él, el cambio sería manual.
+
+@4.2
+Q: Почему у AI-стоек питание часто подают через шинопровод сверху, а не кабелями под полом?
+O: Шины легко масштабировать под 100+ кВт и подключать отводы | Под полом теперь идут только трубы жидкостного охлаждения, а кабели там запрещены | Шинопровод сам охлаждает стойки, отводя тепло через медные шины | Шины дешевле кабелей при любой мощности, даже для офисных стоек
+R: 130-киловаттную стойку кабелями пришлось бы питать толстыми пучками, которые мешают потоку воздуха и трудно менять. Шинопровод над рядом — медные шины в коробе, к которым подключают отводы (tap-off) нужной мощности. Стойки добавляют и переставляют без перекладки кабелей.
+QE: Why are AI racks often fed from overhead busway rather than underfloor cables?
+OE: Busway scales to 100+ kW and tap-offs connect easily | The underfloor now carries only coolant pipes, and cables are banned there | Busway cools the racks itself by drawing heat through the copper bars | Busway is cheaper than cable at any power, even for office racks
+E: Cabling a 130 kW rack would need thick bundles that block airflow and are hard to change. Overhead busway is copper bars in a duct with tap-off boxes of the needed rating. Racks can be added or moved without re-pulling cables.
+QS: ¿Por qué los racks de IA suelen alimentarse con barras aéreas en vez de cables bajo el suelo?
+OS: Las barras escalan a 100+ kW y las derivaciones se conectan fácil | Bajo el suelo ahora solo van tuberías de líquido y los cables están prohibidos | Las barras enfrían los racks llevándose el calor por el cobre | Las barras son más baratas que el cable con cualquier potencia, incluso en oficinas
+ES: Alimentar un rack de 130 kW con cables exigiría haces gruesos que bloquean el aire y son difíciles de cambiar. Las barras aéreas son barras de cobre en un ducto con cajas de derivación de la potencia necesaria. Los racks se agregan o mueven sin tender cables nuevos.
+
+@4.3
+Q: Что означает резервирование N+1?
+O: Нужное число модулей плюс один запасной | Каждый элемент продублирован полностью отдельным путём | Резерва нет совсем | Ровно один модуль на весь ЦОД
+R: N — сколько модулей (ИБП, генераторов, чиллеров) нужно, чтобы держать нагрузку. N+1 — на один больше: если любой один модуль сломается или уйдёт в обслуживание, оставшиеся справятся. Это дешевле, чем 2N, но не защищает от отказа общего пути (например, щита).
+QE: What does N+1 redundancy mean?
+OE: The needed number of units plus one spare | Every element duplicated on a fully separate path | No redundancy at all | Exactly one unit for the whole data center
+E: N is how many units (UPS, generators, chillers) are needed to carry the load. N+1 adds one more: if any single unit fails or goes into maintenance, the rest cope. It is cheaper than 2N but does not protect against failure of a shared path (such as a switchboard).
+QS: ¿Qué significa la redundancia N+1?
+OS: El número necesario de módulos más uno de reserva | Cada elemento duplicado en una ruta totalmente aparte | No hay ninguna redundancia | Exactamente un módulo para todo el centro
+ES: N es cuántos módulos (SAI, generadores, enfriadoras) hacen falta para sostener la carga. N+1 agrega uno más: si cualquier módulo falla o entra en mantenimiento, el resto alcanza. Es más barato que 2N, pero no protege de la falla de una ruta común (como un tablero).
+
+@4.3
+Q: Чем 2N отличается от N+1?
+O: Два независимых пути, каждый на всю нагрузку | 2N — вдвое больше запасных модулей внутри одного общего пути питания | 2N — два ввода от сети, а ИБП и генераторы остаются общими | 2N — это N+1, только с более мощными батареями
+R: В 2N есть путь A и путь B: каждый со своими трансформаторами, ИБП и распределением, и каждый может один держать всю нагрузку. Серверы с двумя блоками питания подключают к обоим. Отказ или обслуживание целого пути не останавливают IT. Это дороже: оборудования вдвое больше.
+QE: How does 2N differ from N+1?
+OE: Two independent paths, each for the full load | 2N is twice the spare units within one shared power path | 2N is two grid feeds, while UPS and generators stay shared | 2N is N+1 with bigger batteries
+E: In 2N there is path A and path B, each with its own transformers, UPS and distribution, and either can carry the whole load alone. Dual-corded servers connect to both. Failure or maintenance of a whole path does not stop IT. It costs more: twice the equipment.
+QS: ¿En qué se diferencia 2N de N+1?
+OS: Dos rutas independientes, cada una para toda la carga | 2N es el doble de módulos de reserva dentro de una ruta común | 2N son dos acometidas, con SAI y generadores compartidos | 2N es N+1 con baterías más grandes
+ES: En 2N hay una ruta A y una B, cada una con sus transformadores, SAI y distribución, y cualquiera sostiene sola toda la carga. Los servidores con dos fuentes se conectan a ambas. La falla o el mantenimiento de una ruta entera no detiene la TI. Cuesta más: el doble de equipos.
+
+@4.3
+Q: Что означают уровни Tier I–IV по Uptime Institute?
+O: Ступени надёжности: от базового до отказоустойчивого | Классы плотности: Tier I до 5 кВт на стойку, Tier IV — свыше 100 кВт | Энергоэффективность: Tier IV означает PUE ниже 1,2 | Уровни физической охраны и контроля доступа
+R: Tier I — базовая инфраструктура без резерва. Tier II — резервные компоненты (N+1). Tier III — можно обслуживать любой элемент и путь без остановки IT (concurrently maintainable). Tier IV — отказоустойчивость: любая одиночная авария не влияет на IT. Сертификат выдаёт только Uptime Institute.
+QE: What do Uptime Institute Tiers I–IV mean?
+OE: Reliability steps from basic to fault tolerant | Density classes: Tier I up to 5 kW per rack, Tier IV above 100 kW | Energy efficiency: Tier IV means PUE below 1.2 | Levels of physical security and access control
+E: Tier I is basic infrastructure with no redundancy. Tier II adds redundant components (N+1). Tier III lets any element and path be serviced without stopping IT (concurrently maintainable). Tier IV is fault tolerant: any single failure does not affect IT. Only Uptime Institute issues the certificate.
+QS: ¿Qué significan los niveles Tier I–IV de Uptime Institute?
+OS: Escalones de fiabilidad, de básico a tolerante a fallas | Clases de densidad: Tier I hasta 5 kW por rack y Tier IV más de 100 kW | Eficiencia energética: Tier IV significa PUE menor de 1,2 | Niveles de seguridad física y control de acceso
+ES: Tier I es infraestructura básica sin redundancia. Tier II agrega componentes redundantes (N+1). Tier III permite mantener cualquier elemento y ruta sin detener la TI (concurrently maintainable). Tier IV es tolerante a fallas: ninguna falla individual afecta a la TI. Solo Uptime Institute emite el certificado.
+
+@4.3
+Q: Партнёр пишет клиенту «наш ЦОД — Tier III». Когда так говорить честно?
+O: Только при сертификате Uptime Institute на объект | Если проект выполнен «по принципам Tier III», даже без проверки Uptime Institute | Если в ЦОД есть резервные генераторы и ИБП по схеме N+1 | Если так написано у оператора на сайте
+R: «Tier III» — защищённый термин Uptime Institute: сертифицируют проект (Design), построенный объект (Facility) и эксплуатацию. «Спроектирован по принципам Tier III» и «сертифицирован Tier III» — разные вещи. Клиенту называют только то, что подтверждено документом, и указывают, что именно сертифицировано.
+QE: A partner tells a client "our data center is Tier III". When is that honest?
+OE: Only with an Uptime Institute certificate for the site | If the design follows "Tier III principles", even without an Uptime check | If the site has backup generators and UPS in N+1 | If the operator's website says so
+E: "Tier III" is an Uptime Institute term: it certifies the design, the constructed facility and operations. "Designed to Tier III principles" and "Tier III certified" are different things. Tell the client only what a document confirms, and say exactly what was certified.
+QS: Un socio le dice a un cliente «nuestro centro es Tier III». ¿Cuándo es honesto decirlo?
+OS: Solo con un certificado de Uptime Institute para el sitio | Si el proyecto sigue «principios Tier III», aun sin revisión de Uptime | Si el centro tiene generadores y SAI de respaldo en N+1 | Si así lo dice el sitio web del operador
+ES: «Tier III» es un término de Uptime Institute: certifica el diseño, la instalación construida y la operación. «Diseñado con principios Tier III» y «certificado Tier III» son cosas distintas. Al cliente se le dice solo lo que confirma un documento y qué se certificó exactamente.
+
+@4.3
+Q: Почему AI-кластер для обучения иногда строят с меньшим резервированием, чем зал для инференса?
+O: Обучение продолжится с checkpoint, сервис простоя не прощает | GPU для обучения надёжнее, чем GPU для инференса, и почти никогда не ломаются | Нормы Uptime Institute запрещают 2N для стоек мощнее 100 кВт | Обучение идёт только ночью, когда сеть стабильнее и аварий не бывает
+R: Если обучение остановится, задача продолжится с последнего checkpoint, потеряв минуты или часы. Онлайн-сервис для клиентов (инференс, API, хранилище) простаивать не может. Поэтому часть операторов делает обучающие залы на N+1 или с меньшим временем на батареях, а критичные системы держит на 2N. Это решение о цене простоя против цены резерва.
+QE: Why is an AI training cluster sometimes built with less redundancy than an inference hall?
+OE: Training resumes from checkpoints; a service cannot go down | Training GPUs are more reliable than inference GPUs and almost never fail | Uptime Institute rules forbid 2N for racks above 100 kW | Training runs only at night, when the grid is steadier and outages never happen
+E: If training stops, the job resumes from the last checkpoint, losing minutes or hours. An online customer service (inference, APIs, storage) cannot go down. So some operators build training halls on N+1 or with shorter battery time while keeping critical systems on 2N. It is a decision about the cost of downtime versus the cost of redundancy.
+QS: ¿Por qué un clúster de entrenamiento a veces se construye con menos redundancia que una sala de inferencia?
+OS: El entrenamiento sigue desde checkpoints; un servicio no puede caer | Las GPU de entrenamiento son más fiables que las de inferencia y casi no fallan | Las normas de Uptime Institute prohíben 2N en racks de más de 100 kW | Se entrena solo de noche, cuando la red es más estable y no hay cortes
+ES: Si el entrenamiento se detiene, el trabajo sigue desde el último checkpoint, perdiendo minutos u horas. Un servicio en línea para clientes (inferencia, API, almacenamiento) no puede caer. Por eso algunos operadores hacen salas de entrenamiento N+1 o con menos autonomía, y mantienen en 2N lo crítico. Es una decisión entre el costo de la parada y el de la redundancia.
+
+G 4.1: кВт / МВт | Мощность: 1 МВт = 1 000 кВт. | Power: 1 MW = 1,000 kW. | Potencia: 1 MW = 1.000 kW.
+G 4.1: кВт·ч | Энергия: мощность × время, единица счёта за электричество. | Energy: power × time, the unit of the power bill. | Energía: potencia × tiempo, la unidad de la factura.
+G 4.1: Critical IT load | Мощность, которая идёт именно на серверы, сеть и хранилище. | The power that goes to servers, network and storage. | La potencia que va a servidores, red y almacenamiento.
+G 4.2: ИБП (UPS) | Держит нагрузку от батарей, пока не запустится генератор. | Carries the load on batteries until the generator starts. | Sostiene la carga con baterías hasta que arranca el generador.
+G 4.2: ATS | Автоматически переключает нагрузку между сетью и генератором. | Automatically moves the load between grid and generator. | Pasa la carga automáticamente entre la red y el generador.
+G 4.2: PDU | Блок распределения питания в стойке или в ряду. | A power distribution unit in the rack or row. | Una unidad de distribución de energía en el rack o la fila.
+G 4.2: Шинопровод | Медные шины в коробе с отводами к стойкам. | Copper bars in a duct with tap-offs to racks. | Barras de cobre en un ducto con derivaciones a los racks.
+G 4.3: N+1 | Нужное число модулей плюс один запасной. | The needed units plus one spare. | Los módulos necesarios más uno de reserva.
+G 4.3: 2N | Два независимых пути, каждый на всю нагрузку. | Two independent paths, each for the full load. | Dos rutas independientes, cada una para toda la carga.
+G 4.3: Tier III | Concurrently maintainable: обслуживание без остановки IT. | Concurrently maintainable: maintenance without stopping IT. | Concurrently maintainable: mantenimiento sin detener la TI.
+G 4.3: Tier IV | Fault tolerant: одиночная авария не влияет на IT. | Fault tolerant: a single failure does not affect IT. | Fault tolerant: una falla individual no afecta a la TI.

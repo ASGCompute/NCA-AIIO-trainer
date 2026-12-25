@@ -1,0 +1,153 @@
+@6.1
+Q: Чем CapEx отличается от OpEx?
+O: CapEx — вложения в активы, OpEx — текущие расходы | CapEx — расходы на электричество, OpEx — покупка серверов и сети | CapEx платят каждый месяц, OpEx — один раз при запуске проекта | CapEx — расходы клиента, OpEx — расходы поставщика
+R: CapEx (капитальные затраты) — покупка того, что служит годами: GPU-серверы, сеть, строительство ЦОД. OpEx (операционные затраты) — регулярные платежи: электричество, аренда стойки (колокация), персонал, поддержка, страховка. Аренда GPU для клиента — чистый OpEx: он не покупает железо.
+QE: How does CapEx differ from OpEx?
+OE: CapEx is investment in assets; OpEx is running costs | CapEx is electricity; OpEx is buying servers and network | CapEx is paid monthly; OpEx once at project launch | CapEx is the client's spend; OpEx the provider's
+E: CapEx (capital expenditure) buys things that last for years: GPU servers, network, data center construction. OpEx (operating expenditure) is recurring: electricity, rack rental (colocation), staff, support, insurance. Renting GPUs is pure OpEx for a client: they buy no hardware.
+QS: ¿En qué se diferencia CapEx de OpEx?
+OS: CapEx es inversión en activos; OpEx, gastos corrientes | CapEx es la electricidad y OpEx comprar servidores y red | El CapEx se paga cada mes y el OpEx una vez al lanzar el proyecto | CapEx es gasto del cliente y OpEx del proveedor
+ES: El CapEx (gasto de capital) compra lo que dura años: servidores GPU, red, construcción del centro. El OpEx (gasto operativo) es recurrente: electricidad, alquiler de rack (colocation), personal, soporte, seguros. Alquilar GPU es OpEx puro para el cliente: no compra hardware.
+
+@6.1
+Q: Что такое GPU-час и как из него получается цена узла?
+O: Час одной GPU; узел из 8 GPU за час — 8 GPU-часов | Час работы целого узла, независимо от числа GPU в нём | Час работы одной стойки NVL72, поэтому GPU-час всегда равен 72 GPU | Единица энергии: сколько кВт·ч GPU потребляет за час работы
+R: GPU-час — стандартная единица рынка: «H100 за $2,5 в час» значит за одну GPU. Узел из 8 GPU стоит 8 × ставку в час, месяц ~730 часов. Пример: 8 × $3 × 730 ≈ $17 500 в месяц за узел при постоянной аренде.
+QE: What is a GPU-hour, and how does a node price follow from it?
+OE: One GPU for an hour; an 8-GPU node for an hour is 8 GPU-hours | One hour of a whole node, whatever its GPU count | One hour of an NVL72 rack, so a GPU-hour always means 72 GPUs | An energy unit: how many kWh a GPU uses in an hour
+E: A GPU-hour is the market's standard unit: "H100 at $2.5 an hour" means per GPU. An 8-GPU node costs 8 × the hourly rate, and a month is ~730 hours. Example: 8 × $3 × 730 ≈ $17,500 a month per node rented continuously.
+QS: ¿Qué es una hora-GPU y cómo se obtiene de ella el precio de un nodo?
+OS: Una GPU por una hora; un nodo de 8 GPU por una hora son 8 horas-GPU | Una hora de un nodo entero, tenga las GPU que tenga | Una hora de un rack NVL72, así que una hora-GPU siempre son 72 GPU | Una unidad de energía: cuántos kWh consume una GPU en una hora
+ES: La hora-GPU es la unidad estándar del mercado: «H100 a $2,5 por hora» es por GPU. Un nodo de 8 GPU cuesta 8 × la tarifa por hora, y un mes son ~730 horas. Ejemplo: 8 × $3 × 730 ≈ $17.500 al mes por nodo alquilado sin parar.
+
+@6.1
+Q: Узел 8 GPU стоит $400 000 и служит 4 года. Сколько стоит GPU-час только на амортизацию при 100 % загрузке?
+O: Около $1,4 | Около $14 | Около $0,14 | Около $50
+R: Часов за 4 года: 4 × 8 760 = 35 040. GPU-часов: 35 040 × 8 = 280 320. $400 000 / 280 320 ≈ $1,43 за GPU-час. А при реальной загрузке 70 % — уже ~$2 за проданный час. Поэтому загрузка — главный рычаг экономики.
+QE: An 8-GPU node costs $400,000 and lasts 4 years. What is the GPU-hour cost of depreciation alone at 100% utilization?
+OE: About $1.4 | About $14 | About $0.14 | About $50
+E: Hours in 4 years: 4 × 8,760 = 35,040. GPU-hours: 35,040 × 8 = 280,320. $400,000 / 280,320 ≈ $1.43 per GPU-hour. At a realistic 70% utilization it is ~$2 per sold hour. That is why utilization is the main economic lever.
+QS: Un nodo de 8 GPU cuesta $400.000 y dura 4 años. ¿Cuánto cuesta la hora-GPU solo en amortización al 100 % de uso?
+OS: Unos $1,4 | Unos $14 | Unos $0,14 | Unos $50
+ES: Horas en 4 años: 4 × 8.760 = 35.040. Horas-GPU: 35.040 × 8 = 280.320. $400.000 / 280.320 ≈ $1,43 por hora-GPU. Con un uso real del 70 % ya son ~$2 por hora vendida. Por eso la utilización es la principal palanca económica.
+
+@6.1
+Q: Узел потребляет 14 кВт, PUE 1,3, электричество $0,10 за кВт·ч. Сколько стоит электричество на один GPU-час (8 GPU)?
+O: Около $0,23 | Около $1,82 | Около $0,02 | Около $14
+R: С учётом PUE узел тянет от сети 14 × 1,3 = 18,2 кВт. За час это 18,2 кВт·ч × $0,10 = $1,82 на узел, то есть ~$0,23 на GPU-час. Электричество заметно, но обычно меньше амортизации — пока GPU новые и дорогие.
+QE: A node draws 14 kW, PUE is 1.3, power costs $0.10 per kWh. What is the electricity cost per GPU-hour (8 GPUs)?
+OE: About $0.23 | About $1.82 | About $0.02 | About $14
+E: With PUE the node pulls 14 × 1.3 = 18.2 kW from the grid. Per hour that is 18.2 kWh × $0.10 = $1.82 per node, or ~$0.23 per GPU-hour. Electricity is noticeable but usually smaller than depreciation while GPUs are new and expensive.
+QS: Un nodo consume 14 kW, el PUE es 1,3 y la luz cuesta $0,10 por kWh. ¿Cuánto cuesta la electricidad por hora-GPU (8 GPU)?
+OS: Unos $0,23 | Unos $1,82 | Unos $0,02 | Unos $14
+ES: Con el PUE el nodo toma 14 × 1,3 = 18,2 kW de la red. Por hora son 18,2 kWh × $0,10 = $1,82 por nodo, es decir ~$0,23 por hora-GPU. La luz pesa, pero suele ser menor que la amortización mientras las GPU son nuevas y caras.
+
+@6.1
+Q: Какие примерные рыночные цены GPU-часа on-demand были в конце 2026 года?
+O: H100 ~$4, H200 ~$4,5, B200 ~$8,5 (медианы) | H100 ~$0,5, H200 ~$0,7, B200 ~$1: аренда почти бесплатна из-за избытка | H100 ~$25, H200 ~$30, B200 ~$60, как в 2023 году на пике дефицита | Одинаково ~$5 у всех GPU
+R: По индексу цен getdeploying (неделя 21 декабря 2026) медианы on-demand: H100 ≈ $3,9, H200 ≈ $4,6, B200 ≈ $8,5, B300 ≈ $9,6 за GPU-час, с большим разбросом между провайдерами. Резервации на месяцы и годы обычно дешевле. Цены меняются каждую неделю, поэтому клиенту дают актуальное предложение, а не цифру из курса.
+QE: What were rough on-demand market GPU-hour prices in late 2026?
+OE: H100 ~$4, H200 ~$4.5, B200 ~$8.5 (medians) | H100 ~$0.5, H200 ~$0.7, B200 ~$1: rental is nearly free due to oversupply | H100 ~$25, H200 ~$30, B200 ~$60, like the 2023 shortage peak | The same ~$5 for every GPU
+E: Per the getdeploying price index (week of December 21, 2026), on-demand medians were H100 ≈ $3.9, H200 ≈ $4.6, B200 ≈ $8.5, B300 ≈ $9.6 per GPU-hour, with a wide spread between providers. Reservations for months or years are usually cheaper. Prices move every week, so a client gets a current quote, not a figure from a course.
+QS: ¿Cuáles eran los precios aproximados de la hora-GPU on-demand a finales de 2026?
+OS: H100 ~$4, H200 ~$4,5, B200 ~$8,5 (medianas) | H100 ~$0,5, H200 ~$0,7, B200 ~$1: el alquiler es casi gratis por exceso de oferta | H100 ~$25, H200 ~$30, B200 ~$60, como en el pico de escasez de 2023 | Igual ~$5 para todas las GPU
+ES: Según el índice de precios de getdeploying (semana del 21 de diciembre de 2026), las medianas on-demand eran H100 ≈ $3,9, H200 ≈ $4,6, B200 ≈ $8,5 y B300 ≈ $9,6 por hora-GPU, con mucha dispersión entre proveedores. Las reservas por meses o años suelen ser más baratas. Los precios cambian cada semana: al cliente se le da una oferta actual, no una cifra del curso.
+
+@6.2
+Q: Чем покупка GPU отличается от аренды для клиента?
+O: Покупка — CapEx и свои риски, аренда — OpEx и гибкость | Покупка всегда выгоднее: через год железо окупается при любой загрузке | При аренде клиент сам отвечает за ремонт и замену GPU у поставщика | Аренда всегда дороже покупки, даже если GPU нужны на две недели
+R: Покупая, клиент платит сотни тысяч долларов за узел сразу, ищет площадку и людей, несёт риск поломок и устаревания, но владеет активом. Арендуя, он платит по часам или по контракту, начинает быстрее и легко масштабируется. Покупка выгодна при стабильной высокой загрузке на годы и своей команде эксплуатации.
+QE: How does buying GPUs differ from renting them for a client?
+OE: Buying is CapEx with its own risks; renting is OpEx and flexibility | Buying always wins: hardware pays back in a year at any utilization | When renting, the client is responsible for repairing the provider's GPUs | Renting always costs more than buying, even for two weeks of GPUs
+E: Buying, the client pays hundreds of thousands of dollars per node up front, finds a site and staff, and carries failure and obsolescence risk, but owns the asset. Renting, they pay by the hour or by contract, start faster and scale easily. Buying pays off with steady high utilization for years and an in-house operations team.
+QS: ¿En qué se diferencia comprar GPU de alquilarlas para un cliente?
+OS: Comprar es CapEx con riesgos propios; alquilar es OpEx y flexibilidad | Comprar siempre gana: el hardware se paga en un año con cualquier uso | Al alquilar, el cliente responde por reparar las GPU del proveedor | Alquilar siempre cuesta más que comprar, aun por dos semanas de GPU
+ES: Al comprar, el cliente paga cientos de miles de dólares por nodo por adelantado, busca sitio y personal y asume el riesgo de fallas y obsolescencia, pero es dueño del activo. Al alquilar paga por hora o por contrato, empieza antes y escala fácil. Comprar conviene con uso alto y estable durante años y equipo propio de operación.
+
+@6.2
+Q: Что такое offtake-контракт на вычислительные мощности?
+O: Долгий контракт: покупатель берёт мощность по фиксированной цене | Аренда по часам без обязательств, когда платят только за использованное | Договор, по которому клиент покупает GPU и забирает их на свою площадку | Страхование оборудования от поломок и простоев
+R: В offtake покупатель (offtaker) заранее обязуется оплачивать определённую мощность на годы — например, узлы GPU на 2–5 лет по фиксированной ставке. Поставщику такой контракт позволяет привлечь финансирование под оборудование, а клиенту даёт гарантированный доступ и предсказуемую цену. Обычно это «take-or-pay»: платят за зарезервированное, даже если не используют.
+QE: What is an offtake contract for compute capacity?
+OE: A long contract: the buyer takes capacity at a fixed price | Hourly rental with no commitment, paying only for what is used | A deal where the client buys the GPUs and takes them to its own site | Insurance of the hardware against failures and downtime
+E: In an offtake the buyer (offtaker) commits in advance to pay for set capacity for years, for example GPU nodes for 2–5 years at a fixed rate. For the provider such a contract helps raise financing for the hardware; for the client it guarantees access and a predictable price. It is usually "take-or-pay": you pay for what is reserved even if unused.
+QS: ¿Qué es un contrato de offtake de capacidad de cómputo?
+OS: Un contrato largo: el comprador toma capacidad a precio fijo | Alquiler por hora sin compromiso, pagando solo lo usado | Un trato en que el cliente compra las GPU y se las lleva a su sitio | Un seguro del hardware contra fallas y paradas
+ES: En un offtake el comprador (offtaker) se compromete de antemano a pagar cierta capacidad durante años, por ejemplo nodos GPU por 2–5 años a una tarifa fija. Al proveedor le ayuda a financiar el hardware; al cliente le garantiza acceso y un precio previsible. Suele ser «take-or-pay»: se paga lo reservado aunque no se use.
+
+@6.2
+Q: Что значит «take-or-pay» в контракте?
+O: Платят за зарезервированное, даже если не используют | Платят только за реально использованные часы, остальное возвращают | Поставщик обязан выкупить мощность назад, если клиент её не использует | Клиент может отказаться от мощности в любой месяц без штрафа
+R: Take-or-pay переносит риск загрузки на покупателя: мощность закреплена за ним, и он платит за неё вне зависимости от использования. Взамен он получает ставку ниже, чем on-demand, и гарантию, что мощность будет. Такие контракты часто неотменяемые, с предоплатой и залогом.
+QE: What does "take-or-pay" mean in a contract?
+OE: You pay for what is reserved even if unused | You pay only for hours actually used, and the rest is refunded | The provider must buy back capacity the client does not use | The client may drop the capacity in any month with no penalty
+E: Take-or-pay shifts utilization risk to the buyer: the capacity is held for them and they pay for it regardless of use. In return they get a rate below on-demand and a guarantee the capacity will be there. Such contracts are often non-cancelable, with prepayment and a deposit.
+QS: ¿Qué significa «take-or-pay» en un contrato?
+OS: Se paga lo reservado aunque no se use | Se pagan solo las horas usadas y el resto se devuelve | El proveedor debe recomprar la capacidad que el cliente no use | El cliente puede dejar la capacidad cualquier mes sin multa
+ES: El take-or-pay traslada al comprador el riesgo de uso: la capacidad está apartada para él y la paga la use o no. A cambio obtiene una tarifa menor que on-demand y la garantía de que la capacidad estará. Suelen ser contratos no cancelables, con prepago y depósito.
+
+@6.2
+Q: Что такое SLA и что означает доступность 99,9 %?
+O: Соглашение об уровне сервиса; 99,9 % — до ~8,8 ч простоя в год | Соглашение об уровне сервиса; 99,9 % — не больше 9 минут простоя в год | Гарантия скорости: 99,9 % обещанных FLOPS в любой момент | Скидка за долгий контракт
+R: SLA (Service Level Agreement) фиксирует, что обещано: доступность, время реакции поддержки, сроки замены железа и компенсацию (сервисные кредиты) при нарушении. 99,9 % в год — это до 8,76 часа простоя, 99,99 % — около 53 минут. Обещать SLA можно только то, что инфраструктура и команда реально обеспечивают.
+QE: What is an SLA, and what does 99.9% availability mean?
+OE: A service level agreement; 99.9% is up to ~8.8 h of downtime a year | A service level agreement; 99.9% is at most 9 minutes of downtime a year | A speed guarantee: 99.9% of promised FLOPS at all times | A discount for a long contract
+E: An SLA (Service Level Agreement) fixes what is promised: availability, support response time, hardware replacement times and compensation (service credits) if breached. 99.9% a year allows up to 8.76 hours of downtime; 99.99% about 53 minutes. Only promise an SLA that the infrastructure and team can really deliver.
+QS: ¿Qué es un SLA y qué significa una disponibilidad del 99,9 %?
+OS: Un acuerdo de nivel de servicio; 99,9 % es hasta ~8,8 h de caída al año | Un acuerdo de nivel de servicio; 99,9 % es como máximo 9 minutos al año | Una garantía de velocidad: el 99,9 % de los FLOPS prometidos siempre | Un descuento por contrato largo
+ES: Un SLA (Service Level Agreement) fija lo prometido: disponibilidad, tiempo de respuesta del soporte, plazos de reemplazo de hardware y compensación (créditos de servicio) si se incumple. 99,9 % al año permite hasta 8,76 horas de caída; 99,99 %, unos 53 minutos. Solo se promete el SLA que la infraestructura y el equipo pueden cumplir.
+
+@6.3
+Q: Почему клиент не может получить новые GPU «завтра», даже если готов платить?
+O: Узлы делают под заказ, затем доставка, монтаж и тесты | NVIDIA продаёт GPU только по годовым квотам, и заказ откроется в следующем году | Каждую GPU нужно отдельно сертифицировать у Uptime Institute | Банк неделями проверяет любой платёж за технику
+R: Даже при наличии денег путь занимает недели и месяцы: заказ у OEM (Supermicro, Dell и др.), производство и сборка, доставка и таможня, монтаж в стойку, подключение сети и охлаждения, burn-in тесты. Для HGX это обычно месяцы, для стоек NVL72 и новых поколений — ещё дольше. Если нужна площадка с нуля, срок задаёт подключение к сети.
+QE: Why can't a client get new GPUs "tomorrow" even if ready to pay?
+OE: Nodes are built to order, then shipping, installation and tests | NVIDIA sells GPUs only in yearly quotas, so the order opens next year | Each GPU must be certified separately by Uptime Institute | A bank checks any hardware payment for weeks
+E: Even with money in hand it takes weeks to months: an OEM order (Supermicro, Dell and others), manufacturing and assembly, shipping and customs, racking, network and cooling hookup, burn-in tests. For HGX that is usually months, for NVL72 racks and new generations longer. If a site is built from scratch, the grid connection sets the timeline.
+QS: ¿Por qué un cliente no puede tener GPU nuevas «mañana» aunque esté dispuesto a pagar?
+OS: Los nodos se hacen por pedido y luego hay envío, montaje y pruebas | NVIDIA vende GPU solo por cuotas anuales, así que el pedido se abre el año que viene | Cada GPU debe certificarse por separado ante Uptime Institute | El banco revisa semanas cualquier pago de equipos
+ES: Aun con el dinero listo, tarda semanas o meses: pedido al OEM (Supermicro, Dell y otros), fabricación y ensamblaje, envío y aduana, montaje en rack, conexión de red y frío y pruebas burn-in. Para HGX suelen ser meses; para racks NVL72 y generaciones nuevas, más. Si el sitio se construye desde cero, la conexión eléctrica marca el plazo.
+
+@6.3
+Q: Что такое TCO?
+O: Полная стоимость владения за весь срок службы | Цена покупки железа плюс доставка и монтаж, без текущих расходов | Сумма счетов за электричество за год работы кластера | Стоимость одного GPU-часа у поставщика
+R: TCO (Total Cost of Ownership) складывает всё, что стоит узел за его жизнь: CapEx (железо, доставка, монтаж, сеть) и OpEx (колокация, электричество с учётом PUE, персонал и SRE, гарантия и запчасти, страховка, софт) минус остаточная стоимость в конце. Сравнивать «купить или арендовать» корректно только по TCO, а не по цене GPU.
+QE: What is TCO?
+OE: Total cost of ownership over the whole service life | Purchase price plus shipping and installation, without running costs | The sum of a year of the cluster's electricity bills | The price of one GPU-hour at the provider
+E: TCO (Total Cost of Ownership) adds up everything a node costs over its life: CapEx (hardware, shipping, installation, network) and OpEx (colocation, electricity including PUE, staff and SRE, warranty and spares, insurance, software) minus residual value at the end. "Buy or rent" can only be compared fairly on TCO, not on GPU price.
+QS: ¿Qué es el TCO?
+OS: El costo total de propiedad durante toda la vida útil | El precio de compra más envío y montaje, sin gastos corrientes | La suma de un año de facturas eléctricas del clúster | El precio de una hora-GPU en el proveedor
+ES: El TCO (Total Cost of Ownership) suma todo lo que cuesta un nodo en su vida: CapEx (hardware, envío, montaje, red) y OpEx (colocation, electricidad con PUE, personal y SRE, garantía y repuestos, seguro, software) menos el valor residual al final. «Comprar o alquilar» solo se compara bien por TCO, no por precio de GPU.
+
+@6.3
+Q: Какие статьи чаще всего забывают при расчёте TCO своего GPU-кластера?
+O: Персонал 24/7, запчасти, сеть и оптику, простой до запуска | Цену самих GPU, потому что её обычно указывают отдельно от сервера | Электричество, так как оно входит в цену колокации у любого оператора | Налог на добавленную стоимость
+R: Цену железа видят все. Забывают про людей (SRE, дежурства, удалённые руки), гарантию и запас запчастей, сеть, трансиверы и кабели, хранилище, страховку, а также про месяцы ожидания запуска, когда деньги уже потрачены, а выручки нет. Эти статьи легко добавляют десятки процентов к стоимости.
+QE: Which items are most often forgotten when computing the TCO of your own GPU cluster?
+OE: 24/7 staff, spares, network and optics, idle time before launch | The GPU price itself, since it is usually quoted apart from the server | Electricity, since every operator includes it in colocation | Value added tax
+E: Everyone sees the hardware price. People forget staff (SRE, on-call, remote hands), warranty and spare parts, network, transceivers and cables, storage, insurance, and the months waiting for launch when money is spent and there is no revenue yet. These easily add tens of percent to the cost.
+QS: ¿Qué partidas se olvidan con más frecuencia al calcular el TCO de un clúster de GPU propio?
+OS: Personal 24/7, repuestos, red y ópticas, el tiempo hasta el arranque | El precio de las GPU, porque suele darse aparte del servidor | La electricidad, porque todo operador la incluye en la colocation | El impuesto al valor agregado
+ES: El precio del hardware lo ve cualquiera. Se olvida el personal (SRE, guardias, manos remotas), la garantía y los repuestos, la red, transceptores y cables, el almacenamiento, el seguro y los meses de espera del arranque, con el dinero gastado y sin ingresos. Eso suma fácilmente decenas de por ciento.
+
+@6.3
+Q: Почему через 3–4 года GPU стоит заметно меньше, чем при покупке?
+O: Новые поколения в разы быстрее, и цена часа старых падает | GPU теряют до половины скорости каждый год из-за износа кристалла | После гарантии GPU нельзя продавать и сдавать в аренду по закону | Производитель снижает цены из-за налогов
+R: Каждое поколение NVIDIA (Hopper → Blackwell → Rubin) даёт кратный рост скорости на ватт и на доллар, и рынок снижает цену часа старых GPU. Поэтому в TCO закладывают остаточную стоимость (например, 20–30 % через 3 года) и стараются окупить узел раньше, чем он устареет.
+QE: Why is a GPU worth much less after 3–4 years than at purchase?
+OE: New generations are far faster, so older GPU-hour prices fall | GPUs lose up to half their speed each year as the die wears out | After the warranty, law bars selling or renting the GPUs | The vendor cuts prices because of taxes
+E: Each NVIDIA generation (Hopper → Blackwell → Rubin) brings a multiple gain in speed per watt and per dollar, and the market cuts the hourly price of older GPUs. So TCO assumes a residual value (for example 20–30% after 3 years), and owners aim to pay back a node before it becomes outdated.
+QS: ¿Por qué una GPU vale mucho menos a los 3–4 años que al comprarla?
+OS: Las generaciones nuevas son mucho más rápidas y baja la hora de las viejas | Las GPU pierden hasta la mitad de su velocidad cada año por desgaste | Tras la garantía la ley impide vender o alquilar las GPU | El fabricante baja precios por impuestos
+ES: Cada generación de NVIDIA (Hopper → Blackwell → Rubin) multiplica la velocidad por vatio y por dólar, y el mercado baja el precio por hora de las GPU viejas. Por eso el TCO supone un valor residual (por ejemplo, 20–30 % a los 3 años) y se busca recuperar el nodo antes de que quede obsoleto.
+
+G 6.1: CapEx | Разовые вложения в активы: серверы, сеть, здание. | One-off investment in assets: servers, network, building. | Inversión puntual en activos: servidores, red, edificio.
+G 6.1: OpEx | Текущие расходы: электричество, колокация, люди, поддержка. | Running costs: power, colocation, staff, support. | Gastos corrientes: luz, colocation, personal, soporte.
+G 6.1: On-demand | Аренда GPU по часам без обязательств: дороже всего. | Hourly GPU rental with no commitment: the most expensive. | Alquiler de GPU por hora sin compromiso: lo más caro.
+G 6.2: Offtake | Долгий контракт на мощность по фиксированной цене. | A long capacity contract at a fixed price. | Un contrato largo de capacidad a precio fijo.
+G 6.2: Take-or-pay | Платишь за зарезервированное, даже если не используешь. | You pay for what is reserved even if unused. | Pagas lo reservado aunque no lo uses.
+G 6.2: SLA | Обещанный уровень сервиса и компенсация при нарушении. | The promised service level and compensation if breached. | El nivel de servicio prometido y la compensación si se incumple.
+G 6.2: 99,9 % | Доступность с простоем до ~8,8 часа в год. | Availability with up to ~8.8 hours of downtime a year. | Disponibilidad con hasta ~8,8 horas de caída al año.
+G 6.3: TCO | Полная стоимость владения за весь срок службы. | Total cost of ownership over the whole service life. | Costo total de propiedad durante toda la vida útil.
+G 6.3: Lead time | Срок от заказа до готовой к работе мощности. | The time from order to capacity ready to use. | El plazo del pedido a la capacidad lista para usar.
+G 6.3: Residual value | Остаточная стоимость железа в конце срока. | The hardware's remaining value at the end of the term. | El valor que le queda al hardware al final del plazo.

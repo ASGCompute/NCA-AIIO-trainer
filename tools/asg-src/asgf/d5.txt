@@ -1,0 +1,139 @@
+@5.1
+Q: Почему почти вся потребляемая сервером электроэнергия становится теплом?
+O: Энергия расчётов не исчезает и уходит в тепло | Тепло дают в основном блоки питания из-за потерь, а GPU отдают энергию в сеть | Около половины энергии уходит в свет индикаторов и звук вентиляторов | Это верно только для воздушных серверов, на жидкости тепла почти нет
+R: Сервер почти не совершает механической работы: всё, что он потребил из розетки, в итоге превращается в тепло. Стойка на 130 кВт — это 130 кВт тепла, как десятки электрообогревателей в шкафу. Поэтому мощность охлаждения считают по той же цифре, что и IT-нагрузку.
+QE: Why does almost all the electricity a server draws turn into heat?
+OE: Compute energy does not vanish; it becomes heat | Heat comes mostly from power supply losses, while GPUs send energy back to the grid | About half the energy goes into indicator lights and fan noise | Only true for air-cooled servers; on liquid there is almost no heat
+E: A server does almost no mechanical work: everything it draws from the outlet ends up as heat. A 130 kW rack is 130 kW of heat, like dozens of space heaters in a cabinet. So cooling capacity is sized to the same figure as the IT load.
+QS: ¿Por qué casi toda la electricidad que consume un servidor se vuelve calor?
+OS: La energía del cálculo no desaparece y se vuelve calor | El calor sale sobre todo de pérdidas de las fuentes, y las GPU devuelven energía a la red | Cerca de la mitad se va en luces indicadoras y ruido de ventiladores | Solo pasa en servidores por aire; con líquido casi no hay calor
+ES: Un servidor casi no hace trabajo mecánico: todo lo que toma del enchufe termina en calor. Un rack de 130 kW son 130 kW de calor, como decenas de estufas en un armario. Por eso la capacidad de frío se dimensiona con la misma cifra que la carga de TI.
+
+@5.1
+Q: До какой плотности на стойку обычно хватает воздушного охлаждения?
+O: Примерно до 30–40 кВт, дальше нужна жидкость | До 500 кВт без всяких ограничений | Только до 1 кВт, дальше нужен лёд | Воздух охлаждает любую плотность, если открыть окна
+R: С горячими и холодными коридорами и изоляцией воздух уверенно снимает 10–20 кВт на стойку, с усилениями (дверные теплообменники RDHx) — примерно до 30–40 кВт. Стойки на 100+ кВт воздухом не охладить: столько воздуха через шкаф не прогнать. Им нужна жидкость прямо на чипах.
+QE: Up to what rack density is air cooling usually enough?
+OE: Roughly 30–40 kW; beyond that you need liquid | Up to 500 kW with no limits | Only up to 1 kW; beyond that you need ice | Air cools any density if you open the windows
+E: With hot and cold aisles and containment, air reliably removes 10–20 kW per rack, and with boosters (rear-door heat exchangers, RDHx) roughly up to 30–40 kW. 100+ kW racks cannot be air-cooled: you cannot push that much air through a cabinet. They need liquid right on the chips.
+QS: ¿Hasta qué densidad por rack suele alcanzar la refrigeración por aire?
+OS: Hasta unos 30–40 kW; más allá hace falta líquido | Hasta 500 kW sin límites | Solo hasta 1 kW; más allá hace falta hielo | El aire enfría cualquier densidad si se abren las ventanas
+ES: Con pasillos fríos y calientes y confinamiento, el aire retira bien 10–20 kW por rack, y con refuerzos (intercambiadores de puerta trasera, RDHx) hasta unos 30–40 kW. Los racks de 100+ kW no se enfrían con aire: no cabe tanto aire por un armario. Necesitan líquido directo sobre los chips.
+
+@5.1
+Q: Что такое direct-to-chip (DLC) охлаждение?
+O: Жидкость через холодные пластины прямо на GPU и CPU | Сервер целиком погружают в ванну с диэлектрической жидкостью, вентиляторов нет | Холодный воздух подают по трубке прямо к каждому чипу, минуя корпус | Водяной теплообменник на задней двери стойки
+R: На каждый GPU и CPU ставят медную холодную пластину (cold plate), через которую идёт теплоноситель. Он забирает ~80–90 % тепла сервера и уносит его к CDU. Остальное тепло (память, блоки питания, сеть) снимает воздух, поэтому немного воздушного охлаждения в зале остаётся.
+QE: What is direct-to-chip (DLC) cooling?
+OE: Liquid through cold plates right on the GPUs and CPUs | The whole server sits in a tank of dielectric fluid with no fans | Cold air is piped straight to each chip, bypassing the case | A water heat exchanger on the rack's rear door
+E: Each GPU and CPU gets a copper cold plate with coolant flowing through it. The coolant takes ~80–90% of the server's heat to the CDU. The rest (memory, power supplies, network) is removed by air, so some air cooling stays in the hall.
+QS: ¿Qué es la refrigeración directa al chip (DLC)?
+OS: Líquido por placas frías justo sobre las GPU y CPU | El servidor entero va en un tanque de líquido dieléctrico, sin ventiladores | Se lleva aire frío por un tubo directo a cada chip, sin pasar por la caja | Un intercambiador de agua en la puerta trasera del rack
+ES: Cada GPU y CPU lleva una placa fría de cobre por la que pasa el refrigerante. Este se lleva ~80–90 % del calor del servidor hacia la CDU. El resto (memoria, fuentes, red) lo retira el aire, así que en la sala queda algo de refrigeración por aire.
+
+@5.1
+Q: Что делает CDU в жидкостной системе охлаждения?
+O: Передаёт тепло из контура стоек в воду здания | Охлаждает воду до 5–7 °C, как чиллер, перед подачей в стойки | Смешивает воду здания с теплоносителем стоек, чтобы его хватало | Сбрасывает тепло наружу вместо сухих охладителей на крыше
+R: CDU (Coolant Distribution Unit) — теплообменник с насосами и фильтрами. С одной стороны — чистый контур стоек (TCS), с другой — техническая вода здания (FWS). CDU держит нужный расход, давление и температуру подачи к стойкам и не даёт водам смешиваться. Бывают в ряду (in-row) и встроенные в стойку.
+QE: What does a CDU do in a liquid cooling system?
+OE: Moves heat from the rack loop to building water | Chills the water to 5–7 °C, like a chiller, before it goes to racks | Mixes building water into the rack coolant so there is enough | Rejects heat outdoors instead of the rooftop dry coolers
+E: A CDU (Coolant Distribution Unit) is a heat exchanger with pumps and filters. On one side is the clean rack loop (TCS), on the other the building's facility water (FWS). The CDU holds the required flow, pressure and supply temperature to the racks and keeps the waters apart. CDUs can be in-row or built into the rack.
+QS: ¿Qué hace una CDU en un sistema de refrigeración líquida?
+OS: Pasa el calor del circuito de racks al agua del edificio | Enfría el agua a 5–7 °C, como una enfriadora, antes de los racks | Mezcla el agua del edificio con el refrigerante de racks para que alcance | Expulsa el calor afuera en lugar de los aerorrefrigeradores del techo
+ES: Una CDU (Coolant Distribution Unit) es un intercambiador con bombas y filtros. De un lado está el circuito limpio de racks (TCS) y del otro el agua del edificio (FWS). La CDU mantiene el caudal, la presión y la temperatura de impulsión a los racks y evita que las aguas se mezclen. Las hay en fila (in-row) y dentro del rack.
+
+@5.1
+Q: Почему для жидкостного охлаждения подают «тёплую» воду 30–45 °C, а не ледяную?
+O: Чипам хватает, а тепло сбрасывают без чиллеров | Холодная вода конденсирует влагу на трубах, поэтому её запрещают в любых ЦОД | Тёплая вода течёт быстрее, поэтому её нужно меньше по объёму | GPU не включаются при температуре теплоносителя ниже 30 °C
+R: GPU могут работать при температуре кристалла 80+ °C, поэтому вода на входе 30–45 °C (классы ASHRAE W32–W45) их отлично охлаждает. Такую воду можно остужать сухими охладителями наружным воздухом почти круглый год — без энергоёмких чиллеров. Это резко снижает PUE и расход воды.
+QE: Why is liquid cooling fed "warm" water at 30–45 °C rather than ice-cold?
+OE: Chips cope, and heat is rejected without chillers | Cold water condenses on pipes, so every data center bans it | Warm water flows faster, so less of it is needed | GPUs will not power on with coolant below 30 °C
+E: GPUs can run with die temperatures of 80+ °C, so 30–45 °C inlet water (ASHRAE classes W32–W45) cools them well. Such water can be cooled by dry coolers with outside air almost year-round, without energy-hungry chillers. That cuts PUE and water use sharply.
+QS: ¿Por qué la refrigeración líquida usa agua «templada» de 30–45 °C y no helada?
+OS: A los chips les basta y el calor se expulsa sin enfriadoras | El agua fría condensa en los tubos, por eso todo centro la prohíbe | El agua templada corre más rápido, así que se necesita menos | Las GPU no encienden con refrigerante por debajo de 30 °C
+ES: Las GPU funcionan con el chip a 80+ °C, así que el agua de entrada a 30–45 °C (clases ASHRAE W32–W45) las enfría bien. Esa agua se enfría con aerorrefrigeradores y aire exterior casi todo el año, sin enfriadoras que gastan mucha energía. Eso baja mucho el PUE y el consumo de agua.
+
+@5.2
+Q: Как считается PUE?
+O: Вся энергия ЦОД / энергия IT | Энергия IT / вся энергия ЦОД, поэтому хороший PUE близок к нулю | Энергия охлаждения / энергия IT, без учёта потерь в ИБП | Пиковая мощность / средняя
+R: PUE (Power Usage Effectiveness) = полная энергия объекта / энергия IT. Идеал — 1,0: всё идёт в серверы. Старые ЦОД — 1,6–2,0, современные с воздухом — 1,3–1,4, новые жидкостные AI-залы — около 1,1–1,2. Чем ниже PUE, тем меньше денег уходит на охлаждение и потери.
+QE: How is PUE calculated?
+OE: Total facility energy / IT energy | IT energy / total facility energy, so a good PUE is near zero | Cooling energy / IT energy, excluding UPS losses | Peak power / average power
+E: PUE (Power Usage Effectiveness) = total facility energy / IT energy. The ideal is 1.0: everything goes to servers. Old data centers run 1.6–2.0, modern air-cooled ones 1.3–1.4, new liquid-cooled AI halls about 1.1–1.2. The lower the PUE, the less money goes to cooling and losses.
+QS: ¿Cómo se calcula el PUE?
+OS: Energía total del centro / energía de TI | Energía de TI / energía total, así que un buen PUE se acerca a cero | Energía de frío / energía de TI, sin contar pérdidas del SAI | Potencia pico / potencia media
+ES: PUE (Power Usage Effectiveness) = energía total de la instalación / energía de TI. Lo ideal es 1,0: todo va a los servidores. Los centros viejos rondan 1,6–2,0, los modernos por aire 1,3–1,4 y las nuevas salas de IA con líquido 1,1–1,2. Cuanto menor el PUE, menos dinero va a frío y pérdidas.
+
+@5.2
+Q: IT-нагрузка 2 МВт, PUE 1,25. Сколько мощности нужно от сети?
+O: 2,5 МВт | 1,6 МВт | 2,25 МВт | 3,25 МВт
+R: Мощность от сети = IT × PUE = 2 × 1,25 = 2,5 МВт. Из них 0,5 МВт — охлаждение, потери в ИБП и трансформаторах, освещение. Если PUE вырастет до 1,5, той же IT-нагрузке понадобится уже 3 МВт — на 20 % больше подключения и счетов.
+QE: IT load is 2 MW and PUE is 1.25. How much power is needed from the grid?
+OE: 2.5 MW | 1.6 MW | 2.25 MW | 3.25 MW
+E: Grid power = IT × PUE = 2 × 1.25 = 2.5 MW. Of that, 0.5 MW goes to cooling, UPS and transformer losses and lighting. If PUE rose to 1.5, the same IT load would need 3 MW: 20% more connection and bills.
+QS: La carga de TI es de 2 MW y el PUE de 1,25. ¿Cuánta potencia se necesita de la red?
+OS: 2,5 MW | 1,6 MW | 2,25 MW | 3,25 MW
+ES: Potencia de red = TI × PUE = 2 × 1,25 = 2,5 MW. De ella, 0,5 MW van a frío, pérdidas de SAI y transformadores e iluminación. Si el PUE subiera a 1,5, la misma carga de TI necesitaría 3 MW: un 20 % más de conexión y de factura.
+
+@5.2
+Q: ЦОД потребил за месяц 1 300 МВт·ч, из них IT — 1 000 МВт·ч. Какой PUE?
+O: 1,3 | 0,77 | 1,0 | 2,3
+R: PUE = 1 300 / 1 000 = 1,3. Значит, на каждый киловатт-час для серверов ушло ещё 0,3 кВт·ч на охлаждение и потери. PUE не бывает меньше 1: это означало бы, что IT потребило больше, чем весь объект.
+QE: A data center used 1,300 MWh in a month, of which IT was 1,000 MWh. What is the PUE?
+OE: 1.3 | 0.77 | 1.0 | 2.3
+E: PUE = 1,300 / 1,000 = 1.3. So for every kWh for servers, another 0.3 kWh went to cooling and losses. PUE can never be below 1: that would mean IT used more than the whole facility.
+QS: Un centro consumió 1.300 MWh en un mes, de los cuales 1.000 MWh fueron de TI. ¿Cuál es el PUE?
+OS: 1,3 | 0,77 | 1,0 | 2,3
+ES: PUE = 1.300 / 1.000 = 1,3. Es decir, por cada kWh para servidores se fueron otros 0,3 kWh en frío y pérdidas. El PUE nunca baja de 1: eso significaría que la TI consumió más que toda la instalación.
+
+@5.3
+Q: Почему стойки Blackwell (GB200/GB300 NVL72) и Rubin требуют жидкостного охлаждения?
+O: 120+ кВт в одной стойке воздух физически не отведёт | Так решил отдел маркетинга, технической причины нет | Жидкость нужна только для подсветки стойки | Воздушные вентиляторы запрещены в новых ЦОД
+R: NVL72 собирает 72 GPU по 1–1,4 кВт плюс CPU и коммутаторы в одну стойку: ~120–140 кВт. Отвести столько тепла воздухом нельзя — нужен огромный поток, шум и размеры. Поэтому GB200/GB300 охлаждаются жидкостью (DLC), а Vera Rubin NVL72 — полностью жидкостная платформа.
+QE: Why do Blackwell (GB200/GB300 NVL72) and Rubin racks require liquid cooling?
+OE: Air physically cannot remove 120+ kW from one rack | Marketing decided so; there is no technical reason | Liquid is only for rack lighting | Fans are banned in new data centers
+E: NVL72 packs 72 GPUs of 1–1.4 kW each plus CPUs and switches into one rack: ~120–140 kW. Air cannot remove that much heat; it would need enormous flow, noise and space. So GB200/GB300 are liquid-cooled (DLC), and Vera Rubin NVL72 is a fully liquid-cooled platform.
+QS: ¿Por qué los racks Blackwell (GB200/GB300 NVL72) y Rubin requieren refrigeración líquida?
+OS: El aire no puede retirar físicamente 120+ kW de un rack | Lo decidió marketing; no hay razón técnica | El líquido solo sirve para iluminar el rack | Los ventiladores están prohibidos en centros nuevos
+ES: El NVL72 junta 72 GPU de 1–1,4 kW más CPU y switches en un rack: ~120–140 kW. El aire no puede retirar tanto calor; haría falta un flujo enorme, ruido y espacio. Por eso GB200/GB300 se enfrían con líquido (DLC) y Vera Rubin NVL72 es una plataforma totalmente líquida.
+
+@5.3
+Q: Сколько весит стойка GB200 NVL72 и что это значит для здания?
+O: Около 1,4 т: проверяют перекрытие, пандусы и лифты | Около 400 кг, как обычная серверная стойка, специальных проверок не нужно | Около 5 т, поэтому её ставят только на первом этаже на бетонное основание | Около 800 кг без жидкости, а с жидкостью вес почти не растёт
+R: Полная стойка NVL72 с жидкостью весит ~1,4 т — в 2–3 раза больше обычной серверной. Перекрытие должно держать такую сосредоточенную нагрузку, а путь от машины до зала (пандусы, лифты, двери, фальшпол) — её пропустить. Старые здания часто не проходят по весу без усиления.
+QE: How much does a GB200 NVL72 rack weigh, and what does that mean for the building?
+OE: About 1.4 t: check the slab, ramps and lifts | About 400 kg, like a normal server rack, so no special checks | About 5 t, so it goes only on the ground floor on a concrete base | About 800 kg dry, and coolant barely adds weight
+E: A full NVL72 rack with coolant weighs ~1.4 t, two to three times a normal server rack. The slab must carry such a concentrated load, and the path from truck to hall (ramps, lifts, doors, raised floor) must let it through. Older buildings often fail on weight without reinforcement.
+QS: ¿Cuánto pesa un rack GB200 NVL72 y qué significa para el edificio?
+OS: Unas 1,4 t: se revisan forjado, rampas y montacargas | Unos 400 kg, como un rack normal, sin revisiones especiales | Unas 5 t, por eso solo va en planta baja sobre base de concreto | Unos 800 kg en seco, y el líquido casi no suma peso
+ES: Un rack NVL72 completo con líquido pesa ~1,4 t, dos o tres veces un rack normal. El forjado debe soportar esa carga concentrada y el camino del camión a la sala (rampas, montacargas, puertas, falso suelo) debe dejarlo pasar. Los edificios viejos a menudo no aguantan el peso sin refuerzo.
+
+@5.3
+Q: Можно ли поставить HGX-узлы B200 с воздушным охлаждением в обычный старый зал на 8 кВт на стойку?
+O: Да, но по одному узлу на стойку и после проверки | Да, по 4 узла в стойку, если поставить дополнительные вентиляторы в коридоре | Нет: HGX B200 выпускают только в жидкостной версии | Да, если снизить мощность GPU до 30 %, скорость почти не пострадает
+R: Узел HGX B200 потребляет ~14 кВт — это уже больше бюджета такой стойки. Приходится ставить один узел на стойку (или реже), занимая больше площади, и проверять, хватит ли воздуха и мощности на ряд. Часто выгоднее взять зал, рассчитанный на AI, или жидкостную версию.
+QE: Can air-cooled HGX B200 nodes go into an old hall designed for 8 kW per rack?
+OE: Yes, but one node per rack and after checks | Yes, four nodes per rack if extra fans go in the aisle | No: HGX B200 comes only in a liquid-cooled version | Yes, if GPU power is capped at 30%; speed barely suffers
+E: An HGX B200 node draws ~14 kW, already over that rack's budget. You end up with one node per rack (or fewer), using more floor space, and must check whether the row has enough air and power. Often a hall designed for AI, or a liquid-cooled version, is the better deal.
+QS: ¿Se pueden instalar nodos HGX B200 por aire en una sala vieja diseñada para 8 kW por rack?
+OS: Sí, pero un nodo por rack y tras revisar | Sí, cuatro nodos por rack si se ponen más ventiladores en el pasillo | No: HGX B200 solo existe en versión líquida | Sí, si se limita la GPU al 30 %; la velocidad casi no cae
+ES: Un nodo HGX B200 consume ~14 kW, ya por encima del presupuesto de ese rack. Toca poner un nodo por rack (o menos), ocupando más superficie, y revisar si la fila tiene aire y potencia suficientes. A menudo conviene más una sala diseñada para IA o la versión líquida.
+
+@5.3
+Q: Что такое горячий и холодный коридор?
+O: Ряды ставят так, чтобы холодный и горячий воздух не смешивались | Зона с жидкостным охлаждением и зона с воздушным в одном машинном зале | Коридор перед ИБП и коридор перед генераторами, где разная температура | Летний и зимний режимы работы кондиционеров
+R: Стойки ставят так, что передние панели двух рядов смотрят в один (холодный) коридор, а задние — в другой (горячий). Холодный воздух идёт в серверы, горячий выходит назад и возвращается к кондиционерам. Изоляция коридоров (containment) не даёт потокам смешиваться и повышает эффективность.
+QE: What are hot and cold aisles?
+OE: Rows are placed so cold and hot air do not mix | A liquid-cooled zone and an air-cooled zone in one hall | The aisle by the UPS and the aisle by the generators, at different temperatures | Summer and winter modes of the air conditioning
+E: Racks are placed so the fronts of two rows face one (cold) aisle and the backs face another (hot) aisle. Cold air goes into servers, hot air exits the back and returns to the cooling units. Aisle containment keeps the flows from mixing and raises efficiency.
+QS: ¿Qué son el pasillo frío y el pasillo caliente?
+OS: Las filas se colocan para que el aire frío y el caliente no se mezclen | Una zona con líquido y otra con aire en la misma sala | El pasillo del SAI y el de los generadores, con distinta temperatura | Los modos de verano e invierno del aire acondicionado
+ES: Los racks se colocan de modo que los frentes de dos filas miren a un pasillo (frío) y las partes traseras a otro (caliente). El aire frío entra a los servidores y el caliente sale por detrás y vuelve a las unidades de frío. El confinamiento de pasillos evita que se mezclen y mejora la eficiencia.
+
+G 5.1: Air cooling | Воздух через сервер: хватает примерно до 30–40 кВт на стойку. | Air through the server: enough up to about 30–40 kW per rack. | Aire a través del servidor: alcanza hasta unos 30–40 kW por rack.
+G 5.1: DLC | Direct-to-chip: жидкость через пластины прямо на GPU/CPU. | Direct-to-chip: liquid through plates right on GPUs/CPUs. | Directo al chip: líquido por placas sobre GPU/CPU.
+G 5.1: CDU | Теплообменник с насосами между контуром стоек и водой здания. | Heat exchanger with pumps between rack loop and building water. | Intercambiador con bombas entre el circuito de racks y el agua del edificio.
+G 5.1: RDHx | Теплообменник на задней двери стойки, усиливает воздух. | A heat exchanger on the rack rear door that boosts air cooling. | Intercambiador en la puerta trasera del rack que refuerza el aire.
+G 5.2: PUE | Вся энергия ЦОД / энергия IT. Идеал 1,0, новые AI-залы ~1,1–1,2. | Total facility energy / IT energy. Ideal 1.0; new AI halls ~1.1–1.2. | Energía total / energía de TI. Ideal 1,0; salas de IA nuevas ~1,1–1,2.
+G 5.3: Containment | Изоляция горячего или холодного коридора. | Enclosing the hot or cold aisle. | Confinamiento del pasillo caliente o frío.
+G 5.3: 1,4 т | Примерный вес стойки GB200 NVL72 с жидкостью. | The approximate weight of a GB200 NVL72 rack with coolant. | El peso aproximado de un rack GB200 NVL72 con refrigerante.

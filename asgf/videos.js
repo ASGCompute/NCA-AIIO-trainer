@@ -1,0 +1,41 @@
+// ASG-CF videos: focused YouTube searches per topic.
+const YT = (id, s) => 'https://www.youtube.com/watch?v=' + id + (s ? '&t=' + s + 's' : '');
+const YTL = id => 'https://www.youtube.com/playlist?list=' + id;
+const YTQ = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const VIDEOS = {
+  courses: [],
+  prep: [],
+  domain: {},
+  topic: {
+    "1.1": { q: "what is a large language model tokens explained" },
+    "1.2": { q: "AI training vs inference explained" },
+    "1.3": { q: "why GPUs for AI explained" },
+    "1.4": { q: "neocloud GPU cloud market explained" },
+    "2.1": { q: "CPU vs GPU tensor cores explained" },
+    "2.2": { q: "NVIDIA H100 H200 B200 B300 GB300 NVL72 explained" },
+    "2.3": { q: "AMD Instinct MI355X ROCm explained" },
+    "2.4": { q: "HBM memory NVLink explained" },
+    "2.5": { q: "nvidia-smi output explained" },
+    "3.1": { q: "scale up vs scale out GPU cluster networking" },
+    "3.2": { q: "InfiniBand vs RoCE AI cluster rail optimized" },
+    "3.3": { q: "AI training storage checkpoints parallel file system" },
+    "3.4": { q: "Slurm vs Kubernetes GPU cluster" },
+    "4.1": { q: "data center power kW per rack AI" },
+    "4.2": { q: "data center power distribution UPS ATS busway explained" },
+    "4.3": { q: "data center redundancy N+1 2N Tier explained" },
+    "4.4": { q: "data center colocation vs build your own wholesale retail" },
+    "5.1": { q: "direct liquid cooling CDU explained" },
+    "5.2": { q: "PUE power usage effectiveness explained" },
+    "5.3": { q: "AI data center liquid cooled rack weight hot aisle" },
+    "6.1": { q: "GPU cloud economics cost per GPU hour" },
+    "6.2": { q: "GPU rental vs buying take or pay contract" },
+    "6.3": { q: "GPU cluster TCO depreciation" },
+    "7.1": { q: "AI infrastructure company explained" },
+    "7.2": { q: "MCP server AI agents pay per call HTTP 402" },
+    "7.3": { q: "B2B sales honest claims technology" },
+    "7.4": { q: "B2B discovery call questions" },
+    "8.1": { q: "how to size a GPU cluster for LLM" },
+    "8.2": { q: "GPU cluster power planning racks" },
+    "8.3": { q: "GPU cluster proposal one pager" },
+  },
+};
