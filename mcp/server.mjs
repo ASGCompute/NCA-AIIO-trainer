@@ -3,7 +3,8 @@
 //   stdio (default):   npx -y github:ASGCompute/NCA-AIIO-trainer
 //   HTTP:              node mcp/server.mjs --http [--port 8787]   ->  POST /mcp (Streamable HTTP, JSON responses)
 // No dependencies. Progress: stdio keeps it in ~/.nca-trainer/state.json (NCA_STATE overrides);
-// HTTP keeps it per bearer token (or per session) in memory, or in NCA_STATE_DIR when set.
+// HTTP keeps it per bearer token (or per session) in memory, or in NCA_STATE_DIR when set. Signed-in users (OAuth via
+// account.mjs) keep it in their ASG Academy account, shared with the app. NCA_AUTH=required makes /mcp ask clients to sign in.
 import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -13,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { listCourses, buildPack, packMarkdown, LANGS, LETTERS, APP_URL } from './content.mjs';
 import * as T from './tutor.mjs';
 import { checkAccess } from './access.mjs';
+import { createAccounts } from './account.mjs';
+import { authPage, pickLang } from './auth-pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'));
@@ -286,9 +289,16 @@ function stdio() {
   log(`stdio ready · ${courseIds().length} courses · state ${file}`);
 }
 
-// ── Streamable HTTP ──
+// ── Streamable HTTP + accounts ──
+async function readBody(req, max = 2e6) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > max) throw Object.assign(new Error('too large'), { status: 413 }); } return raw; }
+function parseForm(raw, type) {
+  if (/json/.test(type || '')) { try { const o = JSON.parse(raw || '{}'); return new URLSearchParams(Object.entries(o).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)])); } catch (e) { return new URLSearchParams(); } }
+  return new URLSearchParams(raw);
+}
 function http(port) {
   const dir = process.env.NCA_STATE_DIR || null;
+  const AUTH = process.env.NCA_AUTH || 'optional';
+  const acc = createAccounts({ appUrl: APP_URL, freshState: T.freshState, log: m => log('[account] ' + m) });
   const states = new Map(), sessions = new Map();
   const keyOf = token => 't' + createHash('sha256').update(token).digest('hex').slice(0, 24);
   const stateFor = key => {
@@ -296,33 +306,116 @@ function http(port) {
     const s = states.get(key); s.at = Date.now(); return s.state;
   };
   setInterval(() => { const old = Date.now() - 12 * 3600e3; for (const [k, v] of states) if (v.at < old) states.delete(k); for (const [k, v] of sessions) if (v.at < old) sessions.delete(k); }, 3600e3).unref();
-  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID', 'Access-Control-Expose-Headers': 'Mcp-Session-Id' };
-  const send = (res, code, body, extra = {}) => { res.writeHead(code, { ...cors, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...extra }); res.end(body !== undefined ? JSON.stringify(body) : undefined); };
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID', 'Access-Control-Expose-Headers': 'Mcp-Session-Id, WWW-Authenticate' };
+  const send = (res, code, body, extra = {}) => { res.writeHead(code, { ...cors, 'Cache-Control': 'no-store', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...extra }); res.end(body !== undefined ? JSON.stringify(body) : undefined); };
+  const html = (res, code, page) => { res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" }); res.end(page); };
+  const redirect = (res, to) => { res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }); res.end(); };
+  const bearer = req => { const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || ''); return m ? m[1].trim() : null; };
+  const pageOpts = (q, req) => ({ lang: pickLang(q, req.headers), google: acc.googleOn(), mail: acc.mailOn(), appUrl: APP_URL });
+  // Only send the app's sign-in ticket back to the app itself (or a local dev copy).
+  const appReturn = r => { try { const u = new URL(r); return (r.startsWith(APP_URL) || /^(localhost|127\.0\.0\.1)$/.test(u.hostname)) ? u.origin + u.pathname : APP_URL; } catch (e) { return APP_URL; } };
+  const userOut = u => ({ ...acc.publicUser(u), connections: acc.connections(u.id), license: u.license || null });
+  function sync(u, body) {
+    const states = body && typeof body.states === 'object' && body.states || {};
+    for (const [c, s] of Object.entries(states)) if (COURSES[c] && s && typeof s === 'object') T.mergeApp(T.courseState(u.st, c), s);
+    if (typeof body.license === 'string' && body.license.length < 4000) u.license = body.license;
+    const out = {}; for (const c of Object.keys(u.st.courses)) if (COURSES[c]) out[c] = T.appStateOf(T.courseState(u.st, c));
+    u.synced = Date.now(); acc.touch();
+    return { ok: true, states: out, license: u.license || null };
+  }
+
+  async function route(req, res, url) {
+    const q = url.searchParams, p = url.pathname, M = req.method;
+    if (p === '/.well-known/oauth-protected-resource' || p === '/.well-known/oauth-protected-resource/mcp') return send(res, 200, acc.metaPR());
+    if (p === '/.well-known/oauth-authorization-server' || p === '/.well-known/openid-configuration' || p === '/.well-known/oauth-authorization-server/mcp') return send(res, 200, acc.metaAS());
+    if (p === '/oauth/register' && M === 'POST') { const r = acc.register(JSON.parse(await readBody(req, 2e4) || '{}')); return send(res, r.status, r.body); }
+    if (p === '/oauth/authorize' && M === 'GET') {
+      const r = acc.startAuthorize(q), o = pageOpts(q, req);
+      if (r.redirect) return redirect(res, r.redirect);
+      if (r.error) return html(res, 400, authPage({ ...o, state: 'error', error: r.error }));
+      return html(res, 200, authPage({ ...o, client: r.client, pending: r.pending }));
+    }
+    if (p === '/oauth/authorize/consent' && M === 'GET') {
+      const pd = acc.pending(q.get('p') || ''), o = pageOpts(q, req), u = pd && pd.uid && acc.db.users[pd.uid];
+      if (!pd || pd.kind !== 'oauth' || !u) return html(res, 400, authPage({ ...o, state: 'error', error: 'gone', client: 'your assistant' }));
+      return html(res, 200, authPage({ ...o, state: 'consent', pending: q.get('p'), client: (acc.db.clients[pd.client] || {}).name, email: u.email }));
+    }
+    if (p === '/oauth/approve' && M === 'POST') {
+      const b = JSON.parse(await readBody(req, 4e3) || '{}'), pd = acc.pending(b.pending || '');
+      const to = pd && pd.uid ? acc.approve(b.pending, pd.uid, !!b.allow) : null;
+      return send(res, to ? 200 : 400, to ? { redirect: to } : { error: 'gone' });
+    }
+    if (p === '/oauth/token' && M === 'POST') { const r = acc.token(parseForm(await readBody(req, 2e4), req.headers['content-type']), req.headers); return send(res, r.status, r.body); }
+    if (p === '/oauth/revoke' && M === 'POST') { acc.revoke(parseForm(await readBody(req, 2e4), req.headers['content-type']).get('token')); return send(res, 200, {}); }
+    if (p === '/auth/email/start' && M === 'POST') { const b = JSON.parse(await readBody(req, 4e3) || '{}'); const r = await acc.sendCode(b.email, b.lang); return send(res, r.ok ? 200 : 400, r); }
+    if (p === '/auth/email/verify' && M === 'POST') {
+      const b = JSON.parse(await readBody(req, 4e3) || '{}'), r = acc.checkCode(b.email, b.code);
+      if (!r.ok) return send(res, 400, r);
+      if (b.pending) { const pd = acc.pending(b.pending); if (!pd || pd.kind !== 'oauth') return send(res, 400, { ok: false, error: 'gone' }); acc.setPendingUser(b.pending, r.user.id); return send(res, 200, { ok: true }); }
+      return send(res, 200, { ok: true, token: acc.issueApp(r.user.id), user: userOut(r.user) });
+    }
+    if (p === '/auth/google/start' && M === 'GET') {
+      if (!acc.googleOn()) return html(res, 400, authPage({ ...pageOpts(q, req), state: 'error', error: 'Google sign-in is not set up yet.' }));
+      const id = acc.newPending({ kind: 'google', oauth: q.get('p') || '', ret: q.get('app') ? appReturn(q.get('return') || APP_URL) : '', lang: pickLang(q, req.headers) });
+      return redirect(res, acc.googleStart(id));
+    }
+    if (p === '/auth/google/callback' && M === 'GET') {
+      const pd = acc.pending(q.get('state') || ''), o = pageOpts(q, req);
+      if (!pd || pd.kind !== 'google' || !q.get('code')) return html(res, 400, authPage({ ...o, state: 'error', error: 'gone', client: 'ASG Academy' }));
+      let u; try { u = await acc.googleFinish(q.get('code')); } catch (e) { log('[account] ' + e.message); return html(res, 400, authPage({ ...o, state: 'error', error: 'Google sign-in failed. Try again.' })); }
+      if (pd.oauth) { acc.setPendingUser(pd.oauth, u.id); return redirect(res, '/oauth/authorize/consent?p=' + encodeURIComponent(pd.oauth) + '&lang=' + pd.lang); }
+      return redirect(res, (pd.ret || APP_URL) + '#acct=' + acc.appTicket(u.id));
+    }
+    if (p === '/api/ticket' && M === 'POST') { const b = JSON.parse(await readBody(req, 4e3) || '{}'), u = acc.redeemTicket(b.ticket); return u ? send(res, 200, { ok: true, token: acc.issueApp(u.id), user: userOut(u) }) : send(res, 400, { ok: false, error: 'expired' }); }
+    if (p.startsWith('/api/')) {
+      const t = bearer(req), u = acc.appUser(t);
+      if (!u) return send(res, 401, { ok: false, error: 'signed_out' });
+      if (p === '/api/me' && M === 'GET') return send(res, 200, { ok: true, user: userOut(u) });
+      if (p === '/api/me' && M === 'DELETE') { acc.deleteUser(u.id); return send(res, 200, { ok: true }); }
+      if (p === '/api/sync' && M === 'POST') return send(res, 200, sync(u, JSON.parse(await readBody(req, 8e6) || '{}')));
+      if (p === '/api/logout' && M === 'POST') { acc.revoke(t); return send(res, 200, { ok: true }); }
+      return send(res, 404, { error: 'not found' });
+    }
+    return false;
+  }
+
   createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (req.method === 'OPTIONS') return send(res, 204);
-    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), docs: APP_URL + 'ai/#mcp' });
-    if (url.pathname !== '/mcp') return send(res, 404, { error: 'not found' });
-    if (req.method === 'GET') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
-    const sid = req.headers['mcp-session-id'];
-    if (req.method === 'DELETE') { if (sid) sessions.delete(sid); return send(res, 204); }
-    if (req.method !== 'POST') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
-    let raw = ''; for await (const c of req) { raw += c; if (raw.length > 2e6) return send(res, 413, { error: 'too large' }); }
-    let body; try { body = JSON.parse(raw); } catch (e) { return send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
-    const auth = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
-    // Connectors that only take a URL can pass the Pro key as ?key=...
-    const token = auth ? auth[1].trim() : (url.searchParams.get('key') || '').trim() || null;
-    const isInit = (Array.isArray(body) ? body : [body]).some(m => m && m.method === 'initialize');
-    let session = sid && sessions.get(sid), extra = {};
-    if (sid && !session && !isInit) return send(res, 404, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session expired, reconnect' } });
-    if (!session) { const id = randomUUID(); session = { id, key: token ? keyOf(token) : 's' + id, at: Date.now() }; sessions.set(id, session); extra['Mcp-Session-Id'] = id; }
-    session.at = Date.now();
-    const ctx = { state: stateFor(session.key), token };
-    const out = await handleBody(body, ctx);
-    if (ctx.dirty && dir) saveFile(join(dir, session.key + '.json'), ctx.state);
-    if (!out) return send(res, 202, undefined, extra);
-    send(res, 200, out, extra);
-  }).listen(port, () => log(`HTTP ready on :${port}/mcp · ${courseIds().length} courses`));
+    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, docs: APP_URL + 'ai/#mcp' });
+    try {
+      if (url.pathname !== '/mcp') { if (await route(req, res, url) === false) send(res, 404, { error: 'not found' }); return; }
+      if (req.method === 'GET') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
+      const sid = req.headers['mcp-session-id'];
+      if (req.method === 'DELETE') { if (sid) sessions.delete(sid); return send(res, 204); }
+      if (req.method !== 'POST') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
+      const raw = await readBody(req);
+      let body; try { body = JSON.parse(raw); } catch (e) { return send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
+      const bt = bearer(req), user = bt ? acc.mcpUser(bt) : null;
+      const challenge = { 'WWW-Authenticate': `Bearer resource_metadata="${acc.base}/.well-known/oauth-protected-resource/mcp", scope="learn"` };
+      // Our OAuth tokens are 43-char base64url strings; Pro license keys contain a dot. An unknown OAuth-looking token means
+      // expired or revoked: answer 401 so the client refreshes or signs in again.
+      const staleOAuth = bt && !user && /^[\w-]{43}$/.test(bt);
+      if (!user && (staleOAuth || AUTH === 'required' && !bt && !url.searchParams.get('key'))) return send(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Sign in to ASG Academy' } }, challenge);
+      // Connectors that only take a URL can pass the Pro key as ?key=...
+      const token = user ? (user.license || null) : bt || (url.searchParams.get('key') || '').trim() || null;
+      const isInit = (Array.isArray(body) ? body : [body]).some(m => m && m.method === 'initialize');
+      let session = sid && sessions.get(sid), extra = {};
+      if (sid && !session && !isInit) return send(res, 404, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session expired, reconnect' } });
+      if (!session) { const id = randomUUID(); session = { id, key: user ? 'u' + user.id : token ? keyOf(token) : 's' + id, at: Date.now() }; sessions.set(id, session); extra['Mcp-Session-Id'] = id; }
+      session.at = Date.now();
+      const ctx = { state: user ? user.st : stateFor(session.key), token, user };
+      const out = await handleBody(body, ctx);
+      if (ctx.dirty) { if (user) acc.touch(); else if (dir) saveFile(join(dir, session.key + '.json'), ctx.state); }
+      if (!out) return send(res, 202, undefined, extra);
+      send(res, 200, out, extra);
+    } catch (e) {
+      if (e.status === 413) return send(res, 413, { error: 'too large' });
+      log('error ' + (e.stack || e.message)); if (!res.headersSent) send(res, 500, { error: 'server error' });
+    }
+  }).listen(port, () => log(`HTTP ready on :${port}/mcp · ${courseIds().length} courses · auth ${AUTH}`));
+  const bye = () => { acc.flush(); process.exit(0); };
+  process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 
 const argv = process.argv.slice(2);

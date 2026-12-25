@@ -267,7 +267,8 @@ export function mergeApp(cs, appState) {
   cs.app = appState; cs.agentXpAtImport = cs.xp;
   return { added, updated, exams: cs.exams.length };
 }
-export function encodeAppCode(courseMeta, cs) {
+// The app's own state for this course with the agent's reviews, exams and XP folded in (used by account sync and the code).
+export function appStateOf(cs) {
   const base = cs.app ? JSON.parse(JSON.stringify(cs.app)) : { v: 2, onboarded: true, xp: 0, gems: 50, stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 } };
   base.onboarded = true;
   base.cards = { ...(base.cards || {}), ...cs.cards };
@@ -276,7 +277,10 @@ export function encodeAppCode(courseMeta, cs) {
   base.exams = cs.exams.slice(-100).map(e => ({ at: e.at, score: e.score, by: e.by }));
   const st = base.stats || (base.stats = {});
   st.answered = Math.max(st.answered || 0, cs.answered); st.correct = Math.max(st.correct || 0, cs.correct);
-  const json = JSON.stringify(base);
   cs.app = base; cs.agentXpAtImport = cs.xp;
+  return base;
+}
+export function encodeAppCode(courseMeta, cs) {
+  const base = appStateOf(cs), json = JSON.stringify(base);
   return b64(JSON.stringify({ s: base, k: codeSum(courseMeta.ls || '', json) }));
 }
