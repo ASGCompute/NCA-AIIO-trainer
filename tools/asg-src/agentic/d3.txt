@@ -25,10 +25,10 @@ Q: Почему рост числа агентов важен для рынка 
 O: Агентам нужно много инференса, а значит GPU и ЦОД | Агенты работают без электричества и освобождают мощности дата-центров | Агенты заменяют видеокарты обычными процессорами в ноутбуках | Никак
 R: Каждый шаг каждого агента — запрос к модели на GPU. Миллионы агентов, работающих круглосуточно, — это огромный новый спрос на инференс, а с ним на GPU, электричество и ЦОД.
 QE: Why does the growth in the number of agents matter for the compute market covered in Foundations?
-OE: Agents need lots of inference, and with it GPUs and data centers | Agents run without electricity and free up data center capacity | Agents replace graphics cards with regular laptop processors | It does not
+OE: Agents need lots of inference, and with it GPUs and data centers | Agents run without electricity and free up data center capacity | Agents replace graphics cards with regular laptop processors | In no way
 E: Every step of every agent is a request to a model on a GPU. Millions of agents running around the clock are a huge new demand for inference, and with it for GPUs, power and data centers.
 QS: ¿Por qué importa el crecimiento del número de agentes para el mercado de cómputo visto en Foundations?
-OS: Los agentes necesitan mucha inferencia, y con ella GPU y centros de datos | Los agentes funcionan sin electricidad y liberan capacidad de los centros | Los agentes sustituyen las tarjetas gráficas por procesadores de portátil | No importa
+OS: Los agentes necesitan mucha inferencia, y con ella GPU y centros de datos | Los agentes funcionan sin electricidad y liberan capacidad de los centros | Los agentes sustituyen las tarjetas gráficas por procesadores de portátil | De ninguna manera
 ES: Cada paso de cada agente es una petición a un modelo en una GPU. Millones de agentes trabajando día y noche son una gran demanda nueva de inferencia, y con ella de GPU, electricidad y centros de datos.
 
 @3.1

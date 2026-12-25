@@ -58,7 +58,7 @@ Q: Чем схема upto в x402 отличается от схемы exact?
 O: upto — оплата по факту, но не выше потолка | upto всегда бесплатна для первых ста запросов | upto работает только с картами, а exact — только с банком | Ничем
 R: exact — фиксированная сумма за запрос. upto — клиент разрешает максимум, а списывается фактическая стоимость, например по числу токенов.
 QE: How does the upto scheme in x402 differ from the exact scheme?
-OE: upto pays for actual use, up to a ceiling | upto is always free for the first hundred requests | upto only works with cards, exact only with banks | It does not
+OE: upto pays for actual use, up to a ceiling | upto is always free for the first hundred requests | upto only works with cards, exact only with banks | No difference
 E: exact is a fixed amount per request. With upto the client authorizes a maximum and the actual cost is charged, for example by the number of tokens.
 QS: ¿En qué se diferencia el esquema upto de x402 del esquema exact?
 OS: upto paga el uso real, hasta un techo | upto siempre es gratis en las primeras cien peticiones | upto solo funciona con tarjetas y exact solo con bancos | En nada
@@ -80,10 +80,10 @@ Q: Как x402 работает внутри MCP?
 O: Оплата идёт в служебном поле вызова инструмента | MCP не поддерживает оплату, нужен отдельный сайт | Агент отправляет продавцу письмо со скриншотом перевода | Никак
 R: Платный инструмент возвращает ошибку с условиями оплаты. Клиент повторяет вызов, положив платёж в служебное поле _meta, а сервер возвращает результат с данными о расчёте.
 QE: How does x402 work inside MCP?
-OE: The payment travels in a metadata field of the tool call | MCP does not support payment, a separate website is needed | The agent emails the seller a screenshot of the transfer | It does not
+OE: The payment travels in a metadata field of the tool call | MCP does not support payment, a separate website is needed | The agent emails the seller a screenshot of the transfer | In no way
 E: A paid tool returns an error with payment terms. The client repeats the call with the payment in the _meta field, and the server returns the result with settlement data.
 QS: ¿Cómo funciona x402 dentro de MCP?
-OS: El pago viaja en un campo de metadatos de la llamada | MCP no admite pagos, hace falta una web aparte | El agente envía al vendedor un correo con captura de la transferencia | No funciona
+OS: El pago viaja en un campo de metadatos de la llamada | MCP no admite pagos, hace falta una web aparte | El agente envía al vendedor un correo con captura de la transferencia | De ninguna manera
 ES: Una herramienta de pago devuelve un error con las condiciones. El cliente repite la llamada con el pago en el campo _meta, y el servidor devuelve el resultado con los datos de liquidación.
 
 @6.3

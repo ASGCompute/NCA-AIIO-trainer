@@ -1265,7 +1265,8 @@ const domShort = by => UNITS.map((d, i) => `D${i + 1} ${by[d][0]}/${by[d][1]}`).
 // Two-part final test (CM.exam.partB, ASG-CF): part A = the quiz, part B = the Factory built in full plus a short case
 // checked against a rubric. Total = 60% A + 40% B. Everything stays on this device until accounts can store results.
 const domFail = by => (CM.exam.dmin ? UNITS.filter(d => by[d] && by[d][1] && by[d][0] / by[d][1] < CM.exam.dmin) : []);
-const CASES = {
+// A course can bring its own part B cases (CM.exam.cases, same shape); otherwise the ASG-CF ones below.
+const CASES = CM.exam.cases || {
   eng: { name: 'Инженер', ask: 'Клиент хочет запустить инференс модели на 70 млрд параметров в FP8 для сотен пользователей сразу. Площадка даёт 40 кВт на стойку, PUE 1,3. Подбери GPU и число узлов, посчитай мощность и напиши, что уточнить у клиента.',
     rub: ['Посчитал память: параметры × байты плюс запас под KV-кэш', 'Выбрал GPU и число узлов и объяснил почему', 'Посчитал мощность: узлы × кВт × PUE и сверил с кВт на стойку', 'Назвал сеть и хранилище под задачу', 'Перечислил, что уточнить у клиента: срок, бюджет, рост нагрузки'] },
   partner: { name: 'Партнёр', ask: 'Расскажи в 5–7 предложениях, что предлагает ASG Compute и как начать работу. Представь, что говоришь с техническим директором AI-стартапа.',

@@ -11,7 +11,7 @@ import glob
 Q, G = [], []
 for f in sorted(glob.glob(os.path.join(SRC, course, 'd*.txt'))):
     a, b = parse.parse(f); Q += a; G += b
-NAME = {'asgf': 'ASG-CF'}[course]
+NAME = {'asgf': 'ASG-CF', 'agentic': 'ASG-AF'}[course]
 J = lambda s: json.dumps(s, ensure_ascii=False)
 EN, ES = {}, {}
 bad = 0

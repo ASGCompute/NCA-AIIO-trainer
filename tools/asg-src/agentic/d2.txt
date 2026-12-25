@@ -58,10 +58,10 @@ Q: Как удалённый MCP-сервер узнаёт, кто к нему �
 O: Через OAuth-токен или API-ключ в запросе | По цвету интерфейса хоста и версии операционной системы пользователя | По IP-адресу видеокарты, на которой работает модель | Никак
 R: MCP использует OAuth: пользователь один раз разрешает доступ, хост получает токен и показывает его серверу в каждом запросе. Простой вариант — API-ключ в заголовке.
 QE: How does a remote MCP server know who connected to it?
-OE: Through an OAuth token or an API key in the request | By the host's interface colour and the user's operating system version | By the IP address of the graphics card the model runs on | It cannot
+OE: Through an OAuth token or an API key in the request | By the host's interface colour and the user's operating system version | By the IP address of the graphics card the model runs on | In no way
 E: MCP uses OAuth: the user grants access once, the host gets a token and shows it to the server in every request. A simple alternative is an API key in a header.
 QS: ¿Cómo sabe un servidor MCP remoto quién se ha conectado?
-OS: Con un token OAuth o una clave de API en la petición | Por el color de la interfaz del host y la versión del sistema del usuario | Por la dirección IP de la tarjeta gráfica donde corre el modelo | No puede
+OS: Con un token OAuth o una clave de API en la petición | Por el color de la interfaz del host y la versión del sistema del usuario | Por la dirección IP de la tarjeta gráfica donde corre el modelo | De ninguna manera
 ES: MCP usa OAuth: el usuario concede acceso una vez, el host recibe un token y lo muestra al servidor en cada petición. Una alternativa sencilla es una clave de API en una cabecera.
 
 @2.2

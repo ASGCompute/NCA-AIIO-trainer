@@ -25,10 +25,10 @@ Q: Что из этого — требование агента к платеж�
 O: Платить центы за запрос, сразу и без регистрации | Платить только в рабочие дни и только в местной валюте | Получать бумажный чек в каждом магазине | Ничего
 R: Агенту нужны микроплатежи, мгновенный расчёт, работа в любой стране и без анкет. Обычные карты рассчитаны на людей и крупные покупки.
 QE: Which of these is an agent's payment need that regular cards do not meet?
-OE: Paying cents per request, instantly, without signing up | Paying only on working days and only in the local currency | Getting a paper receipt in every shop | None
+OE: Paying cents per request, instantly, without signing up | Paying only on working days and only in the local currency | Getting a paper receipt in every shop | Nothing
 E: An agent needs micropayments, instant settlement, any country and no forms. Regular cards are built for people and larger purchases.
 QS: ¿Cuál de estas es una necesidad de pago del agente que las tarjetas normales no cubren?
-OS: Pagar céntimos por petición, al instante y sin registrarse | Pagar solo en días laborables y solo en moneda local | Recibir un recibo en papel en cada tienda | Ninguna
+OS: Pagar céntimos por petición, al instante y sin registrarse | Pagar solo en días laborables y solo en moneda local | Recibir un recibo en papel en cada tienda | Nada
 ES: Un agente necesita micropagos, liquidación inmediata, cualquier país y sin formularios. Las tarjetas normales están pensadas para personas y compras mayores.
 
 @5.2
@@ -47,7 +47,7 @@ Q: Чем перевод в блокчейне принципиально отл
 O: После подтверждения его нельзя отменить | Он всегда идёт неделю и обязательно требует подписи нотариуса | Его можно оспорить через банк в течение полугода | Ничем
 R: После окончательного подтверждения (finality) перевод необратим. У карт есть chargeback — возврат по спору, у блокчейна нет. Поэтому ошибки и кражи ключей так опасны.
 QE: How is a blockchain transfer fundamentally different from a card payment?
-OE: Once confirmed it cannot be undone | It always takes a week and always needs a notary's signature | It can be disputed through the bank for half a year | It is not
+OE: Once confirmed it cannot be undone | It always takes a week and always needs a notary's signature | It can be disputed through the bank for half a year | No difference
 E: After final confirmation (finality) a transfer is irreversible. Cards have chargebacks, refunds through a dispute; blockchains do not. That is why mistakes and stolen keys are so dangerous.
 QS: ¿En qué se diferencia de fondo una transferencia en blockchain de un pago con tarjeta?
 OS: Una vez confirmada no se puede deshacer | Siempre tarda una semana y siempre necesita la firma de un notario | Se puede reclamar en el banco durante medio año | En nada
@@ -113,7 +113,7 @@ Q: Чем некастодиальный кошелёк отличается о�
 O: Ключ у владельца, а не у компании | Он бесплатный, а кастодиальный всегда платный | В нём можно хранить только биткоин | Ничем
 R: В некастодиальном кошельке ключ у владельца или его агента: полная свобода и полная ответственность. В кастодиальном ключ хранит компания: удобнее, доступ можно восстановить, но нужно ей доверять.
 QE: How is a non-custodial wallet different from a custodial one?
-OE: The owner holds the key, not a company | It is free, while a custodial one always costs money | It can only hold bitcoin | It is not
+OE: The owner holds the key, not a company | It is free, while a custodial one always costs money | It can only hold bitcoin | No difference
 E: In a non-custodial wallet the owner or their agent holds the key: full freedom and full responsibility. In a custodial one a company keeps the key: more convenient, access can be restored, but you must trust it.
 QS: ¿En qué se diferencia una billetera no custodiada de una custodiada?
 OS: La clave la tiene el dueño, no una empresa | Es gratis, mientras que la custodiada siempre se paga | Solo puede guardar bitcoin | En nada

@@ -69,7 +69,7 @@ Q: Чем токен-доля (как акция) отличается от до
 O: Доля — часть дохода, долг — проценты и возврат | Доля всегда бесплатна для инвестора, а долг всегда стоит дороже | Долговой токен даёт право голоса, а доля никогда не даёт | Ничем
 R: Владелец доли участвует в результате: дивиденды, информация, иногда голос. Держатель долга получает фиксированные проценты и возврат суммы в срок, независимо от прибыли.
 QE: How is an equity token (like stock) different from a debt token (like a bond)?
-OE: Equity is a share of income, debt is interest and repayment | Equity is always free for the investor, while debt always costs more | A debt token gives a vote, equity never does | It is not
+OE: Equity is a share of income, debt is interest and repayment | Equity is always free for the investor, while debt always costs more | A debt token gives a vote, equity never does | No difference
 E: An equity holder shares in the result: dividends, information, sometimes a vote. A debt holder gets fixed interest and repayment on time, regardless of profit.
 QS: ¿En qué se diferencia un token de participación (como una acción) de uno de deuda (como un bono)?
 OS: La participación es parte del ingreso; la deuda, intereses y devolución | La participación siempre es gratis para el inversor y la deuda siempre cuesta más | El de deuda da voto y el de participación nunca | En nada

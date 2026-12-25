@@ -3,7 +3,7 @@ Q: Чем ASG Agent Cloud отличается от обычного облак�
 O: Агент подключается по MCP и платит за каждый вызов сам | Агент должен сначала заполнить анкету и дождаться звонка менеджера | Счёт выставляется раз в месяц на банковский счёт компании-клиента | Ничем
 R: Обычное облако требует регистрации, карты и платит раз в месяц. Agent Cloud сделан для агентов: подключение по MCP, цена и оплата за конкретный вызов, результат с чеком.
 QE: How is ASG Agent Cloud different from a regular cloud for people?
-OE: The agent connects over MCP and pays for each call itself | The agent must first fill in a form and wait for a sales manager's call | An invoice is sent once a month to the client company's bank account | It is not
+OE: The agent connects over MCP and pays for each call itself | The agent must first fill in a form and wait for a sales manager's call | An invoice is sent once a month to the client company's bank account | No difference
 E: A regular cloud needs a sign-up and a card and bills monthly. Agent Cloud is built for agents: connection over MCP, a price and a payment per call, a result with a receipt.
 QS: ¿En qué se diferencia ASG Agent Cloud de una nube normal para personas?
 OS: El agente se conecta por MCP y paga cada llamada él mismo | El agente debe rellenar un formulario y esperar la llamada de un comercial | Se envía una factura al mes a la cuenta bancaria de la empresa cliente | En nada
@@ -105,7 +105,7 @@ QE: Why does Agent Cloud have free tools such as the status check?
 OE: To test the connection before topping up the wallet | So the agent can train its own model on them for free | To get around paying for the other tools | For advertising
 E: Free calls skip the quote and the 402. They are handy for making sure the connection and key work before putting money into the wallet.
 QS: ¿Por qué Agent Cloud tiene herramientas gratuitas como la consulta de estado?
-OS: Para probar la conexión antes de recargar la billetera | Para que el agente entrene gratis su propio modelo con ellas | Para evitar pagar las demás herramientas | Para publicidad
+OS: Para probar la conexión antes de recargar la billetera | Para que el agente entrene gratis su propio modelo con ellas | Para evitar pagar las demás herramientas | Por publicidad
 ES: Las llamadas gratuitas no pasan por cotización ni 402. Sirven para asegurarse de que la conexión y la clave funcionan antes de poner dinero en la billetera.
 
 @4.4

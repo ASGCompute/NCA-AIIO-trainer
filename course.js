@@ -8,6 +8,20 @@ const COURSES = {
     files: ['asgf/data.js', 'asgf/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'asgf/map.js', 'asgf/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 35, min: 45, pass: 0.75, dmin: 0.6, partB: true, info: 'Внутренний итоговый тест ASG Compute, а не сертификация NVIDIA или AMD. 35 вопросов за 45 минут, нужно 75 % в целом и не меньше 60 % в каждом модуле. Цены и характеристики GPU меняются: свежие цифры для клиента подтверждает команда.' },
   },
+  // ASG Agentic Foundations: the second ASG course, for staff and partner onboarding: AI agents, MCP, Agent Cloud,
+  // money for machines, x402 and MPP, asset and GPU tokenization, ASG Pay and ASG Card. Same two-part test as ASG-CF;
+  // part B counts the Agentic campus (campus.js) instead of the shared career.
+  agentic: {
+    code: 'ASG-AF', name: 'ASG Agentic Foundations', app: 'ASG Academy', ls: '-agentic', vendor: null, track: 'asg', qlang: 'all',
+    files: ['agentic/data.js', 'agentic/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'agentic/map.js', 'agentic/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 40, min: 45, pass: 0.75, dmin: 0.6, partB: true, info: 'Внутренний итоговый тест ASG Compute. 40 вопросов за 45 минут, нужно 75 % в целом и не меньше 60 % в каждом модуле. Протоколы и продукты быстро меняются: свежие условия для клиента подтверждает команда. Темы о токенизации — обучение, а не юридическая или инвестиционная консультация.',
+      cases: {
+        eng: { name: 'Инженер', ask: 'Агенту клиента нужно вызывать платный инструмент через MCP и платить за каждый вызов в USDC. Опиши поток от первого запроса до чека: кто участвует, что приходит в ответе 402, как агент платит, как не заплатить дважды и как ограничить траты.',
+          rub: ['Назвал участников: агент, сервер инструмента, фасилитатор или платёжная сеть', 'Описал порядок: запрос → 402 с условиями → оплата → повтор с доказательством → результат и чек', 'Указал бюджет на запуск и шаг и что будет при его превышении', 'Упомянул ключ идемпотентности, чтобы не заплатить дважды', 'Сказал, где хранится ключ кошелька и что платёж в блокчейне не отменить'] },
+        partner: { name: 'Партнёр', ask: 'Объясни в 5–7 предложениях техническому директору стартапа, зачем его агентам Agent Cloud и ASG Pay и как начать.',
+          rub: ['Одной фразой сказал, что агенту нужны вычисления и деньги без договоров', 'Объяснил Agent Cloud: сервисы через MCP с оплатой за вызов', 'Объяснил ASG Pay: пополнение кошелька агента по одной ссылке', 'Не обещал цену, лимиты или сроки и не рассказывал о чужих сделках', 'Закончил понятным следующим шагом'] },
+      } },
+  },
   aiio: {
     qru: 'qru/aiio.js',
     code: 'NCA-AIIO', name: 'AI Infrastructure and Operations', app: 'ASG Academy', ls: '',
@@ -50,7 +64,7 @@ const COURSES = {
 // Career paths by role: an ordered list of courses across vendors, so a learner (or a team admin) follows one route
 // from basics to exam instead of picking courses one by one. Keys missing from COURSES are skipped.
 const ROLES = [
-  { id: 'partner', name: 'Партнёр и стажёр ASG Compute', desc: 'Основы AI-вычислений, ЦОД и как работает ASG Compute', courses: ['asgf', 'dcai', 'aiio'] },
+  { id: 'partner', name: 'Партнёр и стажёр ASG Compute', desc: 'Основы AI-вычислений, ЦОД и как работает ASG Compute', courses: ['asgf', 'agentic', 'dcai', 'aiio'] },
   { id: 'infra', name: 'Инженер ИИ-инфраструктуры', desc: 'Серверы GPU, сеть, хранение и эксплуатация кластеров', courses: ['asgf', 'aiio', 'rocm', 'rocmp'] },
   { id: 'dev', name: 'Разработчик ИИ-приложений', desc: 'Модели, инференс, агенты и перенос кода на GPU', courses: ['asgf', 'amad', 'rocm', 'rocmp'] },
   { id: 'dc', name: 'Строитель и оператор ЦОД', desc: 'Проект, питание, охлаждение и запуск фабрики ИИ', courses: ['asgf', 'dcb', 'dcai', 'aiio'] },

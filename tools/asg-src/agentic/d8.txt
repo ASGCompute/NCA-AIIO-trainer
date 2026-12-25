@@ -47,10 +47,10 @@ Q: У агента заканчиваются деньги посреди зад
 O: Агент сам создаёт ссылку на пополнение и отправляет человеку | Агент автоматически берёт кредит у ASG без согласия владельца | Задача продолжается бесплатно, а счёт придёт позже | Никак
 R: Через SDK или MCP-сервер агент может сам сформировать ссылку на пополнение. Человек решает, пополнить ли, и платит удобным способом.
 QE: An agent is running out of money in the middle of a task. How does ASG Pay help here?
-OE: The agent creates a funding link itself and sends it to a person | The agent automatically takes a loan from ASG without the owner's consent | The task continues for free and the bill comes later | It does not
+OE: The agent creates a funding link itself and sends it to a person | The agent automatically takes a loan from ASG without the owner's consent | The task continues for free and the bill comes later | In no way
 E: Through the SDK or MCP server the agent can build a funding link itself. The person decides whether to top up and pays in a convenient way.
 QS: A un agente se le acaba el dinero en mitad de una tarea. ¿Cómo ayuda ASG Pay?
-OS: El agente crea él mismo un enlace de recarga y se lo envía a una persona | El agente pide un préstamo a ASG sin permiso del dueño | La tarea sigue gratis y la factura llega después | No ayuda
+OS: El agente crea él mismo un enlace de recarga y se lo envía a una persona | El agente pide un préstamo a ASG sin permiso del dueño | La tarea sigue gratis y la factura llega después | De ninguna manera
 ES: Con el SDK o el servidor MCP el agente puede crear él mismo un enlace de recarga. La persona decide si recarga y paga de forma cómoda.
 
 @8.2
