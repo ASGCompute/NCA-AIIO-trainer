@@ -414,6 +414,19 @@ function checkBadges() { BADGES.forEach(([id, , , t]) => { if (!S.badges.include
 
 // ── chrome ──
 let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, deferredPrompt = null, onb = { step: 0 };
+// "Reset progress" clears everything this device learned: every course, the shared career (Factory), finished courses,
+// the chosen career path and one-time notices. Settings (language, sound, drawing theme, reminders) stay. The page then
+// reloads so nothing kept in memory (S, career totals read once at load) can bring the old progress back.
+function resetAll() {
+  try {
+    const keys = [LS_OLD, LS_LES, 'asg-career-v1', 'aiio-done', 'aiio-role', 'aiio-fac-story'];
+    Object.values(COURSES).forEach(c => keys.push('aiio-path-v2' + c.ls, 'aiio-path-exam-v1' + c.ls, 'aiio-path-v2' + c.ls + '-broken'));
+    keys.forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith('asg-streakpop-') || k.startsWith('aiio-ennote-')).forEach(k => localStorage.removeItem(k));
+    sessionStorage.removeItem('aiio-reopen');
+  } catch (e) {}
+  location.reload();
+}
 function statusBar() {
   return `<div class="status">
     <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
@@ -1466,7 +1479,7 @@ function renderSettings() {
       <div class="row"><button class="btn sm dark" data-export>${tr('Скопировать код')}</button><button class="btn sm dark" data-import>${tr('Вставить код')}</button></div>
       <textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Здесь появится код прогресса, или вставь сюда код с другого устройства')}" hidden></textarea>
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
-      ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве?')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
+      ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве? Сотрутся все курсы, карьера и Factory. Отменить это нельзя.')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
     </div>
     <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${ab && ab.on ? tr('Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.') : tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
     </div>`);
@@ -1488,7 +1501,9 @@ function courseInfo(k) {
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : i && i.seen ? tr('Начат · вопросов: {0}', i.seen) : tr('Ещё не начат'); };
 // Catalog order follows the career: the ASG base first, then building the data center, then filling it (NVIDIA, AMD).
-const TRACKS = [['asg', 'ASG Compute'], ['dc', 'Строительство ЦОД'], ['nvidia', 'NVIDIA'], ['amd', 'AMD']];
+const TRACKS = [['asg', 'ASG Compute'], ['nvidia', 'NVIDIA'], ['amd', 'AMD']];
+// Picker group: our own data center courses sit under ASG Compute (Aidar, 2026-12-25), after ASG Compute Foundations.
+const groupOf = c => trackOf(c) === 'dc' ? 'asg' : trackOf(c);
 // Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
 // They show on the web and in test builds of the iOS app. The App Store build sets window.ASG_STORE_BUILD = true
 // (native/sync-web.mjs, release step) and goes back to name badges: it must ship without NVIDIA/AMD logos.
@@ -1504,14 +1519,14 @@ const trackBadge = (id, name) => {
   if (!VENDOR_LOGOS && (id === 'amd' || id === 'nvidia')) return `<span class="vbadge vb-${esc(id)}">${tr(name)}</span>`;
   if (id === 'amd') return `<span class="vbadge vl vl-amd">${TRACK_LOGO.amd}</span>`;
   if (id === 'nvidia') return `<span class="vbadge vl vl-nvidia">${TRACK_LOGO.nvidia}<b>NVIDIA</b></span>`;
-  return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${tr(name)}</b></span>`; // our own tracks carry the ASG mark
+  return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${id === 'asg' ? 'Compute' : tr(name)}</b></span>`; // our own tracks carry the ASG mark
 };
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
 const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };
 const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode ${VENDOR_LOGOS ? 'clogo' : 'mono'}">${VENDOR_LOGOS ? courseLogo(c) : c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${VENDOR_LOGOS ? `<span class="mono">${c.code}</span> · ` : ''}${k === 'asgf' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
 function coursePick() {
   const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
-  const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id), id]).filter(g => g[1].length);
+  const groups = TRACKS.concat(all.map(([, c]) => groupOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => groupOf(c) === id), id]).filter(g => g[1].length);
   const flat = groups.length < 2;
   // Vendor headings are a name badge in the vendor's colour, never a logo (logo use needs the vendor's written permission).
   const head = (name, list, id) => `<div class="ctrack">${trackBadge(id, name)}<span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
@@ -1902,7 +1917,7 @@ $app.addEventListener('click', e => {
   }
   if ('reset' in d) { resetAsk = true; return renderSettings(); }
   if ('resetNo' in d) { resetAsk = false; return renderSettings(); }
-  if ('resetYes' in d) { S = fresh(); clearExam(); clearLesson(); resetAsk = false; save(); toast(tr('Прогресс сброшен')); onb.step = 0; return renderOnboarding(); }
+  if ('resetYes' in d) { resetAll(); return; }
   if (d.ogoal) { S.goal = +d.ogoal; return renderOnboarding(); }
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
   if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; setTimeout(enExamNote, 300); if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
