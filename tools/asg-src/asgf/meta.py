@@ -251,3 +251,25 @@ EXTRA = [
    'An internal ASG Compute final test, not an NVIDIA or AMD certification. 35 questions in 45 minutes; you need 75% overall and at least 60% in every module. GPU prices and specs change: the team confirms current numbers for a client.',
    'Una prueba final interna de ASG Compute, no una certificación de NVIDIA ni de AMD. 35 preguntas en 45 minutos; necesitas 75 % en total y al menos 60 % en cada módulo. Los precios y datos de las GPU cambian: el equipo confirma las cifras actuales para un cliente.'),
 ]
+
+# Card terms written in Russian: G rows add only their definitions to the tables, so the terms themselves go here.
+EXTRA = EXTRA + [
+  ('Токен', 'Token', 'Token'),
+  ('AI-агент', 'AI agent', 'Agente de IA'),
+  ('GPU-час', 'GPU-hour', 'Hora de GPU'),
+  ('Гиперскейлер', 'Hyperscaler', 'Hiperescalador'),
+  ('Неоклауд', 'Neocloud', 'Neocloud'),
+  ('Суверенный AI', 'Sovereign AI', 'IA soberana'),
+  ('кВт / МВт', 'kW / MW', 'kW / MW'),
+  ('кВт·ч', 'kWh', 'kWh'),
+  ('ИБП (UPS)', 'UPS', 'UPS (SAI)'),
+  ('Шинопровод', 'Busway', 'Ducto de barras (busway)'),
+  ('1,4 т', '1.4 t', '1,4 t'),
+  ('99,9 %', '99.9%', '99,9 %'),
+  ('Сайзинг', 'Sizing', 'Dimensionamiento (sizing)'),
+  ('Реплика', 'Replica', 'Réplica'),
+  ('KV-кэш', 'KV cache', 'Caché KV'),
+  ('Бюджет стойки', 'Rack budget', 'Presupuesto del rack'),
+  ('730 часов', '730 hours', '730 horas'),
+  ('Одностраничник', 'One-pager', 'Resumen de una página (one-pager)'),
+]

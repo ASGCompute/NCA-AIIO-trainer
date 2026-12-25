@@ -233,3 +233,10 @@ EXTRA = [
    'A final test for this course, not an official certification. It checks that you know the material well. The next career step is a dedicated program: CDCP from EPI, DCDC from BICSI or Uptime Institute courses (ATD, AOS).',
    'Una prueba final del curso, no una certificación oficial. Comprueba que dominas el material. El siguiente paso profesional es un programa específico: CDCP de EPI, DCDC de BICSI o los cursos de Uptime Institute (ATD, AOS).'),
 ]
+
+# Basic terms that carry a Russian word: the app shows them through tr(), so English and Spanish get their own label.
+EXTRA = list(globals().get('EXTRA', [])) + [
+  ('ЦОД / Data center', 'Data center', 'Centro de datos (data center)'),
+  ('UPS / ИБП', 'UPS', 'UPS (SAI)'),
+  ('Genset / ДГУ', 'Genset', 'Grupo electrógeno (genset)'),
+]
