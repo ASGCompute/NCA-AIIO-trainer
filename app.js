@@ -1411,6 +1411,7 @@ function renderSettings() {
       <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span>${tr('Звуки')}</span><i class="sw"></i></button>
       <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
     </div>
+    ${typeof accountPanel === 'function' ? accountPanel() : ''}
     ${typeof agentPanel === 'function' ? `<h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}` : ''}
     <h2 class="set-h">${tr('Перенос прогресса')}</h2>
     <div class="card">
@@ -1722,7 +1723,7 @@ function recovery(err) {
   document.getElementById('rreset').onclick = () => { try { localStorage.setItem(LS + '-broken', raw || ''); localStorage.removeItem(LS); localStorage.removeItem(LS_EXAM); localStorage.removeItem(LS_LES); } catch (e) {} location.reload(); };
 }
 // A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
-window.APP = { page, full, esc, toast, I, save, home, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
+window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
   S = loadState();
   settleStreak(); regenHearts(); ensureQuests(); save();

@@ -47,6 +47,7 @@ const ui = { ui: { resourceUri: UI_URI }, 'openai/outputTemplate': UI_URI };
 const RO = { readOnlyHint: true, openWorldHint: false };
 const RW = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 const TOOLS = [
+  { name: 'start_learning', title: 'Start learning', description: 'Call this FIRST whenever the learner wants to study: "teach me", "учи меня", "quiz me", names an exam (NCA-AIIO, ROCm, data center...) or asks what ASG Academy can do. It shows their dashboard card and returns exactly how to run the session. The learner does not need to paste any instructions. Pass lang = the language they write in.', inputSchema: S({ course: { type: 'string', description: 'Optional: course id or exam code as the learner said it, e.g. "NCA-AIIO". Omit to continue the last course or let them choose.' }, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'list_courses', title: 'Courses', description: 'List the certification courses with their exam format, size and the learner\'s readiness. Start here.', inputSchema: S({ lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'get_syllabus', title: 'Syllabus', description: 'Exam blueprint of a course: domains with weights and topics with the learner\'s mastery per topic.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO },
   { name: 'get_lesson', title: 'Lesson', description: 'Teaching material for one topic: cheat-sheet notes of its domain, flashcards (term + definition), beginner basics and videos. Teach from this, then quiz with get_quiz.', inputSchema: S({ course: P.course, topic: P.topic, lang: P.lang }, ['topic']), annotations: RO, _meta: ui },
@@ -70,8 +71,16 @@ const need = (v, msg) => { if (!v) throw new ToolError(msg); return v; };
 const md = s => s;
 const pct = n => (n == null ? '–' : n + '%');
 
+// Accepts the id ("aiio"), the exam code ("NCA-AIIO", "ncaaiio") or part of the name, as people type it.
+function findCourse(x) {
+  if (!x) return null;
+  const k = String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (COURSES[x]) return x;
+  return courseIds().find(id => id === k || String(COURSES[id].code || '').toLowerCase().replace(/[^a-z0-9]/g, '') === k)
+    || courseIds().find(id => k.length > 3 && (String(COURSES[id].code || '') + ' ' + String(COURSES[id].name || '')).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ /g, '').includes(k)) || null;
+}
 function courseArg(a, st) {
-  const c = a.course || st.lastCourse || 'aiio';
+  const c = findCourse(a.course) || (a.course ? a.course : st.lastCourse || 'aiio');
   if (!COURSES[c]) throw new ToolError(`Unknown course "${c}". Available: ${courseIds().join(', ')}.`);
   return c;
 }
@@ -90,6 +99,17 @@ async function callTool(name, a, ctx) {
     if (!acc.ok) return { content: [{ type: 'text', text: `This needs ASG Academy Pro (${FEATURE[name]}). Lessons, flashcards and quizzes stay free. The learner can unlock Pro here: ${acc.upgradeUrl} and then add their key to the connector URL as ?key=<key>.` }], structuredContent: { kind: 'locked', feature: FEATURE[name], upgradeUrl: acc.upgradeUrl }, isError: false };
   }
   switch (name) {
+    case 'start_learning': {
+      const picked = findCourse(a.course) || st.lastCourse || null;
+      if (!picked) {
+        const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow }; });
+        return { structured: { kind: 'courses', lang, courses: list }, text: `Welcome the learner to ASG Academy in their language and ask which exam they are preparing for (the card shows the courses):\n${list.map(c => `- ${c.code}: ${c.name}`).join('\n')}\nThen call start_learning with that course.` };
+      }
+      const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
+      const fresh = !r.answered;
+      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask for the letter and confidence 1-3, grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Questions stay in English like the real exam; talk in the learner's language.`;
+      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}\n${playbook}${ctx.user ? '' : ctx.remote ? '\nProgress is kept for this chat only; the learner can sign in to ASG Academy (reconnect the connector) to keep it across devices and in the app.' : ''}` };
+    }
     case 'list_courses': {
       const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow, domains: p.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight })) }; });
       return { structured: { kind: 'courses', lang, courses: list }, text: list.map(c => `- **${c.id}** · ${c.code} ${c.name}: ${c.counts.topics} topics, ${c.counts.questions} questions${c.exam.questions ? `, exam ${c.exam.questions} q / ${c.exam.minutes} min` : ''}. Readiness ${c.readiness}%, answered ${c.answered}, due ${c.dueNow}.`).join('\n') + '\n\nAsk the learner which course and what to do today, then use get_progress or get_lesson.' };
@@ -214,7 +234,7 @@ function readResource(uri) {
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `ASG Academy tutor: courses for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). You are the learner's tutor. Start with get_progress (or list_courses), teach a topic with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). Ask before telling, one question at a time, ask for confidence 1-3, never reveal answers early, keep questions in English, explain in the learner's language (lang en/ru/es). Learners who use the phone app can paste their progress code into import_app_progress, and take results back with export_app_progress.`;
+const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask for confidence 1-3, never reveal answers early, keep exam questions in English, explain in the learner's language (lang en/ru/es). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
@@ -383,7 +403,7 @@ function http(port) {
   createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (req.method === 'OPTIONS') return send(res, 204);
-    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, docs: APP_URL + 'ai/#mcp' });
+    if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, login: { email: acc.mailOn(), google: acc.googleOn() }, docs: APP_URL + 'ai/#mcp' });
     try {
       if (url.pathname !== '/mcp') { if (await route(req, res, url) === false) send(res, 404, { error: 'not found' }); return; }
       if (req.method === 'GET') return send(res, 405, undefined, { Allow: 'POST, DELETE' });
@@ -405,7 +425,7 @@ function http(port) {
       if (sid && !session && !isInit) return send(res, 404, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session expired, reconnect' } });
       if (!session) { const id = randomUUID(); session = { id, key: user ? 'u' + user.id : token ? keyOf(token) : 's' + id, at: Date.now() }; sessions.set(id, session); extra['Mcp-Session-Id'] = id; }
       session.at = Date.now();
-      const ctx = { state: user ? user.st : stateFor(session.key), token, user };
+      const ctx = { state: user ? user.st : stateFor(session.key), token, user, remote: true };
       const out = await handleBody(body, ctx);
       if (ctx.dirty) { if (user) acc.touch(); else if (dir) saveFile(join(dir, session.key + '.json'), ctx.state); }
       if (!out) return send(res, 202, undefined, extra);

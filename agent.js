@@ -4,7 +4,6 @@
 (() => {
 'use strict';
 const SITE = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
-const NPX = 'github:ASGCompute/NCA-AIIO-trainer';
 // Address of the hosted MCP server; empty until it is deployed (then ChatGPT and claude.ai can connect by URL).
 const REMOTE = 'https://asg-academy-mcp.fly.dev/mcp';
 
@@ -48,6 +47,16 @@ const T = {
     'Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Unofficial material based on the public exam blueprint. Nothing is sent anywhere: everything is copied only when you tap.',
     'Выдели текст и скопируй вручную': 'Select the text and copy it manually',
     'Не удалось подготовить файл': 'Could not prepare the file',
+    'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Connect ASG Academy to your assistant. It will give you lessons, quizzes and mock exams with cards right in the chat, and remember your progress.',
+    'Адрес коннектора': 'Connector address',
+    'Выбери ассистента:': 'Pick your assistant:',
+    'Потом просто напиши ассистенту: «Учи меня по {0}».': 'Then just tell it: "Teach me {0}".',
+    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.': 'Address copied. In Claude: "Add custom connector" → paste it → "Connect" → sign in to ASG Academy.',
+    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.': 'Address copied. In ChatGPT: "Apps & Connectors" → "Create" → paste it → sign in to ASG Academy.',
+    'Команда скопирована. Выполни её в терминале.': 'Command copied. Run it in a terminal.',
+    'Открываем {0}…': 'Opening {0}…',
+    'Без MCP: промпт и файл курса': 'Without MCP: prompt and course file',
+    'Для ассистентов без коннекторов: скопируй промпт или дай им файл курса.': 'For assistants without connectors: copy the prompt or give them the course file.',
   },
   es: {
     'ИИ-репетитор': 'Tutor de IA',
@@ -87,6 +96,16 @@ const T = {
     'Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Material no oficial basado en el temario público. No se envía nada: todo se copia solo cuando tú lo pides.',
     'Выдели текст и скопируй вручную': 'Selecciona el texto y cópialo a mano',
     'Не удалось подготовить файл': 'No se pudo preparar el archivo',
+    'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Conecta ASG Academy a tu asistente. Te dará lecciones, tests y exámenes de prueba con tarjetas en el chat y recordará tu progreso.',
+    'Адрес коннектора': 'Dirección del conector',
+    'Выбери ассистента:': 'Elige tu asistente:',
+    'Потом просто напиши ассистенту: «Учи меня по {0}».': 'Luego dile: «Enséñame {0}».',
+    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.': 'Dirección copiada. En Claude: «Añadir conector personalizado» → pégala → «Conectar» → entra en ASG Academy.',
+    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.': 'Dirección copiada. En ChatGPT: «Apps y conectores» → «Crear» → pégala → entra en ASG Academy.',
+    'Команда скопирована. Выполни её в терминале.': 'Comando copiado. Ejecútalo en una terminal.',
+    'Открываем {0}…': 'Abriendo {0}…',
+    'Без MCP: промпт и файл курса': 'Sin MCP: prompt y archivo del curso',
+    'Для ассистентов без коннекторов: скопируй промпт или дай им файл курса.': 'Para asistentes sin conectores: copia el prompt o dales el archivo del curso.',
   },
 };
 if (typeof LANG !== 'undefined' && T[LANG] && typeof DICT !== 'undefined') Object.keys(T[LANG]).forEach(k => { if (!Object.prototype.hasOwnProperty.call(DICT, k)) DICT[k] = T[LANG][k]; });
@@ -175,7 +194,7 @@ const fileName = ext => `${(meta().code || COURSE).toLowerCase()}-${LANG}.${ext}
 
 // ── view ──
 const CSS = `
-.ag{display:grid;gap:14px}
+.ag{display:grid;gap:14px;min-width:0}.ag>*,.ag-hero>*{min-width:0}
 .ag-hero{display:grid;gap:10px;padding:18px;border-radius:var(--r,18px);background:radial-gradient(120% 140% at 100% 0,color-mix(in srgb,var(--green,#76b900) 28%,transparent),transparent 60%),var(--surface,#121212);border:1px solid var(--line,#2a2a2a)}
 .ag-hero h1{font-size:1.5rem;line-height:1.15}
 .ag-logos{display:flex;gap:6px;flex-wrap:wrap}
@@ -196,6 +215,13 @@ const CSS = `
 .ag-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .ag-tools span{font:600 .74rem/1.3 var(--mono,monospace);padding:7px 9px;border-radius:9px;background:var(--surface-2,#1b1b1b)}
 .ag-tools b{display:block;color:var(--green-l,#9be12a);font-weight:800}
+.ag-one{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:14px;background:var(--surface-2,#1b1b1b);border:1px solid var(--green,#76b900)}
+.ag-one code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 .86rem/1.2 var(--mono,monospace)}
+.ag-one .btn{flex:none;width:auto;padding:10px 14px}
+.ag-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ag-cl button{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 10px;border-radius:12px;background:var(--surface-2,#1b1b1b);border:1px solid var(--line,#2a2a2a);font-weight:800;color:var(--ink,#fff)}
+.ag-cl button:active{transform:scale(.98)}.ag-cl i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:.7rem;font-weight:900;background:var(--surface-3,#242424)}
+.ag-hint{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--green,#76b900) 12%,transparent);font-size:.86rem;line-height:1.4}
 .ag-panel{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:var(--r,18px);background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--green,#76b900) 20%,transparent),transparent 55%),var(--surface,#121212);border:1px solid var(--line,#2a2a2a);color:inherit;font:inherit;cursor:pointer}
 .ag-panel .ag-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--green,#76b900);color:var(--on-green,#050505)}
 .ag-panel .ag-ic svg,.ag-hero svg{width:28px;height:28px}
@@ -205,21 +231,20 @@ const CSS = `
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="4"/><path d="M9 11v1M15 11v1M12 2v4M8 18v2M16 18v2"/><path d="M2 12h2M20 12h2"/></svg>';
 function css() { if (!document.getElementById('ag-css')) { const s = document.createElement('style'); s.id = 'ag-css'; s.textContent = CSS; document.head.appendChild(s); } }
 
-const TOOLS = [['get_progress', 'dashboard'], ['get_lesson', 'notes + cards'], ['get_quiz', 'smart quiz'], ['check_answer', 'grade + SRS'], ['get_flashcards', 'recall'], ['start_mock_exam', 'timed exam'], ['get_study_plan', 'plan to date'], ['search_course', 'search'], ['import_app_progress', 'from app'], ['export_app_progress', 'to app']];
-let tabSel = 'desktop', withProg = true, showPrompt = false, cached = null;
-function mcpSnippet(kind) {
-  const env = LANG === 'en' ? '' : `,\n      "env": { "NCA_LANG": "${LANG}" }`;
-  if (kind === 'desktop') return `{\n  "mcpServers": {\n    "asg-academy": {\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
-  if (kind === 'code') return `claude mcp add asg-academy${LANG === 'en' ? '' : ' -e NCA_LANG=' + LANG} -- npx -y ${NPX}`;
-  if (kind === 'vscode') return `{\n  "servers": {\n    "asg-academy": {\n      "type": "stdio",\n      "command": "npx",\n      "args": ["-y", "${NPX}"]${env}\n    }\n  }\n}`;
-  return REMOTE ? REMOTE : '';
-}
-const TABS = [['desktop', 'Claude Desktop · Cursor'], ['code', 'Claude Code'], ['vscode', 'VS Code'], ['remote', 'ChatGPT · claude.ai']];
-function mcpBody() {
-  const s = mcpSnippet(tabSel);
-  const where = { desktop: 'claude_desktop_config.json · ~/.cursor/mcp.json', vscode: '.vscode/mcp.json' }[tabSel];
-  if (tabSel === 'remote') return REMOTE ? `<p class="muted small">${t('Добавь коннектор по адресу:')}</p><div class="ag-code"><pre>${esc(s)}</pre><button class="ag-cp" data-agent-copy="mcp">${t('Скопировать')}</button></div>` : `<p class="muted small">${t('ChatGPT и claude.ai подключают серверы по адресу. Адрес появится, когда сервер будет размещён в интернете; пока используй Claude Desktop, Claude Code, Cursor или VS Code.')}</p>`;
-  return `<p class="muted small">${tabSel === 'code' ? t('Выполни в терминале:') : t('Нужен Node.js 18+. Добавь в файл настроек:') + (where ? ` <span class="mono">${esc(where)}</span>` : '')}</p><div class="ag-code"><pre>${esc(s)}</pre><button class="ag-cp" data-agent-copy="mcp">${t('Скопировать')}</button></div>`;
+let withProg = true, showPrompt = false, cached = null;
+
+const CLIENTS = [
+  ['claude', 'Claude', 'C', '#d97757'], ['chatgpt', 'ChatGPT', 'G', '#10a37f'], ['cursor', 'Cursor', '⌘', '#8a8a8a'], ['vscode', 'VS Code', 'V', '#2f80ed'], ['claudecode', 'Claude Code', '>_', '#d97757'],
+];
+const CC_CMD = `claude mcp add --transport http asg-academy ${REMOTE}`;
+function connectClient(k) {
+  const hint = document.querySelector('[data-agent-hint]');
+  const say = txt => { if (hint) { hint.textContent = txt; hint.hidden = false; } };
+  if (k === 'claude') { copy(REMOTE, t('Скопировано')); say(t('Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.')); return window.open('https://claude.ai/settings/connectors', '_blank', 'noopener'); }
+  if (k === 'chatgpt') { copy(REMOTE, t('Скопировано')); say(t('Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.')); return window.open('https://chatgpt.com/#settings/Connectors', '_blank', 'noopener'); }
+  if (k === 'cursor') { say(t('Открываем {0}…', 'Cursor')); location.href = 'cursor://anysphere.cursor-deeplink/mcp/install?name=asg-academy&config=' + encodeURIComponent(btoa(JSON.stringify({ url: REMOTE }))); return; }
+  if (k === 'vscode') { say(t('Открываем {0}…', 'VS Code')); location.href = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({ name: 'asg-academy', type: 'http', url: REMOTE })); return; }
+  if (k === 'claudecode') { copy(CC_CMD, t('Скопировано')); say(t('Команда скопирована. Выполни её в терминале.') + '\n' + CC_CMD); }
 }
 
 window.agentPanel = function agentPanel() {
@@ -236,47 +261,50 @@ window.renderAgent = async function renderAgent() {
   const P = prompt(pack, withProg);
   app.page(`<div class="ag">
     <div class="row" style="justify-content:flex-start"><button class="btn sm dark" data-back style="flex:none">←</button><span></span></div>
-    <section class="ag-hero"><span class="ag-n" style="width:44px;height:44px;border-radius:14px">${ICON}</span><h1>${t('Учись с ИИ-агентом')}</h1><p class="muted">${t('Твой ассистент получает весь курс в машиночитаемом виде, твой прогресс и инструкцию, как учить: сначала вопрос, потом объяснение, повторение в нужный день.')}</p><div class="ag-logos"><span>Claude</span><span>ChatGPT</span><span>Gemini</span><span>Cursor</span><span>VS Code</span><span>MCP</span></div></section>
-    <section class="ag-step"><header><span class="ag-n">1</span><h2>${t('Быстрый старт')}</h2></header>
+    <section class="ag-hero"><span class="ag-n" style="width:44px;height:44px;border-radius:14px">${ICON}</span><h1>${t('ИИ-репетитор')}</h1><p class="muted">${t('Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.')}</p>
+      <div class="ag-one" aria-label="${t('Адрес коннектора')}"><code>${esc(REMOTE)}</code><button class="btn sm" data-agent-copy="remote">${t('Скопировать')}</button></div>
+      <p class="muted small">${t('Выбери ассистента:')}</p>
+      <div class="ag-cl">${CLIENTS.map(([k, n, ic, col]) => `<button data-agent-client="${k}"><i style="color:${col}">${ic}</i>${n}</button>`).join('')}</div>
+      <p class="ag-hint" data-agent-hint hidden style="white-space:pre-wrap"></p>
+      <p class="small"><b>${t('Потом просто напиши ассистенту: «Учи меня по {0}».', esc(pack.course.code))}</b></p>
+    </section>
+    <details class="ag-step"><summary>${t('Без MCP: промпт и файл курса')}</summary>
+      <p class="muted small" style="margin-top:8px">${t('Для ассистентов без коннекторов: скопируй промпт или дай им файл курса.')}</p>
+    <section class="ag-step"><header><span class="ag-n">A</span><h2>${t('Быстрый старт')}</h2></header>
       <p class="muted small">${t('Скопируй промпт и вставь в чат с любым ассистентом. Если он не открывает ссылки, приложи файл курса из шага 2.')}</p>
       <label class="ag-sw"><input type="checkbox" data-agent-prog ${withProg ? 'checked' : ''}> ${t('Добавить мой прогресс')}</label>
       <button class="btn" data-agent-copy="prompt">${t('Скопировать промпт')}</button>
       <details ${showPrompt ? 'open' : ''} data-agent-details><summary>${t('Посмотреть промпт')}</summary><pre style="margin-top:8px">${esc(P)}</pre></details>
     </section>
-    <section class="ag-step"><header><span class="ag-n">2</span><h2>${t('Файл курса')}</h2></header>
+    <section class="ag-step"><header><span class="ag-n">B</span><h2>${t('Файл курса')}</h2></header>
       <p class="muted small">${t('Весь курс одним файлом: программа экзамена, конспект, карточки и {0} вопросов с ответами и объяснениями.', pack.questions.length)}</p>
       <div class="ag-btns"><button class="btn sm" data-agent-dl="md">${t('Скачать Markdown')}</button><button class="btn sm dark" data-agent-dl="json">${t('Скачать JSON')}</button>${navigator.canShare ? `<button class="btn sm dark" data-agent-share>${t('Поделиться')}</button>` : ''}<button class="btn sm dark" data-agent-copy="link">${t('Ссылка на файл')}</button></div>
       <p class="muted small">${t('Markdown удобнее для чата, JSON — для программ и своих агентов.')}</p>
     </section>
-    <section class="ag-step" id="ag-mcp"><header><span class="ag-n">3</span><h2>${t('Подключить MCP-сервер')}</h2></header>
-      <p class="muted small">${t('Самый мощный вариант: агент сам берёт вопросы, проверяет ответы, ведёт интервальное повторение и показывает интерактивные карточки прямо в чате.')}</p>
-      <div class="ag-tabs" role="tablist">${TABS.map(([k, n]) => `<button role="tab" aria-selected="${k === tabSel}" class="${k === tabSel ? 'on' : ''}" data-agent-tab="${k}">${n}</button>`).join('')}</div>
-      <div data-agent-mcp>${mcpBody()}</div>
-      <details><summary>${t('Инструменты сервера')}</summary><div class="ag-tools" style="margin-top:8px">${TOOLS.map(([n, d]) => `<span><b>${n}</b>${d}</span>`).join('')}</div></details>
-    </section>
-    <section class="ag-step"><header><span class="ag-n">4</span><h2>${t('Синхронизация с приложением')}</h2></header>
+    <section class="ag-step"><header><span class="ag-n">C</span><h2>${t('Синхронизация с приложением')}</h2></header>
       <p class="muted small">${t('Скопируй код прогресса и дай его агенту: он подхватит твои ошибки и повторения (инструмент import_app_progress). Чтобы вернуть результаты, попроси агента сделать код (export_app_progress) и вставь его в Профиле.')}</p>
       <button class="btn sm dark" data-agent-copy="code">${t('Скопировать код прогресса')}</button>
     </section>
+    </details>
     <a class="btn outline" href="${SITE}ai/" target="_blank" rel="noopener">${t('Подробнее и для разработчиков')} ↗</a>
     <p class="muted small" style="text-align:center">${t('Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.')}</p>
   </div>`);
 };
 
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-agent],[data-agent-copy],[data-agent-dl],[data-agent-share],[data-agent-tab]'); if (!b) return;
+  const b = e.target.closest('[data-agent],[data-agent-copy],[data-agent-dl],[data-agent-share],[data-agent-client]'); if (!b) return;
   const d = b.dataset;
   if ('agent' in d) { e.stopPropagation(); return window.renderAgent(); }
+  if (d.agentClient) return connectClient(d.agentClient);
+  if (d.agentCopy === 'remote') return copy(REMOTE, t('Скопировано'));
   if (!cached) return;
   const { pack, m } = cached;
   if (d.agentCopy === 'prompt') return copy(prompt(pack, withProg), t('Промпт скопирован. Вставь его в чат с ассистентом'));
   if (d.agentCopy === 'link') return copy(packUrl('md'), t('Ссылка скопирована'));
-  if (d.agentCopy === 'mcp') return copy(mcpSnippet(tabSel));
   if (d.agentCopy === 'code') return copy(progressCode(), t('Код скопирован'));
   if (d.agentDl === 'md') return download(fileName('md'), m.packMarkdown(pack), 'text/markdown;charset=utf-8');
   if (d.agentDl === 'json') return download(fileName('json'), JSON.stringify(pack, null, 1), 'application/json');
   if ('agentShare' in d) { try { const f = new File([m.packMarkdown(pack)], fileName('md'), { type: 'text/markdown' }); if (navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: meta().code }).catch(() => {}); navigator.share({ url: packUrl('md'), title: meta().code }).catch(() => {}); } catch (err) {} return; }
-  if (d.agentTab) { tabSel = d.agentTab; document.querySelectorAll('[data-agent-tab]').forEach(x => { const on = x.dataset.agentTab === tabSel; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); const box = document.querySelector('[data-agent-mcp]'); if (box) box.innerHTML = mcpBody(); }
 }, true);
 document.addEventListener('change', e => {
   if (e.target.matches('[data-agent-prog]')) { withProg = e.target.checked; const det = document.querySelector('[data-agent-details]'); showPrompt = !!(det && det.open); if (cached) { const pre = det && det.querySelector('pre'); if (pre) pre.textContent = prompt(cached.pack, withProg); } }
