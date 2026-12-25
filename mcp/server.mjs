@@ -270,7 +270,10 @@ async function handle(msg, ctx) {
         try {
           const r = await callTool(params.name, params.arguments || {}, ctx);
           if (r.content) return ok(r);
-          return ok({ content: [{ type: 'text', text: r.text }], structuredContent: r.structured });
+          const sc = r.structured, cid = sc && typeof sc.course === 'string' && COURSES[sc.course] ? sc.course : null;
+          const al = String((params.arguments || {}).lang || '').slice(0, 2); if (sc && !sc.lang && ['en', 'ru', 'es'].includes(al)) sc.lang = al;
+          if (cid && !('vendor' in sc)) sc.vendor = COURSES[cid].vendor === undefined ? 'nvidia' : (COURSES[cid].vendor || '').toLowerCase() || null;
+          return ok({ content: [{ type: 'text', text: r.text }], structuredContent: sc });
         } catch (e) {
           if (e instanceof ToolError) return ok({ content: [{ type: 'text', text: e.message }], isError: true });
           throw e;

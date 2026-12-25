@@ -11,10 +11,10 @@
   color-scheme: dark;
   --bg: var(--color-background-primary, #0b0c0a); --card: var(--color-background-secondary, #151714); --card2: var(--color-background-tertiary, #1d201b);
   --ink: var(--color-text-primary, #f3f5ef); --mute: var(--color-text-secondary, #a4ab9b); --line: var(--color-border-primary, #2a2e26);
-  --acc: #76b900; --acc-l: #9be12a; --acc-ink: #0b0c0a; --ok: #4fc26b; --bad: #ff6b5e; --warn: #f2b705; --ice: #5cc8ff;
+  --acc: #FF6A13; --acc-l: #FF8A45; --acc-ink: #080808; --vendor: var(--acc-l); --ok: #4fc26b; --bad: #ff6b5e; --warn: #f2b705; --ice: #5cc8ff;
   --r: 16px; --f: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); --mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
 }
-:root.light { color-scheme: light; --bg: var(--color-background-primary, #fbfcf8); --card: var(--color-background-secondary, #f1f3ec); --card2: var(--color-background-tertiary, #e7eadf); --ink: var(--color-text-primary, #141611); --mute: var(--color-text-secondary, #5d6455); --line: var(--color-border-primary, #d8dccf); --acc: #4e8a00; --acc-l: #3d6e00; --acc-ink: #fff; --ok: #1f8a3c; --bad: #c8372b; --warn: #a66f00; }
+:root.light { color-scheme: light; --bg: var(--color-background-primary, #fbfcf8); --card: var(--color-background-secondary, #f1f3ec); --card2: var(--color-background-tertiary, #e7eadf); --ink: var(--color-text-primary, #141611); --mute: var(--color-text-secondary, #5d6455); --line: var(--color-border-primary, #d8dccf); --acc: #E85A00; --acc-l: #B84400; --acc-ink: #fff; --ok: #1f8a3c; --bad: #c8372b; --warn: #a66f00; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: transparent; color: var(--ink); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
 body { padding: 2px; }
@@ -30,7 +30,9 @@ h2 { font-size: 1.05rem; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: .01em; }
 .brand svg { width: 26px; height: 26px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--card2); color: var(--mute); font-size: .78rem; font-weight: 700; white-space: nowrap; }
-.pill.acc { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc-l); }
+.pill.acc { background: color-mix(in srgb, var(--vendor) 18%, transparent); color: var(--vendor); }
+/* ASG orange everywhere; NVIDIA green / AMD red only as a light cue on the course badge, like the app. */
+:root[data-vendor="nvidia"] { --vendor: #76b900; } :root[data-vendor="amd"] { --vendor: #ff4b52; }
 .sp { flex: 1; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 14px; background: var(--acc); color: var(--acc-ink); font-weight: 800; transition: transform .08s, filter .15s; }
@@ -117,7 +119,7 @@ const STR = {
 let lang = 'en';
 const t = (k, ...a) => (STR[lang][k] || STR.en[k] || k).replace(/\{(\d+)\}/g, (m, i) => a[i]);
 const pickLang = l => { l = String(l || '').slice(0, 2).toLowerCase(); if (STR[l]) lang = l; document.documentElement.lang = lang; };
-const LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#050505"/><rect x="116" y="116" width="280" height="280" rx="44" fill="#141414" stroke="#76b900" stroke-width="24"/><path d="M168 300 L156 256 L206 286 Z" fill="#f2b705"/><ellipse cx="250" cy="318" rx="94" ry="52" fill="#ffc800"/><circle cx="292" cy="230" r="50" fill="#ffc800"/><circle cx="306" cy="220" r="9" fill="#050505"/><path d="M336 232 l40 10 l-40 12 z" fill="#ff8a00"/></svg>';
+const LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#080808"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg>';
 const head = (sub, right = '') => `<div class="top"><span class="brand">${LOGO}ASG Academy</span>${sub ? `<span class="pill acc">${esc(sub)}</span>` : ''}<span class="sp"></span>${right}</div>`;
 const lvl = m => (m >= 80 ? 'm3' : m >= 40 ? 'm2' : m > 0 ? 'm1' : '');
 const barCls = m => (m >= 70 ? '' : m >= 40 ? 'mid' : 'lo');
@@ -165,6 +167,7 @@ new ResizeObserver(() => { const r = document.documentElement.getBoundingClientR
 let current = null, Q = null, X = null;
 function show(sc) {
   current = sc; if (sc.lang) pickLang(sc.lang);
+  if ('vendor' in sc) document.documentElement.dataset.vendor = sc.vendor || 'asg';
   const k = sc.kind;
   if (k === 'quiz') return quiz(sc);
   if (k === 'exam') return exam(sc);
