@@ -6,8 +6,8 @@
 //   wide   1200×630   X, LinkedIn and Facebook link posts on a computer
 // Sharing order: the iOS app's native share sheet (Capacitor Share + Filesystem), then the Web Share API with the image file,
 // then a fallback: save the picture and open the network's own share page with the text and link.
-// The card names the person's own result and says "unofficial practice": it never claims an official NVIDIA or AMD certification
-// and never shows a vendor logo.
+// The card names the person's own result ("practice exam", never a certificate): it never claims an official NVIDIA or AMD
+// certification and never shows a vendor logo. The picture stays clean: logo, result, course; the link goes in the post text.
 //
 // API (window.SHARE):
 //   SHARE.open(o)   o = { kind, eyebrow, big, unit, title, sub, text }  -> opens the preview sheet
@@ -27,12 +27,12 @@
   const T = {
     en: { 'Поделиться': 'Share', 'Поделиться достижением': 'Share your achievement', 'Сторис': 'Story', 'Пост': 'Post', 'Квадрат': 'Square', 'Ссылка': 'Wide',
       'Сохранить картинку': 'Save image', 'Скопировать ссылку': 'Copy link', 'Ссылка скопирована': 'Link copied', 'Картинка сохранена': 'Image saved',
-      'Закрыть': 'Close', 'Неофициальная подготовка': 'Unofficial practice', 'Сохрани картинку и добавь её в пост': 'Save the image, then add it to your post',
-      'Размер для соцсети': 'Size for the network', 'Учись со мной бесплатно': 'Learn with me for free' },
+      'Закрыть': 'Close', 'Сохрани картинку и добавь её в пост': 'Save the image, then add it to your post',
+      'Размер для соцсети': 'Size for the network' },
     es: { 'Поделиться': 'Compartir', 'Поделиться достижением': 'Comparte tu logro', 'Сторис': 'Historia', 'Пост': 'Post', 'Квадрат': 'Cuadrado', 'Ссылка': 'Ancho',
       'Сохранить картинку': 'Guardar imagen', 'Скопировать ссылку': 'Copiar enlace', 'Ссылка скопирована': 'Enlace copiado', 'Картинка сохранена': 'Imagen guardada',
-      'Закрыть': 'Cerrar', 'Неофициальная подготовка': 'Preparación no oficial', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
-      'Размер для соцсети': 'Tamaño para la red', 'Учись со мной бесплатно': 'Aprende conmigo gratis' },
+      'Закрыть': 'Cerrar', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
+      'Размер для соцсети': 'Tamaño para la red' },
   };
   const lang = typeof LANG !== 'undefined' ? LANG : 'en';
   if (T[lang] && typeof DICT !== 'undefined') Object.assign(DICT, T[lang]);
@@ -58,6 +58,8 @@
   }
   // A picture passed as an SVG string (o.scene, e.g. the built Factory stage) replaces the mascot on the card.
   function svgImg(svg) {
+    // Labels inside the scene are for the app; on a card they collide with the building, so they are dropped.
+    svg = svg.replace(/<text[\s\S]*?<\/text>/g, '');
     const s = svg.replace(/^<svg ([^>]*)>/, '<svg xmlns="http://www.w3.org/2000/svg" width="824" height="632" $1><style>text{font-family:Arial,Helvetica,sans-serif}</style>');
     return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
   }
@@ -89,26 +91,31 @@
   // Seeded random so the same achievement always gets the same confetti.
   const rng = seed => { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) | 0; x = x || 7; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; };
   // Flat confetti (brand colours, no gradients) burst around the hero.
-  function confetti(ctx, cx, cy, R, n, seed, box) {
-    const r = rng(seed), cols = [C.orange, C.orange, C.orange, C.ink, C.stone, '#FFA067'];
+  // Party confetti: soft round dots, rounded paper strips and curly streamers in a few friendly colours around the accent.
+  function confetti(ctx, cx, cy, R, n, seed, box, accent) {
+    const r = rng(seed), cols = [accent, accent, accent, '#F4F0E8', '#FFC800', '#FF8A45', '#5EC8FF', '#B78CFF', '#3DDC97'];
     for (let i = 0; i < n; i++) {
-      const a = r() * Math.PI * 2, d = R * (1.12 + r() * 0.9), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.9;
-      if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
-      const s = R * (0.03 + r() * 0.045), k = r();
-      ctx.save(); ctx.translate(x, y); ctx.rotate(r() * Math.PI); ctx.fillStyle = cols[Math.floor(r() * cols.length)]; ctx.globalAlpha = 0.55 + r() * 0.45;
-      if (k < 0.45) ctx.fillRect(-s, -s * 0.4, s * 2, s * 0.8);
-      else if (k < 0.75) { ctx.beginPath(); ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2); ctx.fill(); }
-      else { ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.9, s * 0.7); ctx.lineTo(-s * 0.9, s * 0.7); ctx.closePath(); ctx.fill(); }
+      const a = r() * Math.PI * 2, d = R * (1.15 + Math.pow(r(), 0.8) * 0.95), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.88;
+      if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) { r(); r(); r(); continue; }
+      const sz = R * (0.028 + r() * 0.04), k = r(), col = cols[Math.floor(r() * cols.length)];
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r() * Math.PI * 2); ctx.globalAlpha = 0.75 + r() * 0.25;
+      ctx.fillStyle = col; ctx.strokeStyle = col;
+      if (k < 0.34) { ctx.beginPath(); ctx.arc(0, 0, sz * 0.55, 0, Math.PI * 2); ctx.fill(); }
+      else if (k < 0.66) { ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(-sz, -sz * 0.32, sz * 2, sz * 0.64, sz * 0.3) : ctx.rect(-sz, -sz * 0.32, sz * 2, sz * 0.64)); ctx.fill(); }
+      else { ctx.lineWidth = sz * 0.42; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-sz * 1.4, 0); ctx.bezierCurveTo(-sz * 0.7, -sz * 1.1, sz * 0.1, sz * 1.1, sz * 0.8, 0); ctx.quadraticCurveTo(sz * 1.2, -sz * 0.6, sz * 1.5, -sz * 0.2); ctx.stroke(); }
       ctx.restore();
     }
   }
+  // Each kind of achievement has its own accent, so a feed of cards is not all orange.
+  const ACCENT = { streak: '#FFB020', exam: '#3DDC97', level: '#5EC8FF', unit: '#B78CFF', badge: '#FFC800', path: '#3DDC97', lesson: '#5EC8FF', fac: '#FF6A13' };
+  const accentOf = o => ACCENT[o.kind] || C.orange;
   const STAR = 'm12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
   // The medal: a progress ring with the number (or a star) inside.
   function medal(ctx, cx, cy, R, o) {
     const lw = R * 0.11, f = Math.max(0, Math.min(1, o.ring == null ? 1 : o.ring));
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#15130f'; ctx.fill();
     ctx.lineWidth = lw; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = C.orange; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = accentOf(o); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.lineCap = 'butt';
     // tick marks on the inner edge
     ctx.strokeStyle = '#2a2622'; ctx.lineWidth = Math.max(2, R * 0.012);
     for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r1 = R - lw * 1.55, r2 = r1 - (i % 5 ? R * 0.03 : R * 0.06); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke(); }
@@ -117,9 +124,9 @@
     if (bigS) {
       const fs = fit(ctx, bigS, '700', Math.round(R * (bigS.length > 2 ? 0.78 : 0.95)), R * 1.35);
       ctx.font = '700 ' + fs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; ctx.fillText(bigS, cx, cy + fs * (o.unit ? 0.24 : 0.36));
-      if (o.unit) { const uf = Math.round(R * 0.17); fit(ctx, o.unit, '600', uf, R * 1.1); ctx.fillStyle = C.orange; ctx.fillText(o.unit, cx, cy + fs * 0.24 + uf * 1.5); }
+      if (o.unit) { const uf = Math.round(R * 0.17); fit(ctx, o.unit, '600', uf, R * 1.1); ctx.fillStyle = accentOf(o); ctx.fillText(o.unit, cx, cy + fs * 0.24 + uf * 1.5); }
     } else {
-      const s = R * 0.05; ctx.save(); ctx.translate(cx - 12 * s, cy - 12.5 * s); ctx.scale(s, s); ctx.fillStyle = C.orange; ctx.fill(new Path2D(STAR)); ctx.restore();
+      const s = R * 0.05; ctx.save(); ctx.translate(cx - 12 * s, cy - 12.5 * s); ctx.scale(s, s); ctx.fillStyle = accentOf(o); ctx.fill(new Path2D(STAR)); ctx.restore();
     }
     ctx.textAlign = 'left';
   }
@@ -139,20 +146,12 @@
     // ── logo, large and centred (the brand is on every card) ──
     const lh = Math.round((wide ? 54 : format === 'story' ? 80 : 66) * s);
     if (wide) logo(ctx, p, pt, lh); else logo(ctx, cx - logoW(lh) / 2, pt, lh);
-    // ── footer: invitation + link in an orange pill, then the unofficial line ──
-    const ff = Math.round((wide ? 26 : 32) * s), host = PUBLIC.replace(/^https:\/\//, '').replace(/\/$/, '');
-    const pillH = Math.round(ff * 2.3);
-    const pillY = H - pb - pillH - ff * 1.9;
-    ctx.font = '600 ' + ff + 'px Inter, Arial, sans-serif';
-    const cta = t('Учись со мной бесплатно') + '  →  ' + host;
-    let cf = fit(ctx, cta, '600', ff, W - 2 * p - ff * 2);
-    const pillW = Math.min(W - 2 * p, ctx.measureText(cta).width + cf * 2.2), pillX = wide ? p : cx - pillW / 2;
-    ctx.fillStyle = C.orange; ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2) : ctx.rect(pillX, pillY, pillW, pillH)); ctx.fill();
-    ctx.fillStyle = C.bg; ctx.textAlign = 'center'; ctx.fillText(cta, pillX + pillW / 2, pillY + pillH / 2 + cf * 0.36);
-    const course = (o.course || '') + '  ·  ' + t('Неофициальная подготовка');
-    fit(ctx, course, '400', Math.round(ff * 0.72), W - 2 * p, '"DejaVu Sans Mono", monospace'); ctx.fillStyle = C.stone;
-    ctx.fillText(course, wide ? pillX + ctx.measureText(course).width / 2 : cx, H - pb); ctx.textAlign = 'left';
-    const top = pt + lh + (wide ? 20 : 50) * s, bottom = pillY - (wide ? 24 : 50) * s;
+    // ── footer: only the course, small and quiet (the link travels in the post text, not on the picture) ──
+    const ff = Math.round((wide ? 24 : format === 'story' ? 32 : 28) * s);
+    const course = o.course || '';
+    fit(ctx, course, '400', ff, W - 2 * p, '"DejaVu Sans Mono", monospace'); ctx.fillStyle = C.stone;
+    ctx.textAlign = wide ? 'left' : 'center'; ctx.fillText(course, wide ? p : cx, H - pb); ctx.textAlign = 'left';
+    const top = pt + lh + (wide ? 20 : 50) * s, bottom = H - pb - ff * (wide ? 2.2 : 3);
     // ── text block sizes ──
     const textW = wide ? W * 0.5 - p : W - 2 * p;
     const eyFs = Math.round((wide ? 24 : 32) * s), tiFs = Math.round((wide ? 52 : format === 'story' ? 84 : format === 'post' ? 74 : 66) * s), suFs = Math.round((wide ? 26 : 36) * s);
@@ -169,7 +168,7 @@
     if (scene && img) {
       let sw = wide ? W * 0.46 : W - 2 * p, sh = sw / ar; if (sh > heroH) { sh = heroH; sw = sh * ar; }
       const sx = wide ? W - p - sw : cx - sw / 2, sy = hy - sh / 2;
-      confetti(ctx, sx + sw / 2, hy, Math.min(sw, sh * 1.3) * 0.5, 46, o.kind + o.title, cbox);
+      confetti(ctx, sx + sw / 2, hy, Math.min(sw, sh * 1.3) * 0.5, 40, o.kind + o.title, cbox, accentOf(o));
       ctx.drawImage(img, sx, sy, sw, sh);
       if (o.big) { // GPU count badge on the picture
         const bf = Math.round((wide ? 40 : 56) * s), label = o.big + ' ' + (o.unit || ''); ctx.font = '700 ' + bf + 'px Inter, Arial, sans-serif';
@@ -178,12 +177,12 @@
         ctx.fillStyle = C.bg; ctx.textAlign = 'center'; ctx.fillText(label, bx + bw / 2, by + bh / 2 + bf * 0.36); ctx.textAlign = 'left';
       }
     } else {
-      confetti(ctx, hx, hy, R, wide ? 48 : 70, o.kind + o.title, cbox);
+      confetti(ctx, hx, hy, R, wide ? 42 : 60, o.kind + o.title, cbox, accentOf(o));
       medal(ctx, hx, hy, R, o);
       if (img) { const mh = R * 0.95, mw = mh * ar; ctx.drawImage(img, hx + R * 0.48, hy + R * 1.05 - mh, mw, mh); }
     }
     // ── text: eyebrow, motivating headline, sub ──
-    ctx.fillStyle = C.orange; ctx.font = '400 ' + eyFs + 'px "DejaVu Sans Mono", monospace';
+    ctx.fillStyle = accentOf(o); ctx.font = '400 ' + eyFs + 'px "DejaVu Sans Mono", monospace';
     const ey = String(o.eyebrow || '').toUpperCase();
     let y;
     if (wide) {
