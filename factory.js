@@ -175,7 +175,7 @@ function fbox(x, y, z, w, d, h, col, extra = '') {
 }
 const fline = (a, b, st, w = 1, cls = '') => `<line ${cls ? `class="${cls}" ` : ''}x1="${fp(...a)[0]}" y1="${fp(...a)[1]}" x2="${fp(...b)[0]}" y2="${fp(...b)[1]}" stroke="${st}" stroke-width="${w}" stroke-linecap="round"/>`;
 const fpath = (pts, st, w = 1, cls = '', fill = 'none') => `<path ${cls ? `class="${cls}" ` : ''}d="M${pts.map(p => fp(...p).join(' ')).join(' L')}" fill="${fill}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const FCOL = { ground: '#151310', grid: '#221f1b', concrete: '#5E5850', stone: '#B5ADA5', ivory: '#F4F0E8', orange: '#FF6A13', ember: '#B84400', rack: '#24221f', dark: '#1a1816', ice: '#5ec8ff', steel: '#7d766d' };
+const FCOL = { ground: '#25221d', grid: '#36322b', concrete: '#5E5850', stone: '#B5ADA5', ivory: '#F4F0E8', orange: '#FF6A13', ember: '#B84400', rack: '#24221f', dark: '#1a1816', ice: '#5ec8ff', steel: '#7d766d' };
 
 // Racks along a row: front face (+y) carries the server bands and LEDs.
 function frackRow(items, st, y, x0, n, mode, led, z0 = 0.3) {
@@ -310,7 +310,7 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   // Trees around the plot and a sign on the empty site, so the scene never looks dead.
   const tree = (x, y, h = 1.4) => { const b = fp(x, y, 0), t = fp(x, y, h + 0.6); return `<ellipse cx="${b[0]}" cy="${b[1]}" rx="4" ry="2" fill="#000" opacity=".35"/><path d="M${b[0] - 4} ${b[1] - 2} L${t[0]} ${t[1]} L${b[0] + 4} ${b[1] - 2} Z" fill="#2f3b2a"/><path d="M${t[0]} ${t[1]} L${b[0] + 4} ${b[1] - 2} L${b[0]} ${b[1]} Z" fill="#24301f"/>`; };
   [[-1.2, 2], [-1.4, 6], [-1, 10.5], [-1.3, 14], [3, -1.2], [8, -1.4], [12.5, -1.1], [25.2, 5], [25.4, 9.5], [25, 13.5]].forEach(([x, y], i) => items.push([-1, x + y, tree(x, y, 1.1 + (i % 3) * 0.35)]));
-  if (n === 0) { const a = fp(11, 14.6, 0), b = fp(11, 14.6, 1.6); items.push([-1, 26, `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.stone}" stroke-width="1.2"/><rect x="${b[0] - 22}" y="${b[1] - 12}" width="44" height="13" rx="2" fill="${FCOL.orange}"/><text x="${b[0]}" y="${b[1] - 3}" text-anchor="middle" class="fsign">AI FACTORY</text>`]); }
+  if (n === 0) { const a = fp(11, 14.6, 0), b = fp(11, 14.6, 1.6); items.push([-1, 26, `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.stone}" stroke-width="1.2"/><rect x="${b[0] - 30}" y="${b[1] - 12}" width="60" height="13" rx="2" fill="${FCOL.orange}"/><text x="${b[0]}" y="${b[1] - 3}" text-anchor="middle" class="fsign">AI FACTORY</text>`]); }
   items.sort((a, b) => a[1] - b[1]);
   const body = items.map(([st, , s]) => {
     if (st < 0) return s;
@@ -324,3 +324,101 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   const online = n >= 16;
   return `<svg class="fac-svg ${online ? 'online' : ''}" viewBox="0 0 412 316" role="img" aria-label="${tr('Твоя AI-фабрика')}: ${facRank(n)}">${grid}${body}${online ? `<text x="206" y="18" text-anchor="middle" class="fbig">AI FACTORY · ${tr('онлайн').toUpperCase()}</text>` : ''}</svg>`;
 }
+
+// ── Story: the learner is a newcomer trusted with an empty plot, and grows into an AI Factory architect ──
+// Intro screens shown once per device; one line from the foreman for every stage; a job title that rises with the build.
+const FAC_INTRO = [
+  'Мир строит AI-фабрики быстрее, чем находит людей, которые умеют это делать. Инженеры AI-инфраструктуры сейчас одни из самых нужных специалистов.',
+  'Тебе доверили пустой участок. Здесь вырастет твоя AI-фабрика: от забора и подстанции до тысяч GPU и первых клиентов.',
+  'Бюджет стройки — твои знания. Каждый урок приносит XP, а XP превращается в новые этапы. Строишь фабрику — осваиваешь профессию.',
+];
+const FAC_STORY = [
+  'Сначала земля. Размечаем участок, ставим забор и бытовку — здесь будет штаб стройки.',
+  'Без энергии нет AI. Тянем линию высокого напряжения и ставим подстанцию на 20 МВт.',
+  'Заливаем фундамент и поднимаем каркас. Перекрытия должны выдержать тонны железа.',
+  'Внутри появляется машинный зал: фальшпол, холодные и горячие коридоры.',
+  'Сеть может моргнуть в любую секунду. ИБП подхватят нагрузку мгновенно.',
+  'Если свет пропадёт надолго, запустятся дизель-генераторы.',
+  'Каждый ватт станет теплом. Ставим чиллеры, чтобы вывести его наружу.',
+  'GPU греются сильнее, чем воздух может унести. Подводим жидкость прямо к чипам.',
+  'Зал готов принять железо. Ставим ряды стоек с двумя линиями питания.',
+  'GPU сильны только вместе. Прокладываем оптику и строим сеть spine-leaf.',
+  'Главный момент: привозят первые GPU-серверы. Зал оживает.',
+  'Моделям нужны данные. Ставим быстрое хранилище, чтобы GPU не простаивали.',
+  'Железо готово, теперь софт. Без драйверов и стека GPU молчат.',
+  'Команды встают в очередь за GPU. Планировщик раздаст ресурсы честно.',
+  'Фабрике нужны глаза. Открываем центр мониторинга.',
+  'Всё готово. Один шаг — и первая модель начнёт обучаться.',
+  'Заказчики довольны и хотят больше. Добавляем ещё 192 GPU по готовому шаблону.',
+  'Места не хватает. Строим второй машинный зал рядом.',
+  'Это уже суперкомпьютер. Нужен второй трансформатор и ещё охлаждение.',
+  'Последний шаг: открываем фабрику для клиентов. Она начинает производить токены.',
+];
+// [first stage count with this title, title]
+const FAC_ROLES = [[0, 'Стажёр проекта'], [2, 'Инженер-энергетик'], [4, 'Инженер-строитель'], [7, 'Инженер по охлаждению'], [9, 'Инженер ЦОД'], [11, 'Инженер AI-инфраструктуры'], [13, 'Платформенный инженер'], [16, 'Руководитель запуска'], [20, 'Архитектор AI Factory']];
+const facRole = n => tr(FAC_ROLES.filter(([k]) => n >= k).pop()[1]);
+const facStorySeen = () => { try { return localStorage.getItem('aiio-fac-story') === '1'; } catch (e) { return true; } };
+const facStoryDone = () => { try { localStorage.setItem('aiio-fac-story', '1'); } catch (e) {} };
+(function facDict2() {
+  const T = {
+    en: {
+      'Мир строит AI-фабрики быстрее, чем находит людей, которые умеют это делать. Инженеры AI-инфраструктуры сейчас одни из самых нужных специалистов.': 'The world is building AI factories faster than it can find people who know how. AI infrastructure engineers are among the most wanted specialists today.',
+      'Тебе доверили пустой участок. Здесь вырастет твоя AI-фабрика: от забора и подстанции до тысяч GPU и первых клиентов.': 'You have been trusted with an empty plot. Your AI Factory will grow here: from a fence and a substation to thousands of GPUs and your first customers.',
+      'Бюджет стройки — твои знания. Каждый урок приносит XP, а XP превращается в новые этапы. Строишь фабрику — осваиваешь профессию.': 'Your knowledge is the build budget. Every lesson earns XP, and XP turns into new stages. Build the factory, learn the profession.',
+      'Сначала земля. Размечаем участок, ставим забор и бытовку — здесь будет штаб стройки.': 'Land first. We survey the plot, put up a fence and a site cabin: this is the build HQ.',
+      'Без энергии нет AI. Тянем линию высокого напряжения и ставим подстанцию на 20 МВт.': 'No power, no AI. We bring in a high-voltage line and a 20 MW substation.',
+      'Заливаем фундамент и поднимаем каркас. Перекрытия должны выдержать тонны железа.': 'We pour the foundation and raise the frame. The floors must carry tonnes of hardware.',
+      'Внутри появляется машинный зал: фальшпол, холодные и горячие коридоры.': 'The data hall takes shape inside: raised floor, cold and hot aisles.',
+      'Сеть может моргнуть в любую секунду. ИБП подхватят нагрузку мгновенно.': 'The grid can flicker any second. The UPS picks up the load instantly.',
+      'Если свет пропадёт надолго, запустятся дизель-генераторы.': 'If the power is out for long, the diesel generators start.',
+      'Каждый ватт станет теплом. Ставим чиллеры, чтобы вывести его наружу.': 'Every watt turns into heat. Chillers carry it outside.',
+      'GPU греются сильнее, чем воздух может унести. Подводим жидкость прямо к чипам.': 'GPUs run hotter than air can handle. We pipe liquid straight to the chips.',
+      'Зал готов принять железо. Ставим ряды стоек с двумя линиями питания.': 'The hall is ready for hardware. Rows of racks go in, each with two power feeds.',
+      'GPU сильны только вместе. Прокладываем оптику и строим сеть spine-leaf.': 'GPUs are strong only together. We lay fibre and build a spine-leaf network.',
+      'Главный момент: привозят первые GPU-серверы. Зал оживает.': 'The big moment: the first GPU servers arrive. The hall comes alive.',
+      'Моделям нужны данные. Ставим быстрое хранилище, чтобы GPU не простаивали.': 'Models need data. Fast storage keeps the GPUs busy.',
+      'Железо готово, теперь софт. Без драйверов и стека GPU молчат.': 'Hardware is in, now software. Without drivers and the stack, GPUs stay silent.',
+      'Команды встают в очередь за GPU. Планировщик раздаст ресурсы честно.': 'Teams queue up for GPUs. The scheduler shares them out fairly.',
+      'Фабрике нужны глаза. Открываем центр мониторинга.': 'The factory needs eyes. We open the operations center.',
+      'Всё готово. Один шаг — и первая модель начнёт обучаться.': 'Everything is ready. One step, and the first model starts training.',
+      'Заказчики довольны и хотят больше. Добавляем ещё 192 GPU по готовому шаблону.': 'Customers are happy and want more. We add 192 GPUs from a proven template.',
+      'Места не хватает. Строим второй машинный зал рядом.': 'We are out of space. A second data hall goes up next door.',
+      'Это уже суперкомпьютер. Нужен второй трансформатор и ещё охлаждение.': 'This is a supercomputer now. It needs a second transformer and more cooling.',
+      'Последний шаг: открываем фабрику для клиентов. Она начинает производить токены.': 'Final step: we open the factory to customers. It starts producing tokens.',
+      'Стажёр проекта': 'Project trainee', 'Инженер-энергетик': 'Power engineer', 'Инженер-строитель': 'Construction engineer', 'Инженер по охлаждению': 'Cooling engineer', 'Инженер ЦОД': 'Data center engineer', 'Инженер AI-инфраструктуры': 'AI infrastructure engineer', 'Платформенный инженер': 'Platform engineer', 'Руководитель запуска': 'Launch lead', 'Архитектор AI Factory': 'AI Factory architect',
+      'Твоя роль': 'Your role', 'Глава {0}': 'Chapter {0}', 'Дальше': 'Next', 'Начать стройку': 'Start building', 'Тензор, прораб': 'Tensor, site foreman',
+      'Есть {0} XP · нужно {1}': 'You have {0} XP · need {1}', 'Новая роль: {0}': 'New role: {0}', 'Впереди ещё {0}': '{0} ahead', 'глава': 'chapter', 'главы': 'chapters', 'глав': 'chapters',
+      'Ещё {0} откроются по мере уроков.': '{0} more will open as you learn.', 'зал': 'hall', 'зала': 'halls', 'залов': 'halls', 'Пропустить': 'Skip',
+    },
+    es: {
+      'Мир строит AI-фабрики быстрее, чем находит людей, которые умеют это делать. Инженеры AI-инфраструктуры сейчас одни из самых нужных специалистов.': 'El mundo construye fábricas de IA más rápido de lo que encuentra gente que sepa hacerlo. Los ingenieros de infraestructura de IA están entre los perfiles más buscados.',
+      'Тебе доверили пустой участок. Здесь вырастет твоя AI-фабрика: от забора и подстанции до тысяч GPU и первых клиентов.': 'Te han confiado un terreno vacío. Aquí crecerá tu AI Factory: de una valla y una subestación a miles de GPU y tus primeros clientes.',
+      'Бюджет стройки — твои знания. Каждый урок приносит XP, а XP превращается в новые этапы. Строишь фабрику — осваиваешь профессию.': 'Tu conocimiento es el presupuesto de obra. Cada lección da XP, y el XP se convierte en nuevas etapas. Construyes la fábrica, aprendes la profesión.',
+      'Сначала земля. Размечаем участок, ставим забор и бытовку — здесь будет штаб стройки.': 'Primero el terreno. Replanteamos, ponemos la valla y la caseta: aquí estará el cuartel de obra.',
+      'Без энергии нет AI. Тянем линию высокого напряжения и ставим подстанцию на 20 МВт.': 'Sin energía no hay IA. Traemos una línea de alta tensión y una subestación de 20 MW.',
+      'Заливаем фундамент и поднимаем каркас. Перекрытия должны выдержать тонны железа.': 'Vertimos la cimentación y levantamos la estructura. Los forjados deben aguantar toneladas de hardware.',
+      'Внутри появляется машинный зал: фальшпол, холодные и горячие коридоры.': 'Dentro aparece la sala de datos: suelo técnico, pasillos fríos y calientes.',
+      'Сеть может моргнуть в любую секунду. ИБП подхватят нагрузку мгновенно.': 'La red puede fallar en cualquier segundo. El SAI toma la carga al instante.',
+      'Если свет пропадёт надолго, запустятся дизель-генераторы.': 'Si la luz se va por mucho tiempo, arrancan los generadores diésel.',
+      'Каждый ватт станет теплом. Ставим чиллеры, чтобы вывести его наружу.': 'Cada vatio se convierte en calor. Las enfriadoras lo sacan fuera.',
+      'GPU греются сильнее, чем воздух может унести. Подводим жидкость прямо к чипам.': 'Las GPU calientan más de lo que el aire puede llevarse. Llevamos líquido directo a los chips.',
+      'Зал готов принять железо. Ставим ряды стоек с двумя линиями питания.': 'La sala está lista para el hardware. Filas de racks, cada uno con dos alimentaciones.',
+      'GPU сильны только вместе. Прокладываем оптику и строим сеть spine-leaf.': 'Las GPU solo son fuertes juntas. Tendemos fibra y montamos una red spine-leaf.',
+      'Главный момент: привозят первые GPU-серверы. Зал оживает.': 'El gran momento: llegan los primeros servidores GPU. La sala cobra vida.',
+      'Моделям нужны данные. Ставим быстрое хранилище, чтобы GPU не простаивали.': 'Los modelos necesitan datos. Un almacenamiento rápido mantiene ocupadas las GPU.',
+      'Железо готово, теперь софт. Без драйверов и стека GPU молчат.': 'El hardware está listo, ahora el software. Sin drivers ni pila, las GPU callan.',
+      'Команды встают в очередь за GPU. Планировщик раздаст ресурсы честно.': 'Los equipos hacen cola por las GPU. El planificador las reparte con justicia.',
+      'Фабрике нужны глаза. Открываем центр мониторинга.': 'La fábrica necesita ojos. Abrimos el centro de operaciones.',
+      'Всё готово. Один шаг — и первая модель начнёт обучаться.': 'Todo listo. Un paso más y el primer modelo empieza a entrenar.',
+      'Заказчики довольны и хотят больше. Добавляем ещё 192 GPU по готовому шаблону.': 'Los clientes están contentos y quieren más. Añadimos 192 GPU con una plantilla probada.',
+      'Места не хватает. Строим второй машинный зал рядом.': 'Falta espacio. Construimos una segunda sala al lado.',
+      'Это уже суперкомпьютер. Нужен второй трансформатор и ещё охлаждение.': 'Esto ya es un superordenador. Necesita un segundo transformador y más refrigeración.',
+      'Последний шаг: открываем фабрику для клиентов. Она начинает производить токены.': 'Último paso: abrimos la fábrica a los clientes. Empieza a producir tokens.',
+      'Стажёр проекта': 'Becario del proyecto', 'Инженер-энергетик': 'Ingeniero eléctrico', 'Инженер-строитель': 'Ingeniero de obra', 'Инженер по охлаждению': 'Ingeniero de refrigeración', 'Инженер ЦОД': 'Ingeniero de centro de datos', 'Инженер AI-инфраструктуры': 'Ingeniero de infraestructura de IA', 'Платформенный инженер': 'Ingeniero de plataforma', 'Руководитель запуска': 'Jefe de puesta en marcha', 'Архитектор AI Factory': 'Arquitecto de AI Factory',
+      'Твоя роль': 'Tu rol', 'Глава {0}': 'Capítulo {0}', 'Дальше': 'Siguiente', 'Начать стройку': 'Empezar la obra', 'Тензор, прораб': 'Tensor, jefe de obra',
+      'Есть {0} XP · нужно {1}': 'Tienes {0} XP · necesitas {1}', 'Новая роль: {0}': 'Nuevo rol: {0}', 'Впереди ещё {0}': 'Quedan {0}', 'глава': 'capítulo', 'главы': 'capítulos', 'глав': 'capítulos',
+      'Ещё {0} откроются по мере уроков.': 'Se abrirán {0} más a medida que aprendas.', 'зал': 'sala', 'зала': 'salas', 'залов': 'salas', 'Пропустить': 'Saltar',
+    },
+  };
+  if (T[LANG]) Object.assign(DICT, T[LANG]);
+})();
