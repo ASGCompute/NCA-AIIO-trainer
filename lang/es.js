@@ -2880,4 +2880,5 @@ Object.assign(DICT, {
 "Продолжим?": "¿Seguimos?",
 "Один короткий урок сегодня, и ты на шаг ближе к сертификату.": "Una lección corta hoy y estás un paso más cerca de tu certificado.",
 "Тензор приготовил новый урок. Займёт 5 минут.": "Tensor tiene una lección nueva lista. Son 5 minutos.",
+  "Сегодня ошибки не отнимают сердца": "Hoy los errores no cuestan corazones",
 });
