@@ -373,6 +373,7 @@ function http(port) {
       if (p === '/api/me' && M === 'GET') return send(res, 200, { ok: true, user: userOut(u) });
       if (p === '/api/me' && M === 'DELETE') { acc.deleteUser(u.id); return send(res, 200, { ok: true }); }
       if (p === '/api/sync' && M === 'POST') return send(res, 200, sync(u, JSON.parse(await readBody(req, 8e6) || '{}')));
+      if (p === '/api/connections' && M === 'DELETE') { acc.disconnect(u.id); return send(res, 200, { ok: true }); }
       if (p === '/api/logout' && M === 'POST') { acc.revoke(t); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'not found' });
     }

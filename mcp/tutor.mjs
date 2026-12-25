@@ -254,6 +254,33 @@ export function decodeAppCode(code, courses) {
   if (!course) return { error: 'The code was edited or is incomplete (checksum does not match).' };
   return { course, state: obj.s };
 }
+// Two copies of the app's state for one course (two devices, or a device and the account): nothing earned is lost.
+// Counters and levels take the maximum, sets are joined, cards keep the copy with more reviews, and settings come from
+// the copy saved last (_t, stamped by the app's account sync).
+const isO = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const moreReviewed = (a, b) => { if (!isO(a)) return b; if (!isO(b)) return a; const na = (a.c | 0) + (a.w | 0), nb = (b.c | 0) + (b.w | 0); return nb > na || (nb === na && (+b.l || 0) > (+a.l || 0)) ? b : a; };
+export function mergeAppState(a, b) {
+  if (!isO(a)) return b; if (!isO(b)) return a;
+  const bNewer = (+b._t || 0) >= (+a._t || 0), newer = bNewer ? b : a, older = bNewer ? a : b;
+  const out = { ...older, ...newer };
+  const maxMap = (x, y) => { const o = { ...(isO(x) ? x : {}) }; if (isO(y)) for (const [k, v] of Object.entries(y)) o[k] = typeof v === 'number' && typeof o[k] === 'number' ? Math.max(o[k], v) : (o[k] ?? v); return o; };
+  const join = (x, y) => ({ ...(isO(x) ? x : {}), ...(isO(y) ? y : {}) });
+  const union = (x, y) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])].map(v => JSON.stringify(v)))].map(v => JSON.parse(v));
+  out.xp = Math.max(+a.xp || 0, +b.xp || 0);
+  out.onboarded = !!(a.onboarded || b.onboarded);
+  out.nodes = maxMap(older.nodes, newer.nodes);
+  out.stats = maxMap(older.stats, newer.stats);
+  for (const k of ['units', 'chests', 'introSeen', 'vids', 'figs', 'figq', 'activeDays']) if (isO(a[k]) || isO(b[k])) out[k] = join(older[k], newer[k]);
+  for (const k of ['badges', 'milestones', 'freezeDays']) if (Array.isArray(a[k]) || Array.isArray(b[k])) out[k] = union(older[k], newer[k]);
+  if (isO(a.streak) && isO(b.streak)) { const s = String(b.streak.day || '') > String(a.streak.day || '') ? b.streak : String(a.streak.day || '') > String(b.streak.day || '') ? a.streak : newer.streak; out.streak = { ...s, best: Math.max(+a.streak.best || 0, +b.streak.best || 0) }; }
+  const cards = { ...(isO(older.cards) ? older.cards : {}) };
+  if (isO(newer.cards)) for (const [k, v] of Object.entries(newer.cards)) cards[k] = moreReviewed(cards[k], v);
+  out.cards = cards;
+  const ex = [...(Array.isArray(a.exams) ? a.exams : []), ...(Array.isArray(b.exams) ? b.exams : [])].filter(e => isO(e) && typeof e.at === 'number');
+  out.exams = ex.filter((e, i) => ex.findIndex(x => Math.abs(x.at - e.at) < 1000) === i).sort((x, y) => x.at - y.at).slice(-100);
+  out._t = Math.max(+a._t || 0, +b._t || 0);
+  return out;
+}
 export function mergeApp(cs, appState) {
   let added = 0, updated = 0;
   Object.entries(appState.cards || {}).forEach(([id, c]) => {
@@ -264,7 +291,7 @@ export function mergeApp(cs, appState) {
   });
   (appState.exams || []).forEach(e => { if (e && typeof e.score === 'number' && !cs.exams.some(x => Math.abs(x.at - e.at) < 1000)) cs.exams.push({ at: e.at, score: e.score, by: e.by || {} }); });
   cs.exams.sort((a, b) => a.at - b.at);
-  cs.app = appState; cs.agentXpAtImport = cs.xp;
+  cs.app = mergeAppState(cs.app, appState); cs.agentXpAtImport = cs.xp;
   return { added, updated, exams: cs.exams.length };
 }
 // The app's own state for this course with the agent's reviews, exams and XP folded in (used by account sync and the code).

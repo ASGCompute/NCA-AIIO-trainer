@@ -135,3 +135,19 @@ test('NCA_AUTH=required asks MCP clients to sign in; bad redirect URIs and missi
     assert.equal((await s.j('/auth/email/start', { method: 'POST', body: JSON.stringify({ email: 'a@b.co' }) })).body.error, 'too_many');
   } finally { s.stop(); }
 });
+
+test('merging two devices keeps everything earned and the latest settings', async () => {
+  const { mergeAppState } = await import('../mcp/tutor.mjs');
+  const a = { _t: 100, xp: 500, goal: 30, nodes: { t1: 2, t2: 1 }, stats: { answered: 40, correct: 30 }, badges: ['b1'], streak: { day: '2026-12-24', count: 5, best: 9 }, cards: { q1: { c: 3, w: 1, l: 5 } }, exams: [{ at: 1000, score: 70 }] };
+  const b = { _t: 200, xp: 300, goal: 50, nodes: { t1: 1, t3: 3 }, stats: { answered: 10, correct: 9, lessons: 4 }, badges: ['b2'], streak: { day: '2026-12-25', count: 6, best: 6 }, cards: { q1: { c: 1, w: 0, l: 9 }, q2: { c: 1, w: 0, l: 9 } }, exams: [{ at: 1000, score: 70 }, { at: 5000, score: 80 }] };
+  const m = mergeAppState(a, b);
+  assert.equal(m.xp, 500);
+  assert.equal(m.goal, 50, 'setting from the newer copy');
+  assert.deepEqual(m.nodes, { t1: 2, t2: 1, t3: 3 });
+  assert.deepEqual(m.stats, { answered: 40, correct: 30, lessons: 4 });
+  assert.deepEqual(m.badges.sort(), ['b1', 'b2']);
+  assert.deepEqual(m.streak, { day: '2026-12-25', count: 6, best: 9 });
+  assert.equal(m.cards.q1.c, 3);
+  assert.ok(m.cards.q2);
+  assert.equal(m.exams.length, 2);
+});

@@ -188,6 +188,7 @@ export function createAccounts(opts = {}) {
     metaAS, metaPR, register, startAuthorize, approve, token,
     sendCode, checkCode, googleStart, googleFinish, ensureUser,
     issueApp: uid => issue('app', uid, TTL.app), appUser, mcpUser, appTicket, redeemTicket, deleteUser, publicUser, connections,
+    disconnect: uid => { for (const [k, v] of Object.entries(db.tokens)) if (v.uid === uid && (v.kind === 'access' || v.kind === 'refresh')) delete db.tokens[k]; dirty(); },
     revoke: t => { const k = sha(t || ''); if (db.tokens[k]) { delete db.tokens[k]; dirty(); } },
     newPending: (data) => { const id = 'p_' + rnd(18); db.pending[id] = { ...data, exp: now() + TTL.pending }; dirty(); return id; },
     pending: id => { const p = db.pending[id]; return p && p.exp > now() ? p : null; },

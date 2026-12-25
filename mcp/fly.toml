@@ -9,6 +9,11 @@ primary_region = "fra"
 
 [env]
   PORT = "8080"
+  PUBLIC_URL = "https://asg-academy-mcp.fly.dev"
+  ACCOUNT_DIR = "/data"
+  NCA_STATE_DIR = "/data/anon"
+  NCA_AUTH = "optional"   # "required" once email and Google sign-in are set up
+  # Secrets: RESEND_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (fly secrets set ...)
   # NCA_ENTITLEMENT_URL = "https://<billing-host>/entitlement"   # enables Pro checks (see mcp/access.mjs)
 
 [http_service]
@@ -24,6 +29,10 @@ primary_region = "fra"
     method = "GET"
     path = "/health"
     timeout = "3s"
+
+[mounts]
+  source = "academy_data"
+  destination = "/data"
 
 [[vm]]
   size = "shared-cpu-1x"
