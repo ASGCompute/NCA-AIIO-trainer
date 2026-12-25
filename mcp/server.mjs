@@ -96,7 +96,7 @@ function checkArgs(sc, a) {
 }
 
 // Words learners use for a course besides its code (lower case, letters and digits only).
-const ALIASES = { asgf: ['asg', 'asgcompute', 'onboarding', 'онбординг', 'foundations', 'основы', 'partner', 'партнер', 'партнёр'], aiio: ['nvidia', 'aiinfrastructure'], amad: ['modeldevelopment'], rocm: ['amd', 'rocm'], dcb: ['цод', 'datacenter', 'строительство', 'стройка', 'construction'], dcai: ['aidatacenter', 'aiцод'] };
+const ALIASES = { agentic: ['agentic', 'agents', 'agent', 'агенты', 'агент', 'x402', 'mpp', 'asgpay', 'asg-af', 'agentcloud'], asgf: ['asg', 'asgcompute', 'onboarding', 'онбординг', 'foundations', 'основы', 'partner', 'партнер', 'партнёр'], aiio: ['nvidia', 'aiinfrastructure'], amad: ['modeldevelopment'], rocm: ['amd', 'rocm'], dcb: ['цод', 'datacenter', 'строительство', 'стройка', 'construction'], dcai: ['aidatacenter', 'aiцод'] };
 function byAlias(x) {
   const words = String(x).toLowerCase().replace(/ё/g, 'е').split(/[^a-z0-9а-я]+/).filter(Boolean), flat = words.join('');
   return Object.keys(ALIASES).find(id => COURSES[id] && ALIASES[id].some(a => { a = a.replace(/ё/g, 'е'); return flat === a || words.includes(a); })) || null;
