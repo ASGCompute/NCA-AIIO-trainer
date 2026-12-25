@@ -11,7 +11,7 @@ const www = join(here, 'www');
 // Everything the browser loads. sw.js already lists every file the website caches for offline use
 // (SHELL, LATER, ICONS), and the web threads keep that list current, so it is the source of truth here.
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
-const files = [...new Set([...sw.matchAll(/['"]\.\/([^'"?#]+)(?:\?[^'"]*)?['"]/g)].map(m => m[1]).filter(f => f && !f.endsWith('/')))];
+const files = [...new Set([...sw.matchAll(/['"]\.\/([^'"?#]+)(?:\?[^'"]*)?['"]/g)].map(m => m[1]).filter(f => f && !f.endsWith('/') && !f.startsWith('__')))];
 // Folders whose files are loaded on demand and may not all be in sw.js.
 const DIRS = ['figs', 'fonts', 'icons', 'lang'];
 
