@@ -19,8 +19,8 @@ Environment: `NCA_LANG` (en, ru, es; language of explanations, questions stay En
 | Tool | What it does | UI card |
 | --- | --- | --- |
 | `list_courses` | Courses, exam format, readiness | yes |
-| `start_learning` | First call on "teach me": dashboard card + session playbook, fuzzy course match | card |
-| `get_diagram` | Engineering drawing for a topic with numbered parts | card |
+| `start_learning` | First call on "teach me": dashboard card + session playbook, fuzzy course match | yes |
+| `get_diagram` | Engineering drawing for a topic with numbered parts | yes |
 | `get_syllabus` | Blueprint with mastery per topic | |
 | `get_lesson` | Notes, flashcards, basics, videos for a topic | yes |
 | `get_quiz` | Questions without answers, chosen by spaced repetition (FSRS, same model as the app: due → weak → new, with interleaving) | yes |
