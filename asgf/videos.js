@@ -23,6 +23,7 @@ const VIDEOS = {
     "4.1": { q: "data center power kW per rack AI" },
     "4.2": { q: "data center power distribution UPS ATS busway explained" },
     "4.3": { q: "data center redundancy N+1 2N Tier explained" },
+    "4.4": { q: "data center colocation vs build your own wholesale retail" },
     "5.1": { q: "direct liquid cooling CDU explained" },
     "5.2": { q: "PUE power usage effectiveness explained" },
     "5.3": { q: "AI data center liquid cooled rack weight hot aisle" },
