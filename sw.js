@@ -1,5 +1,5 @@
 // Offline-first app shell. Bump VERSION on every deploy that changes files.
-const VERSION = 'aiio-path-v44';
+const VERSION = 'aiio-path-v45';
 const SHELL = ['./', './index.html', './style.css', './fonts.css', './app.js', './agent.js', './data.js', './course.js', './pro.js', './ab.js', './factory.js', './fx.js', './notify.js', './mapart.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './manifest.webmanifest', './icons/icon.svg',
   './fonts/Inter-latin.woff2', './fonts/Inter-latin-ext.woff2', './fonts/Inter-cyrillic.woff2', './fonts/DejaVuSansMono.woff2', './fonts/Exo2-cyrillic-46be12.woff2', './fonts/Exo2-latin-32270d.woff2', './fonts/Exo2-latin-ext-5a1f43.woff2', './fonts/JetBrainsMono-cyrillic-b1b041.woff2', './fonts/JetBrainsMono-latin-480c06.woff2', './fonts/JetBrainsMono-latin-ext-ba1653.woff2', './fonts/Manrope-cyrillic-ffb0f3.woff2', './fonts/Manrope-latin-cf48e3.woff2', './fonts/Manrope-latin-ext-b4290e.woff2'];
 // Spanish and the figures (incl. the 3D rack) are cached in the background right after install, so the whole app works offline

@@ -345,7 +345,7 @@ if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () =
 const toastQ = [];
 // The result screens stay clear too: their recap card is what the learner should read, so toasts wait for the path.
 const quietView = () => view === 'lesson' || view === 'examrun' || view === 'done' || view === 'built';
-function toast(msg) { if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
+function toast(msg) { if (!msg) return; if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
 let confettiRun = 0;
 function confetti() {
@@ -571,19 +571,12 @@ function renderLearn() {
     const tCur = pendingTest() === d;
     nodes += `<div class="node-wrap">${tCur && !tOpen ? `<span class="start-bubble">${tr('Дальше')}</span>` : ''}<button class="node test ${!tUn ? 'locked' : passed ? 'done' : ''} ${tCur ? 'cur' : ''}" data-node="test-${d}" aria-label="${tr('Контрольная раздела')}">${tUn ? I.trophy : I.lock}</button><span class="node-label">${tr('Контрольная раздела')}</span></div>${tOpen ? popTest(d, tUn, passed) : ''}`;
     return `<section class="u${ui + 1}">
-      <div class="unit"><div><div class="k">${tr('Раздел {0} · {1}% экзамена', ui + 1, D.w)}</div><h2>${esc(D.name)}</h2><div class="ru">${LANG === 'ru' && D.ru !== D.name ? esc(D.ru) + ' · ' : ''}${tr('освоено {0}%', Math.round(domainMastery(d) * 100))}</div></div><button class="notes-btn" data-notes="${d}">${tr('Конспект')}</button></div>
+      <div class="unit"><div><div class="k">${VENDOR ? tr('Раздел {0} · {1}% экзамена', ui + 1, D.w) : tr('Раздел {0} · {1}% курса', ui + 1, D.w)}</div><h2>${esc(D.name)}</h2><div class="ru">${LANG === 'ru' && D.ru !== D.name ? esc(D.ru) + ' · ' : ''}${tr('освоено {0}%', Math.round(domainMastery(d) * 100))}</div></div><button class="notes-btn" data-notes="${d}">${tr('Конспект')}</button></div>
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
   const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
-  page(`
-    <div class="hero">${mascot(ms, 96)}<div class="bubble">${line}</div></div>
-    ${resumeCards()}${legendCard()}${remindAsk()}
-    ${planCard()}${reviewCTA()}
-    <button class="mini-quests" data-tab="quests">
-      <div class="head"><span>${tr('Задания дня')}</span><span class="mono muted small">${qDone}/3</span></div>
-      ${S.quests.list.map(q => { const def = QUEST_POOL.find(p => p.id === q.id); return `<div class="mq ${q.prog >= q.target ? 'done' : ''}"><span>${esc(def.txt(q.target))}</span><div class="meter"><i style="width:${q.prog / q.target * 100}%;background:${q.prog >= q.target ? 'var(--green)' : 'var(--gold)'}"></i></div></div>`; }).join('')}
-    </button>
+  page(`${coachCard(ms, line, cur, qDone)}${legendCard()}${remindAsk()}
     ${units}${pathDone()}`);
   if (streakEvent) { streakEvent = null; }
   const curEl = document.querySelector('.node.cur');
@@ -604,6 +597,44 @@ function renderLearn() {
 // The path remembers where it was scrolled, so coming back to the app does not jump to the top.
 let learnY = null;
 window.addEventListener('scroll', () => { if (view === 'learn') learnY = window.scrollY; }, { passive: true });
+// One card on top of the path: Tensor names the single next step (running exam > unfinished lesson > due review > next lesson),
+// with today's quests and the exam countdown folded into one footer row. Fewer choices, one obvious tap (100-learner test, Aidar's feedback).
+function coachCard(ms, line, cur, qDone) {
+  const ex = loadExam(), sl = loadLesson(), now = Date.now();
+  const due = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length, test = pendingTest();
+  const risk = atRisk() ? tr('Серия {0} под угрозой. ', days(S.streak.count)) : '';
+  let say, btn, extra = '';
+  if (ex) {
+    const left = Math.max(0, Math.ceil((ex.end - now) / MIN));
+    say = left ? tr('Идёт {0}, осталось {1} мин. Таймер не ждёт.', VENDOR ? tr('пробный экзамен') : tr('итоговый тест'), left) : tr('Время вышло. Открой, чтобы увидеть результат.');
+    btn = `<button class="btn" data-exam>${tr('Вернуться')}</button>`;
+  } else if (sl) {
+    const total = sl.items.filter(x => !x.again).length, done = Math.min(sl.i, total);
+    say = risk + tr('Ты остановился на «{0}», {1} из {2}. Закончим? Это пара минут.', sl.topic ? TOPICS[sl.topic] : tr('Контрольная раздела'), done, total);
+    btn = `<button class="btn" data-resume>${tr('Продолжить урок')}</button>`;
+    extra = `<button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button>`;
+  } else if (due >= 3 || (due && !cur && !test)) {
+    const n = Math.min(due, 10), hot = svcList().length;
+    say = risk + tr('{0} пора повторить, пока не забылось. Так знания остаются надолго.', n + ' ' + plural(n, tr('вопрос'), tr('вопроса'), tr('вопросов'))) + (hot ? ' ' + hotTxt(hot) + '.' : '');
+    btn = `<button class="btn" data-service>${tr('Повторить · 2 мин')}</button>`;
+  } else if (test) {
+    say = risk + tr('Все уроки раздела пройдены. Сдай контрольную, и откроется следующий раздел.');
+    btn = `<button class="btn" data-test="${test}">${tr('Контрольная раздела')}</button>`;
+  } else if (cur) {
+    say = risk ? risk + tr('Один урок, и огонь горит дальше.') : line;
+    btn = `<button class="btn" data-start="${cur}">${nodeLevel(cur) ? tr('Дальше: {0}', esc(TOPICS[cur])) : tr('Урок: {0}', esc(TOPICS[cur]))}</button>`;
+  } else { say = line; btn = ''; }
+  const dl = examDaysLeft(), r = readiness();
+  const when = dl !== null && dl >= 0 ? `<button class="cf-chip" data-tab="exam">${I.cal}<span>${dl ? (VENDOR ? tr('до экзамена {0}', days(dl)) : tr('до теста {0}', days(dl))) : (VENDOR ? tr('экзамен сегодня') : tr('тест сегодня'))}${r !== null ? ` · <b style="color:var(--${r >= PASS ? 'ok' : 'red'})">${Math.round(r * 100)}%</b>` : ''}</span></button>`
+    : S.stats.lessons ? `<button class="cf-chip" data-settings>${I.cal}<span>${VENDOR ? tr('Когда экзамен?') : tr('Когда итоговый тест?')}</span></button>` : '';
+  const quests = `<button class="cf-chip" data-tab="quests" aria-label="${tr('Задания дня')} ${qDone}/3">${S.quests.list.map(q => `<i class="qd ${q.prog >= q.target ? 'on' : q.prog ? 'half' : ''}"></i>`).join('')}<span>${tr('Задания')} ${qDone}/3</span></button>`;
+  const legend = !S.legendSeen && S.stats.lessons < 3 ? `<button class="cf-chip" data-legend-open aria-expanded="${legendOpen}">?<span>${tr('Что значат значки')}</span></button>` : '';
+  return `<section class="coach">
+    <div class="coach-top">${mascot(ms, 72)}<div class="bubble">${say}</div>${extra}</div>
+    ${btn}
+    <div class="coach-f">${quests}${when}${legend}</div>
+  </section>`;
+}
 function resumeCards() {
   const ex = loadExam(), sl = loadLesson();
   let h = '';
@@ -611,8 +642,9 @@ function resumeCards() {
   if (sl) h += `<div class="resume-card"><span class="ic">${I.play}</span><span class="tx"><b>${tr('Незаконченный урок')}</b><span>${esc(sl.topic ? sl.topic + ' ' + TOPICS[sl.topic] : tr('Контрольная раздела'))} · ${Math.min(sl.i, sl.items.filter(x => !x.again).length)}/${sl.items.filter(x => !x.again).length}</span></span><button class="btn sm" data-resume>${tr('Продолжить')}</button><button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button></div>`;
   return h;
 }
+let legendOpen = false;
 function legendCard() {
-  if (S.legendSeen || S.stats.lessons) return '';
+  if (!legendOpen || S.legendSeen) return '';
   return `<div class="card legend"><h3>${tr('Что значат значки')}</h3>
     <div class="lg"><span class="stat fire">${I.fire}</span><span>${tr('Серия: сколько дней подряд ты занимаешься')}</span></div>
     <div class="lg"><span class="stat gem">${I.gem}</span><span>${tr('Кристаллы: награда за уроки, тратятся в магазине')}</span></div>
@@ -750,13 +782,26 @@ function renderTheory(t, thenStart) {
     </div>
     <div class="sheet"><div class="sheet-in"><button class="btn" data-start="${t}" data-skipintro="1">${thenStart ? tr('Понятно, к заданиям') : tr('Начать урок')}</button></div></div>`);
 }
+// Notes = the unit's cheat sheet. Open it before a lesson or a unit test, or after mistakes; every topic leads straight back
+// to practice, and the weakest one is marked, so reading always ends in retrieval (testing beats re-reading).
 function renderNotes(d) {
   view = 'notes'; notesD = d;
+  const tps = unitTopics(d), open = tps.filter(t => nodeUnlocked(t));
+  const weak = open.slice().sort((a, b) => nodeLevel(a) - nodeLevel(b))[0] || null, ui = UNITS.indexOf(d), m = Math.round(domainMastery(d) * 100);
+  const figs = tps.flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('');
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Конспект')}</h2></div>
-    <div class="row" style="margin-bottom:14px">${UNITS.map((u, i) => `<button class="btn sm ${u === d ? '' : 'dark'}" data-notes="${u}">${tr('Раздел')} ${i + 1}</button>`).join('')}</div>
-    <h2>${esc(DOMAINS[d].name)} · ${DOMAINS[d].w}%</h2>
-    ${unitTopics(d).some(t => figsFor(t).length) ? `<div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${unitTopics(d).flatMap(t => figsFor(t).map(id => `<button class="chip" data-fig="${id}">${I.cube}<span>${t} ${esc(FIGS[id].title)}</span></button>`)).join('')}</div>` : ''}
-    <div class="notes">${NOTES[d].map(([h, items]) => `<h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div>`);
+    <div class="ntabs" role="tablist">${UNITS.map((u, i) => `<button role="tab" aria-selected="${u === d}" class="${u === d ? 'on' : ''}" data-notes="${u}"><b>${i + 1}</b><i style="--m:${Math.round(domainMastery(u) * 100)}%"></i></button>`).join('')}</div>
+    <div class="n-head"><div class="k">${tr('Раздел')} ${ui + 1} · ${VENDOR ? tr('{0}% экзамена', DOMAINS[d].w) : tr('{0}% курса', DOMAINS[d].w)}</div><h2>${esc(DOMAINS[d].name)}</h2>
+      <div class="n-m"><div class="meter"><i style="width:${m}%"></i></div><span class="mono small">${tr('освоено {0}%', m)}</span></div>
+      <p class="muted small">${tr('Шпаргалка раздела. Пробеги глазами перед уроком или контрольной, а потом проверь себя: так запоминается в разы лучше, чем от перечитывания.')}</p></div>
+    <div class="n-topics">${tps.map(t => { const un = nodeUnlocked(t), lv = nodeLevel(t); return `<div class="n-t ${t === weak && lv < NODE_LEVELS ? 'weak' : ''} ${un ? '' : 'locked'}">
+      <div class="n-tt"><span class="mono small muted">${t}</span><b>${esc(TOPICS[t])}</b><span class="lvl-dots">${Array.from({ length: NODE_LEVELS }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span>${t === weak && lv < NODE_LEVELS ? `<span class="n-weak">${tr('слабое место')}</span>` : ''}</div>
+      ${un ? `<div class="n-tb"><button class="btn sm dark" data-theory="${t}">${tr('Теория')}</button><button class="btn sm" data-start="${t}">${lv ? tr('Проверить себя') : tr('Начать урок')}</button></div>` : `<span class="muted small">${tr('Откроется по пути')}</span>`}</div>`; }).join('')}</div>
+    ${figs ? `<div class="figchips"><span class="muted small">${tr('Схемы раздела')}</span>${figs}</div>` : ''}
+    <div class="notes">${NOTES[d].map(([h, items]) => `<h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div>
+    ${weak ? `<div class="n-cta"><button class="btn" data-start="${weak}">${tr('Проверить себя: {0}', esc(TOPICS[weak]))}</button></div>` : ''}`);
+  const on = document.querySelector('.ntabs .on'), strip = document.querySelector('.ntabs');
+  if (on && strip) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
 }
 
 function renderGloss() {
@@ -1657,7 +1702,7 @@ function renderMap() {
       return `<button class="tile tilt ${lv ? 'on' : ''} ${lv === 3 ? 'max' : ''} ${sv ? 'warn' : ''}" data-obj="${t}" aria-label="${esc(OBJ[t].name)}">${sv ? `<span class="svc">${sv}</span>` : ''}<span class="stage">${objSVG(OBJ[t].k, lv, OBJ[t].lb)}${lv ? '' : `<span class="lock">${I.lock}</span>`}</span><span class="hw mono">${esc(OBJ[t].hw)}</span><span class="tn">${esc(OBJ[t].name)}</span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></button>`;
     }).join('');
     return `<section class="room ${lit ? 'lit' : 'dark'} ${cert ? 'cert' : ''}">
-      <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${tr('· {0}% экзамена', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
+      <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${VENDOR ? tr('· {0}% экзамена', DOMAINS[r.d].w) : tr('· {0}% курса', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
       ${lit ? '' : `<div class="room-off">${tr('Свет выключен. Пройди первый урок темы «{0}», чтобы запустить комнату.', esc(TOPICS[ts[0]]))}</div>`}
       <div class="tiles">${tiles}</div>
     </section>`;
@@ -1768,6 +1813,7 @@ $app.addEventListener('click', e => {
   if ('dropless' in d) { clearLesson(); return renderLearn(); }
   if ('refill' in d) return startReview('refill');
   if ('gloss' in d) { if (view !== 'theory') glossFrom = null; return renderGloss(); }
+  if ('legendOpen' in d) { legendOpen = !legendOpen; return renderLearn(); }
   if ('legendOk' in d) { S.legendSeen = true; save(); return renderLearn(); }
   if ('orig' in d) { showOrig = !showOrig; return view === 'examrun' ? renderExam() : renderLesson(); }
   if ('onbback' in d) { onb.step = Math.max(0, onb.step - 1); return renderOnboarding(); }
