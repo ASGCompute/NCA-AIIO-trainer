@@ -65,10 +65,7 @@ const T = {
     'Адрес скопирован. В Grok: «Коннекторы» → «Новый коннектор» → «Свой» → вставь адрес.': 'Address copied. In Grok: "Connectors" → "New Connector" → "Custom" → paste it.',
     'Адрес скопирован. В Gemini (на компьютере): «Настройки» → «Подключённые приложения» → «Добавить своё приложение» → вставь адрес. Пока это есть только в США, для личных аккаунтов 18+. Если такого пункта нет, открой «Без MCP» ниже и вставь промпт в чат.': 'Address copied. In Gemini (on a computer): Settings → Connected Apps → Add a custom app → paste it. For now this is US only, for personal accounts 18+. If you don\'t see it, open "Without MCP" below and paste the prompt into the chat.',
     'Подключи ASG Academy как MCP-коннектор (Настройки → Коннекторы → Добавить свой) по моему личному адресу:\n{0}\nПотом учи меня по {1}. Если коннекторы недоступны, учи по файлу курса: {2}': 'Add ASG Academy as an MCP connector (Settings → Connectors → Add custom) with my personal address:\n{0}\nThen teach me {1}. If you can\'t use connectors, teach me from the course file: {2}',
-    'Скопируй и вставь в чат с любым ассистентом: он сам подскажет, как подключиться.': 'Copy this into a chat with any assistant: it will guide you through connecting.',
     'Короткая инструкция': 'Short instructions',
-    'В ней твой личный адрес: по нему ассистент помнит прогресс в каждом новом чате. Не публикуй его.': 'It has your personal address: with it the assistant remembers your progress in every new chat. Don\'t post it publicly.',
-    'Или выбери ассистента: кнопка скопирует только адрес для поля коннектора.': 'Or pick your assistant: the button copies just the address for the connector field.',
     'Команда скопирована. Выполни её в терминале.': 'Command copied. Run it in a terminal.',
     'Открываем {0}…': 'Opening {0}…',
     'Без MCP: промпт и файл курса': 'Without MCP: prompt and course file',
@@ -122,10 +119,7 @@ const T = {
     'Адрес скопирован. В Grok: «Коннекторы» → «Новый коннектор» → «Свой» → вставь адрес.': 'Dirección copiada. En Grok: «Connectors» → «New Connector» → «Custom» → pégala.',
     'Адрес скопирован. В Gemini (на компьютере): «Настройки» → «Подключённые приложения» → «Добавить своё приложение» → вставь адрес. Пока это есть только в США, для личных аккаунтов 18+. Если такого пункта нет, открой «Без MCP» ниже и вставь промпт в чат.': 'Dirección copiada. En Gemini (en el ordenador): Ajustes → Apps conectadas → Añadir una app personalizada → pégala. Por ahora solo en EE. UU., para cuentas personales de 18+. Si no lo ves, abre «Sin MCP» abajo y pega el prompt en el chat.',
     'Подключи ASG Academy как MCP-коннектор (Настройки → Коннекторы → Добавить свой) по моему личному адресу:\n{0}\nПотом учи меня по {1}. Если коннекторы недоступны, учи по файлу курса: {2}': 'Añade ASG Academy como conector MCP (Ajustes → Conectores → Añadir personalizado) con mi dirección personal:\n{0}\nLuego enséñame {1}. Si no puedes usar conectores, enséñame con el archivo del curso: {2}',
-    'Скопируй и вставь в чат с любым ассистентом: он сам подскажет, как подключиться.': 'Cópialo en un chat con cualquier asistente: te guiará para conectarlo.',
     'Короткая инструкция': 'Instrucciones breves',
-    'В ней твой личный адрес: по нему ассистент помнит прогресс в каждом новом чате. Не публикуй его.': 'Incluye tu dirección personal: con ella el asistente recuerda tu progreso en cada chat nuevo. No la publiques.',
-    'Или выбери ассистента: кнопка скопирует только адрес для поля коннектора.': 'O elige tu asistente: el botón copia solo la dirección para el campo del conector.',
     'Команда скопирована. Выполни её в терминале.': 'Comando copiado. Ejecútalo en una terminal.',
     'Открываем {0}…': 'Abriendo {0}…',
     'Без MCP: промпт и файл курса': 'Sin MCP: prompt y archivo del curso',
@@ -242,7 +236,6 @@ const CSS = `
 .ag-one{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:14px;background:var(--surface-2,#1b1b1b);border:1px solid var(--green,#76b900)}
 .ag-one code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 .86rem/1.2 var(--mono,monospace)}
 .ag-one .btn{flex:none;width:auto;padding:10px 14px}
-.ag-short{align-items:flex-end;flex-direction:column;padding:12px}.ag-short pre{margin:0;width:100%;white-space:pre-wrap;word-break:break-word;font:600 .8rem/1.45 var(--mono,monospace);color:var(--ink,#fff)}.ag-short .btn{align-self:stretch}
 .ag-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .ag-cl button{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 10px;border-radius:12px;background:var(--surface-2,#1b1b1b);border:1px solid var(--line,#2a2a2a);font-weight:800;color:var(--ink,#fff)}
 .ag-cl button:active{transform:scale(.98)}.ag-cl i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:.7rem;font-weight:900;background:var(--surface-3,#242424)}.ag-cl i.lg{background:none;width:24px;height:24px}.ag-cl i.lg svg{width:100%;height:100%;display:block}
@@ -293,10 +286,8 @@ window.renderAgent = async function renderAgent() {
   app.page(`<div class="ag">
     <div class="row" style="justify-content:flex-start"><button class="btn sm dark" data-back style="flex:none">←</button><span></span></div>
     <section class="ag-hero"><span class="ag-n" style="width:44px;height:44px;border-radius:14px">${ICON}</span><h1>${t('ИИ-репетитор')}</h1><p class="muted">${t('Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.')}</p>
-      <p class="muted small">${t('Скопируй и вставь в чат с любым ассистентом: он сам подскажет, как подключиться.')}</p>
-      <div class="ag-one ag-short" aria-label="${t('Короткая инструкция')}"><pre>${esc(shortText)}</pre><button class="btn sm" data-agent-copy="remote">${t('Скопировать')}</button></div>
-      <p class="muted small">${t('В ней твой личный адрес: по нему ассистент помнит прогресс в каждом новом чате. Не публикуй его.')}</p>
-      <p class="muted small">${t('Или выбери ассистента: кнопка скопирует только адрес для поля коннектора.')}</p>
+      <div class="ag-one" aria-label="${t('Короткая инструкция')}"><code>${esc(shortText.split('\n')[0])}</code><button class="btn sm" data-agent-copy="remote">${t('Скопировать')}</button></div>
+      <p class="muted small">${t('Выбери ассистента:')}</p>
       <div class="ag-cl">${CLIENTS.map(([k, n, ic, col]) => `<button data-agent-client="${k}"><i class="${AG_LOGOS[k] ? 'lg' : ''}" style="color:${col}">${AG_LOGOS[k] || ic}</i>${n}</button>`).join('')}</div>
       <p class="ag-hint" data-agent-hint hidden style="white-space:pre-wrap"></p>
       <p class="small"><b>${t('Потом просто напиши ассистенту: «Учи меня по {0}».', esc(pack.course.code))}</b></p>
