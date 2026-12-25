@@ -5,7 +5,8 @@ The iOS app is the same web app from the repo root, packaged with [Capacitor 9](
 What the app adds on top of the website (`native.js`):
 - a daily study reminder as a local notification at the time set in Profile (the "Add to calendar" button schedules it);
 - a light haptic tap on answers;
-- a dark status bar and splash screen.
+- a dark status bar and splash screen;
+- native share sheet for achievement cards (Share + Filesystem plugins).
 
 The service worker is not used in the app (it registers only on https and localhost).
 
