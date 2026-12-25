@@ -12,7 +12,8 @@
 //   FX.float(el, text, cls) a short label that rises from an element and fades ("+10 XP")
 //   FX.flyTo(from, to, html, n, onEach) tokens that arc from one element to another; the target pops as each lands
 //   FX.pop(el) FX.shake(el) FX.glow(el)  one-shot element accents
-//   FX.celebrate(o)        full-screen moment: { kind, title, sub, badge (html), btn, sound } -> Promise resolved on close
+//   FX.celebrate(o)        full-screen moment: { kind, title, sub, badge (html), btn, sound, share, shareLabel, shareIcon } -> Promise resolved on close
+//                          share (a function) adds one quiet "Share" link under the button; it opens over the moment
 //   FX.meter(el, from, to) animate a .meter fill from one fraction to another
 //   FX.calm() true when motion should be reduced; FX.prefs; FX.set(key, value)
 (function () {
@@ -206,13 +207,15 @@
     return new Promise(res => {
       const w = document.createElement('div');
       w.className = 'fx-cele kind-' + (o.kind || 'level'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', o.title || '');
-      w.innerHTML = `<div class="fx-rays" aria-hidden="true"></div><div class="fx-cele-in"><div class="fx-badge">${o.badge || ''}</div><h2></h2>${o.sub ? '<p></p>' : ''}<button class="btn" type="button"></button></div>`;
+      w.innerHTML = `<div class="fx-rays" aria-hidden="true"></div><div class="fx-cele-in"><div class="fx-badge">${o.badge || ''}</div><h2></h2>${o.sub ? '<p></p>' : ''}<button class="btn" type="button"></button>${o.share ? '<button class="fx-share" type="button" data-fxshare></button>' : ''}</div>`;
       w.querySelector('h2').textContent = o.title || '';
       if (o.sub) w.querySelector('p').textContent = o.sub;
-      const b = w.querySelector('button'); b.textContent = o.btn || 'OK';
+      const b = w.querySelector('.btn'); b.textContent = o.btn || 'OK';
+      const sh = w.querySelector('[data-fxshare]');
+      if (sh) { sh.innerHTML = (o.shareIcon || '') + '<span></span>'; sh.querySelector('span').textContent = o.shareLabel || 'Share'; sh.addEventListener('click', e => { e.stopPropagation(); play('tap'); o.share(); }); }
       const prevFocus = document.activeElement;
       const close = () => { if (!w.isConnected) return; open = null; w.classList.add('out'); setTimeout(() => w.remove(), calm() ? 0 : 260); document.removeEventListener('keydown', key, true); if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true }); res(); };
-      const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+      const key = e => { if (document.querySelector('.shr')) return; if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
       b.addEventListener('click', e => { e.stopPropagation(); play('tap'); close(); });
       document.addEventListener('keydown', key, true);
       document.body.appendChild(w); open = { close };

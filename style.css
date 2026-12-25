@@ -221,7 +221,7 @@ p { margin: 0; }
 .stat-box b { font-family: var(--f-display); font-size: 1.375rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
 .stat-box b svg { width: 22px; height: 22px; }
 .stat-box span { font-size: 0.8125rem; color: var(--muted); }
-.ach { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ach { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .ach .medal { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); }
 .ach.got .medal { background: var(--green); color: var(--on-green); box-shadow: 0 3px 0 var(--green-d); }
 .ach .medal svg { width: 24px; height: 24px; }
@@ -1014,3 +1014,30 @@ html, body { overflow-x: clip; }
 .coach:not(:has(> .btn)) { background: none; border: 0; padding: 0 2px; }
 .fac3d-host { position: relative; line-height: 0; }
 .fac3d-host canvas { display: block; width: 100%; height: auto; cursor: pointer; }
+
+/* ── sharing an achievement (share.js) ── */
+.share-l, .fx-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; margin: 2px auto 0; background: none; border: 0; color: var(--muted); font: 600 .9375rem/1 var(--f); cursor: pointer; border-radius: 12px; }
+.share-l svg, .fx-share svg { width: 18px; height: 18px; }
+.share-l:hover, .fx-share:hover, .share-l:focus-visible, .fx-share:focus-visible { color: var(--ink); }
+.done-screen ~ .share-l, .card .share-l, .objsheet .share-l { display: flex; width: 100%; }
+.fx-cele .fx-share { animation: celeUp .5s .4s both ease-out; margin-top: 0; }
+.share-i { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); border-radius: 10px; cursor: pointer; }
+.share-i svg { width: 18px; height: 18px; } .share-i:hover, .share-i:focus-visible { color: var(--ink); background: var(--surface-2); }
+.shr { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; justify-items: center; background: rgba(8,8,8,.78); animation: celeIn .2s ease-out; }
+.shr.out { animation: celeOut .2s ease-in forwards; }
+.shr-in { width: 100%; max-width: 520px; max-height: 100dvh; overflow-y: auto; display: grid; gap: 12px; padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: #0f0e0d; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; }
+.shr-head { display: flex; align-items: center; justify-content: space-between; }
+.shr-head h3 { margin: 0; font-size: 1.0625rem; }
+.shr-x { width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; border-radius: 10px; cursor: pointer; }
+.shr-pv { display: flex; align-items: center; justify-content: center; height: min(46vh, 420px); min-height: 0; }
+.shr-pv canvas { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #080808; }
+.shr-fmt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.shr-fmt button { display: grid; gap: 3px; padding: 8px 4px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; text-align: center; }
+.shr-fmt b { font: 600 .8125rem/1.1 var(--f); }
+.shr-fmt small { font-size: .625rem; line-height: 1.2; color: var(--muted); }
+.shr-fmt button[aria-checked="true"] { border-color: #FF6A13; box-shadow: inset 0 0 0 1px #FF6A13; }
+.shr-row, .shr-nets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.shr-row .btn { flex: 1; }
+.shr .btn:not(.sm) svg { width: 20px; height: 20px; }
+@media (min-width: 700px) { .shr { align-items: center; } .shr-in { border-radius: 20px; border: 1px solid var(--line); } }
+html.calm .shr, html.calm .shr * { animation: none !important; }
