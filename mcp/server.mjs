@@ -15,7 +15,7 @@ import { listCourses, buildPack, packMarkdown, loadFigures, loadFigureSvg, LANGS
 import * as T from './tutor.mjs';
 import { checkAccess } from './access.mjs';
 import { createAccounts } from './account.mjs';
-import { authPage, pickLang } from './auth-pages.mjs';
+import { authPage, pickLang, codePage } from './auth-pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'));
@@ -61,7 +61,7 @@ const TOOLS = [
   { name: 'start_mock_exam', title: 'Mock exam', description: 'Start a full timed mock exam that follows the official blueprint (e.g. 50 questions in 60 minutes). Questions come without answers; collect all answers, then call submit_mock_exam.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RW, _meta: ui },
   { name: 'submit_mock_exam', title: 'Submit mock exam', description: 'Score a mock exam: total, per-domain results and every mistake with its explanation.', inputSchema: S({ exam_id: { type: 'string' }, answers: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map of question id to letter, e.g. {"q1abc2d": "B"}.' }, lang: P.lang }, ['exam_id', 'answers']), annotations: RW, _meta: ui },
   { name: 'get_progress', title: 'Progress', description: 'The learner\'s dashboard: readiness, mastery per domain and topic, due reviews, weak topics, mock exam history and the recommended next step.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO, _meta: ui },
-  { name: 'get_study_plan', title: 'Study plan', description: 'A day-by-day plan to the exam date, prioritised by domain weight and the learner\'s weak topics.', inputSchema: S({ course: P.course, minutes_per_day: { type: 'integer', minimum: 5, maximum: 240, default: 20 }, exam_date: { type: 'string', description: 'YYYY-MM-DD, optional.' }, lang: P.lang }), annotations: RO },
+  { name: 'get_study_plan', title: 'Study plan', description: 'A day-by-day plan to the exam date, prioritised by domain weight and the learner\'s weak topics.', inputSchema: S({ course: P.course, minutes_per_day: { type: 'integer', minimum: 5, maximum: 240, default: 20 }, exam_date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'YYYY-MM-DD, optional.' }, lang: P.lang }), annotations: RO },
   { name: 'search_course', title: 'Search', description: 'Search flashcards, notes and questions of all courses (or one) for a term, e.g. "NVLink" or "LoRA".', inputSchema: S({ query: { type: 'string' }, course: P.course, lang: P.lang }, ['query']), annotations: RO },
   { name: 'import_app_progress', title: 'Import app progress', description: 'Load the learner\'s progress from the ASG Academy app. In the app: Profile → "Copy code"; the learner pastes the code here. The course is detected from the code.', inputSchema: S({ code: { type: 'string' } }, ['code']), annotations: RW },
   { name: 'export_app_progress', title: 'Export to app', description: 'Make a progress code with everything practised here, for the learner to paste into the app (Profile → "Paste code").', inputSchema: S({ course: P.course }), annotations: RO },
@@ -75,6 +75,24 @@ const md = s => s;
 const pct = n => (n == null ? '–' : n + '%');
 
 // Accepts the id ("aiio"), the exam code ("NCA-AIIO", "ncaaiio") or part of the name, as people type it.
+// Small JSON Schema check for tool arguments (types, enums, ranges, patterns, required keys), so a wrong
+// argument gets a clear error instead of being ignored.
+function checkArgs(sc, a) {
+  if (!sc || typeof a !== 'object' || Array.isArray(a)) return 'arguments must be an object';
+  for (const k of sc.required || []) if (a[k] == null || a[k] === '') return `missing "${k}"`;
+  for (const [k, v] of Object.entries(a)) {
+    const p = (sc.properties || {})[k];
+    if (!p) continue; // extra keys (often lang) are ignored rather than refused
+    if (v == null) continue;
+    const t = p.type, isInt = Number.isInteger(v);
+    if (t === 'integer' && !isInt || t === 'number' && typeof v !== 'number' || t === 'string' && typeof v !== 'string' || t === 'boolean' && typeof v !== 'boolean' || t === 'object' && (typeof v !== 'object' || Array.isArray(v))) return `"${k}" must be ${t === 'integer' ? 'a whole number' : 'a ' + t}`;
+    if (p.enum && !p.enum.includes(v)) return `"${k}" must be one of ${p.enum.join(', ')}, got "${v}"`;
+    if (p.minimum != null && v < p.minimum || p.maximum != null && v > p.maximum) return `"${k}" must be between ${p.minimum ?? '-'} and ${p.maximum ?? '-'}, got ${v}`;
+    if (p.pattern && !new RegExp(p.pattern).test(v)) return `"${k}" has the wrong format (${p.description || p.pattern})`;
+  }
+  return null;
+}
+
 function findCourse(x) {
   if (!x) return null;
   const k = String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -94,6 +112,11 @@ async function callTool(name, a, ctx) {
   const st = ctx.state;
   const tool = TOOLS.find(t => t.name === name);
   if (!tool) throw new ToolError(`Unknown tool ${name}`);
+  const bad = checkArgs(tool.inputSchema, a);
+  if (bad) throw new ToolError(`${name}: ${bad}`);
+  if (a.course && !findCourse(a.course) && name !== 'start_learning') throw new ToolError(`Unknown course "${a.course}". Available: ${courseIds().map(id => `${id} (${COURSES[id].code})`).join(', ')}.`);
+  if (a.answer != null && !/^\s*[A-Da-d]\s*$/.test(a.answer)) throw new ToolError(`Answer must be one letter A-D, got "${a.answer}". Ask the learner again.`);
+  if (a.exam_date) { const d = Date.parse(a.exam_date + 'T23:59:59Z'); if (!d) throw new ToolError(`exam_date "${a.exam_date}" is not a real date. Use YYYY-MM-DD.`); if (d < Date.now()) throw new ToolError(`exam_date ${a.exam_date} is in the past. Ask the learner for the new date.`); }
   if (a.lang && LANGS.includes(a.lang)) st.lang = a.lang;
   const lang = langArg(a, st);
   if (FEATURE[name]) {
@@ -103,15 +126,17 @@ async function callTool(name, a, ctx) {
   }
   switch (name) {
     case 'start_learning': {
-      const picked = findCourse(a.course) || st.lastCourse || null;
+      const miss = a.course && !findCourse(a.course);
+      const picked = miss ? null : findCourse(a.course) || st.lastCourse || null;
       if (!picked) {
         const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow }; });
-        return { structured: { kind: 'courses', lang, courses: list }, text: `Welcome the learner to ASG Academy in their language and ask which exam they are preparing for (the card shows the courses):\n${list.map(c => `- ${c.code}: ${c.name}`).join('\n')}\nThen call start_learning with that course.` };
+        return { structured: { kind: 'courses', lang, courses: list, ...(miss ? { notFound: String(a.course) } : {}) }, text: `${miss ? `No course matches "${a.course}". ` : ''}Welcome the learner to ASG Academy in their language and ask which exam they are preparing for (the card shows the courses):\n${list.map(c => `- ${c.code}: ${c.name}`).join('\n')}\nThen call start_learning with that course.` };
       }
       const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       const fresh = !r.answered;
       const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Questions stay in English like the real exam; talk in the learner's language.`;
-      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}\n${playbook}${ctx.user ? '' : ctx.remote ? '\nProgress is kept for this chat only; the learner can sign in to ASG Academy (reconnect the connector) to keep it across devices and in the app.' : ''}` };
+      if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
+      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}\n${playbook}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
     }
     case 'list_courses': {
       const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow, domains: p.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight })) }; });
@@ -183,6 +208,11 @@ async function callTool(name, a, ctx) {
     }
     case 'submit_mock_exam': {
       const x = st.exams[a.exam_id]; need(x, `Unknown or finished exam "${a.exam_id}".`);
+      const given = Object.entries(a.answers || {}).filter(([id, v]) => x.ids.includes(id) && /^\s*[A-Da-d]\s*$/.test(String(v)));
+      const wrongIds = Object.keys(a.answers || {}).filter(id => !x.ids.includes(id)), badLetters = Object.entries(a.answers || {}).filter(([id, v]) => x.ids.includes(id) && !/^\s*[A-Da-d]\s*$/.test(String(v)));
+      if (wrongIds.length) throw new ToolError(`These ids are not in this exam: ${wrongIds.slice(0, 5).join(', ')}. Use the ids from start_mock_exam.`);
+      if (badLetters.length) throw new ToolError(`Answers must be letters A-D: ${badLetters.slice(0, 5).map(([id, v]) => id + '=' + v).join(', ')}.`);
+      if (!given.length) throw new ToolError('No answers yet, so nothing was scored. Let the learner answer the questions (they can skip some), then submit.');
       const p = pack(x.course, lang), r = T.finishExam(p, st, a.exam_id, a.answers); ctx.dirty = true;
       return { structured: r, text: `Score ${r.score}% (${r.correct}/${r.total})${r.overtime ? ', over time' : ''}. ${r.score >= r.passBar ? 'Above' : 'Below'} the ${r.passBar === 70 ? 'unofficial 70% bar' : 'passing score of ' + r.passBar + '%'}. ${r.passBar === 70 ? r.note : ''}\n\n` + r.byDomain.map(d => `- ${d.id} ${d.name}: ${d.correct}/${d.total} (${d.pct}%)`).join('\n') + (r.mistakes.length ? `\n\nMistakes:\n` + r.mistakes.map(m => `- ${m.id} (${m.topic}) ${m.question}\n  yours ${m.yours || '–'}, correct ${m.answer}. ${m.answerText}. ${m.explanation}`).join('\n') : '') + '\n\nGo through the mistakes with the learner, weakest domain first.' };
     }
@@ -208,7 +238,9 @@ async function callTool(name, a, ctx) {
     }
     case 'export_app_progress': {
       const c = courseArg(a, st), code = T.encodeAppCode(COURSES[c], T.courseState(st, c)); ctx.dirty = true;
-      return { structured: { kind: 'export', course: c, code }, text: `Give the learner this code to paste in the app (Profile → "Paste code" → "Load progress"), course ${COURSES[c].code}:\n\n${code}` };
+      const link = ctx.shareCode ? ctx.shareCode(code, COURSES[c].code, lang) : null;
+      if (link) return { structured: { kind: 'export', course: c, code: COURSES[c].code, link }, text: `Give the learner this short link: ${link}\nIt opens a page with their ${COURSES[c].code} progress code and one Copy button; then in the app: Profile → "Paste code" → "Load progress". The link works for 7 days. Do not paste the long code into the chat.` };
+      return { structured: { kind: 'export', course: c, code: COURSES[c].code, appCode: code }, text: `Give the learner this code to paste in the app (Profile → "Paste code" → "Load progress"), course ${COURSES[c].code}:\n\n${code}` };
     }
   }
   throw new ToolError(`Unhandled tool ${name}`);
@@ -340,6 +372,14 @@ function http(port) {
   const AUTH = process.env.NCA_AUTH || 'optional';
   const acc = createAccounts({ appUrl: APP_URL, freshState: T.freshState, log: m => log('[account] ' + m) });
   const states = new Map(), sessions = new Map();
+  // Short links for progress codes (export_app_progress): /c/<id>, kept 7 days.
+  const codes = new Map(), codeDir = dir ? join(dir, 'codes') : null;
+  const shareCode = (code, course, lang) => {
+    const id = randomUUID().replace(/-/g, '').slice(0, 12), v = { code, course, lang, at: Date.now() };
+    codes.set(id, v); if (codeDir) saveFile(join(codeDir, id + '.json'), v);
+    return acc.base + '/c/' + id;
+  };
+  const getCode = id => { if (!/^[a-f0-9]{12}$/.test(id)) return null; let v = codes.get(id); if (!v && codeDir) { try { v = JSON.parse(readFileSync(join(codeDir, id + '.json'), 'utf8')); } catch (e) {} } return v && Date.now() - v.at < 7 * 864e5 ? v : null; };
   const keyOf = token => 't' + createHash('sha256').update(token).digest('hex').slice(0, 24);
   const stateFor = key => {
     if (!states.has(key)) states.set(key, { state: dir ? loadFile(join(dir, key + '.json')) : T.freshState(), at: Date.now() });
@@ -365,6 +405,8 @@ function http(port) {
   }
 
   async function route(req, res, url) {
+    const cm = url.pathname.match(/^\/c\/([\w-]{1,40})$/);
+    if (cm && req.method === 'GET') { const v = getCode(cm[1]); return html(res, v ? 200 : 404, codePage({ lang: v ? v.lang : pickLang(url.searchParams, req.headers), code: v ? v.code : '', course: v ? v.course : '', appUrl: APP_URL })); }
     const q = url.searchParams, p = url.pathname, M = req.method;
     // Until a sign-in method is set up, don't advertise OAuth: clients then connect anonymously instead of opening a sign-in page with no way to sign in.
     const loginOn = AUTH !== 'off' && (acc.mailOn() || acc.googleOn());
@@ -444,11 +486,18 @@ function http(port) {
       // Connectors that only take a URL can pass the Pro key as ?key=...
       const token = user ? (user.license || null) : bt || (url.searchParams.get('key') || '').trim() || null;
       const isInit = (Array.isArray(body) ? body : [body]).some(m => m && m.method === 'initialize');
-      let session = sid && sessions.get(sid), extra = {};
-      if (sid && !session && !isInit) return send(res, 404, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session expired, reconnect' } });
-      if (!session) { const id = randomUUID(); session = { id, key: user ? 'u' + user.id : token ? keyOf(token) : 's' + id, at: Date.now() }; sessions.set(id, session); extra['Mcp-Session-Id'] = id; }
+      // Anonymous progress without an account: a personal link (?u=...) keeps it across chats and devices; otherwise it is
+      // tied to the session id, which survives server restarts (the session is rebuilt from disk instead of expiring).
+      const pu = (url.searchParams.get('u') || '').trim(), personal = /^[\w-]{16,64}$/.test(pu) ? pu : null;
+      const okSid = sid && /^[\w-]{16,64}$/.test(sid) ? sid : null;
+      let session = okSid && sessions.get(okSid), extra = {};
+      if (!session) {
+        const id = okSid || randomUUID(), u = personal || id;
+        session = { id, u, key: user ? 'u' + user.id : token ? keyOf(token) : keyOf('anon:' + u), at: Date.now() };
+        sessions.set(id, session); if (!okSid) extra['Mcp-Session-Id'] = id;
+      }
       session.at = Date.now();
-      const ctx = { state: user ? user.st : stateFor(session.key), token, user, remote: true };
+      const ctx = { state: user ? user.st : stateFor(session.key), token, user, remote: true, shareCode, personalUrl: !user && !token ? acc.base + '/mcp?u=' + session.u : null, personal: !!personal };
       const out = await handleBody(body, ctx);
       if (ctx.dirty) { if (user) acc.touch(); else if (dir) saveFile(join(dir, session.key + '.json'), ctx.state); }
       if (!out) return send(res, 202, undefined, extra);

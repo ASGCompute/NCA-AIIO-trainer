@@ -1,5 +1,7 @@
 // Pure pack builder shared by Node (mcp/content.mjs) and the browser (agent.js imports it). No Node APIs here.
 import { TUTOR } from './tutor-text.mjs';
+// Hosted MCP server: one address to add as a connector in Claude, ChatGPT and other assistants.
+export const MCP_URL = 'https://asg-academy-mcp.fly.dev/mcp';
 
 export const APP_URL = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
 export const SCHEMA_VERSION = 1;
@@ -35,8 +37,11 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     const options = ord.map(i => stripHtml(x.opts[i]));
     const optionsEn = ord.map(i => x.okeys[i]);
     const q = { id, topic: x.t, domain: x.d || dom(x.t), question: stripHtml(x.text), options, answer: LETTERS[ord.indexOf(0)], explanation: stripHtml(x.ex) };
-    if (x.orig && x.orig !== x.text) q.questionEn = x.orig;
-    if (optionsEn.some((o, i) => o !== options[i])) q.optionsEn = optionsEn;
+    // Exam-language copy only for courses whose exam is in English; courses with qlang 'all' are taught fully in the learner's language.
+    if (meta.qlang !== 'all') {
+      if (x.orig && x.orig !== x.text) q.questionEn = x.orig;
+      if (optionsEn.some((o, i) => o !== options[i])) q.optionsEn = optionsEn;
+    }
     return q;
   });
   const glossary = raw.G.map(g => ({ id: 'g' + hash(g[3]), topic: g[0], domain: dom(g[0]), term: stripHtml(g[1]), definition: stripHtml(g[2]), ...(g[3] !== g[1] ? { termOriginal: g[3] } : {}) }));
@@ -52,15 +57,15 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     $schema: APP_URL + 'ai/schema/course-pack.v1.json',
     schemaVersion: SCHEMA_VERSION,
     generatedAt: opts.now || new Date().toISOString(),
-    app: { name: 'ASG Academy', url: APP_URL, mcp: APP_URL + 'ai/#mcp' },
+    app: { name: 'ASG Academy', url: APP_URL, mcp: MCP_URL, mcpSetup: APP_URL + 'ai/#mcp' },
     course: {
       id: course, code: meta.code, name: meta.name, vendor, track: meta.track || null,
-      language: lang, examLanguage: 'en',
+      language: lang, examLanguage: meta.qlang === 'all' ? lang : 'en',
       exam: { questions: exam.n || null, minutes: exam.min || null, passingScore: typeof exam.pass === 'number' ? exam.pass : null, url: exam.url || null, officialCourse: exam.course || null, passingScoreNote: typeof exam.pass === 'number' ? T.passKnown.replace('{0}', Math.round(exam.pass * 100)) : T.passNote },
       counts: { domains: domains.length, topics: topicIds.length, questions: questions.length, flashcards: glossary.length },
       disclaimer: T.disclaimer.replace(/\{v\}/g, vendor || 'the exam vendors').replace('{corp}', CORP[vendor] || 'their owners'),
     },
-    tutor: { instructions: T.instructions, method: T.method, sessionPlan: T.sessionPlan, answerFormat: T.answerFormat },
+    tutor: { instructions: meta.qlang === 'all' ? T.instructions.replace(T.enClause, T.localClause) : T.instructions, method: T.method, sessionPlan: T.sessionPlan, answerFormat: T.answerFormat },
     domains, notes,
     basics: raw.BASICS.map(b => ({ term: stripHtml(b[0]), definition: stripHtml(b[1]) })),
     glossary, questions,
@@ -73,7 +78,7 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
 export function packMarkdown(p, { withQuestions = true } = {}) {
   const T = TUTOR[p.course.language] || TUTOR.en;
   const L = [];
-  L.push(`# ${p.course.code} · ${p.course.name}`, '', `> ${T.mdIntro}`, '', `- ${T.labels.app}: ${p.app.url}`, `- ${T.labels.lang}: ${p.course.language} (${T.labels.examLang}: English)`);
+  L.push(`# ${p.course.code} · ${p.course.name}`, '', `> ${T.mdIntro}`, '', `- ${T.labels.app}: ${p.app.url}`, `- ${T.labels.lang}: ${p.course.language} (${T.labels.examLang}: ${p.course.examLanguage === 'en' ? 'English' : p.course.examLanguage})`, `- MCP: ${p.app.mcp} · ${T.mcpLine}`);
   if (p.course.exam.questions) L.push(`- ${T.labels.exam}: ${p.course.exam.questions} ${T.labels.q}, ${p.course.exam.minutes} ${T.labels.min}${p.course.exam.url ? ` · ${p.course.exam.url}` : ''}`);
   L.push(`- ${T.labels.counts}: ${T.labels.topics} ${p.course.counts.topics} · ${T.labels.qs} ${p.course.counts.questions} · ${T.labels.cards} ${p.course.counts.flashcards}`, '');
   L.push(`## ${T.labels.tutor}`, '', p.tutor.instructions, '', ...p.tutor.method.map(m => `- **${m.name}**: ${m.how}`), '', `### ${T.labels.session}`, '', ...p.tutor.sessionPlan.map((s, i) => `${i + 1}. ${s}`), '');

@@ -152,7 +152,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const found = await c.tool('search_course', { query: 'NVLink' });
     assert.ok(found.structuredContent.results.length > 0);
     const exp = await c.tool('export_app_progress', { course: 'aiio' });
-    const imp = await c.tool('import_app_progress', { code: exp.structuredContent.code });
+    const imp = await c.tool('import_app_progress', { code: exp.structuredContent.appCode });
     assert.equal(imp.structuredContent.course, 'aiio');
 
     const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor.html' })).result.contents[0];
@@ -185,10 +185,42 @@ test('MCP over Streamable HTTP: sessions, JSON responses, errors', async () => {
     await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'check_answer', arguments: { question_id: q.id, answer: 'A' } } }, { 'Mcp-Session-Id': sid });
     const j4 = await (await post({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_progress', arguments: {} } }, { 'Mcp-Session-Id': sid })).json();
     assert.equal(j4.result.structuredContent.answered, 1, 'state kept per session');
-    assert.equal((await post({ jsonrpc: '2.0', id: 5, method: 'ping' }, { 'Mcp-Session-Id': 'missing' })).status, 404);
+    assert.equal((await post({ jsonrpc: '2.0', id: 5, method: 'ping' }, { 'Mcp-Session-Id': 'missing' })).status, 200, 'unknown session is rebuilt, not refused');
     assert.equal((await fetch(url)).status, 405);
     const batch = await (await post([{ jsonrpc: '2.0', id: 6, method: 'ping' }, { jsonrpc: '2.0', id: 7, method: 'tools/list' }], { 'Mcp-Session-Id': sid })).json();
     assert.equal(batch.length, 2);
     assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
+  } finally { p.kill(); }
+});
+
+test('anonymous progress survives restarts and follows the personal link', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nca-anon-'));
+  const start = async port => { const p = spawn(process.execPath, [SERVER, '--http', '--port', String(port)], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, NCA_STATE_DIR: dir, ACCOUNT_DIR: dir } }); await new Promise(r => p.stderr.on('data', d => { if (String(d).includes('HTTP ready')) r(); })); return p; };
+  const port = 19000 + Math.floor(Math.random() * 900);
+  const call = async (name, args, headers = {}, qs = '') => (await (await fetch(`http://127.0.0.1:${port}/mcp${qs}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })).json()).result;
+  let p = await start(port);
+  const sid = { 'Mcp-Session-Id': 'chat-session-0123456789' };
+  try {
+    const q = (await call('get_quiz', { course: 'aiio', count: 1 }, sid)).structuredContent.questions[0];
+    await call('check_answer', { question_id: q.id, answer: 'A', course: 'aiio' }, sid);
+    p.kill(); await new Promise(r => setTimeout(r, 300)); p = await start(port);
+    const pr = (await call('get_progress', { course: 'aiio' }, sid)).structuredContent;
+    assert.equal(pr.answered, 1, 'same session id after a restart keeps progress');
+    const again = (await call('check_answer', { question_id: q.id, answer: 'A', course: 'aiio' }, sid)).structuredContent;
+    assert.ok(again.boxBefore > 0 || again.correct === false, 'second answer is not counted as the first');
+    const sl = (await call('start_learning', { course: 'aiio', lang: 'ru' }, sid)).structuredContent;
+    assert.match(sl.personalUrl, /\/mcp\?u=chat-session-0123456789$/);
+    const u = '?u=my-personal-link-abcdef';
+    const q2 = (await call('get_quiz', { course: 'dcb', count: 1 }, {}, u)).structuredContent.questions[0];
+    await call('check_answer', { question_id: q2.id, answer: 'B', course: 'dcb' }, {}, u);
+    assert.equal((await call('get_progress', { course: 'dcb' }, {}, u)).structuredContent.answered, 1, 'personal link keeps progress in a new chat');
+    assert.equal((await call('get_progress', { course: 'dcb' }, {})).structuredContent.answered, 0, 'other learners start fresh');
+    const sl2 = (await call('start_learning', { course: 'dcb', lang: 'en' }, {}, u)).structuredContent;
+    const ex = (await call('export_app_progress', { course: 'dcb', lang: 'ru' }, {}, u)).structuredContent;
+    assert.match(ex.link, /\/c\/[a-f0-9]{12}$/); assert.ok(!ex.appCode, 'long code stays out of the chat');
+    const page = await (await fetch(`http://127.0.0.1:${port}` + new URL(ex.link).pathname)).text();
+    assert.match(page, /Скопировать код/); assert.match(page, /<textarea[^>]*>[^<]{200,}<\/textarea>/);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/c/000000000000`)).status, 404);
+    assert.equal(sl2.personal, true); assert.doesNotMatch(JSON.stringify(sl2), /sign in/i);
   } finally { p.kill(); }
 });

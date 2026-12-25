@@ -189,12 +189,14 @@ export function progress(pack, cs, now = Date.now()) {
   const cards = Object.entries(cs.cards).filter(([k]) => ids.has(k));
   const dueNow = cards.filter(([, c]) => c.due <= now).length;
   const topics = Object.values(m.topics);
-  const weak = topics.filter(t => t.seen).sort((a, b) => a.mastery - b.mastery || b.wrong - a.wrong).slice(0, 5);
+  const weak = topics.filter(t => t.seen && t.mastery < 0.8).sort((a, b) => a.mastery - b.mastery || b.wrong - a.wrong).slice(0, 5);
   const last = cs.exams[cs.exams.length - 1];
+  // Answers given in the app count too (after import or sync); the app's totals already include the agent's after a round trip.
+  const as = (cs.app && cs.app.stats) || {}, answered = Math.max(cs.answered, as.answered | 0), correct = answered === cs.answered ? cs.correct : Math.max(cs.correct, as.correct | 0);
   const next = dueNow ? { action: 'review', why: `${dueNow} items are due for review` } : (topics.find(t => !t.seen) ? { action: 'learn', topic: topics.find(t => !t.seen).id, why: 'next topic in the syllabus' } : weak[0] && weak[0].mastery < 0.8 ? { action: 'practice', topic: weak[0].id, why: 'weakest topic' } : { action: 'mock_exam', why: 'every topic has been practised' });
   return {
     kind: 'progress', course: pack.course.id, code: pack.course.code, name: pack.course.name,
-    readiness: pct(m.readiness), answered: cs.answered, accuracy: cs.answered ? pct(cs.correct / cs.answered) : null, xp: cs.xp + ((cs.app && cs.app.xp) || 0),
+    readiness: pct(m.readiness), answered, accuracy: answered ? pct(correct / answered) : null, xp: cs.xp + ((cs.app && cs.app.xp) || 0),
     dueNow, seenQuestions: topics.reduce((a, t) => a + t.seen, 0), totalQuestions: pack.questions.length,
     lastExam: last ? { at: new Date(last.at).toISOString(), score: pct(last.score) } : null, exams: cs.exams.slice(-5).map(e => ({ at: new Date(e.at).toISOString(), score: pct(e.score) })),
     domains: pack.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight, mastery: pct(m.domains[d.id].mastery), topics: d.topics.map(t => ({ id: t.id, title: t.title, mastery: pct(m.topics[t.id].mastery), seen: m.topics[t.id].seen, total: m.topics[t.id].total })) })),

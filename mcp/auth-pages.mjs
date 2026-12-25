@@ -8,6 +8,7 @@ export function pickLang(q, headers) {
   const l = q.get('lang') || String(headers['accept-language'] || '').slice(0, 2).toLowerCase();
   return T[l] ? l : 'en';
 }
+const MARK = "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><rect width=\"512\" height=\"512\" rx=\"112\" fill=\"#080808\"/><g transform=\"translate(56 222.5) scale(0.3817)\"><path fill=\"#FF6A13\" d=\"M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z\"/></g></svg>";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOGO = '<svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="10" fill="#76b900"/><path d="M18 40l10-16 8 12 5-6 7 10" fill="none" stroke="#0b0f0c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -43,4 +44,27 @@ if($('f2'))$('f2').onsubmit=async e=>{e.preventDefault();err();busy($('f2'),1);c
 if($('other'))$('other').onclick=()=>{$('f2').hidden=true;$('f1').hidden=false;err()};
 const fin=async allow=>{const r=await post('/oauth/approve',{pending:P,allow});if(r.redirect)location.href=r.redirect;else err(r.error||'gone')};
 if($('allow'))$('allow').onclick=()=>fin(true);if($('deny'))$('deny').onclick=()=>fin(false);</script></body></html>`;
+}
+
+// Page behind the short link that export_app_progress returns: the long progress code with one Copy button,
+// so nobody has to select ~9,000 characters in a chat on a phone.
+const CODE_T = {
+  en: { title: 'Your progress code', sub: '{c} · from your AI tutor', copy: 'Copy code', done: 'Copied', how: 'In ASG Academy open Profile → “Paste code” → “Load progress”.', open: 'Open ASG Academy', gone: 'This link has expired. Ask your tutor for a new code.' },
+  ru: { title: 'Код прогресса', sub: '{c} · от ИИ-репетитора', copy: 'Скопировать код', done: 'Скопировано', how: 'В ASG Academy открой Профиль → «Вставить код» → «Загрузить прогресс».', open: 'Открыть ASG Academy', gone: 'Ссылка устарела. Попроси у репетитора новый код.' },
+  es: { title: 'Tu código de progreso', sub: '{c} · de tu tutor IA', copy: 'Copiar código', done: 'Copiado', how: 'En ASG Academy abre Perfil → «Pegar código» → «Cargar progreso».', open: 'Abrir ASG Academy', gone: 'Este enlace caducó. Pide un código nuevo a tu tutor.' },
+};
+export function codePage({ lang = 'en', code = '', course = '', appUrl = '' }) {
+  const t = CODE_T[lang] || CODE_T.en;
+  const body = code ? `<h1>${esc(t.title)}</h1><p class="muted">${esc(t.sub.replace('{c}', course))}</p>
+<button class="btn" id="cp">${esc(t.copy)}</button><textarea id="code" readonly rows="4">${esc(code)}</textarea>
+<p class="muted small">${esc(t.how)}</p><a class="btn ghost" href="${esc(appUrl)}">${esc(t.open)}</a>
+<script>const b=document.getElementById('cp'),a=document.getElementById('code');b.onclick=async()=>{try{await navigator.clipboard.writeText(a.value)}catch(e){a.select();document.execCommand('copy')}b.textContent=${JSON.stringify(t.done)};b.classList.add('ok')}</script>`
+    : `<h1>${esc(t.title)}</h1><p class="muted">${esc(t.gone)}</p><a class="btn ghost" href="${esc(appUrl)}">${esc(t.open)}</a>`;
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.title)} · ASG Academy</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% -10%,#3a1a06,#080808);color:#f3efe9;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;padding:20px}
+.card{width:100%;max-width:420px;background:#141110;border:1px solid #2e2520;border-radius:22px;padding:28px;box-shadow:0 20px 60px #0009}.brand{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:18px}.brand svg{width:30px;height:30px}
+h1{font-size:24px;margin:0 0 4px}.muted{color:#b3a89f}.small{font-size:13px}textarea{width:100%;margin:14px 0 4px;padding:12px;border-radius:12px;border:1px solid #2e2520;background:#0b0908;color:#8f857d;font:12px/1.4 ui-monospace,Menlo,monospace;resize:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#ff8a45,#ff6a13);color:#080808;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;margin-top:16px;box-shadow:0 6px 0 #b84400}.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b84400}
+.btn.ok{background:#3dd68c;box-shadow:0 6px 0 #1f8f58}.btn.ghost{background:transparent;color:#f3efe9;border:1px solid #2e2520;box-shadow:none;min-height:46px;font-weight:700;font-size:15px}</style></head>
+<body><main class="card"><div class="brand">${MARK}ASG Academy</div>${body}</main></body></html>`;
 }
