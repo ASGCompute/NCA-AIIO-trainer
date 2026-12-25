@@ -6,8 +6,8 @@
 //   wide   1200×630   X, LinkedIn and Facebook link posts on a computer
 // Sharing order: the iOS app's native share sheet (Capacitor Share + Filesystem), then the Web Share API with the image file,
 // then a fallback: save the picture and open the network's own share page with the text and link.
-// The card names the person's own result and says "unofficial practice": it never claims an official NVIDIA or AMD certification
-// and never shows a vendor logo.
+// The card names the person's own result ("practice exam", never a certificate): it never claims an official NVIDIA or AMD
+// certification and never shows a vendor logo. The picture stays clean: logo, result, course; the link goes in the post text.
 //
 // API (window.SHARE):
 //   SHARE.open(o)   o = { kind, eyebrow, big, unit, title, sub, text }  -> opens the preview sheet
@@ -27,11 +27,11 @@
   const T = {
     en: { 'Поделиться': 'Share', 'Поделиться достижением': 'Share your achievement', 'Сторис': 'Story', 'Пост': 'Post', 'Квадрат': 'Square', 'Ссылка': 'Wide',
       'Сохранить картинку': 'Save image', 'Скопировать ссылку': 'Copy link', 'Ссылка скопирована': 'Link copied', 'Картинка сохранена': 'Image saved',
-      'Закрыть': 'Close', 'Неофициальная подготовка': 'Unofficial practice', 'Сохрани картинку и добавь её в пост': 'Save the image, then add it to your post',
+      'Закрыть': 'Close', 'Сохрани картинку и добавь её в пост': 'Save the image, then add it to your post',
       'Размер для соцсети': 'Size for the network' },
     es: { 'Поделиться': 'Compartir', 'Поделиться достижением': 'Comparte tu logro', 'Сторис': 'Historia', 'Пост': 'Post', 'Квадрат': 'Cuadrado', 'Ссылка': 'Ancho',
       'Сохранить картинку': 'Guardar imagen', 'Скопировать ссылку': 'Copiar enlace', 'Ссылка скопирована': 'Enlace copiado', 'Картинка сохранена': 'Imagen guardada',
-      'Закрыть': 'Cerrar', 'Неофициальная подготовка': 'Preparación no oficial', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
+      'Закрыть': 'Cerrar', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
       'Размер для соцсети': 'Tamaño para la red' },
   };
   const lang = typeof LANG !== 'undefined' ? LANG : 'en';
@@ -58,6 +58,8 @@
   }
   // A picture passed as an SVG string (o.scene, e.g. the built Factory stage) replaces the mascot on the card.
   function svgImg(svg) {
+    // Labels inside the scene are for the app; on a card they collide with the building, so they are dropped.
+    svg = svg.replace(/<text[\s\S]*?<\/text>/g, '');
     const s = svg.replace(/^<svg ([^>]*)>/, '<svg xmlns="http://www.w3.org/2000/svg" width="824" height="632" $1><style>text{font-family:Arial,Helvetica,sans-serif}</style>');
     return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
   }
@@ -85,63 +87,116 @@
   }
   const fit = (ctx, s, weight, size, maxW, family) => { let fs = size; do { ctx.font = weight + ' ' + fs + 'px ' + (family || 'Inter, Arial, sans-serif'); if (ctx.measureText(s).width <= maxW) break; fs -= 4; } while (fs > 20); return fs; };
 
+  const logoW = h => (1047.84 / 265) * h + h * 0.32 + 7 * h * 0.46 * 0.95;
+  // Seeded random so the same achievement always gets the same confetti.
+  const rng = seed => { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) | 0; x = x || 7; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; };
+  // Flat confetti (brand colours, no gradients) burst around the hero.
+  // Party confetti: soft round dots, rounded paper strips and curly streamers in a few friendly colours around the accent.
+  function confetti(ctx, cx, cy, R, n, seed, box, accent) {
+    const r = rng(seed), cols = [accent, accent, accent, '#F4F0E8', '#FFC800', '#FF8A45', '#5EC8FF', '#B78CFF', '#3DDC97'];
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2, d = R * (1.15 + Math.pow(r(), 0.8) * 0.95), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.88;
+      if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) { r(); r(); r(); continue; }
+      const sz = R * (0.028 + r() * 0.04), k = r(), col = cols[Math.floor(r() * cols.length)];
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r() * Math.PI * 2); ctx.globalAlpha = 0.75 + r() * 0.25;
+      ctx.fillStyle = col; ctx.strokeStyle = col;
+      if (k < 0.34) { ctx.beginPath(); ctx.arc(0, 0, sz * 0.55, 0, Math.PI * 2); ctx.fill(); }
+      else if (k < 0.66) { ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(-sz, -sz * 0.32, sz * 2, sz * 0.64, sz * 0.3) : ctx.rect(-sz, -sz * 0.32, sz * 2, sz * 0.64)); ctx.fill(); }
+      else { ctx.lineWidth = sz * 0.42; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-sz * 1.4, 0); ctx.bezierCurveTo(-sz * 0.7, -sz * 1.1, sz * 0.1, sz * 1.1, sz * 0.8, 0); ctx.quadraticCurveTo(sz * 1.2, -sz * 0.6, sz * 1.5, -sz * 0.2); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+  // Each kind of achievement has its own accent, so a feed of cards is not all orange.
+  const ACCENT = { streak: '#FFB020', exam: '#3DDC97', level: '#5EC8FF', unit: '#B78CFF', badge: '#FFC800', path: '#3DDC97', lesson: '#5EC8FF', fac: '#FF6A13' };
+  const accentOf = o => ACCENT[o.kind] || C.orange;
+  const STAR = 'm12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+  // The medal: a progress ring with the number (or a star) inside.
+  function medal(ctx, cx, cy, R, o) {
+    const lw = R * 0.11, f = Math.max(0, Math.min(1, o.ring == null ? 1 : o.ring));
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#15130f'; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = accentOf(o); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.lineCap = 'butt';
+    // tick marks on the inner edge
+    ctx.strokeStyle = '#2a2622'; ctx.lineWidth = Math.max(2, R * 0.012);
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r1 = R - lw * 1.55, r2 = r1 - (i % 5 ? R * 0.03 : R * 0.06); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke(); }
+    const bigS = String(o.big == null ? '' : o.big);
+    ctx.textAlign = 'center';
+    if (bigS) {
+      const fs = fit(ctx, bigS, '700', Math.round(R * (bigS.length > 2 ? 0.78 : 0.95)), R * 1.35);
+      ctx.font = '700 ' + fs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; ctx.fillText(bigS, cx, cy + fs * (o.unit ? 0.24 : 0.36));
+      if (o.unit) { const uf = Math.round(R * 0.17); fit(ctx, o.unit, '600', uf, R * 1.1); ctx.fillStyle = accentOf(o); ctx.fillText(o.unit, cx, cy + fs * 0.24 + uf * 1.5); }
+    } else {
+      const s = R * 0.05; ctx.save(); ctx.translate(cx - 12 * s, cy - 12.5 * s); ctx.scale(s, s); ctx.fillStyle = accentOf(o); ctx.fill(new Path2D(STAR)); ctx.restore();
+    }
+    ctx.textAlign = 'left';
+  }
+  function centered(ctx, lines, cx, y, lh) { ctx.textAlign = 'center'; lines.forEach(l => { y += lh; ctx.fillText(l, cx, y); }); ctx.textAlign = 'left'; return y; }
+
   function draw(cv, o, format, img) {
     const F = FORMATS[format] || FORMATS.story, W = F.w, H = F.h;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-    const wide = W / H > 1.4, p = Math.round((wide ? 0.056 : 0.074) * W), u = Math.min(W, H * 1.05) / 1080;
-    // Stories and TikTok cover the top and bottom ~13% with their own buttons: keep the logo and the link out of those zones.
-    const pt = format === 'story' ? Math.round(H * 0.11) : p, pb = format === 'story' ? Math.round(H * 0.12) : p;
-    // header: logo left, date right
-    const lh = Math.round((wide ? 50 : 58) * (wide ? 1 : W / 1080));
-    logo(ctx, p, pt, lh);
-    const date = new Date().toLocaleDateString(typeof LOCALE !== 'undefined' ? LOCALE : undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    ctx.font = '400 ' + Math.round(26 * (wide ? 1 : W / 1080)) + 'px "DejaVu Sans Mono", monospace'; ctx.fillStyle = C.stone; ctx.textAlign = 'right';
-    if (!o.noDate) ctx.fillText(date, W - p, pt + lh);
-    ctx.textAlign = 'left';
-    // footer: course and link
-    const fs = Math.round((wide ? 24 : 30) * (wide ? 1 : W / 1080)), fy = H - pb;
-    ctx.fillStyle = C.line; ctx.fillRect(p, fy - fs * 3.2, W - 2 * p, 2);
-    ctx.font = '600 ' + fs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink;
+    ctx.textBaseline = 'alphabetic';
+    const wide = W / H > 1.4, s = wide ? H / 630 : W / 1080, p = Math.round((wide ? 64 : 80) * s);
+    const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1;
+    // Stories and TikTok cover the top and bottom with their own buttons: keep the logo and the link out of those zones.
+    const pt = format === 'story' ? Math.round(H * 0.1) : p, pb = format === 'story' ? Math.round(H * 0.11) : p;
+    const cx = W / 2;
+    // ── logo, large and centred (the brand is on every card) ──
+    const lh = Math.round((wide ? 54 : format === 'story' ? 80 : 66) * s);
+    if (wide) logo(ctx, p, pt, lh); else logo(ctx, cx - logoW(lh) / 2, pt, lh);
+    // ── footer: only the course, small and quiet (the link travels in the post text, not on the picture) ──
+    const ff = Math.round((wide ? 24 : format === 'story' ? 32 : 28) * s);
     const course = o.course || '';
-    ctx.fillText(wrap(ctx, course, W - 2 * p, 1)[0] || '', p, fy - fs * 1.55);
-    const foot = t('Неофициальная подготовка') + ' · ' + PUBLIC.replace(/^https:\/\//, '').replace(/\/$/, '');
-    fit(ctx, foot, '400', Math.round(fs * 0.86), W - 2 * p, '"DejaVu Sans Mono", monospace'); ctx.fillStyle = C.stone;
-    ctx.fillText(foot, p, fy);
-    // the achievement itself fills the middle
-    const top = pt + lh, bottom = fy - fs * 3.2;
-    const textW = wide ? W * 0.62 - p : W - 2 * p;
-    const bigS = String(o.big == null ? '' : o.big);
-    let bigFs = fit(ctx, bigS, '700', Math.round((wide ? 190 : format === 'story' ? 330 : format === 'post' ? 270 : 230) * u), textW * 0.8);
-    const eyFs = Math.round((wide ? 26 : 34) * u), tiFs = Math.round((wide ? 50 : format === 'story' ? 80 : 68) * (bigS ? 1 : 1.35) * u), suFs = Math.round((wide ? 28 : 38) * u);
+    fit(ctx, course, '400', ff, W - 2 * p, '"DejaVu Sans Mono", monospace'); ctx.fillStyle = C.stone;
+    ctx.textAlign = wide ? 'left' : 'center'; ctx.fillText(course, wide ? p : cx, H - pb); ctx.textAlign = 'left';
+    const top = pt + lh + (wide ? 20 : 50) * s, bottom = H - pb - ff * (wide ? 2.2 : 3);
+    // ── text block sizes ──
+    const textW = wide ? W * 0.5 - p : W - 2 * p;
+    const eyFs = Math.round((wide ? 24 : 32) * s), tiFs = Math.round((wide ? 52 : format === 'story' ? 84 : format === 'post' ? 74 : 66) * s), suFs = Math.round((wide ? 26 : 36) * s);
     ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; const tl = wrap(ctx, o.title, textW, wide ? 2 : 3);
     ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; const sl = o.sub ? wrap(ctx, o.sub, textW, 2) : [];
-    const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1;
-    if (scene && !wide) bigFs = Math.round(bigFs * (format === 'story' ? 0.8 : 0.62));
-    let mh = img && !wide && scene ? Math.round(Math.min((W - 2 * p) / ar, (bottom - top) * (format === 'story' ? 0.56 : format === 'post' ? 0.46 : 0.38))) : img && !wide ? Math.round((format === 'story' ? 330 : format === 'post' ? 240 : 170) * (bigS ? 1 : 1.5) * u) : 0;
-    const gap = 0.45;
-    let blockH = (mh ? mh + 40 * u : 0) + eyFs * 1.8 + (bigS ? bigFs * 0.95 : 0) + tl.length * tiFs * 1.15 + tiFs * gap + sl.length * suFs * 1.35 + (sl.length ? suFs * 0.6 : 0);
-    // A tall picture never pushes the text into the footer: it shrinks to fit the space left.
-    const room = bottom - top - 60 * u;
-    if (mh && blockH > room) { const cut = Math.min(mh * 0.6, blockH - room); mh -= cut; blockH -= cut; }
-    let y = wide ? top + (bottom - top - blockH) / 2 + 10 : top + (bottom - top - blockH) * 0.5;
-    if (mh) { ctx.drawImage(img, scene ? p : p - mh * 0.08, y, mh * ar, mh); y += mh + 40 * u; }
-    ctx.font = '400 ' + eyFs + 'px "DejaVu Sans Mono", monospace'; ctx.fillStyle = C.orange;
-    spaced(ctx, String(o.eyebrow || '').toUpperCase(), p, y + eyFs, eyFs * 0.12); y += eyFs * 1.8;
-    if (bigS) {
-      ctx.font = '700 ' + bigFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink;
-      y += bigFs * 0.78; const bw = ctx.measureText(bigS).width; ctx.fillText(bigS, p - bigFs * 0.03, y);
-      if (o.unit) { const uf = Math.round(bigFs * 0.22); ctx.font = '600 ' + uf + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.orange; ctx.fillText(o.unit, p + bw + uf * 0.4, y); }
-      y += bigFs * 0.17;
+    const textH = eyFs * 1.9 + tl.length * tiFs * 1.12 + (sl.length ? suFs * 0.7 + sl.length * suFs * 1.35 : 0);
+    // ── hero: the medal (or the Factory picture) with confetti and Tensor cheering beside it ──
+    let heroH = wide ? bottom - top : Math.max(160 * s, bottom - top - textH - 50 * s);
+    let hx, hy, R;
+    if (wide) { R = Math.min(heroH * 0.42, W * 0.17); hx = W - p - R * 1.35; hy = top + heroH / 2; }
+    else { R = Math.min(heroH * 0.40, W * 0.3); hx = cx; hy = top + heroH / 2; }
+    // Confetti stays inside the hero area, never over the logo or the text.
+    const cbox = wide ? [W * 0.56, top - 10 * s, W - 24 * s, bottom] : [24 * s, top - 10 * s, W - 24 * s, top + heroH + 10 * s];
+    if (scene && img) {
+      let sw = wide ? W * 0.46 : W - 2 * p, sh = sw / ar; if (sh > heroH) { sh = heroH; sw = sh * ar; }
+      const sx = wide ? W - p - sw : cx - sw / 2, sy = hy - sh / 2;
+      confetti(ctx, sx + sw / 2, hy, Math.min(sw, sh * 1.3) * 0.5, 40, o.kind + o.title, cbox, accentOf(o));
+      ctx.drawImage(img, sx, sy, sw, sh);
+      if (o.big) { // GPU count badge on the picture
+        const bf = Math.round((wide ? 40 : 56) * s), label = o.big + ' ' + (o.unit || ''); ctx.font = '700 ' + bf + 'px Inter, Arial, sans-serif';
+        const bw = ctx.measureText(label).width + bf * 1.1, bh = bf * 1.6, bx = sx + sw - bw, by = sy + sh - bh;
+        ctx.fillStyle = C.orange; ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, bh / 2) : ctx.rect(bx, by, bw, bh)); ctx.fill();
+        ctx.fillStyle = C.bg; ctx.textAlign = 'center'; ctx.fillText(label, bx + bw / 2, by + bh / 2 + bf * 0.36); ctx.textAlign = 'left';
+      }
+    } else {
+      confetti(ctx, hx, hy, R, wide ? 42 : 60, o.kind + o.title, cbox, accentOf(o));
+      medal(ctx, hx, hy, R, o);
+      if (img) { const mh = R * 0.95, mw = mh * ar; ctx.drawImage(img, hx + R * 0.48, hy + R * 1.05 - mh, mw, mh); }
     }
-    ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink;
-    tl.forEach(l => { y += tiFs * 1.15; ctx.fillText(l, p, y); }); y += tiFs * gap;
-    ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.stone;
-    sl.forEach(l => { y += suFs * 1.35; ctx.fillText(l, p, y); });
-    if (wide && img) { let h2 = Math.round((bottom - top) * 0.92); if (h2 * ar > W * 0.42) h2 = W * 0.42 / ar; ctx.drawImage(img, W - p - h2 * ar, top + (bottom - top - h2) / 2 + 6, h2 * ar, h2); }
-    // one orange stroke on the left edge, the brand's only accent
-    ctx.fillStyle = C.orange; ctx.fillRect(0, 0, Math.max(8, Math.round(W * 0.009)), H);
+    // ── text: eyebrow, motivating headline, sub ──
+    ctx.fillStyle = accentOf(o); ctx.font = '400 ' + eyFs + 'px "DejaVu Sans Mono", monospace';
+    const ey = String(o.eyebrow || '').toUpperCase();
+    let y;
+    if (wide) {
+      y = top + (bottom - top - textH) / 2;
+      spaced(ctx, ey, p, y + eyFs, eyFs * 0.12); y += eyFs * 1.9;
+      ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; tl.forEach(l => { y += tiFs * 1.12; ctx.fillText(l, p, y); });
+      if (sl.length) { y += suFs * 0.7; ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.stone; sl.forEach(l => { y += suFs * 1.35; ctx.fillText(l, p, y); }); }
+    } else {
+      y = top + heroH + 30 * s + Math.max(0, (bottom - top - heroH - 30 * s - textH) / 2);
+      const ew = spacedW(ctx, ey, eyFs * 0.12); spaced(ctx, ey, cx - ew / 2, y + eyFs, eyFs * 0.12); y += eyFs * 1.9;
+      ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; y = centered(ctx, tl, cx, y, tiFs * 1.12);
+      if (sl.length) { y += suFs * 0.7; ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.stone; centered(ctx, sl, cx, y, suFs * 1.35); }
+    }
+    if (false) { const date = new Date().toLocaleDateString(typeof LOCALE !== 'undefined' ? LOCALE : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); ctx.font = '400 ' + Math.round(22 * s) + 'px "DejaVu Sans Mono", monospace'; ctx.fillStyle = C.stone; ctx.textAlign = 'right'; ctx.fillText(date, W - p, pt + lh); ctx.textAlign = 'left'; }
     return cv;
   }
   const toBlob = cv => new Promise(res => cv.toBlob ? cv.toBlob(b => res(b), 'image/png') : res(null));

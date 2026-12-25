@@ -345,14 +345,14 @@ const facGpu = k => FAC.slice(0, k + 1).reduce((m, x) => Math.max(m, x.gpu || 0)
 function shareOf(arg) {
   const [kind, v] = String(arg).split(':');
   const code = CM.code;
-  if (kind === 'level') { const L = levelInfo(); return { eyebrow: tr('Новый уровень'), big: L.n, title: L.name, text: tr('Уровень {0} в ASG Academy! Готовлюсь к {1}.', L.n, code) }; }
-  if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), title: n, text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
-  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', title: tr('Пробный экзамен {0}', code), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
-  if (kind === 'streak') { const n = +v; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), title: tr('Учусь каждый день'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
-  if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', title: lastDone.name, sub: tr('Точность ответов'), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
-  if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', title: CM.name, text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
-  if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: facRole(k + 1), scene: typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '', text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
+  if (kind === 'level') { const L = levelInfo(); return { eyebrow: tr('Новый уровень'), big: L.n, unit: tr('уровень'), ring: 1, title: L.name, sub: tr('Знания растут с каждым уроком. Готовлюсь к {0}.', code), text: tr('Уровень {0} в ASG Academy! Готовлюсь к {1}.', L.n, code) }; }
+  if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), ring: i / UNITS.length, title: n, sub: tr('Ещё один раздел {0} позади. Иду дальше.', code), text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
+  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг — настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
+  if (kind === 'streak') { const n = +v, nx = MILESTONES.find(m => m > n) || n; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), ring: MILESTONES.includes(n) ? 1 : n / nx, title: tr('{0} без пропусков', days(n)), sub: tr('Маленький шаг каждый день, и цель всё ближе.'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
+  if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
+  if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
+  if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), ring: 1, title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
+  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: tr('Строю свою фабрику ИИ. Должность: {0}.', facRole(k + 1)), scene: typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '', text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
@@ -1070,7 +1070,7 @@ function renderLesson() {
       ${ex}
       ${!ok && it.type === 'mcq' ? (fid => figBtn(fid, figNodeFor(fid, QBY[it.id].okeys[0], QBY[it.id].orig)))(figFor(QBY[it.id].t)) : ''}${!ok && it.type === 'tf' ? (fid => figBtn(fid, figNodeFor(fid, GBY[it.g].term)))(figFor(GBY[it.g].t)) : ''}
       <button class="btn ${ok ? '' : 'red'}" data-next id="go">${tr('Продолжить')}</button></div></div>`;
-  } else if (it.type !== 'match') sheet = `<div class="sheet"><div class="sheet-in"><div class="check-row"><button class="unsure" data-unsure aria-pressed="${!!L.unsure}" title="${tr('Отметь, если выбираешь наугад: такой вопрос вернётся раньше')}"><span class="ub" aria-hidden="true">?</span><span>${tr('Не уверен')}</span></button><button class="btn" data-check id="go" ${canCheck ? '' : 'disabled'}>${tr('Проверить')}</button></div></div></div>`;
+  } else if (it.type !== 'match') sheet = `<div class="sheet"><div class="sheet-in"><button class="btn" data-check id="go" ${canCheck ? '' : 'disabled'}>${tr('Проверить')}</button></div></div>`;
   full(top + `<div class="lesson-body">${body}</div>` + sheet);
 }
 let fbAt = 0;
@@ -1078,11 +1078,11 @@ function check() {
   const it = L.items[L.i];
   if (L.fb || L.sel === null || it.type === 'match') return;
   let ok;
-  const r = L.unsure ? 2 : 3;
+  // A correct answer that took long counts as 'hard' (rating 2), so it comes back sooner; no extra button needed.
+  const r = (Date.now() - (L.qAt || L.t0)) / 1000 > 30 ? 2 : 3;
   if (it.type === 'mcq') { ok = it.order[L.sel] === 0; grade(it.id, ok, r); }
   else { ok = (L.sel === 0) === it.truth; grade(it.g, ok, r); }
-  L.conf = ok ? (L.unsure ? 'guess' : '') : (L.unsure ? '' : 'sure');
-  if (L.conf === 'sure') L.sureMiss = (L.sureMiss || 0) + 1;
+  L.conf = '';
   resolve(ok);
 }
 function resolve(ok) {
@@ -1129,7 +1129,7 @@ function answerFx(ok, it) {
 }
 function next() {
   if (!L.fb) return;
-  L.fb = null; L.sel = null; L.unsure = false; L.conf = ''; L.i++;
+  L.fb = null; L.sel = null; L.conf = ''; L.qAt = Date.now(); L.i++;
   storeLesson();
   if (L.hearts && S.hearts <= 0 && L.i < L.items.length) return pauseNoHearts();
   if (L.i >= L.items.length) return finishLesson();
@@ -1608,15 +1608,30 @@ function courseInfo(k) {
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : i && i.seen ? tr('Начат · вопросов: {0}', i.seen) : tr('Ещё не начат'); };
 const TRACKS = [['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
+// Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
+// They are always off in the native iOS/Android build, which must ship without third-party logos.
+const VENDOR_LOGOS = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const TRACK_LOGO = {
+  nvidia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>',
+  amd: '<svg viewBox="0 8.9 24 6.2" class="wm" role="img" aria-label="AMD"><path fill="currentColor" d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg>',
+};
+// Web only: the vendor logo stands where the course code was; the code moves into the details line. VENDOR_LOGOS=false brings the codes back.
+const courseLogo = c => { const t = trackOf(c); return t === 'amd' ? TRACK_LOGO.amd : t === 'nvidia' ? `${TRACK_LOGO.nvidia}<i>NVIDIA</i>` : `${ASG_MARK}`; };
+const trackBadge = (id, name) => {
+  if (!VENDOR_LOGOS) return `<span class="vbadge vb-${esc(id)}">${tr(name)}</span>`;
+  if (id === 'amd') return `<span class="vbadge vl vl-amd">${TRACK_LOGO.amd}</span>`;
+  if (id === 'nvidia') return `<span class="vbadge vl vl-nvidia">${TRACK_LOGO.nvidia}<b>NVIDIA</b></span>`;
+  return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${tr(name)}</b></span>`; // our own tracks carry the ASG mark
+};
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
 const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };
-const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode mono">${c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
+const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode ${VENDOR_LOGOS ? 'clogo' : 'mono'}">${VENDOR_LOGOS ? courseLogo(c) : c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${VENDOR_LOGOS ? `<span class="mono">${c.code}</span> · ` : ''}${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
 function coursePick() {
   const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
   const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id), id]).filter(g => g[1].length);
   const flat = groups.length < 2;
   // Vendor headings are a name badge in the vendor's colour, never a logo (logo use needs the vendor's written permission).
-  const head = (name, list, id) => `<div class="ctrack"><span class="vbadge vb-${esc(id)}">${tr(name)}</span><span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
+  const head = (name, list, id) => `<div class="ctrack">${trackBadge(id, name)}<span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
   return rolePick() + `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list, id]) => (flat ? '' : head(name, list, id)) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
 }
 // Career paths above the vendor groups: each card shows its courses in order; a tap picks the role and opens its next course.
@@ -1887,7 +1902,6 @@ $app.addEventListener('click', e => {
   if ('back' in d || 'home' in d) { if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); } L = null; F = null; return home(); }
   if ('quit' in d) { if (L && (L.kind === 'lesson' || L.kind === 'test') && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && (L.kind === 'lesson' || L.kind === 'test')) clearLesson(); L = null; return home(); }
   if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; fx.play('select'); fx.haptic('select'); renderLesson(); } return; }
-  if ('unsure' in d) { if (L && !L.fb) { L.unsure = !L.unsure; sfx.tap(); renderLesson(); } return; }
   if ('check' in d) return check();
   if ('next' in d) return next();
   if (d.mt) return matchTap('t', d.mt);
@@ -1977,7 +1991,6 @@ document.addEventListener('keydown', e => {
     const it = L.items[L.i];
     if (it.type !== 'match' && !L.fb && n >= 1 && n <= (it.type === 'tf' ? 2 : 4)) { L.sel = n - 1; renderLesson(); }
     else if (e.key === 'Enter') { e.preventDefault(); L.fb ? next() : check(); }
-    else if ((e.key === '?' || e.key === 'u' || e.key === 'U') && !L.fb && it.type !== 'match') { L.unsure = !L.unsure; renderLesson(); }
   } else if (view === 'flash' && F) {
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); F.flip = !F.flip; renderFlash(); }
     else if (F.flip && n >= 1 && n <= 3) document.querySelector(`[data-fl="${['0', '2', '1'][n - 1]}"]`).click();
