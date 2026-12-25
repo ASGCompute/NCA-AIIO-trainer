@@ -940,3 +940,19 @@ html.calm .lesson-top .bar.shine::after { display: none; }
 /* First screen: the course list is long on small phones, so the start button stays pinned to the bottom (100-learner test: it sat 3 screens down on iPhone SE). */
 .onb-cta { position: sticky; bottom: 0; z-index: 5; width: 100%; padding: 14px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--bg) 38%); }
 .onb-cta .btn { width: 100%; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+/* Factory story */
+.fac-story { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 4px 2px; animation: rise .5s var(--ease-out) both; }
+.fac-story .fs-txt p { margin: 4px 0 10px; font-size: 1.0625rem; line-height: 1.45; }
+.fn-who { font-size: .6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-l); }
+.fs-dots { display: flex; gap: 5px; }
+.fs-dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--line-2); }
+.fs-dots i.f { background: var(--green); }
+.fac-hero.intro .fac-scene { opacity: .9; }
+.fn-say { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.fn-say .fn-name { gap: 3px; }
+.fn-say .fn-name span:last-child { font-size: .9375rem; line-height: 1.4; }
+.fn-cost { display: flex; justify-content: flex-end; }
+.fp.more { border: 1px dashed var(--line-2); background: none; }
+.fp.more .fp-d i { background: none; }
+.fac-promo { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--green-soft); border: 1px solid var(--green); }
+.fac-promo b { display: block; font-size: 1.125rem; }
