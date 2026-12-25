@@ -54,6 +54,8 @@ export function loadCourse(course, lang, { root = ROOT, warn = () => {} } = {}) 
   drain();
   run(ctx, 'course.js', root, warn);
   drain();
+  // The app passes glossary and basics terms through tr() at render time; do the same here.
+  vm.runInContext(`if (typeof tr === 'function') { if (typeof G !== 'undefined') G.forEach(g => { g[1] = tr(g[1]); }); if (typeof BASICS !== 'undefined') BASICS.forEach(b => { b[0] = tr(b[0]); }); }`, ctx);
   const pick = vm.runInContext(`({
     COURSES: typeof COURSES !== 'undefined' ? COURSES : null, COURSE: typeof COURSE !== 'undefined' ? COURSE : null,
     Q: typeof Q !== 'undefined' ? Q : [], G: typeof G !== 'undefined' ? G : [], DOMAINS: typeof DOMAINS !== 'undefined' ? DOMAINS : {},

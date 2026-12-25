@@ -44,7 +44,7 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     }
     return q;
   });
-  const glossary = raw.G.map(g => ({ id: 'g' + hash(g[3]), topic: g[0], domain: dom(g[0]), term: stripHtml(g[1]), definition: stripHtml(g[2]), ...(g[3] !== g[1] ? { termOriginal: g[3] } : {}) }));
+  const glossary = raw.G.map(g => ({ id: 'g' + hash(g[3]), topic: g[0], domain: dom(g[0]), term: stripHtml(g[1]), definition: stripHtml(g[2]), ...(g[3] !== g[1] && meta.qlang !== 'all' ? { termOriginal: g[3] } : {}) }));
   const domains = Object.entries(raw.DOMAINS).map(([id, d]) => ({
     // Official domain names are English; a Russian learner gets the Russian name, with the official one kept beside it.
     id, name: lang === 'ru' && d.ru && !/[А-Яа-яЁё]/.test(d.name) ? stripHtml(d.ru) : stripHtml(d.name), ...(lang === 'ru' && d.ru && !/[А-Яа-яЁё]/.test(d.name) ? { officialName: stripHtml(d.name) } : {}), short: d.ru ? stripHtml(d.ru) : undefined, weight: d.w, examQuestions: d.exam,
