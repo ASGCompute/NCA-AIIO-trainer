@@ -90,3 +90,81 @@
 /* rail palette (t2-7): distinct from the network colours used in the cluster rack */
 .iso-line[data-tone="rail0"]{stroke:#7b4fd1}.iso-line[data-tone="rail1"]{stroke:#0f9e96}.iso-line[data-tone="rail2"]{stroke:#d9741a}.iso-line[data-tone="rail3"]{stroke:#c23c86}
 .iso-dots[data-tone^="rail"] circle{opacity:.85}
+/* ── v2: engineering-sheet theme, title block, zoom, full screen, "check yourself" ── */
+.iso[data-theme="blueprint"]{
+  --anatomy-page:#0a2240;--anatomy-card:#0c2a4d;--anatomy-text:#a9c4e0;--anatomy-strong:#eaf4ff;--anatomy-muted:#6f93b8;
+  --anatomy-paper:#0f3058;--anatomy-face:#12375f;--anatomy-top:#174270;
+  --anatomy-shade-0:#0a2443;--anatomy-shade-1:#0c2848;--anatomy-shade-2:#0e2d50;--anatomy-shade-3:#103257;
+  --anatomy-lit-top:#5d8f1f;--anatomy-lit-shade:#46701a;
+  --anatomy-hi:#eaf4ff;--anatomy-mid:#9cc2e6;--anatomy-lo:#6b9ac8;--anatomy-faint:#33618f;--anatomy-lit:#d8ff8a;
+  --anatomy-halo:#020c18;--anatomy-halo-opacity:.55;--anatomy-dot:#d6eaff;
+  --anatomy-red:#ff8a7a;--anatomy-green:#a6f05a;--anatomy-blue:#7fc4ff;--anatomy-weight:.8px;
+}
+.figv .iso[data-theme="blueprint"] .figv-stage{background-color:#0c2a4d;background-image:linear-gradient(rgba(150,200,250,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,250,.13) 1px,transparent 1px),linear-gradient(rgba(150,200,250,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,250,.05) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px;background-position:-1px -1px}
+.figv .iso[data-theme="blueprint"] .figv-stage::after{content:"";position:absolute;inset:7px;border:1px solid rgba(170,210,250,.45);outline:1px solid rgba(170,210,250,.18);outline-offset:3px;pointer-events:none;border-radius:10px}
+.figv .iso[data-theme="blueprint"] .iso-face-text{fill:#cfe4fb}
+/* real materials keep their identity on the blue sheet, slightly cooled */
+.figv .iso[data-theme="blueprint"] :is(.tn-pcb,.tn-die,.tn-hbm,.tn-cu,.tn-gold,.tn-black){filter:saturate(.8) brightness(.9)}
+.figv .iso[data-theme="blueprint"] .figv-lead line{stroke:#d6eaff;opacity:.6}
+.figv .iso[data-theme="blueprint"] .figv-lead circle{fill:#d6eaff;opacity:.85}
+.figv .iso[data-theme="blueprint"] .figv-pin i{background:#eaf4ff;color:#0c2a4d;box-shadow:0 0 0 2px #0c2a4d,0 2px 6px rgba(0,0,0,.5)}
+.figv .iso[data-theme="blueprint"] .figv-pin[aria-pressed="true"] i{background:#9be12a;color:#0b1a05;box-shadow:0 0 0 2px #0c2a4d,0 0 0 5px rgba(155,225,42,.45)}
+.figv .iso[data-theme="blueprint"] .figv-read{border-top-color:rgba(170,210,250,.25)}
+.figv .iso[data-theme="blueprint"] .figv-read b{color:#eaf4ff}
+.figv .iso[data-theme="blueprint"] .figv-read .figv-term{text-decoration-color:#9be12a}
+.figv .iso[data-theme="blueprint"] .iso-line[data-w][data-tone="lit"]{stroke:#b6ff4a}
+/* stage, zoom layer */
+.figv-stage{overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;--z:1}
+.figv-stage.zoomed{touch-action:none;cursor:grab}
+.figv-zoom{position:relative;transform-origin:0 0;will-change:transform}
+.figv-pin{transform:translate(-50%,-50%) scale(calc(1 / var(--z)))}
+.figv-lead line{stroke-width:calc(1px / var(--z))}
+.figv-tools{position:absolute;top:10px;right:10px;display:grid;gap:6px;z-index:3}
+.figv-tools button{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:rgba(10,20,34,.72);color:#eaf4ff;border:1px solid rgba(170,210,250,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.figv-tools button:disabled{opacity:.35}
+.figv-tools button svg{width:19px;height:19px}
+.iso[data-theme="light"] .figv-tools button{background:rgba(255,255,255,.85);color:#18181a;border-color:#0000001f}
+/* title block (штамп) */
+.figv-stamp{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;font:600 10.5px/1 var(--mono),ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--anatomy-text);border-top:1px solid var(--anatomy-faint)}
+.figv-stamp>*{padding:8px 10px;border-left:1px solid var(--anatomy-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.figv-stamp>:first-child{border-left:0;color:var(--anatomy-strong)}
+.figv-stamp b{font-weight:700;color:var(--anatomy-strong)}
+.iso[data-theme="blueprint"] .figv-stamp{border-top-color:rgba(170,210,250,.3)}
+.iso[data-theme="blueprint"] .figv-stamp>*{border-left-color:rgba(170,210,250,.3)}
+/* selected part named right on the drawing */
+.figv:not(.figv-quizzing) .figv-pin[aria-pressed="true"] span{display:block}
+.figv-pin[data-side="l"] span{left:-6px;transform:translate(0,-5px)}
+.figv-pin[data-side="r"] span{left:auto;right:-6px;transform:translate(0,-5px)}
+/* modes row */
+.figv-modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.figv-qbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--green);color:var(--green-l);font:800 .875rem/1 var(--f)}
+.figv-qbtn svg{width:19px;height:19px}
+.figv-theme{display:inline-flex;background:var(--surface-2);border:1px solid var(--line-2);border-radius:999px;padding:3px}
+.figv-theme button{min-height:36px;padding:0 13px;border-radius:999px;font:700 .8125rem/1 var(--f);color:var(--muted)}
+.figv-theme button[aria-pressed="true"]{background:var(--surface-3);color:var(--ink)}
+/* quiz */
+.figv-quiz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;font:600 .9375rem/1.4 var(--f);color:var(--anatomy-strong);background:rgba(118,185,0,.12);border-top:1px solid rgba(118,185,0,.45)}
+.figv-quiz b{color:var(--anatomy-strong);font-weight:800}
+.figv-qk{font:700 .75rem var(--mono);color:#9be12a;border:1px solid rgba(155,225,42,.5);border-radius:7px;padding:3px 6px}
+.figv-qhint{flex-basis:100%;color:#ffcf6b;font-size:.875rem}
+.figv-qres{font-size:1rem}.figv-qres b{font-size:1.25rem;color:#9be12a;margin-right:4px}
+.figv-qbtns{display:flex;gap:8px;margin-left:auto}
+.figv-qbtns button{min-height:40px;padding:0 14px;border-radius:12px;font:800 .8125rem/1 var(--f);background:var(--surface-3);color:var(--ink)}
+.figv-qbtns .pri{background:var(--green);color:var(--on-green)}
+.figv-quizzing .figv-chips,.figv-quizzing .figv-play,.figv-quizzing .figv-modes,.figv-quizzing .figv-cap{display:none}
+.figv-quizzing .figv-pin i{animation:figvPinPulse 2.4s ease-in-out infinite}
+@keyframes figvPinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.figv-pin.q-ok i{background:#9be12a!important;color:#0b1a05!important;animation:none!important;transform:scale(1.3)}
+.figv-pin.q-show i{background:#ffcf6b!important;color:#2a1a00!important;animation:figvPinPulse .6s ease-in-out 3!important}
+.figv-pin.q-no i{background:#ff6b5b!important;color:#fff!important;animation:figvShake .45s!important}
+@keyframes figvShake{0%,100%{translate:0}20%{translate:-5px}40%{translate:5px}60%{translate:-4px}80%{translate:3px}}
+@media (prefers-reduced-motion:reduce){.figv-quizzing .figv-pin i,.figv-pin.q-no i,.figv-pin.q-show i{animation:none!important}}
+/* full screen: the sheet takes the whole display (turn the phone sideways for wide drawings) */
+.figv-max{overflow:hidden}
+.figv-max .figv-in{max-width:none;padding:0;height:100%;display:block}
+.figv-max .figv-top,.figv-max .figv-modes,.figv-max .figv-play,.figv-max .figv-chips,.figv-max .figv-cap,.figv-max .figv-gl{display:none}
+.figv-max .figv-card{position:fixed;inset:0;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.figv-max .figv-stage{flex:1;min-height:0;display:grid;place-items:center}
+.figv-max .figv-zoom{width:min(100%,calc((100dvh - 170px) * var(--ar,1)))}
+.figv-max .figv-read{min-height:0;max-height:30vh;overflow:auto}
+.figv-max .figv-tools{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}

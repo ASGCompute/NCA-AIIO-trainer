@@ -1,0 +1,41 @@
+// 2.1 · CPU and GPU under the lid, and how number precision (FP16/FP8/FP4) shrinks memory.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-2-1", topic: "2.1",
+  title: L("CPU и GPU под крышкой", "CPU and GPU under the lid", "CPU y GPU por dentro"),
+  cap: L("Слева CPU: немного больших ядер и большой кэш. Справа GPU: сотни блоков SM с тензорными ядрами и память HBM прямо у кристалла. Впереди одни и те же восемь чисел в FP16, FP8 и FP4.",
+    "Left, the CPU: a few big cores and a large cache. Right, the GPU: hundreds of SM blocks with tensor cores and HBM memory right by the die. In front, the same eight numbers in FP16, FP8 and FP4.",
+    "A la izquierda, la CPU: pocos núcleos grandes y una caché grande. A la derecha, la GPU: cientos de bloques SM con núcleos tensoriales y memoria HBM junto al chip. Delante, los mismos ocho números en FP16, FP8 y FP4."),
+  nodes: [
+    n("cpu", "CPU|processor|процессор|procesador|core|ядр|núcleo|sequential|по очереди", L("Ядра CPU", "CPU cores", "Núcleos de la CPU"), L("Десятки сложных ядер: ОС, логика, ветвления, управление сервером — задача за задачей", "Dozens of complex cores: the OS, logic, branches, running the server — one task after another", "Decenas de núcleos complejos: el SO, la lógica, las ramas, la gestión del servidor, tarea tras tarea")),
+    n("cache", "cache|кэш|caché|latency|задержк", L("Кэш CPU", "CPU cache", "Caché de la CPU"), L("Большая быстрая память на кристалле, чтобы ядру не ждать данные", "Large fast memory on the die so a core does not wait for data", "Memoria grande y rápida en el chip para que el núcleo no espere datos")),
+    n("gpu", "GPU|SM|parallel|параллел|paralel|thousands|тысяч|miles", L("Блоки SM GPU", "GPU SM blocks", "Bloques SM de la GPU"), L("Сотни блоков SM, в них тысячи простых ядер: одно действие над массой чисел сразу", "Hundreds of SM blocks holding thousands of simple cores: one action on a mass of numbers at once", "Cientos de bloques SM con miles de núcleos simples: una acción sobre muchísimos números a la vez")),
+    n("tc", "tensor|тензорн|tensorial|matri", L("Тензорные ядра", "Tensor cores", "Núcleos tensoriales"), L("Блоки внутри каждого SM для умножения матриц — главного действия нейросетей", "Blocks inside every SM that multiply matrices — the main operation of neural networks", "Bloques dentro de cada SM que multiplican matrices, la operación principal de las redes neuronales")),
+    n("hbm", "HBM|memory|памят|memoria|bandwidth|пропускн", L("Память HBM", "HBM memory", "Memoria HBM"), L("Стопки кристаллов памяти у самого GPU: сотни ГБ и терабайты в секунду", "Stacks of memory dies right beside the GPU: hundreds of GB and terabytes per second", "Pilas de chips de memoria junto a la GPU: cientos de GB y terabytes por segundo")),
+    n("fp", "FP16|FP8|FP4|precision|точност|precisión|bit|бит|byte|байт", L("Точность чисел", "Number precision", "Precisión numérica"), L("FP16 — 2 байта, FP8 — 1 байт, FP4 — полбайта на число", "FP16 is 2 bytes, FP8 is 1 byte, FP4 is half a byte per number", "FP16 ocupa 2 bytes, FP8 1 byte y FP4 medio byte por número")),
+  ],
+  steps: [
+    s("cpu", ["serial"], "Слева CPU. Снимаем крышку: под ней несколько десятков больших сложных ядер. Каждое умеет всё — ОС, логику, ветвления, — но задачи идут по очереди.",
+      "On the left is the CPU. Lift the lid: underneath are a few dozen big, complex cores. Each can do anything — the OS, logic, branches — but tasks go one after another.",
+      "A la izquierda, la CPU. Levantamos la tapa: debajo hay unas decenas de núcleos grandes y complejos. Cada uno lo hace todo (el SO, la lógica, las ramas), pero las tareas van una tras otra.", { ex: 1 }),
+    s("cache", ["serial"], "Посередине — большой кэш. Он держит данные рядом, чтобы ядро не ждало медленную память. CPU заточен под то, чтобы одна задача шла быстро.",
+      "In the middle is a large cache. It keeps data close so a core does not wait for slow memory. A CPU is built to make one task go fast.",
+      "En el centro hay una caché grande. Mantiene los datos cerca para que el núcleo no espere a la memoria lenta. La CPU está hecha para que una tarea vaya rápido."),
+    s("gpu", ["par"], "Справа GPU. На кристалле сотни блоков SM, а в них тысячи простых ядер. Они делают одно и то же действие над огромным количеством чисел одновременно.",
+      "On the right is the GPU. Its die holds hundreds of SM blocks with thousands of simple cores. They do the same action on a huge amount of numbers at the same time.",
+      "A la derecha, la GPU. Su chip tiene cientos de bloques SM con miles de núcleos simples. Hacen la misma acción sobre una enorme cantidad de números al mismo tiempo."),
+    s("tc", ["par"], "В каждом SM есть тензорные ядра — блоки, созданные специально для умножения матриц. Нейросеть — это в основном умножение огромных таблиц чисел, поэтому GPU так быстр в AI.",
+      "Every SM has tensor cores — blocks built just for multiplying matrices. A neural network is mostly multiplying huge tables of numbers, which is why a GPU is so fast at AI.",
+      "Cada SM tiene núcleos tensoriales, bloques hechos solo para multiplicar matrices. Una red neuronal es sobre todo multiplicar tablas enormes de números; por eso la GPU es tan rápida en IA."),
+    s("hbm", ["par"], "По бокам — стопки памяти HBM: кристаллы памяти лежат слоями прямо у GPU. Только так данные успевают доходить до тысяч ядер — терабайты в секунду.",
+      "Along the sides are HBM stacks: memory dies layered right next to the GPU. Only this way can data reach thousands of cores in time — terabytes per second.",
+      "A los lados están las pilas HBM: chips de memoria en capas junto a la GPU. Solo así los datos llegan a tiempo a miles de núcleos: terabytes por segundo."),
+    s("fp", [], "Впереди одни и те же восемь чисел. В FP16 каждое занимает 2 байта, в FP8 — 1, в FP4 — полбайта. Меньше бит — модели нужно меньше памяти и считается она быстрее. Цена — немного точности, поэтому качество после перехода проверяют.",
+      "In front are the same eight numbers. In FP16 each takes 2 bytes, in FP8 one, in FP4 half a byte. Fewer bits mean the model needs less memory and runs faster. The price is a little accuracy, so quality is checked after the switch.",
+      "Delante están los mismos ocho números. En FP16 cada uno ocupa 2 bytes, en FP8 uno y en FP4 medio byte. Menos bits: el modelo necesita menos memoria y va más rápido. El precio es algo de precisión, así que se revisa la calidad tras el cambio.", { ex: 0 }),
+    s("", ["serial", "par"], "Итог: CPU управляет сервером, GPU считает нейросеть. Поэтому в типичном AI-сервере 2 CPU и 8 GPU.",
+      "So: the CPU runs the server, the GPU computes the neural network. That is why a typical AI server has 2 CPUs and 8 GPUs.",
+      "En resumen: la CPU gestiona el servidor y la GPU calcula la red neuronal. Por eso un servidor de IA típico tiene 2 CPU y 8 GPU."),
+  ],
+};

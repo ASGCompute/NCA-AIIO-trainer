@@ -1,0 +1,41 @@
+// 1.3 · From one GPU to an AI factory: GPU → server → rack → cluster → data center → campus, with the power at each step.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-1-3", topic: "1.3",
+  title: L("От GPU до AI-фабрики", "From one GPU to an AI factory", "De una GPU a una fábrica de IA"),
+  cap: L("Шесть ступеней масштаба. Каждая следующая собрана из предыдущих, и на каждой растёт потребляемая мощность: от киловатта у одной GPU до сотен мегаватт у кампуса. Масштаб между ступенями условный.",
+    "Six steps of scale. Each one is built from the one before, and the power grows at every step: from a kilowatt for one GPU to hundreds of megawatts for a campus. The size between steps is not to scale.",
+    "Seis escalones de escala. Cada uno se arma con el anterior y la potencia crece en cada paso: de un kilovatio por GPU a cientos de megavatios en un campus. El tamaño entre escalones no está a escala."),
+  nodes: [
+    n("gpu", "GPU|ускорител|acelerador|B200|B300|H100|1 kW|кВт", L("GPU", "GPU", "GPU"), L("Один ускоритель уровня B200/B300: около 1–1,4 кВт и сотни ГБ памяти HBM", "One B200/B300-class accelerator: about 1–1.4 kW and hundreds of GB of HBM", "Un acelerador tipo B200/B300: cerca de 1–1,4 kW y cientos de GB de HBM")),
+    n("node", "server|сервер|servidor|node|узел|nodo|HGX", L("Сервер (узел)", "Server (node)", "Servidor (nodo)"), L("8 GPU на плате HGX, 2 CPU, сеть и диски · около 10–14 кВт", "8 GPUs on an HGX board, 2 CPUs, networking and drives · about 10–14 kW", "8 GPU en una placa HGX, 2 CPU, red y discos · unos 10–14 kW")),
+    n("rack", "rack|стойк|шкаф|NVL72", L("Стойка", "Rack", "Rack"), L("Шкаф высотой ~2 м: 4 узла HGX ≈ 40–60 кВт, стойка NVL72 ≈ 130 кВт на жидкости", "A cabinet about 2 m tall: 4 HGX nodes ≈ 40–60 kW, an NVL72 rack ≈ 130 kW on liquid", "Un armario de ~2 m: 4 nodos HGX ≈ 40–60 kW, un rack NVL72 ≈ 130 kW con líquido")),
+    n("cluster", "cluster|кластер|clúster|network|сеть|red", L("Кластер", "Cluster", "Clúster"), L("Сотни и тысячи GPU в одной быстрой сети работают как одна машина · от единиц МВт", "Hundreds or thousands of GPUs on one fast network work as one machine · from a few MW", "Cientos o miles de GPU en una red rápida trabajan como una máquina · desde pocos MW")),
+    n("dc", "data center|ЦОД|дата-центр|centro de datos|building|здани", L("ЦОД", "Data center", "Centro de datos"), L("Здание с мощным питанием, охлаждением и связью · десятки МВт", "A building with heavy power, cooling and connectivity · tens of MW", "Un edificio con mucha energía, refrigeración y conectividad · decenas de MW")),
+    n("campus", "AI factory|AI-фабрик|fábrica|campus|кампус|substation|подстанц|GW|ГВт", L("AI-фабрика", "AI factory", "Fábrica de IA"), L("Кампус из нескольких зданий со своей подстанцией · сотни МВт и до гигаватта", "A campus of several buildings with its own substation · hundreds of MW, up to a gigawatt", "Un campus de varios edificios con subestación propia · cientos de MW, hasta un gigavatio")),
+  ],
+  steps: [
+    s("gpu", [], "Всё начинается с одной GPU: кристалл и стопки памяти HBM на одной подложке. Она считает тысячи операций сразу и берёт около 1–1,4 кВт — как чайник, только круглые сутки.",
+      "It all starts with one GPU: a die and stacks of HBM memory on one substrate. It runs thousands of operations at once and draws about 1–1.4 kW — like a kettle, but around the clock.",
+      "Todo empieza con una GPU: un chip y pilas de memoria HBM en un mismo sustrato. Hace miles de operaciones a la vez y consume cerca de 1–1,4 kW, como un hervidor, pero las 24 horas."),
+    s("node", [], "Восемь GPU ставят на одну плату HGX и связывают NVLink. Вместе с двумя CPU, сетевыми картами и дисками это сервер — узел. Он тянет около 10–14 кВт.",
+      "Eight GPUs go on one HGX board, linked by NVLink. With two CPUs, network cards and drives this is a server — a node. It draws about 10–14 kW.",
+      "Ocho GPU van en una placa HGX, unidas por NVLink. Con dos CPU, tarjetas de red y discos, eso es un servidor: un nodo. Consume unos 10–14 kW."),
+    s("rack", [], "Узлы монтируют в стойку — шкаф высотой около 2 метров. Четыре узла HGX дают 40–60 кВт на стойку, а стойка NVL72 — около 130 кВт и охлаждается только жидкостью.",
+      "Nodes are mounted in a rack — a cabinet about 2 metres tall. Four HGX nodes make 40–60 kW per rack; an NVL72 rack makes about 130 kW and is cooled by liquid only.",
+      "Los nodos se montan en un rack, un armario de unos 2 metros. Cuatro nodos HGX dan 40–60 kW por rack; un rack NVL72 llega a unos 130 kW y solo se enfría con líquido."),
+    s("cluster", ["net"], "Ряды стоек связывают быстрой сетью, и сотни или тысячи GPU работают над одной задачей как одна машина. Это кластер: уже мегаватты.",
+      "Rows of racks are joined by a fast network, and hundreds or thousands of GPUs work on one job as one machine. That is a cluster: now we are at megawatts.",
+      "Las filas de racks se unen con una red rápida y cientos o miles de GPU trabajan en una tarea como una sola máquina. Eso es un clúster: ya hablamos de megavatios."),
+    s("dc", ["power"], "Кластер живёт в ЦОД — здании с мощным питанием, охлаждением и связью. На крыше и во дворе — охладители и генераторы. Такой объект берёт десятки мегаватт.",
+      "The cluster lives in a data center — a building with heavy power, cooling and connectivity. Coolers and generators sit on the roof and in the yard. Such a site draws tens of megawatts.",
+      "El clúster vive en un centro de datos: un edificio con mucha energía, refrigeración y conectividad. En el techo y el patio hay enfriadores y generadores. Un sitio así consume decenas de megavatios."),
+    s("campus", ["grid"], "Несколько зданий со своей подстанцией образуют кампус — AI-фабрику на сотни мегаватт и до гигаватта. Сегодня её чаще всего ограничивает не бюджет, а мощность, которую может дать сеть.",
+      "Several buildings with their own substation form a campus — an AI factory of hundreds of megawatts, up to a gigawatt. Today it is most often limited not by money but by how much power the grid can give.",
+      "Varios edificios con su propia subestación forman un campus: una fábrica de IA de cientos de megavatios, hasta un gigavatio. Hoy lo que más la limita no es el dinero, sino la potencia que puede dar la red."),
+    s("", ["net", "power", "grid"], "Итог: GPU → сервер → стойка → кластер → ЦОД → AI-фабрика. Каждая GPU в простое — убыток, поэтому всю эту лестницу строят ради высокой загрузки и дешёвого GPU-часа.",
+      "So: GPU → server → rack → cluster → data center → AI factory. Every idle GPU loses money, so the whole ladder is built for high utilization and a cheap GPU-hour.",
+      "En resumen: GPU → servidor → rack → clúster → centro de datos → fábrica de IA. Cada GPU ociosa pierde dinero, así que toda la escalera se construye para alta utilización y una hora-GPU barata."),
+  ],
+};

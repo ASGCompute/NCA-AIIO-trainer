@@ -463,6 +463,7 @@ function navRoot() { if (navDepth) { navDepth = 0; ignorePop = true; try { histo
 window.addEventListener('popstate', () => {
   if (window.FIGV && FIGV.popped()) return;
   if (window.NVL3D && NVL3D.popped()) return;
+  if (window.FIG3D && FIG3D.popped()) return;
   if (ignorePop) { ignorePop = false; return; }
   navDepth = 0;
   if (view === 'lesson' && L) { storeLesson(); L = null; toast(tr('Урок сохранён. Продолжишь с того же места')); tab = 'learn'; return home(); }
@@ -679,7 +680,7 @@ const figsFor = t => (typeof FIGS_OF !== 'undefined' && FIGS_OF[t]) || [];
 // The part of a topic's figure that a question is about: the first part whose keywords match the question or its answer.
 function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIGS[id]; if (!f) return ''; for (const t of texts) { const n = f.nodes.find(x => x[3] && x[3].test(t)); if (n) return n[0]; } return ''; }
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
-function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
+function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${FIGS[id].d3 ? tr('3D-модель: крутите пальцем') : tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
 // "Check yourself" on a drawing: XP for each part found first try, more when the personal best improves.
 function figQuiz(id, ok, n) {
@@ -688,7 +689,7 @@ function figQuiz(id, ok, n) {
   S.figq[id] = { best: Math.max(best, ok), n, at: Date.now() };
   addXP(xp); save(); toast(tr('+{0} XP за чертёж', xp));
 }
-let fig3d = null;
+let fig3d = null, f3Load = null;
 function hasWebGL() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
 function openFigure(id, node) {
   if (typeof FIGS === 'undefined' || !FIGS[id]) return;
@@ -697,6 +698,13 @@ function openFigure(id, node) {
   if (id === 't2-2b' && !node && hasWebGL()) {
     fig3d = fig3d || Promise.all([add('link', { rel: 'stylesheet', href: 'figs/3d/nvl72.css' }), add('script', { src: 'figs/3d/three.min.js' }).then(() => add('script', { src: 'figs/3d/OrbitControls.js' })).then(() => add('script', { src: 'figs/3d/nvl72.js' }))]).catch((e) => { fig3d = null; throw e; });
     fig3d.then(() => NVL3D.open({ onSeen: () => figSeen(id) })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
+    return;
+  }
+  // figures marked d3 are real 3D scenes (figs/3d/engine.js); without WebGL they show their still picture in the flat viewer
+  if (FIGS[id].d3 && hasWebGL()) {
+    f3Load = f3Load || Promise.all([add('link', { rel: 'stylesheet', href: 'figs/3d/engine.css' }), (window.THREE ? Promise.resolve() : add('script', { src: 'figs/3d/three.min.js' })).then(() => (THREE.OrbitControls ? null : add('script', { src: 'figs/3d/OrbitControls.js' }))).then(() => add('script', { src: 'figs/3d/lib.js' })).then(() => add('script', { src: 'figs/3d/engine.js' }))]).catch((e) => { f3Load = null; throw e; });
+    const c = COURSES[COURSE] || {}, accent = { nvidia: '#76b900', amd: '#ff4b52' }[trackOf(c)] || '#ff6a13';
+    f3Load.then(() => FIG3D.open(id, { node, code: c.code, accent, onSeen: figSeen, onQuiz: figQuiz, onClose: () => { if (view === 'figs') { const y = window.scrollY; renderFigs(); window.scrollTo(0, y); } } })).catch(() => toast(tr('Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.')));
     return;
   }
   figCss = figCss || add('link', { rel: 'stylesheet', href: 'figs/view.css' }).catch(() => { figCss = null; });
@@ -1969,7 +1977,7 @@ window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadSW = !!navigator.serviceWorker.controller;
   // A new version took over: reload now if nothing is in progress, otherwise on the next tab change.
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return; if (view !== 'lesson' && view !== 'examrun' && !(window.FIGV && FIGV.isOpen()) && !(window.NVL3D && NVL3D.isOpen())) location.reload(); else updateReady = true; });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return; if (view !== 'lesson' && view !== 'examrun' && !(window.FIGV && FIGV.isOpen()) && !(window.NVL3D && NVL3D.isOpen()) && !(window.FIG3D && FIG3D.isOpen())) location.reload(); else updateReady = true; });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
