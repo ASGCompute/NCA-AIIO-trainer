@@ -1953,4 +1953,5 @@ Object.assign(DICT, {
 "Курсы по порядку: от основ до экзамена": "Courses in order: from basics to exam",
 "Твой маршрут": "Your route",
 "Нажми на роль: покажем, какие курсы пройти и в каком порядке": "Tap a role to see which courses to take and in what order",
+"Удалить весь прогресс на этом устройстве? Сотрутся все курсы, карьера и Factory. Отменить это нельзя.": "Delete all progress on this device? All courses, your career and the Factory will be erased. This can't be undone.",
 });

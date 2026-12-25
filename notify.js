@@ -36,7 +36,7 @@
     const [title, body] = message(info);
     try {
       const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification(title, { body, icon: 'icons/icon-192.png?v=3', badge: 'icons/icon-192.png?v=3', tag: TAG, renotify: false, data: { url: location.href.split('#')[0] } });
+      await reg.showNotification(title, { body, icon: 'icons/icon-192.png?v=4', badge: 'icons/icon-192.png?v=4', tag: TAG, renotify: false, data: { url: location.href.split('#')[0] } });
       P.shownDay = info.day; keep();
     } catch (e) {}
   }
@@ -50,7 +50,7 @@
   async function store() {
     if (!info || !('caches' in window)) return;
     const [title, body] = message(info);
-    const meta = { on: status() === 'on', at: info.at, doneDay: info.done ? info.day : info.lastDay || '', title, body, icon: 'icons/icon-192.png?v=3', shownDay: P.shownDay || '' };
+    const meta = { on: status() === 'on', at: info.at, doneDay: info.done ? info.day : info.lastDay || '', title, body, icon: 'icons/icon-192.png?v=4', shownDay: P.shownDay || '' };
     try { const c = await caches.open(META); await c.put(KEY, new Response(JSON.stringify(meta), { headers: { 'content-type': 'application/json' } })); } catch (e) {}
   }
   async function periodic(on) {

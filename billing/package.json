@@ -2,7 +2,7 @@
   "name": "aiio-billing",
   "version": "1.0.0",
   "private": true,
-  "description": "Stripe checkout and license checks for AIIO Path (no database: Stripe is the source of truth).",
+  "description": "Stripe checkout and license checks for ASG Academy (no database: Stripe is the source of truth).",
   "type": "module",
   "main": "src/server.mjs",
   "engines": { "node": ">=20" },
