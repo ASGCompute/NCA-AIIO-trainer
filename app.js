@@ -623,7 +623,7 @@ function coachCard(ms, line, cur, qDone) {
   } else if (cur && risk) {
     say = risk + tr('Один урок, и огонь горит дальше.');
     btn = `<button class="btn" data-start="${cur}">${tr('Начать урок')}</button>`;
-  } else return ''; // nothing special: the glowing START node is the one thing to tap
+  } else { say = line; btn = ''; } // nothing special: Tensor just talks, the glowing START node is the one thing to tap
   return `<section class="coach">
     <div class="coach-top">${mascot(ms, 56)}<div class="bubble">${say}</div>${extra}</div>
     ${btn}

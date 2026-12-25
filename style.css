@@ -1011,3 +1011,4 @@ html, body { overflow-x: clip; }
 .xinfo[open] summary::after { content: "−"; }
 .xinfo summary h3 { margin: 0; }
 .xinfo[open] summary { margin-bottom: 10px; }
+.coach:not(:has(> .btn)) { background: none; border: 0; padding: 0 2px; }
