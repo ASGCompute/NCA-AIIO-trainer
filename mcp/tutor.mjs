@@ -217,10 +217,12 @@ export function plan(pack, cs, { minutesPerDay = 20, examDate } = {}, now = Date
   for (let i = 0; i < total; i++) {
     const last = i === total - 1, nearEnd = days && i >= total - 3;
     const topics = queue.slice((i * perSession) % Math.max(1, queue.length), (i * perSession) % Math.max(1, queue.length) + perSession).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) }));
-    sessions.push({ day: i + 1, minutes: minutesPerDay, steps: last || (nearEnd && i % 2 === 0) ? ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] : ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'], topics });
+    const isExam = last || (nearEnd && i % 2 === 0);
+    sessions.push({ day: i + 1, minutes: minutesPerDay, type: isExam ? 'exam' : 'learn', topics: isExam ? [] : topics, steps: isExam ? ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] : ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'], topics });
   }
   return {
     kind: 'plan', course: pack.course.id, code: pack.course.code, readiness: pct(m.readiness), daysUntilExam: days, minutesPerDay,
+    adviceCode: days && days < learnDays ? 'short' : 'book',
     advice: days && days < learnDays ? 'Not enough days to cover every weak topic: focus on the highest-weight domains and take a mock exam every other day.' : 'Book the exam once mock exams are steadily at 80% or more.',
     priorities: queue.slice(0, 8).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) })),
     sessions,

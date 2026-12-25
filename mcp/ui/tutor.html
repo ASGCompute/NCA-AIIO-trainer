@@ -94,6 +94,57 @@ details ul { margin: 8px 0 2px; padding-left: 18px; display: grid; gap: 4px; fon
 .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--card2); border-top-color: var(--acc); animation: sp 0.8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 .toast { font-size: .82rem; color: var(--mute); text-align: center; }
+
+/* ── Juicy layer: ASG orange with depth, 3D buttons, glow, motion. Host colours still drive surfaces and text. ── */
+.app { background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 55%), radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--vendor) 8%, transparent), transparent 60%), var(--bg); border: 1px solid color-mix(in srgb, var(--acc) 14%, var(--line)); position: relative; overflow: hidden; }
+.brand svg { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 4px 14px color-mix(in srgb, var(--acc) 30%, transparent); }
+.card { box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent) inset, 0 10px 30px -18px #000; }
+.card.hero { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 16%, var(--card)), var(--card) 60%); border-color: color-mix(in srgb, var(--acc) 30%, var(--line)); }
+.btn { background: linear-gradient(180deg, var(--acc-l), var(--acc)); box-shadow: 0 4px 0 color-mix(in srgb, var(--acc) 55%, #000), 0 8px 18px -8px color-mix(in srgb, var(--acc) 70%, transparent); min-height: 46px; letter-spacing: .01em; }
+.btn:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--acc) 55%, #000); }
+.btn.ghost { background: var(--card2); color: var(--ink); box-shadow: 0 3px 0 var(--line); }
+.btn.good { background: linear-gradient(180deg, #5ee3a2, #2fbf78); color: #062314; box-shadow: 0 4px 0 #1f8f58; }
+.btn.ghost.bad { color: var(--bad); }
+.btn[disabled] { box-shadow: none; }
+.row.two { display: grid; grid-template-columns: 1fr 1fr; }
+.pill.fire { background: linear-gradient(90deg, #ff6a13, #ffb020); color: #1a0a00; animation: pop .35s ease; }
+.dots i { height: 8px; border-radius: 4px; transition: background .2s; } .dots i.cur { background: linear-gradient(90deg, var(--acc), var(--acc-l)); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); }
+.dots i.ok { background: linear-gradient(90deg, #2fbf78, #5ee3a2); } .dots i.bad { background: linear-gradient(90deg, #e0473d, #ff7a70); }
+.q { font-size: 1.1rem; line-height: 1.35; }
+.opt { box-shadow: 0 3px 0 var(--line); transition: transform .1s, border-color .12s, background .12s, box-shadow .12s; }
+.opt:hover:not([disabled]) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--acc) 40%, var(--line)); }
+.opt.sel { background: color-mix(in srgb, var(--acc) 12%, var(--card2)); box-shadow: 0 3px 0 color-mix(in srgb, var(--acc) 60%, #000), 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent); }
+.opt.right { box-shadow: 0 3px 0 #1f8f58; animation: pop .35s ease; } .opt.wrong { box-shadow: 0 3px 0 #a3342c; animation: shake .35s ease; }
+.fb.ok { background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 22%, transparent), color-mix(in srgb, var(--ok) 6%, transparent)); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.fb.bad { background: linear-gradient(135deg, color-mix(in srgb, var(--bad) 18%, transparent), color-mix(in srgb, var(--bad) 5%, transparent)); border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
+.ring { background: conic-gradient(var(--c) 0, color-mix(in srgb, var(--c) 70%, #fff) calc(var(--p) * 1%), var(--card2) 0); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c) 35%, transparent)); }
+.ring span { background: linear-gradient(180deg, var(--ink), color-mix(in srgb, var(--ink) 70%, var(--c))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tile { position: relative; overflow: hidden; border: 1px solid var(--line); }
+.tile::after { content: ""; position: absolute; inset: auto -20% -60% auto; width: 70%; height: 120%; border-radius: 50%; background: color-mix(in srgb, var(--tc, var(--acc)) 16%, transparent); filter: blur(8px); }
+.tiles .tile:nth-child(1) { --tc: var(--acc); } .tiles .tile:nth-child(2) { --tc: var(--ok); } .tiles .tile:nth-child(3) { --tc: var(--ice); } .tiles .tile:nth-child(4) { --tc: #ffc800; }
+.tile b { color: var(--tc, var(--ink)); }
+.bar { height: 10px; border-radius: 5px; } .bar i { background: linear-gradient(90deg, var(--acc), var(--acc-l)); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 45%, transparent); }
+.bar i.lo { background: linear-gradient(90deg, #e0473d, #ff7a70); box-shadow: none; } .bar i.mid { background: linear-gradient(90deg, #f2b705, #ffd54a); box-shadow: none; }
+.course { position: relative; overflow: hidden; box-shadow: 0 3px 0 var(--line); transition: transform .12s, border-color .12s; }
+.course::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--acc), var(--acc-l)); }
+.course:hover { transform: translateY(-2px); }
+.chip { transition: transform .1s; } button.chip:hover { transform: translateY(-1px); }
+.save { border-color: color-mix(in srgb, var(--ice) 35%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--ice) 10%, var(--card)), var(--card)); }
+.save .ico, .big { font-size: 1.6rem; } .big { font-size: 2.4rem; }
+input.link { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--mute); font: .8rem var(--mono); }
+.deck { display: block; width: 100%; min-height: 200px; perspective: 1000px; text-align: center; }
+.deck .in { position: relative; display: block; width: 100%; min-height: 200px; transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.deck.flip .in { transform: rotateY(180deg); }
+.deck .face { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 20px; border-radius: 20px; backface-visibility: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 10%, var(--card)), var(--card)); box-shadow: 0 6px 0 var(--line), 0 18px 40px -20px #000; }
+.deck .face b { font-size: 1.35rem; } .deck .face .hint { font-size: .8rem; color: var(--mute); }
+.deck .back { transform: rotateY(180deg); background: linear-gradient(160deg, color-mix(in srgb, var(--ok) 16%, var(--card)), var(--card)); } .deck .back span { font-size: .98rem; line-height: 1.45; }
+.day { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px dashed var(--line); } .day:last-of-type { border-bottom: 0; }
+.day .dn { font-weight: 800; font-size: .82rem; color: var(--acc-l); padding-top: 3px; } .day.exam .dn { color: #ffc800; }
+.cf { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.cf i { position: absolute; width: 8px; height: 12px; border-radius: 2px; left: -4px; top: -6px; animation: cf .9s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes cf { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 /* drawings: figs/view.css is inlined here by the server */
 /*FIGCSS*/
@@ -112,9 +163,9 @@ const $ = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // ── strings ──
 const STR = {
-  en: { check: 'Check', next: 'Next question', finish: 'See results', right: 'Correct', wrong: 'Not quite', answer: 'Answer', explain: 'Ask the tutor to explain', more: 'More questions', progress: 'My progress', done: 'Set complete', score: '{0} of {1} correct', review: 'Next review', readiness: 'Exam readiness', answered: 'Answered', accuracy: 'Accuracy', due: 'Due now', seen: 'Seen', weak: 'Weakest topics', practice: 'Practice', nextStep: 'Recommended next', lesson: 'Topic', quizMe: 'Quiz me on this topic', parts: 'Parts', cards: 'Flashcards', tap: 'Tap a card to flip it', notes: 'Cheat sheet', basics: 'Basics', videos: 'Videos', exam: 'Mock exam', submit: 'Submit exam', left: 'left', flag: 'Flag', prev: 'Back', unanswered: '{0} unanswered. Submit anyway?', yes: 'Submit', no: 'Keep going', bar: 'Unofficial pass bar 70%', passAt: 'Passing score {0}%', mistakes: 'Mistakes', yours: 'yours', courses: 'Courses', open: 'Open', nothing: 'Nothing due right now', tryNew: 'New questions', locked: 'This is a Pro feature', unlock: 'Unlock', guess: 'Right, but it took a while. Can you say why?', demo: 'Demo: answers are checked in your browser', questions: 'questions', min: 'min', topics: 'topics', startExam: 'Mock exam', mastery: 'mastery', fwd: 'Next', nReview: '{0} items are due for review', nLearn: 'Next topic: {0}', nPractice: 'Weakest topic: {0}', nExam: 'Every topic practised: time for a mock exam' },
-  ru: { check: 'Проверить', next: 'Следующий вопрос', finish: 'Итоги', right: 'Верно', wrong: 'Не совсем', answer: 'Ответ', explain: 'Попросить репетитора объяснить', more: 'Ещё вопросы', progress: 'Мой прогресс', done: 'Подход завершён', score: '{0} из {1} верно', review: 'Повтор', readiness: 'Готовность к экзамену', answered: 'Ответов', accuracy: 'Точность', due: 'Повторить', seen: 'Пройдено', weak: 'Слабые темы', practice: 'Тренировать', nextStep: 'Что дальше', lesson: 'Тема', quizMe: 'Проверь меня по теме', parts: 'Детали', cards: 'Карточки', tap: 'Нажми на карточку, чтобы перевернуть', notes: 'Конспект', basics: 'Основы', videos: 'Видео', exam: 'Пробный экзамен', submit: 'Сдать экзамен', left: 'осталось', flag: 'Флажок', prev: 'Назад', unanswered: 'Без ответа: {0}. Всё равно сдать?', yes: 'Сдать', no: 'Продолжить', bar: 'Неофициальный ориентир 70%', passAt: 'Проходной балл {0}%', mistakes: 'Ошибки', yours: 'твой', courses: 'Курсы', open: 'Открыть', nothing: 'Сейчас нечего повторять', tryNew: 'Новые вопросы', locked: 'Это функция Pro', unlock: 'Открыть', guess: 'Верно, но не сразу. Сможешь объяснить почему?', demo: 'Демо: ответы проверяются прямо в браузере', questions: 'вопросов', min: 'мин', topics: 'тем', startExam: 'Пробный экзамен', mastery: 'освоено', fwd: 'Далее', nReview: 'Пора повторить: {0}', nLearn: 'Следующая тема: {0}', nPractice: 'Самая слабая тема: {0}', nExam: 'Все темы пройдены: пора на пробный экзамен' },
-  es: { check: 'Comprobar', next: 'Siguiente pregunta', finish: 'Ver resultado', right: 'Correcto', wrong: 'No del todo', answer: 'Respuesta', explain: 'Pedir al tutor que lo explique', more: 'Más preguntas', progress: 'Mi progreso', done: 'Bloque terminado', score: '{0} de {1} correctas', review: 'Repaso', readiness: 'Preparación para el examen', answered: 'Respondidas', accuracy: 'Acierto', due: 'Pendientes', seen: 'Vistas', weak: 'Temas más débiles', practice: 'Practicar', nextStep: 'Siguiente paso', lesson: 'Tema', quizMe: 'Ponme a prueba en este tema', parts: 'Partes', cards: 'Tarjetas', tap: 'Toca una tarjeta para darle la vuelta', notes: 'Resumen', basics: 'Conceptos básicos', videos: 'Vídeos', exam: 'Simulacro', submit: 'Entregar', left: 'restante', flag: 'Marcar', prev: 'Atrás', unanswered: '{0} sin responder. ¿Entregar igualmente?', yes: 'Entregar', no: 'Seguir', bar: 'Referencia no oficial 70%', passAt: 'Nota de aprobado {0}%', mistakes: 'Errores', yours: 'tuya', courses: 'Cursos', open: 'Abrir', nothing: 'No hay nada pendiente', tryNew: 'Preguntas nuevas', locked: 'Función Pro', unlock: 'Desbloquear', guess: 'Bien, pero te costó. ¿Sabrías decir por qué?', demo: 'Demo: las respuestas se comprueban en tu navegador', questions: 'preguntas', min: 'min', topics: 'temas', startExam: 'Simulacro', mastery: 'dominio', fwd: 'Siguiente', nReview: 'Pendientes de repaso: {0}', nLearn: 'Siguiente tema: {0}', nPractice: 'Tema más débil: {0}', nExam: 'Todos los temas practicados: hora del simulacro' },
+  en: { knew: 'I knew it', didnt: 'Not yet', flipHint: 'Think of the answer, then tap the card', deckDone: 'Deck done', deckScore: '{0} of {1} known', moreCards: 'More cards', plan: 'Study plan', perDay: '{0} min a day', toExam: '{0} days to the exam', day: 'Day {0}', dReview: 'Due reviews', dExam: 'Mock exam + every mistake', advShort: 'Not enough days for every weak topic: stick to the heaviest domains and take a mock exam every other day.', advBook: 'Book the exam once mock exams hold at 80% or more.', startNow: 'Start today', export: 'Progress code for the app', exportHow: 'Open the page, copy the code, then in the app: Profile → Paste code → Load progress. The link works for 7 days.', openCode: 'Open the code page', save: 'Keep progress in every chat', saveHow: 'Set this personal link as the connector address instead of the plain one.', copy: 'Copy', copied: 'Copied', streak: '{0} in a row', allDays: 'All days', flashcards: 'Flashcards', check: 'Check', next: 'Next question', finish: 'See results', right: 'Correct', wrong: 'Not quite', answer: 'Answer', explain: 'Ask the tutor to explain', more: 'More questions', progress: 'My progress', done: 'Set complete', score: '{0} of {1} correct', review: 'Next review', readiness: 'Exam readiness', answered: 'Answered', accuracy: 'Accuracy', due: 'Due now', seen: 'Seen', weak: 'Weakest topics', practice: 'Practice', nextStep: 'Recommended next', lesson: 'Topic', quizMe: 'Quiz me on this topic', parts: 'Parts', cards: 'Flashcards', tap: 'Tap a card to flip it', notes: 'Cheat sheet', basics: 'Basics', videos: 'Videos', exam: 'Mock exam', submit: 'Submit exam', left: 'left', flag: 'Flag', prev: 'Back', unanswered: '{0} unanswered. Submit anyway?', yes: 'Submit', no: 'Keep going', bar: 'Unofficial pass bar 70%', passAt: 'Passing score {0}%', mistakes: 'Mistakes', yours: 'yours', courses: 'Courses', open: 'Open', nothing: 'Nothing due right now', tryNew: 'New questions', locked: 'This is a Pro feature', unlock: 'Unlock', guess: 'Right, but it took a while. Can you say why?', demo: 'Demo: answers are checked in your browser', questions: 'questions', min: 'min', topics: 'topics', startExam: 'Mock exam', mastery: 'mastery', fwd: 'Next', nReview: '{0} items are due for review', nLearn: 'Next topic: {0}', nPractice: 'Weakest topic: {0}', nExam: 'Every topic practised: time for a mock exam' },
+  ru: { knew: 'Знал', didnt: 'Пока нет', flipHint: 'Вспомни ответ и нажми на карточку', deckDone: 'Колода пройдена', deckScore: 'Знал {0} из {1}', moreCards: 'Ещё карточки', plan: 'План подготовки', perDay: '{0} мин в день', toExam: 'До экзамена {0} дн.', day: 'День {0}', dReview: 'Повторения', dExam: 'Пробный экзамен и разбор ошибок', advShort: 'Дней мало на все слабые темы: держись самых тяжёлых доменов и делай пробный экзамен через день.', advBook: 'Записывайся на экзамен, когда пробные стабильно от 80%.', startNow: 'Начать сегодня', export: 'Код прогресса для приложения', exportHow: 'Открой страницу, скопируй код, затем в приложении: Профиль → Вставить код → Загрузить прогресс. Ссылка работает 7 дней.', openCode: 'Открыть страницу с кодом', save: 'Прогресс во всех чатах', saveHow: 'Поставь эту личную ссылку вместо обычного адреса коннектора.', copy: 'Копировать', copied: 'Скопировано', streak: '{0} подряд', allDays: 'Все дни', flashcards: 'Карточки', check: 'Проверить', next: 'Следующий вопрос', finish: 'Итоги', right: 'Верно', wrong: 'Не совсем', answer: 'Ответ', explain: 'Попросить репетитора объяснить', more: 'Ещё вопросы', progress: 'Мой прогресс', done: 'Подход завершён', score: '{0} из {1} верно', review: 'Повтор', readiness: 'Готовность к экзамену', answered: 'Ответов', accuracy: 'Точность', due: 'Повторить', seen: 'Пройдено', weak: 'Слабые темы', practice: 'Тренировать', nextStep: 'Что дальше', lesson: 'Тема', quizMe: 'Проверь меня по теме', parts: 'Детали', cards: 'Карточки', tap: 'Нажми на карточку, чтобы перевернуть', notes: 'Конспект', basics: 'Основы', videos: 'Видео', exam: 'Пробный экзамен', submit: 'Сдать экзамен', left: 'осталось', flag: 'Флажок', prev: 'Назад', unanswered: 'Без ответа: {0}. Всё равно сдать?', yes: 'Сдать', no: 'Продолжить', bar: 'Неофициальный ориентир 70%', passAt: 'Проходной балл {0}%', mistakes: 'Ошибки', yours: 'твой', courses: 'Курсы', open: 'Открыть', nothing: 'Сейчас нечего повторять', tryNew: 'Новые вопросы', locked: 'Это функция Pro', unlock: 'Открыть', guess: 'Верно, но не сразу. Сможешь объяснить почему?', demo: 'Демо: ответы проверяются прямо в браузере', questions: 'вопросов', min: 'мин', topics: 'тем', startExam: 'Пробный экзамен', mastery: 'освоено', fwd: 'Далее', nReview: 'Пора повторить: {0}', nLearn: 'Следующая тема: {0}', nPractice: 'Самая слабая тема: {0}', nExam: 'Все темы пройдены: пора на пробный экзамен' },
+  es: { knew: 'Lo sabía', didnt: 'Aún no', flipHint: 'Piensa la respuesta y toca la tarjeta', deckDone: 'Mazo completado', deckScore: 'Sabías {0} de {1}', moreCards: 'Más tarjetas', plan: 'Plan de estudio', perDay: '{0} min al día', toExam: '{0} días para el examen', day: 'Día {0}', dReview: 'Repasos pendientes', dExam: 'Examen de prueba y repaso de errores', advShort: 'Faltan días para todos los temas débiles: céntrate en los dominios con más peso y haz un examen de prueba cada dos días.', advBook: 'Reserva el examen cuando los de prueba estén en 80% o más.', startNow: 'Empezar hoy', export: 'Código de progreso para la app', exportHow: 'Abre la página, copia el código y en la app: Perfil → Pegar código → Cargar progreso. El enlace dura 7 días.', openCode: 'Abrir la página del código', save: 'Progreso en todos los chats', saveHow: 'Usa este enlace personal como dirección del conector en vez de la normal.', copy: 'Copiar', copied: 'Copiado', streak: '{0} seguidas', allDays: 'Todos los días', flashcards: 'Tarjetas', check: 'Comprobar', next: 'Siguiente pregunta', finish: 'Ver resultado', right: 'Correcto', wrong: 'No del todo', answer: 'Respuesta', explain: 'Pedir al tutor que lo explique', more: 'Más preguntas', progress: 'Mi progreso', done: 'Bloque terminado', score: '{0} de {1} correctas', review: 'Repaso', readiness: 'Preparación para el examen', answered: 'Respondidas', accuracy: 'Acierto', due: 'Pendientes', seen: 'Vistas', weak: 'Temas más débiles', practice: 'Practicar', nextStep: 'Siguiente paso', lesson: 'Tema', quizMe: 'Ponme a prueba en este tema', parts: 'Partes', cards: 'Tarjetas', tap: 'Toca una tarjeta para darle la vuelta', notes: 'Resumen', basics: 'Conceptos básicos', videos: 'Vídeos', exam: 'Simulacro', submit: 'Entregar', left: 'restante', flag: 'Marcar', prev: 'Atrás', unanswered: '{0} sin responder. ¿Entregar igualmente?', yes: 'Entregar', no: 'Seguir', bar: 'Referencia no oficial 70%', passAt: 'Nota de aprobado {0}%', mistakes: 'Errores', yours: 'tuya', courses: 'Cursos', open: 'Abrir', nothing: 'No hay nada pendiente', tryNew: 'Preguntas nuevas', locked: 'Función Pro', unlock: 'Desbloquear', guess: 'Bien, pero te costó. ¿Sabrías decir por qué?', demo: 'Demo: las respuestas se comprueban en tu navegador', questions: 'preguntas', min: 'min', topics: 'temas', startExam: 'Simulacro', mastery: 'dominio', fwd: 'Siguiente', nReview: 'Pendientes de repaso: {0}', nLearn: 'Siguiente tema: {0}', nPractice: 'Tema más débil: {0}', nExam: 'Todos los temas practicados: hora del simulacro' },
 };
 let lang = 'en';
 const t = (k, ...a) => (STR[lang][k] || STR.en[k] || k).replace(/\{(\d+)\}/g, (m, i) => a[i]);
@@ -175,6 +226,9 @@ function show(sc) {
   if (k === 'progress' || k === 'syllabus') return progress(sc);
   if (k === 'lesson') return lesson(sc);
   if (k === 'diagram') return diagram(sc);
+  if (k === 'flashcards') return flashcards(sc);
+  if (k === 'plan') return planView(sc);
+  if (k === 'export' && sc.link) return exportView(sc);
   if (k === 'courses') return courses(sc);
   if (k === 'locked') { $.innerHTML = head() + `<div class="card empty"><h2>${t('locked')}</h2><a class="btn" href="${esc(sc.upgradeUrl)}" target="_blank" rel="noopener">${t('unlock')}</a></div>`; return; }
   $.innerHTML = head() + `<div class="card"><pre class="small mono" style="white-space:pre-wrap;margin:0">${esc(JSON.stringify(sc, null, 1).slice(0, 2000))}</pre></div>`;
@@ -187,7 +241,7 @@ async function go(name, args) {
 // Quiz: one question at a time, explanation after. Time to answer feeds the schedule, like the app.
 function quiz(sc) {
   if (!sc.questions || !sc.questions.length) { $.innerHTML = head(sc.code) + `<div class="card empty"><h2>${t('nothing')}</h2><div class="row"><button class="btn" data-go="new">${t('tryNew')}</button><button class="btn ghost" data-go="progress">${t('progress')}</button></div></div>`; return; }
-  Q = { sc, i: 0, sel: null, t0: Date.now(), res: [], fb: null };
+  Q = { sc, i: 0, sel: null, t0: Date.now(), res: [], fb: null, streak: 0 };
   renderQ();
 }
 function renderQ() {
@@ -195,7 +249,7 @@ function renderQ() {
   const dots = sc.questions.map((_, j) => `<i class="${res[j] ? (res[j].correct ? 'ok' : 'bad') : j === i ? 'cur' : ''}"></i>`).join('');
   const opt = o => { let c = ''; if (fb) { if (o.letter === fb.answer) c = 'right'; else if (o.letter === fb.chosen) c = 'wrong'; } else if (o.letter === sel) c = 'sel'; return `<button class="opt ${c}" data-opt="${o.letter}" ${fb ? 'disabled' : ''} aria-pressed="${o.letter === sel}"><b>${o.letter}</b><span>${esc(o.text)}</span></button>`; };
   const feedback = fb ? `<div class="fb ${fb.correct ? 'ok' : 'bad'}" role="status"><h3>${fb.correct ? '✓ ' + t('right') : '✗ ' + t('wrong')} · ${t('answer')} ${esc(fb.answer)}</h3><p>${esc(fb.explanation)}</p>${fb.slow ? `<p class="small"><b>${t('guess')}</b></p>` : ''}<p class="small muted">${fb.topic ? esc(fb.topic.id + ' · ' + fb.topic.mastery + '% ' + t('mastery')) + ' · ' : ''}${t('review')}: ${fb.nextReview ? new Date(fb.nextReview).toLocaleString(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–'}</p></div>` : '';
-  $.innerHTML = head(sc.code, `<span class="pill mono">${i + 1}/${n}</span>`) + `<div class="dots">${dots}</div>
+  $.innerHTML = head(sc.code, `${Q.streak >= 2 ? `<span class="pill fire">🔥 ${t('streak', Q.streak)}</span>` : ''}<span class="pill mono">${i + 1}/${n}</span>`) + `<div class="dots">${dots}</div>
   <div class="card"><span class="muted small">${esc(q.topic)} · ${esc(q.topicTitle || '')}</span><p class="q">${esc(q.question)}</p>${q.translation ? `<p class="tr">${esc(q.translation.question)}</p>` : ''}
   <div class="opts" role="group">${q.options.map(opt).join('')}</div>
   ${fb ? feedback : ''}
@@ -204,6 +258,7 @@ function renderQ() {
 }
 function renderQDone() {
   const { sc, res } = Q, ok = res.filter(r => r && r.correct).length, n = sc.questions.length, p = Math.round(ok / n * 100);
+  setTimeout(() => { if (p >= 60) burst($.querySelector('.ring'), 28); }, 120);
   $.innerHTML = head(sc.code) + `<div class="card empty"><div class="ring" style="--p:${p};--c:${p >= 70 ? 'var(--ok)' : p >= 40 ? 'var(--warn)' : 'var(--bad)'}"><span>${p}%</span></div><h2>${t('done')}</h2><p class="muted">${t('score', ok, n)}</p>
   <div class="row"><button class="btn" data-go="more">${t('more')}</button><button class="btn ghost" data-go="progress">${t('progress')}</button></div></div>`;
   tellModel(`Quiz set finished in the interactive card: ${ok}/${n} correct. ` + res.map((r, j) => `${sc.questions[j].id} ${r && r.correct ? 'right' : 'wrong'}`).join(', '));
@@ -240,6 +295,7 @@ function progress(sc) {
   <div class="tiles"><div class="tile"><b>${sc.answered}</b><span>${t('answered')}</span></div><div class="tile"><b>${sc.accuracy == null ? '–' : sc.accuracy + '%'}</b><span>${t('accuracy')}</span></div><div class="tile"><b style="color:var(--ice)">${sc.dueNow}</b><span>${t('due')}</span></div><div class="tile"><b>${sc.seenQuestions}<small class="muted">/${sc.totalQuestions}</small></b><span>${t('seen')}</span></div></div></div>
   ${sc.next ? `<div class="card"><span class="muted small">${t('nextStep')}</span><div class="row"><b style="flex:1">${esc(nextText(sc))}</b><button class="btn" data-next-step>${sc.next.action === 'mock_exam' ? t('startExam') : sc.next.action === 'review' ? t('due') : t('practice')} →</button></div></div>` : ''}
   <div class="card">${sc.domains.map(d => `<div class="dom"><div class="kv"><span>${esc(d.id)} · ${esc(d.name)} <span class="muted small">${d.weight}%</span></span><span class="mono">${d.mastery}%</span></div><div class="bar"><i class="${barCls(d.mastery)}" style="width:${Math.max(2, d.mastery)}%"></i></div><div class="chips">${d.topics.map(x => `<button class="chip ${lvl(x.mastery)}" data-topic="${esc(x.id)}" title="${esc(x.title)} · ${x.mastery}%">${esc(x.id)}</button>`).join('')}</div></div>`).join('')}</div>
+  ${sc.personalUrl && !sc.personal ? `<div class="card save"><div class="row"><span class="ico">💾</span><div style="flex:1;display:grid;gap:2px"><b>${t('save')}</b><span class="muted small">${t('saveHow')}</span></div></div><div class="row"><input class="link" readonly value="${esc(sc.personalUrl)}" aria-label="${t('save')}"><button class="btn" data-copy="${esc(sc.personalUrl)}">${t('copy')}</button></div></div>` : ''}
   ${sc.weakTopics && sc.weakTopics.length ? `<div class="card"><h2>${t('weak')}</h2>${sc.weakTopics.map(w => `<div class="row"><span style="flex:1">${esc(w.id)} · ${esc(w.title)}</span><span class="mono muted">${w.mastery}%</span><button class="btn ghost" data-topic="${esc(w.id)}">${t('practice')}</button></div>`).join('')}</div>` : ''}`;
 }
 
@@ -266,6 +322,44 @@ function courses(sc) {
   $.innerHTML = head(t('courses')) + `<div class="cards">${sc.courses.map(c => `<button class="course" data-course="${esc(c.id)}"><div class="ring sm" style="--p:${c.readiness}"><span>${c.readiness}%</span></div><div style="display:grid;gap:2px"><span class="mono small muted">${esc(c.code)}</span><b>${esc(c.name)}</b><span class="small muted">${c.counts.topics} ${t('topics')} · ${c.counts.questions} ${t('questions')}${c.exam && c.exam.questions ? ` · ${t('exam').toLowerCase()} ${c.exam.questions}/${c.exam.minutes} ${t('min')}` : ''}</span></div></button>`).join('')}</div>`;
 }
 
+// Flashcards: one card at a time, recall first, flip, then say honestly whether you knew it (grade_flashcard).
+let F = null;
+function flashcards(sc) { if (!sc.cards || !sc.cards.length) { $.innerHTML = head(sc.code) + `<div class="card empty"><h2>${t('nothing')}</h2></div>`; return; } F = { sc, i: 0, flip: false, known: 0, res: [] }; renderF(); }
+function renderF() {
+  const { sc, i, flip, res } = F, c = sc.cards[i], n = sc.cards.length;
+  const dots = sc.cards.map((_, j) => `<i class="${res[j] == null ? (j === i ? 'cur' : '') : res[j] ? 'ok' : 'bad'}"></i>`).join('');
+  $.innerHTML = head(sc.code, `<span class="pill mono">${i + 1}/${n}</span>`) + `<div class="dots">${dots}</div>
+  <button class="deck ${flip ? 'flip' : ''}" data-fflip aria-label="${esc(c.front)}"><span class="in"><span class="face front"><span class="muted small">${t('flashcards')} · ${esc(c.topic)}</span><b>${esc(c.front)}</b><span class="hint">${t('flipHint')}</span></span><span class="face back"><b>${esc(c.front)}</b><span>${esc(c.back)}</span></span></span></button>
+  <div class="row two"><button class="btn ghost bad" data-fk="0" ${flip ? '' : 'disabled'}>✗ ${t('didnt')}</button><button class="btn good" data-fk="1" ${flip ? '' : 'disabled'}>✓ ${t('knew')}</button></div>`;
+}
+function renderFDone() {
+  const { sc, known } = F, n = sc.cards.length, p = Math.round(known / n * 100);
+  $.innerHTML = head(sc.code) + `<div class="card empty"><div class="ring" style="--p:${p};--c:${p >= 70 ? 'var(--ok)' : p >= 40 ? 'var(--warn)' : 'var(--bad)'}"><span>${p}%</span></div><h2>${t('deckDone')}</h2><p class="muted">${t('deckScore', known, n)}</p>
+  <div class="row"><button class="btn" data-go="cards">${t('moreCards')}</button><button class="btn ghost" data-go="new">${t('quizMe')}</button></div></div>`;
+  if (p >= 60) setTimeout(() => burst($.querySelector('.ring'), 24), 120);
+  tellModel(`Flashcards finished in the card: knew ${known} of ${n}.`);
+}
+// Study plan: the next days at a glance, localised here (the tool text stays in English for the model).
+function planView(sc) {
+  const days = sc.sessions || [], show7 = days.slice(0, 7), rest = days.slice(7);
+  const dayRow = d => `<div class="day ${d.type === 'exam' ? 'exam' : ''}"><span class="dn">${t('day', d.day)}</span><div class="chips">${d.type === 'exam' ? `<span class="chip m2">📝 ${t('dExam')}</span>` : `<span class="chip">↻ ${t('dReview')}</span>${(d.topics || []).map(x => `<button class="chip ${lvl(x.mastery)}" data-topic="${esc(x.id)}" title="${esc(x.title)}">${esc(x.id)} ${esc(x.title)}</button>`).join('')}`}</div></div>`;
+  $.innerHTML = head(sc.code) + `<div class="card hero"><div class="row" style="gap:16px;flex-wrap:nowrap"><div class="ring" style="--p:${sc.readiness}"><span>${sc.readiness}%</span></div><div style="display:grid;gap:6px"><h1>${t('plan')}</h1><div class="row"><span class="pill">⏱ ${t('perDay', sc.minutesPerDay)}</span>${sc.daysUntilExam ? `<span class="pill acc">📅 ${t('toExam', sc.daysUntilExam)}</span>` : ''}</div></div></div><p class="muted small">${t(sc.adviceCode === 'short' ? 'advShort' : 'advBook')}</p></div>
+  <div class="card">${show7.map(dayRow).join('')}${rest.length ? `<details><summary>${t('allDays')} · ${days.length}</summary><div style="display:grid;gap:8px;margin-top:8px">${rest.map(dayRow).join('')}</div></details>` : ''}</div>
+  <button class="btn" data-go="today">${t('startNow')} →</button>`;
+}
+function exportView(sc) {
+  $.innerHTML = head(sc.code) + `<div class="card hero empty"><span class="big">📲</span><h2>${t('export')}</h2><p class="muted small">${t('exportHow')}</p><button class="btn" data-link="${esc(sc.link)}">${t('openCode')} →</button></div>`;
+}
+// A small burst of brand-coloured confetti from an element (correct answer, finished set).
+function burst(el, n = 16) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect(), a = $.getBoundingClientRect(), box = document.createElement('div'); box.className = 'cf';
+  box.style.left = (r.left - a.left + r.width / 2) + 'px'; box.style.top = (r.top - a.top + r.height / 2) + 'px';
+  const cols = ['#FF6A13', '#FF8A45', '#3DD68C', '#ffc800', '#5ec8ff'];
+  for (let i = 0; i < n; i++) { const p = document.createElement('i'), ang = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70; p.style.cssText = `--x:${Math.cos(ang) * d}px;--y:${Math.sin(ang) * d - 30}px;--r:${Math.random() * 540 - 270}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * 60}ms`; box.appendChild(p); }
+  $.appendChild(box); setTimeout(() => box.remove(), 1000);
+}
+
 // ── clicks ──
 $.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -274,7 +368,7 @@ $.addEventListener('click', async e => {
   if ('checkq' in d && Q && Q.sel) {
     b.disabled = true; const q = Q.sc.questions[Q.i];
     try { Q.fb = await callTool('check_answer', { question_id: q.id, answer: Q.sel, seconds: Math.round((Date.now() - Q.t0) / 1000), course: Q.sc.course }); } catch (err) { b.disabled = false; return; }
-    Q.res[Q.i] = Q.fb; renderQ();
+    Q.res[Q.i] = Q.fb; Q.streak = Q.fb.correct ? Q.streak + 1 : 0; renderQ(); if (Q.fb.correct) burst($.querySelector('.opt.right'));
     tellModel(`In the card the learner answered ${q.id} with ${Q.sel}: ${Q.fb.correct ? 'correct' : 'wrong, correct is ' + Q.fb.answer}.`);
     return;
   }
@@ -290,6 +384,15 @@ $.addEventListener('click', async e => {
   if (d.course) return go('get_progress', { course: d.course });
   if ('nextStep' in d && current.next) { const n = current.next; return n.action === 'mock_exam' ? go('start_mock_exam', { course }) : n.action === 'review' ? go('get_quiz', { course, mode: 'review', count: 10 }) : n.action === 'learn' ? go('get_lesson', { course, topic: n.topic }) : go('get_quiz', { course, topic: n.topic, count: 5 }); }
   if (d.fc !== undefined) { b.classList.toggle('flip'); return; }
+  if ('fflip' in d && F) { F.flip = !F.flip; return renderF(); }
+  if (d.fk !== undefined && F && F.flip) {
+    const c = F.sc.cards[F.i], knew = d.fk === '1'; F.res[F.i] = knew; if (knew) F.known++;
+    callTool('grade_flashcard', { card_id: c.id, knew, course: F.sc.course }).catch(() => {});
+    if (F.i + 1 < F.sc.cards.length) { F.i++; F.flip = false; return renderF(); } return renderFDone();
+  }
+  if (d.go === 'cards') return go('get_flashcards', { course, count: F ? F.sc.cards.length : 8 });
+  if (d.go === 'today') return go('get_quiz', { course, mode: 'auto', count: 5 });
+  if (d.copy) { const inp = b.parentElement.querySelector('input'); try { await navigator.clipboard.writeText(d.copy); } catch (err) { if (inp) { inp.select(); try { document.execCommand('copy'); } catch (e2) {} } } b.textContent = t('copied'); b.classList.add('good'); return; }
   if (d.link) return openLink(d.link);
   if (X) {
     const q = X.sc.questions[X.i];
