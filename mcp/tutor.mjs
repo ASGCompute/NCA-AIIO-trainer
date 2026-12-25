@@ -206,26 +206,44 @@ export function progress(pack, cs, now = Date.now()) {
   };
 }
 
+// Study plan: new topics in syllabus order first (the course builds on itself), then weak topics by exam weight.
+// Every topic below 80% gets a slot; the number of topics per session grows instead of dropping any.
 export function plan(pack, cs, { minutesPerDay = 20, examDate } = {}, now = Date.now()) {
   const m = mastery(pack, cs);
   const days = examDate && !isNaN(Date.parse(examDate)) ? Math.max(1, Math.ceil((Date.parse(examDate) - now) / DAY)) : null;
   const weightOf = d => (pack.domains.find(x => x.id === d) || {}).weight || 1;
-  const queue = Object.values(m.topics).map(t => ({ ...t, priority: weightOf(t.domain) * (1 - t.mastery) * (t.seen ? 1.2 : 1) })).sort((a, b) => b.priority - a.priority);
-  const perSession = Math.max(1, Math.round(minutesPerDay / 12));
-  const learnDays = Math.ceil(queue.filter(t => t.mastery < 0.8).length / perSession);
+  const order = pack.domains.flatMap(d => d.topics.map(t => t.id));
+  const all = order.map(id => m.topics[id]).filter(Boolean);
+  const fresh = all.filter(t => !t.seen);
+  const weak = all.filter(t => t.seen && t.mastery < 0.8).sort((a, b) => weightOf(b.domain) * (1 - b.mastery) - weightOf(a.domain) * (1 - a.mastery));
+  const todo = fresh.concat(weak);
+  const base = Math.max(1, Math.round(minutesPerDay / 12));
+  const examCount = days ? (days >= 6 ? 2 : 1) : 1;
+  const maxDays = 30;
+  let total = days ? Math.min(days, maxDays) : Math.min(maxDays, Math.max(3, Math.ceil(todo.length / base) + 2));
+  const learnSlots = Math.max(1, total - examCount - (days ? 0 : 1));
+  const perSession = Math.max(base, Math.ceil(todo.length / learnSlots));
+  const learnDays = Math.ceil(todo.length / perSession);
+  if (!days) total = Math.min(maxDays, Math.max(3, learnDays + 2));
+  const examDays = new Set(examCount === 2 ? [total - 3, total - 1] : [total - 1]);
+  const review = weak.length ? weak : all.slice().sort((a, b) => a.mastery - b.mastery);
   const sessions = [];
-  const total = days ? Math.min(days, 21) : Math.min(14, Math.max(3, learnDays + 2));
+  let next = 0, r = 0;
   for (let i = 0; i < total; i++) {
-    const last = i === total - 1, nearEnd = days && i >= total - 3;
-    const topics = queue.slice((i * perSession) % Math.max(1, queue.length), (i * perSession) % Math.max(1, queue.length) + perSession).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) }));
-    const isExam = last || (nearEnd && i % 2 === 0);
-    sessions.push({ day: i + 1, minutes: minutesPerDay, type: isExam ? 'exam' : 'learn', topics: isExam ? [] : topics, steps: isExam ? ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] : ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'], topics });
+    const brief = t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) });
+    if (examDays.has(i)) { sessions.push({ day: i + 1, minutes: minutesPerDay, type: 'exam', topics: [], steps: ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] }); continue; }
+    let topics, type;
+    if (next < todo.length) { topics = todo.slice(next, next + perSession).map(brief); next += perSession; type = 'learn'; }
+    else { topics = (review.length ? [review[r++ % review.length]] : []).map(brief); type = 'review'; }
+    sessions.push({ day: i + 1, minutes: minutesPerDay, type, topics, steps: ['Due reviews first (get_quiz mode=review, 5 min)', ...topics.map(t => type === 'learn' ? `Topic ${t.id} ${t.title}: get_lesson, then get_quiz topic=${t.id} count=5` : `Practise topic ${t.id} ${t.title}: get_quiz topic=${t.id} count=5`), 'Recap: 3 questions from earlier topics'] });
   }
+  const short = next < todo.length || perSession > base * 2;
   return {
     kind: 'plan', course: pack.course.id, code: pack.course.code, readiness: pct(m.readiness), daysUntilExam: days, minutesPerDay,
-    adviceCode: days && days < learnDays ? 'short' : 'book',
-    advice: days && days < learnDays ? 'Not enough days to cover every weak topic: focus on the highest-weight domains and take a mock exam every other day.' : 'Book the exam once mock exams are steadily at 80% or more.',
-    priorities: queue.slice(0, 8).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) })),
+    adviceCode: short ? 'short' : 'book',
+    advice: short ? 'Few days for this many topics: sessions are longer than the daily time. Add minutes per day or move the exam date if you can.' : 'Book the exam once mock exams are steadily at 80% or more.',
+    topicsLeft: todo.length, perSession,
+    priorities: todo.slice(0, 8).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) })),
     sessions,
   };
 }

@@ -38,7 +38,9 @@ function pack(course, lang) {
 const courseIds = () => Object.keys(COURSES);
 
 // ── tools ──
-const S = (props, required = []) => ({ type: 'object', properties: props, required, additionalProperties: false });
+// Every tool takes the optional learner id, so progress is kept even by clients that drop the MCP session between calls.
+const LEARNER = { type: 'string', pattern: '^[\\w-]{16,64}$', description: 'Learner id from start_learning (field learner). Pass it in every call: it keeps the learner\'s progress even if the connection resets.' };
+const S = (props, required = []) => ({ type: 'object', properties: { ...props, learner: LEARNER }, required, additionalProperties: false });
 const P = {
   course: { type: 'string', description: 'Course id, e.g. "aiio" (NCA-AIIO, default) or "amad" (NCA-AMAD). See list_courses.' },
   lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru or es (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
@@ -93,12 +95,18 @@ function checkArgs(sc, a) {
   return null;
 }
 
+// Words learners use for a course besides its code (lower case, letters and digits only).
+const ALIASES = { asgf: ['asg', 'asgcompute', 'onboarding', 'онбординг', 'foundations', 'основы', 'partner', 'партнер', 'партнёр'], aiio: ['nvidia', 'aiinfrastructure'], amad: ['modeldevelopment'], rocm: ['amd', 'rocm'], dcb: ['цод', 'datacenter', 'строительство', 'стройка', 'construction'], dcai: ['aidatacenter', 'aiцод'] };
+function byAlias(x) {
+  const words = String(x).toLowerCase().replace(/ё/g, 'е').split(/[^a-z0-9а-я]+/).filter(Boolean), flat = words.join('');
+  return Object.keys(ALIASES).find(id => COURSES[id] && ALIASES[id].some(a => { a = a.replace(/ё/g, 'е'); return flat === a || words.includes(a); })) || null;
+}
 function findCourse(x) {
   if (!x) return null;
   const k = String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (COURSES[x]) return x;
   return courseIds().find(id => id === k || String(COURSES[id].code || '').toLowerCase().replace(/[^a-z0-9]/g, '') === k)
-    || courseIds().find(id => k.length > 3 && (String(COURSES[id].code || '') + ' ' + String(COURSES[id].name || '')).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ /g, '').includes(k)) || null;
+    || courseIds().find(id => k.length > 3 && (String(COURSES[id].code || '') + ' ' + String(COURSES[id].name || '')).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ /g, '').includes(k)) || byAlias(x);
 }
 function courseArg(a, st) {
   const c = findCourse(a.course) || (a.course ? a.course : st.lastCourse || 'aiio');
@@ -146,10 +154,10 @@ async function callTool(name, a, ctx) {
       const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
       const fresh = !r.answered;
-      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Questions stay in English like the real exam; talk in the learner's language.`;
+      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Everything, questions included, comes in the learner's language; talk in it too.${COURSES[c].vendor !== null ? ' Each question also carries the English original (questionEn): show it when the learner asks.' : ''}`;
       if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
       const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in Russian and each question has the English original folded under it (the card shows this notice once).` : '';
-      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
+      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.learner ? `\nLearner id: ${ctx.learner}. Pass learner="${ctx.learner}" in every tool call so progress is kept even if the connection resets.` : ''}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
     }
     case 'list_courses': {
       const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow, domains: p.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight })) }; });
@@ -166,10 +174,12 @@ async function callTool(name, a, ctx) {
       const notes = p.notes[t.domain.id] || [];
       const v = p.videos && p.videos.byTopic[t.id];
       const cs = T.courseState(st, c), m = T.mastery(p, cs).topics[t.id];
-      const first = !Object.keys(cs.cards).length;
+      // Beginner basics once per learner and course, not in every topic.
+      const first = !cs.basicsShown && !Object.keys(cs.cards).length; if (first) { cs.basicsShown = 1; ctx.dirty = true; }
+      const story = (p.lessons && p.lessons[t.id]) || [];
       const figs = figsFor(c, lang, t.id).map(f => ({ id: f.id, title: f.title }));
-      const lesson = { kind: 'lesson', figures: figs, course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { search: v.search, videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
-      return { structured: lesson, text: `# ${t.id} ${t.title}\n${figs.length ? `Diagrams: ${figs.map(f => f.id + ' ' + f.title).join('; ')} (show with get_diagram).\n` : ''}Domain ${t.domain.id} ${t.domain.name} (${t.domain.weight}% of the exam). Learner mastery ${lesson.mastery}%.\n\n## Flashcards\n${cards.map(g => `- **${g.term}**: ${g.definition}`).join('\n') || '–'}\n\n## Domain cheat sheet\n${notes.map(n => `**${n.heading}**\n${n.points.map(x => '- ' + x).join('\n')}`).join('\n\n')}\n${first && p.basics.length ? `\n## Basics (new learner)\n${p.basics.map(b => `- **${b.term}**: ${b.definition}`).join('\n')}\n` : ''}${v && v.videos.length ? `\n## Videos\n${v.videos.map(x => `- [${x.title}](${x.url})`).join('\n')}\n` : ''}\nTeach: start with one question (get_quiz topic=${t.id} count=1) before explaining, keep it to 3-5 bullets, then quiz 5 questions.` };
+      const lesson = { kind: 'lesson', figures: figs, course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), text: story, flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { search: v.search, videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
+      return { structured: lesson, text: `# ${t.id} ${t.title}\n${figs.length ? `Diagrams: ${figs.map(f => f.id + ' ' + f.title).join('; ')} (show with get_diagram).\n` : ''}Domain ${t.domain.id} ${t.domain.name} (${t.domain.weight}% of the exam). Learner mastery ${lesson.mastery}%.\n\n${story.length ? `## Lesson\n${story.join('\n\n')}\n\n` : ''}## Flashcards\n${cards.map(g => `- **${g.term}**: ${g.definition}`).join('\n') || '–'}\n\n## Domain cheat sheet\n${notes.map(n => `**${n.heading}**\n${n.points.map(x => '- ' + x).join('\n')}`).join('\n\n')}\n${first && p.basics.length ? `\n## Basics (new learner)\n${p.basics.map(b => `- **${b.term}**: ${b.definition}`).join('\n')}\n` : ''}${v && v.videos.length ? `\n## Videos\n${v.videos.map(x => `- [${x.title}](${x.url})`).join('\n')}\n` : ''}\nTeach: start with one question (get_quiz topic=${t.id} count=1) before explaining, keep it to 3-5 bullets, then quiz 5 questions.` };
     }
     case 'get_diagram': {
       const c = courseArg(a, st), all = figures(c, lang); st.lastCourse = c;
@@ -318,6 +328,7 @@ async function handle(msg, ctx) {
           if (r.content) return ok(r);
           const sc = r.structured, cid = sc && typeof sc.course === 'string' && COURSES[sc.course] ? sc.course : null;
           if (sc && !sc.lang) sc.lang = langArg(params.arguments || {}, ctx.state);
+          if (sc && ctx.learner) sc.learner = ctx.learner;
           if (cid && !('vendor' in sc)) sc.vendor = COURSES[cid].vendor === undefined ? 'nvidia' : (COURSES[cid].vendor || '').toLowerCase() || null;
           return ok({ content: [{ type: 'text', text: r.text }], structuredContent: sc });
         } catch (e) {
@@ -499,19 +510,22 @@ function http(port) {
       if (!user && (staleOAuth || AUTH === 'required' && !bt && !url.searchParams.get('key'))) return send(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Sign in to ASG Academy' } }, challenge);
       // Connectors that only take a URL can pass the Pro key as ?key=...
       const token = user ? (user.license || null) : bt || (url.searchParams.get('key') || '').trim() || null;
-      const isInit = (Array.isArray(body) ? body : [body]).some(m => m && m.method === 'initialize');
-      // Anonymous progress without an account: a personal link (?u=...) keeps it across chats and devices; otherwise it is
+            // Anonymous progress without an account: a personal link (?u=...) keeps it across chats and devices; otherwise it is
       // tied to the session id, which survives server restarts (the session is rebuilt from disk instead of expiring).
       const pu = (url.searchParams.get('u') || '').trim(), personal = /^[\w-]{16,64}$/.test(pu) ? pu : null;
       const okSid = sid && /^[\w-]{16,64}$/.test(sid) ? sid : null;
+      const msgs = Array.isArray(body) ? body : [body];
+      const la = msgs.map(m => m && m.params && m.params.arguments && m.params.arguments.learner).find(v => typeof v === 'string' && /^[\w-]{16,64}$/.test(v)) || null;
       let session = okSid && sessions.get(okSid), extra = {};
+      // A learner id passed by the agent wins over a fresh session (clients that open a new session for every call).
+      if (session && la && !personal && !user && !token && session.u !== la) session = null;
       if (!session) {
-        const id = okSid || randomUUID(), u = personal || id;
+        const id = okSid || randomUUID(), u = personal || la || id;
         session = { id, u, key: user ? 'u' + user.id : token ? keyOf(token) : keyOf('anon:' + u), at: Date.now() };
         sessions.set(id, session); if (!okSid) extra['Mcp-Session-Id'] = id;
       }
       session.at = Date.now();
-      const ctx = { state: user ? user.st : stateFor(session.key), token, user, remote: true, shareCode, personalUrl: !user && !token ? acc.base + '/mcp?u=' + session.u : null, personal: !!personal };
+      const ctx = { state: user ? user.st : stateFor(session.key), token, user, remote: true, shareCode, personalUrl: !user && !token ? acc.base + '/mcp?u=' + session.u : null, personal: !!personal, learner: !user && !token ? session.u : null };
       const out = await handleBody(body, ctx);
       if (ctx.dirty) { if (user) acc.touch(); else if (dir) saveFile(join(dir, session.key + '.json'), ctx.state); }
       if (!out) return send(res, 202, undefined, extra);
