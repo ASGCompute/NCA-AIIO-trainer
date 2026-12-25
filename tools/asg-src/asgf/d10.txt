@@ -1,0 +1,83 @@
+@4.4
+Q: Что такое колокация (colocation)?
+O: Аренда места, питания и охлаждения в чужом ЦОД под свои серверы | Аренда готовых GPU у облака по часам, когда серверы принадлежат провайдеру | Покупка доли в дата-центре вместе с другими инвесторами | Перенос серверов в офис
+R: При колокации серверы принадлежат клиенту, а оператор ЦОД даёт место в стойке или зале, питание, охлаждение, связь и охрану. Клиент платит за зарезервированную мощность и обслуживание здания. Это самый быстрый способ запустить свои GPU, не строя собственный дата-центр.
+QE: What is colocation?
+OE: Renting space, power and cooling in someone else's data center for your own servers | Renting cloud GPUs by the hour, where the provider owns the servers | Buying a share of a data center together with other investors | Moving servers into the office
+E: In colocation the client owns the servers, and the data center operator provides rack or hall space, power, cooling, connectivity and security. The client pays for reserved power and building services. It is the fastest way to run your own GPUs without building a data center.
+QS: ¿Qué es la colocation?
+OS: Alquilar espacio, energía y refrigeración en un centro ajeno para tus propios servidores | Alquilar GPU en la nube por horas, cuando los servidores son del proveedor | Comprar una parte de un centro de datos con otros inversores | Llevar los servidores a la oficina
+ES: En la colocation los servidores son del cliente y el operador del centro da espacio en rack o en sala, energía, refrigeración, conexión y seguridad. El cliente paga la potencia reservada y los servicios del edificio. Es la forma más rápida de poner en marcha tus GPU sin construir un centro de datos.
+
+@4.4
+Q: За что обычно платят в колокации для GPU?
+O: За зарезервированные киловатты в месяц плюс электричество | За квадратные метры зала, а мощность бесплатно входит в аренду | За каждый GPU-час, который отработали серверы клиента | Разово за подключение
+R: В AI-колокации главный ресурс — мощность, а не площадь. Поэтому цену считают за кВт зарезервированной мощности в месяц, а потреблённое электричество часто выставляют отдельно по счётчику. Стойка на 40 кВт стоит заметно больше стойки на 8 кВт, даже если места занимает столько же.
+QE: What do you usually pay for in GPU colocation?
+OE: Reserved kilowatts per month plus electricity | Square meters of the hall, with power included in the rent for free | Every GPU-hour the client's servers have worked | A one-off connection fee
+E: In AI colocation the key resource is power, not floor space. So price is set per kW of reserved power per month, and the electricity used is often billed separately by meter. A 40 kW rack costs much more than an 8 kW rack even though it takes the same space.
+QS: ¿Qué se suele pagar en una colocation para GPU?
+OS: Los kilovatios reservados al mes más la electricidad | Los metros cuadrados de la sala, con la potencia incluida gratis en el alquiler | Cada hora-GPU que trabajaron los servidores del cliente | Una cuota única de conexión
+ES: En la colocation de IA el recurso clave es la potencia, no el espacio. Por eso el precio se fija por kW de potencia reservada al mes, y la electricidad consumida suele cobrarse aparte por contador. Un rack de 40 kW cuesta bastante más que uno de 8 kW aunque ocupe el mismo espacio.
+
+@4.4
+Q: Чем retail-колокация отличается от wholesale?
+O: Retail — стойки и киловатты, wholesale — целые залы на мегаватты | Retail — для частных лиц, wholesale разрешена только государственным компаниям | Retail — в городе, wholesale — всегда за границей ради дешёвой энергии | Ничем
+R: Retail-колокация — небольшие объёмы: отдельные стойки или клетки на десятки–сотни кВт, со службами оператора. Wholesale — аренда целого зала или здания на один или несколько МВт по долгому договору, часто клиент сам ставит и обслуживает оборудование. За мегаватт wholesale дешевле, но обязательства больше.
+QE: How does retail colocation differ from wholesale?
+OE: Retail is racks and kilowatts; wholesale is whole halls of megawatts | Retail is for individuals; wholesale is allowed only for state companies | Retail is in the city; wholesale is always abroad for cheap power | No difference
+E: Retail colocation means small volumes: single racks or cages of tens to hundreds of kW, with operator services. Wholesale means leasing a whole hall or building of one or more MW on a long contract, often with the client installing and running the equipment. Wholesale is cheaper per megawatt but carries bigger commitments.
+QS: ¿En qué se diferencia la colocation retail de la wholesale?
+OS: Retail son racks y kilovatios; wholesale, salas enteras de megavatios | Retail es para particulares; wholesale solo se permite a empresas estatales | Retail está en la ciudad; wholesale siempre en el extranjero por energía barata | En nada
+ES: La colocation retail son volúmenes pequeños: racks sueltos o jaulas de decenas a cientos de kW, con servicios del operador. La wholesale es alquilar una sala o un edificio entero de uno o más MW con contrato largo, y el cliente a menudo instala y opera el equipo. Por megavatio sale más barata, pero los compromisos son mayores.
+
+@4.4
+Q: Почему молодая GPU-компания обычно начинает с колокации, а не со своего ЦОД?
+O: Запуск за недели и без вложений в здание | Свой ЦОД запрещено строить без десяти лет опыта в колокации | В колокации GPU работают быстрее, чем в собственном здании | Так дешевле навсегда
+R: Свой дата-центр — это земля, подключение к сети, проект и стройка: от полутора до трёх лет и большие вложения. В колокации можно поставить серверы за недели и платить по мере роста. Когда нагрузка стабильно вырастает до мегаватт, считают, выгоднее ли арендовать зал или строить своё.
+QE: Why does a young GPU company usually start with colocation rather than its own data center?
+OE: Launch in weeks with no investment in a building | Building your own data center is banned without ten years of colocation experience | GPUs run faster in colocation than in your own building | It is cheaper forever
+E: Your own data center means land, a grid connection, design and construction: one and a half to three years and a large investment. In colocation you can install servers within weeks and pay as you grow. When load steadily reaches megawatts, you compare leasing a hall with building your own.
+QS: ¿Por qué una empresa joven de GPU suele empezar con colocation y no con su propio centro?
+OS: Arranque en semanas y sin invertir en un edificio | Está prohibido construir un centro propio sin diez años de experiencia en colocation | En colocation las GPU van más rápido que en un edificio propio | Así es más barato para siempre
+ES: Un centro propio implica terreno, conexión a la red, proyecto y obra: de año y medio a tres años y una gran inversión. En colocation puedes instalar servidores en semanas y pagar a medida que creces. Cuando la carga llega de forma estable a megavatios, se compara alquilar una sala con construir uno propio.
+
+@4.4
+Q: В каком порядке обычно растёт компания на рынке AI-инфраструктуры?
+O: Киловатты в колокации → мегаватты в своём зале → кампус на сотни МВт | Сразу гигаватт, потому что маленькие объёмы рынку неинтересны | Свой кампус → затем колокация → затем аренда GPU в облаке | Порядок не важен
+R: Логика рынка — расти ступенями. Сначала несколько стоек на десятки–сотни кВт в чужом ЦОД, чтобы набрать клиентов и опыт. Потом мегаватты: wholesale-зал или своё здание. Дальше — кампусы на десятки и сотни МВт, а крупнейшие игроки строят площадки на гигаватт. На каждой ступени нужны контракты, которые оправдывают следующую.
+QE: In what order does a company usually grow in the AI infrastructure market?
+OE: Kilowatts in colocation → megawatts in your own hall → a campus of hundreds of MW | Straight to a gigawatt, since the market ignores small volumes | Your own campus → then colocation → then renting cloud GPUs | The order does not matter
+E: The market grows in steps. First a few racks of tens to hundreds of kW in someone else's data center, to win clients and experience. Then megawatts: a wholesale hall or your own building. Then campuses of tens and hundreds of MW, and the largest players build gigawatt sites. Each step needs contracts that justify the next one.
+QS: ¿En qué orden suele crecer una empresa en el mercado de infraestructura de IA?
+OS: Kilovatios en colocation → megavatios en una sala propia → un campus de cientos de MW | Directo a un gigavatio, porque al mercado no le interesan los volúmenes pequeños | Campus propio → luego colocation → luego alquilar GPU en la nube | El orden no importa
+ES: El mercado crece por escalones. Primero unos racks de decenas a cientos de kW en un centro ajeno, para ganar clientes y experiencia. Luego megavatios: una sala wholesale o un edificio propio. Después campus de decenas y cientos de MW, y los mayores actores construyen sitios de un gigavatio. Cada escalón necesita contratos que justifiquen el siguiente.
+
+@4.4
+Q: Как offtake-контракт помогает построить новую мощность?
+O: Предсказуемая выручка, под которую банки дают финансирование | Offtaker сам строит ЦОД и потом дарит его оператору | По закону offtake освобождает стройку от налогов и разрешений | Ничем не помогает
+R: Стройка и GPU стоят дорого, а платить нужно до того, как мощность заработает. Долгий контракт с надёжным покупателем показывает банкам и инвесторам будущую выручку, и под неё дают проектное финансирование. Поэтому крупные площадки часто начинают строить, когда уже подписан якорный клиент.
+QE: How does an offtake contract help build new capacity?
+OE: Predictable revenue that banks will finance against | The offtaker builds the data center and then gives it to the operator | By law an offtake frees construction from taxes and permits | It does not help at all
+E: Construction and GPUs are expensive, and they must be paid for before the capacity earns anything. A long contract with a reliable buyer shows banks and investors future revenue, and project finance is raised against it. That is why large sites often start building once an anchor client has signed.
+QS: ¿Cómo ayuda un contrato de offtake a construir nueva capacidad?
+OS: Ingresos previsibles que los bancos están dispuestos a financiar | El offtaker construye el centro y luego se lo regala al operador | Por ley un offtake libera la obra de impuestos y permisos | No ayuda
+ES: La obra y las GPU son caras y hay que pagarlas antes de que la capacidad genere ingresos. Un contrato largo con un comprador fiable muestra a bancos e inversores los ingresos futuros, y con eso se consigue financiación de proyecto. Por eso los grandes sitios suelen empezar a construirse cuando ya firmó un cliente ancla.
+
+@4.4
+Q: Сколько примерно GPU последнего поколения помещается в площадку на 1 ГВт?
+O: Порядка полумиллиона | Около 10 000, потому что каждой стойке NVL72 нужен отдельный мегаватт | Около 50 миллионов: на один GPU уходит примерно 20 Вт | Около тысячи
+R: Грубый расчёт: 1 000 GPU в стойках NVL72 — около 1,8 МВт IT. С PUE 1,2 это около 2,2 МВт от сети. 1 000 МВт / 2,2 МВт × 1 000 ≈ 450 000 GPU. Поэтому гигаваттные кампусы считают сотнями тысяч ускорителей.
+QE: Roughly how many latest-generation GPUs fit into a 1 GW site?
+OE: About half a million | About 10,000, since each NVL72 rack needs its own megawatt | About 50 million: one GPU takes roughly 20 W | About a thousand
+E: A rough estimate: 1,000 GPUs in NVL72 racks is about 1.8 MW of IT. With PUE 1.2 that is about 2.2 MW from the grid. 1,000 MW / 2.2 MW × 1,000 ≈ 450,000 GPUs. That is why gigawatt campuses are counted in hundreds of thousands of accelerators.
+QS: ¿Cuántas GPU de última generación caben más o menos en un sitio de 1 GW?
+OS: Alrededor de medio millón | Unas 10.000, porque cada rack NVL72 necesita su propio megavatio | Unos 50 millones: una GPU consume unos 20 W | Unas mil
+ES: Un cálculo aproximado: 1.000 GPU en racks NVL72 son unos 1,8 MW de TI. Con PUE 1,2 son unos 2,2 MW de la red. 1.000 MW / 2,2 MW × 1.000 ≈ 450.000 GPU. Por eso los campus de un gigavatio se cuentan en cientos de miles de aceleradores.
+
+G 4.4: Colocation | Колокация: свои серверы в чужом ЦОД, оператор даёт место, питание и охлаждение. | Colocation: your servers in someone else's data center; the operator provides space, power and cooling. | Colocation: tus servidores en un centro ajeno; el operador da espacio, energía y refrigeración.
+G 4.4: Retail colo | Колокация небольших объёмов: стойки и клетки на киловатты. | Small-volume colocation: racks and cages measured in kilowatts. | Colocation de volúmenes pequeños: racks y jaulas en kilovatios.
+G 4.4: Wholesale colo | Аренда целого зала или здания на мегаватты по долгому договору. | Leasing a whole hall or building of megawatts on a long contract. | Alquilar una sala o un edificio entero de megavatios con contrato largo.
+G 4.4: Powered shell | Здание с подведённым питанием, оборудование внутри ставит арендатор. | A building with power delivered; the tenant fits out the inside. | Un edificio con la energía ya llevada; el inquilino equipa el interior.
+G 4.4: Build-to-suit | ЦОД, который девелопер строит под конкретного арендатора. | A data center a developer builds for a specific tenant. | Un centro de datos que un promotor construye para un inquilino concreto.
+G 4.4: GW | Гигаватт = 1 000 МВт: масштаб крупнейших AI-кампусов. | A gigawatt is 1,000 MW: the scale of the largest AI campuses. | Un gigavatio son 1.000 MW: la escala de los mayores campus de IA.
