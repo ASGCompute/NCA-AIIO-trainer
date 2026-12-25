@@ -1939,4 +1939,5 @@ Object.assign(DICT, {
 "Проверь себя по критериям ниже.": "Check yourself against the rubric below.",
 "Напиши не меньше {0} знаков, потом проверь себя по критериям.": "Write at least {0} characters, then check yourself against the rubric.",
 "Ответ хранится только на этом устройстве. Сертификат с номером и проверкой появится вместе со входом в аккаунт.": "Your answer is stored on this device only. A certificate with an ID and verification arrives together with account sign-in.",
+"Прочитай коротко о теме и пробеги понятия. Потом проверим, что запомнилось.": "Read a short note on the topic and skim the terms. Then we'll check what stuck.",
 });
