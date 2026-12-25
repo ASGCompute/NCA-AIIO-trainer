@@ -807,11 +807,24 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .match .terms .chip .mk { position: absolute; left: 7px; top: 50%; margin: -9px 0 0; }
 /* Career paths by role, above the vendor groups in the course picker */
 .vb-role { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-2); }
-.roles { display: grid; gap: 8px; width: 100%; }
-.role { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); }
-.role b { font-size: 0.9375rem; }
-.role.on { border: 2px solid var(--green); background: var(--green-soft); }
+.rhead { margin: 6px 2px 10px; text-align: left; }
+.rhead h3 { margin: 0; font: 800 1.25rem/1.2 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.rhead p { margin: 4px 0 0; }
+.roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.rwrap { container-type: inline-size; width: 100%; }
+@container (min-width: 680px) { .roles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.role { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: left; padding: 8px 8px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); transition: transform .18s var(--ease-out, ease), border-color .18s; }
+.role:active { transform: scale(.97); }
+.rart { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 12px; background: radial-gradient(ellipse at 50% 85%, #221a14 0%, var(--surface-2) 70%); }
+.role b { font-size: .875rem; line-height: 1.25; padding: 0 4px; overflow-wrap: anywhere; hyphens: auto; }
+.role.on { border: 2px solid var(--green); padding: 7px 7px 11px; background: var(--green-soft); }
+.role.on .rart { background: radial-gradient(ellipse at 50% 85%, #3a1d0b 0%, #1d130c 70%); }
+.rok { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: var(--on-green); display: grid; place-items: center; }
+.rok svg { width: 14px; height: 14px; }
 .role:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.rroute { display: grid; gap: 4px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); text-align: left; }
+.rlabel { font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--green); }
+.rhint { margin: 10px 2px 0; text-align: left; }
 .rchips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
 .rchip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font: 700 .6875rem var(--mono); background: var(--line-2); color: var(--muted); }
 .rchip.here { color: var(--ink); box-shadow: inset 0 0 0 1px var(--green); }
