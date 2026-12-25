@@ -2,7 +2,7 @@
 // Course texts are Russian originals passed through tr(), like the rest of the UI.
 const COURSES = {
   // ASG Compute Foundations: the first ASG course, for partners and interns. Internal two-part final test:
-  // part A = this quiz (75% overall, at least 60% in every module), part B = the Factory built in full plus a short case.
+  // part A = this quiz (75% overall, at least 60% in every module), part B = the shared career reaching the launch of the first model, plus a short case.
   asgf: {
     code: 'ASG-CF', name: 'ASG Compute Foundations', app: 'ASG Academy', ls: '-asgf', vendor: null, track: 'asg', qlang: 'all',
     files: ['asgf/data.js', 'asgf/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'asgf/map.js', 'asgf/videos.js'], lang: ['lang', 'figs-lang'],
