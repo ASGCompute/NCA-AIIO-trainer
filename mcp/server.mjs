@@ -157,7 +157,7 @@ async function callTool(name, a, ctx) {
     }
     case 'get_syllabus': {
       const c = courseArg(a, st), p = pack(c, lang), pr = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
-      return { structured: { kind: 'syllabus', ...pr }, text: `${p.course.code} · ${p.course.name}\n` + pr.domains.map(d => `\n**${d.id} ${d.name}** (${d.weight}%, mastery ${d.mastery}%)\n` + d.topics.map(t => `- ${t.id} ${t.title}: ${t.mastery}% (${t.seen}/${t.total} seen)`).join('\n')).join('\n') };
+      return { structured: { kind: 'syllabus', ...pr }, text: `${p.course.code} · ${p.course.name}\n` + pr.domains.map(d => `\n**${d.name}** (domain id ${d.id}; ${d.weight}%, mastery ${d.mastery}%)\n` + d.topics.map(t => `- ${t.id} ${t.title}: ${t.mastery}% (${t.seen}/${t.total} seen)`).join('\n')).join('\n') };
     }
     case 'get_lesson': {
       const c = courseArg(a, st), p = pack(c, lang); st.lastCourse = c;
@@ -227,12 +227,12 @@ async function callTool(name, a, ctx) {
       if (badLetters.length) throw new ToolError(`Answers must be letters A-D: ${badLetters.slice(0, 5).map(([id, v]) => id + '=' + v).join(', ')}.`);
       if (!given.length) throw new ToolError('No answers yet, so nothing was scored. Let the learner answer the questions (they can skip some), then submit.');
       const p = pack(x.course, lang), r = T.finishExam(p, st, a.exam_id, a.answers); ctx.dirty = true;
-      return { structured: r, text: `Score ${r.score}% (${r.correct}/${r.total})${r.overtime ? ', over time' : ''}. ${r.score >= r.passBar ? 'Above' : 'Below'} the ${r.passBar === 70 ? 'unofficial 70% bar' : 'passing score of ' + r.passBar + '%'}. ${r.passBar === 70 ? r.note : ''}\n\n` + r.byDomain.map(d => `- ${d.id} ${d.name}: ${d.correct}/${d.total} (${d.pct}%)`).join('\n') + (r.mistakes.length ? `\n\nMistakes:\n` + r.mistakes.map(m => `- ${m.id} (${m.topic}) ${m.question}\n  yours ${m.yours || '–'}, correct ${m.answer}. ${m.answerText}. ${m.explanation}`).join('\n') : '') + '\n\nGo through the mistakes with the learner, weakest domain first.' };
+      return { structured: r, text: `Score ${r.score}% (${r.correct}/${r.total})${r.overtime ? ', over time' : ''}. ${r.score >= r.passBar ? 'Above' : 'Below'} the ${r.passBar === 70 ? 'unofficial 70% bar' : 'passing score of ' + r.passBar + '%'}. ${r.passBar === 70 ? r.note : ''}\n\n` + r.byDomain.map(d => `- ${d.name}: ${d.correct}/${d.total} (${d.pct}%)`).join('\n') + (r.mistakes.length ? `\n\nMistakes:\n` + r.mistakes.map(m => `- ${m.id} (${m.topic}) ${m.question}\n  yours ${m.yours || '–'}, correct ${m.answer}. ${m.answerText}. ${m.explanation}`).join('\n') : '') + '\n\nGo through the mistakes with the learner, weakest domain first.' };
     }
     case 'get_progress': {
       const c = courseArg(a, st), p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
-      return { structured: r, text: `${r.code}: readiness ${r.readiness}%, answered ${r.answered} (accuracy ${pct(r.accuracy)}), due now ${r.dueNow}, seen ${r.seenQuestions}/${r.totalQuestions}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}\n` + r.domains.map(d => `- ${d.id} ${d.name} (${d.weight}%): ${d.mastery}%`).join('\n') + (r.weakTopics.length ? `\nWeakest: ${r.weakTopics.map(t => `${t.id} ${t.title} ${t.mastery}%`).join('; ')}` : '') + `\nNext: ${r.next.action}${r.next.topic ? ' ' + r.next.topic : ''} (${r.next.why}).` };
+      return { structured: r, text: `${r.code}: readiness ${r.readiness}%, answered ${r.answered} (accuracy ${pct(r.accuracy)}), due now ${r.dueNow}, seen ${r.seenQuestions}/${r.totalQuestions}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}\n` + r.domains.map(d => `- ${d.name} (${d.weight}%): ${d.mastery}%`).join('\n') + (r.weakTopics.length ? `\nWeakest: ${r.weakTopics.map(t => `${t.id} ${t.title} ${t.mastery}%`).join('; ')}` : '') + `\nNext: ${r.next.action}${r.next.topic ? ' ' + r.next.topic : ''} (${r.next.why}).` };
     }
     case 'get_study_plan': {
       const c = courseArg(a, st), p = pack(c, lang), r = T.plan(p, T.courseState(st, c), { minutesPerDay: a.minutes_per_day || 20, examDate: a.exam_date }); st.lastCourse = c;
@@ -297,7 +297,7 @@ function readResource(uri) {
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
+const INSTRUCTIONS = `Never show internal ids (domain ids like d1, question ids) to the learner; use names. ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
