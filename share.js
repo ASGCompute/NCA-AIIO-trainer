@@ -200,7 +200,9 @@
             const P = window.Capacitor.Plugins, FS = P.Filesystem;
             let files;
             if (FS && blob) { const r = await FS.writeFile({ path: name(), data: await blobToB64(blob), directory: 'CACHE' }); files = [r.uri]; }
-            await P.Share.share(Object.assign({ title: o.title, text: o.text || o.title, url: link(o.kind, fmt), dialogTitle: t('Поделиться достижением') }, files ? { files } : {}));
+            // The PNG lives in the app's cache only while the share sheet is open, then it is deleted.
+            try { await P.Share.share(Object.assign({ title: o.title, text: o.text || o.title, url: link(o.kind, fmt), dialogTitle: t('Поделиться достижением') }, files ? { files } : {})); }
+            finally { if (files) FS.deleteFile({ path: name(), directory: 'CACHE' }).catch(() => {}); }
           } else if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
             // The link goes inside the text: with a file attached, several apps drop a separate url field.
             await navigator.share({ files: [file], title: o.title, text: text() });
