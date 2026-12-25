@@ -174,6 +174,8 @@ function normalize(o) {
   // Factory stages built: never more than the XP total could have paid for.
   s.fab = Math.min(int(o.fab, 0, 0, FAC.length), facMaxFor(s.xp));
   s.chests = pick(o.chests, k => /^c\d+\.\d+$/.test(k), v => (v ? 1 : undefined));
+  // Part B case of a two-part final test (ASG-CF): the learner's own answer and self-check, kept on this device only.
+  if (isObj(o.caseB)) s.caseB = { role: o.caseB.role === 'partner' ? 'partner' : 'eng', text: typeof o.caseB.text === 'string' ? o.caseB.text.slice(0, 4000) : '', checks: arr(o.caseB.checks).filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < 5 && a.indexOf(n) === i) };
   return s;
 }
 let lastRaw = null, brokenRaw = null;
@@ -462,7 +464,7 @@ const BADGES = [
   ...UNITS.map((d, i) => ['u' + (i + 1), DOMAINS[d].ru, tr('Контрольная раздела {0}', i + 1), () => !!S.units[d]]),
   ['gold', tr('Золотой путь'), tr('Все уроки на максимум'), () => TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS)],
   ['exam1', tr('Первый экзамен'), tr('Пройди пробный экзамен'), () => S.exams.length >= 1],
-  ['pass', tr('Сдано'), tr('{0}% на пробном экзамене', PASS_PCT), () => S.exams.some(e => e.score >= PASS)],
+  ['pass', tr('Сдано'), tr('{0}% на пробном экзамене', PASS_PCT), () => S.exams.some(e => e.score >= PASS && !domFail(e.by).length)],
   ['ace', tr('Отличник'), tr('85% на пробном экзамене'), () => S.exams.some(e => e.score >= 0.85)],
 ];
 function perfectWeek() { let k = today(); if (!S.activeDays[k]) k = yesterday(); for (let i = 0; i < 7; i++) { if (!S.activeDays[k] || S.freezeDays.includes(k)) return false; k = addDays(k, -1); } return true; }
@@ -1406,10 +1408,50 @@ function storeExam() {
 }
 function clearExam() { try { localStorage.removeItem(LS_EXAM); } catch (e) {} }
 const domShort = by => UNITS.map((d, i) => `D${i + 1} ${by[d][0]}/${by[d][1]}`).join(' · ');
+// Two-part final test (CM.exam.partB, ASG-CF): part A = the quiz, part B = the Factory built in full plus a short case
+// checked against a rubric. Total = 60% A + 40% B. Everything stays on this device until accounts can store results.
+const domFail = by => (CM.exam.dmin ? UNITS.filter(d => by[d] && by[d][1] && by[d][0] / by[d][1] < CM.exam.dmin) : []);
+const CASES = {
+  eng: { name: 'Инженер', ask: 'Клиент хочет запустить инференс модели на 70 млрд параметров в FP8 для сотен пользователей сразу. Площадка даёт 40 кВт на стойку, PUE 1,3. Подбери GPU и число узлов, посчитай мощность и напиши, что уточнить у клиента.',
+    rub: ['Посчитал память: параметры × байты плюс запас под KV-кэш', 'Выбрал GPU и число узлов и объяснил почему', 'Посчитал мощность: узлы × кВт × PUE и сверил с кВт на стойку', 'Назвал сеть и хранилище под задачу', 'Перечислил, что уточнить у клиента: срок, бюджет, рост нагрузки'] },
+  partner: { name: 'Партнёр', ask: 'Расскажи в 5–7 предложениях, что предлагает ASG Compute и как начать работу. Представь, что говоришь с техническим директором AI-стартапа.',
+    rub: ['Одной фразой сказал, чем занимается ASG Compute', 'Назвал, для кого это и какую задачу решает', 'Назвал продукты и не обещал цену, сроки или SLA', 'Не назвал ASG «партнёром NVIDIA» и не рассказал о чужих сделках', 'Закончил понятным шагом: короткий звонок с командой через asgcompute.com'] },
+};
+const CASE_MIN = 250;
+function partB() {
+  const best = S.exams.filter(e => !domFail(e.by).length).reduce((m, e) => Math.max(m, e.score), 0);
+  const c = S.caseB || { role: 'eng', text: '', checks: [] }, long = c.text.trim().length >= CASE_MIN;
+  const fab = Math.min(1, (S.fab || 0) / FAC.length), cs = long ? c.checks.length / 5 : 0, b = (fab + cs) / 2;
+  const total = 0.6 * best + 0.4 * b;
+  return { a: best, aOk: best >= PASS, fab, cs, b, total, done: best >= PASS && fab >= 1 && long && total >= PASS, c, long };
+}
+function partBCard() {
+  if (!CM.exam.partB) return '';
+  const p = partB(), c = p.c, cs = CASES[c.role], pc = x => Math.round(x * 100) + '%';
+  const row = (ok, t, v) => `<div class="kv"><span>${ok ? I.check + ' ' : ''}${t}</span><span class="mono">${v}</span></div>`;
+  return `<div class="card partb" style="margin-top:12px">
+      <h3>${tr('Итог курса: часть A и часть B')}</h3>
+      ${row(p.aOk, tr('Часть A · тест (60%)'), p.a ? pc(p.a) : '—')}
+      ${row(p.fab >= 1, tr('Часть B · фабрика построена'), (S.fab || 0) + '/' + FAC.length)}
+      ${row(p.long && p.c.checks.length === 5, tr('Часть B · кейс по критериям'), p.long ? p.c.checks.length + '/5' : '—')}
+      <div class="meter"><i style="width:${p.total * 100}%${p.total < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
+      <div class="kv"><b>${p.done ? tr('Курс сдан') : tr('Итог')}</b><span class="mono" style="font-weight:800;color:var(--${p.done ? 'green' : 'muted'})">${pc(p.total)}</span></div>
+      <p class="muted small">${tr('Итог = 60% лучшего теста + 40% части B. Нужно {0}%, сданный тест и фабрика целиком.', PASS_PCT)}</p>
+      ${p.fab < 1 ? `<button class="btn sm dark" data-tab="map">${tr('Строить фабрику')}</button>` : ''}
+    </div>
+    <details class="card xinfo" style="margin-top:12px" ${c.text ? 'open' : ''}><summary><h3>${tr('Кейс части B')}</h3></summary>
+      <div class="row" role="group" aria-label="${tr('Роль')}">${Object.entries(CASES).map(([k, v]) => `<button class="btn sm ${k === c.role ? '' : 'dark'}" data-caserole="${k}" aria-pressed="${k === c.role}">${tr(v.name)}</button>`).join('')}</div>
+      <p>${tr(cs.ask)}</p>
+      <textarea id="caseTxt" rows="7" aria-label="${tr('Твой ответ')}" placeholder="${tr('Твой ответ')}">${esc(c.text)}</textarea>
+      <p class="muted small" id="caseLen">${p.long ? tr('Проверь себя по критериям ниже.') : tr('Напиши не меньше {0} знаков, потом проверь себя по критериям.', CASE_MIN)}</p>
+      <div class="list">${cs.rub.map((r, i) => `<label class="kv small"><span>${tr(r)}</span><input type="checkbox" data-casechk="${i}" ${c.checks.includes(i) ? 'checked' : ''} ${p.long ? '' : 'disabled'}></label>`).join('')}</div>
+      <p class="muted small">${tr('Ответ хранится только на этом устройстве. Сертификат с номером и проверкой появится вместе со входом в аккаунт.')}</p>
+    </details>`;
+}
 function renderExamTab() {
   view = 'exam'; tab = 'exam';
   const r = readiness(), going = loadExam(), over = going && going.end <= Date.now();
-  const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS ? 'ok' : 'no'}">${e.score >= PASS ? '≥ ' + PASS_PCT + '%' : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
+  const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS && !domFail(e.by).length ? 'ok' : 'no'}">${e.score >= PASS ? (domFail(e.by).length ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : '≥ ' + PASS_PCT + '%') : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
   const domRows = r === null ? '' : `<div class="dom-fc">${UNITS.map(d => { const p = domainP(d); return `<div class="dfc"><span class="muted small">${esc(DOMAINS[d].name)} <span class="mono">${DOMAINS[d].w}%</span></span><div class="meter"><i style="width:${Math.round(p * 100)}%;background:var(--${p >= PASS ? 'green' : p >= PASS - 0.15 ? 'gold' : 'red'})"></i></div><span class="mono small">${Math.round(p * 100)}%</span></div>`; }).join('')}</div>`;
   page(`<h1 class="section-title">${examWord()}</h1>${planCard()}
     <div class="card">
@@ -1423,13 +1465,14 @@ function renderExamTab() {
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min)} · ${tr('разбор в конце')}</p>
       <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))}</button>
     </div>
+    ${partBCard()}
     ${examInfo()}
     ${hist ? `<h2 style="margin:22px 0 6px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
 }
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
   const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
-  const rules = tr('Вопросов по разделам') + ': ' + UNITS.map((d, i) => (i + 1) + ' — ' + DOMAINS[d].exam).join(', ') + '. ' + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
+  const rules = tr('Вопросов по разделам') + ': ' + UNITS.map((d, i) => (i + 1) + ' — ' + DOMAINS[d].exam).join(', ') + '. ' + (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
   return `<details class="card xinfo" style="margin-top:12px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
 }
 function startExam() {
@@ -1492,12 +1535,12 @@ function finishExam(timedOut) {
   const by = {}; UNITS.forEach(d => { by[d] = [0, 0]; });
   // Only questions the learner actually answered feed spaced repetition and the accuracy stats.
   res.forEach(r => { const d = QBY[r.id].d; by[d][1]++; if (r.ok) by[d][0]++; if (r.x.a !== null) grade(r.id, r.ok); });
-  const best = S.exams.reduce((m, e) => Math.max(m, e.score), 0), firstPass = !S.exams.some(e => e.score >= PASS);
+  const best = S.exams.reduce((m, e) => Math.max(m, e.score), 0), firstPass = !S.exams.some(e => e.score >= PASS && !domFail(e.by).length);
   // An exam with almost no answers is not a real attempt: it does not enter the history, forecast or badges.
   const counts = answered.length >= 10, today = new Date().toDateString(), again = S.exams.some(e => new Date(e.at).toDateString() === today);
   if (counts) S.exams.push({ at: Date.now(), score, by });
   S.stats.answered += answered.length; S.stats.correct += correct;
-  const pass = score >= PASS;
+  const dfail = domFail(by), pass = score >= PASS && !dfail.length;
   if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
   if (counts && typeof PRO !== 'undefined') PRO.moment('exam', { pass, score });
   // Gems reward progress, not repetition: the first pass, then only a new personal best.
@@ -1508,16 +1551,16 @@ function finishExam(timedOut) {
   view = 'examres';
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Результат')}</h2></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
-      ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Экзамен завершился сам через 60 минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.')}</span></div>` : ''}
+      ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : tr('Ниже ориентира {0}%', PASS_PCT)}</span><p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
-      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= PASS ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
+  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: часть A сдана. Осталась часть B: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
   flushToasts();
 }
 
@@ -1607,7 +1650,7 @@ function courseInfo(k) {
   return null;
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : i && i.seen ? tr('Начат · вопросов: {0}', i.seen) : tr('Ещё не начат'); };
-const TRACKS = [['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
+const TRACKS = [['asg', 'ASG Compute'], ['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
 // Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
 // They are always off in the native iOS/Android build, which must ship without third-party logos.
 const VENDOR_LOGOS = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1625,7 +1668,7 @@ const trackBadge = (id, name) => {
 };
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
 const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };
-const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode ${VENDOR_LOGOS ? 'clogo' : 'mono'}">${VENDOR_LOGOS ? courseLogo(c) : c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${VENDOR_LOGOS ? `<span class="mono">${c.code}</span> · ` : ''}${k === 'aiio' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
+const courseBtn = (k, c) => `<button class="course ${k === COURSE ? 'on' : ''}" style="--vendor-c:${VENDOR_C[trackOf(c)] || 'var(--green)'}" data-course="${k}" aria-pressed="${k === COURSE}"><span class="ccode ${VENDOR_LOGOS ? 'clogo' : 'mono'}">${VENDOR_LOGOS ? courseLogo(c) : c.code}${c.soon ? ` <span class="soon">${tr('скоро')}</span>` : ''}</span><b>${c.name}</b><span class="muted small">${VENDOR_LOGOS ? `<span class="mono">${c.code}</span> · ` : ''}${k === 'asgf' ? tr('Основной курс') + ' · ' : ''}${courseMeta(k)}</span>${k === COURSE ? `<span class="cchk">${I.check}</span>` : ''}</button>`;
 function coursePick() {
   const all = Object.entries(COURSES), known = TRACKS.map(t => t[0]);
   const groups = TRACKS.concat(all.map(([, c]) => trackOf(c)).filter((t, i, a) => !known.includes(t) && a.indexOf(t) === i).map(t => [t, t])).map(([id, name]) => [name, all.filter(([, c]) => trackOf(c) === id), id]).filter(g => g[1].length);
@@ -1917,6 +1960,7 @@ $app.addEventListener('click', e => {
   if (d.buy) { buy(d.buy); save(); if (view === 'streak') return renderStreak(false); if (view === 'nohearts') { const sl = loadLesson(); return S.hearts ? (sl ? resumeLesson(sl) : home()) : renderNoHearts(sl && sl.topic); } return renderQuests(); }
   if (d.sgoal) { S.streakGoal = +d.sgoal; save(); return renderStreak(false); }
   if ('ics' in d) return downloadICS();
+  if (d.caserole) { S.caseB = Object.assign({ text: '', checks: [] }, S.caseB, { role: d.caserole === 'partner' ? 'partner' : 'eng', checks: [] }); save(); return renderExamTab(); }
   if ('exam' in d) { if (view !== 'examrun') showOrig = false; return startExam(); }
   if (d.xa !== undefined) { exam.items[exam.i].a = +d.xa; storeExam(); return renderExam(); }
   if (d.cell !== undefined) { exam.i = +d.cell; storeExam(); return renderExam(); }
@@ -1970,7 +2014,16 @@ $app.addEventListener('click', e => {
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
   if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
 });
+// The part B case answer saves as it is typed; the rubric unlocks once it is long enough.
+$app.addEventListener('input', e => {
+  if (e.target.id !== 'caseTxt') return;
+  const c = S.caseB || (S.caseB = { role: 'eng', text: '', checks: [] }), was = c.text.trim().length >= CASE_MIN;
+  c.text = e.target.value.slice(0, 4000); save();
+  const now = c.text.trim().length >= CASE_MIN;
+  if (was !== now) { $app.querySelectorAll('[data-casechk]').forEach(x => { x.disabled = !now; }); const l = document.getElementById('caseLen'); if (l) l.textContent = now ? tr('Проверь себя по критериям ниже.') : tr('Напиши не меньше {0} знаков, потом проверь себя по критериям.', CASE_MIN); }
+});
 $app.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.casechk !== undefined) { const c = S.caseB || (S.caseB = { role: 'eng', text: '', checks: [] }), i = +e.target.dataset.casechk; c.checks = e.target.checked ? c.checks.filter(x => x !== i).concat(i) : c.checks.filter(x => x !== i); save(); return renderExamTab(); }
   if (e.target.id === 'remind' && /^\d\d:\d\d$/.test(e.target.value)) { S.remindAt = e.target.value; save(); }
   if (e.target.id === 'examDate') { const v = e.target.value; S.examDate = DAYRE.test(v) ? v : ''; save(); renderSettings(); }
 });

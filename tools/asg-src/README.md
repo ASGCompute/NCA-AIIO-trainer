@@ -1,0 +1,10 @@
+# ASG course sources
+
+`asgf/` holds ASG Compute Foundations (ASG-CF): Russian-source question blocks `d*.txt` with EN/ES in the same blocks (format as in `tools/dc-src/README.md`), and `meta.py` with every other course text.
+
+- `python3 parse.py asgf` checks counts, topics, duplicates and how often the correct option is the longest (keep it at or below about 25% in every language).
+- `python3 build.py asgf` writes `asgf/data.js`, `map.js`, `videos.js`, `lang-en.js`, `lang-es.js`. Do not edit those by hand.
+- `python3 build_figs.py` writes `asgf/figs-index.js` and `figs-lang-*.js` from figures of other courses (`PICK` maps topics to figure ids).
+- `apply_fix.py asgf` replaces the options of questions listed in `asgf/fix*.txt` (Q/O/OE/OS blocks), for bulk rewrites of distractors.
+
+The course is public: module 7 stays general (who ASG Compute is and the field it works in). No deal terms, sites or other internal details.

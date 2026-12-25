@@ -1,0 +1,154 @@
+@3.1
+Q: Чем scale-up отличается от scale-out?
+O: Scale-up — GPU в одном домене NVLink, scale-out — узлы по сети | Scale-up — замена GPU на более новые, scale-out — покупка дополнительных стоек | Scale-up — рост мощности одной площадки, scale-out — открытие новых ЦОД | Scale-up — обучение модели, scale-out — запуск её на инференс
+R: Scale-up (масштабирование «вверх») — объединение GPU в один большой быстрый домен: 8 GPU в HGX или 72 в NVL72 по NVLink. Scale-out («вширь») — соединение многих таких узлов или стоек через сеть InfiniBand или Ethernet. Большой кластер использует оба уровня.
+QE: How does scale-up differ from scale-out?
+OE: Scale-up is GPUs in one NVLink domain; scale-out is nodes over a network | Scale-up is replacing GPUs with newer ones; scale-out is buying more racks | Scale-up grows one site's power; scale-out opens new data centers | Scale-up is training a model; scale-out is serving it for inference
+E: Scale-up combines GPUs into one large fast domain: 8 GPUs in HGX or 72 in NVL72 over NVLink. Scale-out connects many such nodes or racks over an InfiniBand or Ethernet network. A large cluster uses both levels.
+QS: ¿En qué se diferencia scale-up de scale-out?
+OS: Scale-up son GPU en un dominio NVLink; scale-out, nodos por la red | Scale-up es cambiar GPU por otras nuevas; scale-out, comprar más racks | Scale-up aumenta la potencia de un sitio; scale-out abre nuevos centros | Scale-up es entrenar un modelo; scale-out es ponerlo en inferencia
+ES: Scale-up une las GPU en un gran dominio rápido: 8 GPU en HGX o 72 en NVL72 por NVLink. Scale-out conecta muchos de esos nodos o racks con una red InfiniBand o Ethernet. Un clúster grande usa los dos niveles.
+
+@3.1
+Q: Почему в GPU-кластере обычно несколько отдельных сетей?
+O: Вычисления, хранилище, управление и BMC не мешают друг другу | Каждый клиент получает свою физическую сеть, поэтому их столько же, сколько клиентов | Одна сеть резервирует другую: при поломке трафик переходит на вторую | Разные сети нужны для GPU NVIDIA и AMD в одном кластере
+R: Типичная схема: вычислительная (east-west) фабрика для обмена между GPU — самая быстрая, сеть хранилища и входящих данных (north-south), сеть управления для ОС и оркестрации и отдельная out-of-band сеть BMC для удалённого доступа к железу. Так трафик не мешает друг другу, а управление работает даже при сбоях.
+QE: Why does a GPU cluster usually have several separate networks?
+OE: Compute, storage, management and BMC do not interfere | Each client gets its own physical network, so there are as many as clients | One network backs up the other: on failure traffic moves to the second | Different networks are needed for NVIDIA and AMD GPUs in one cluster
+E: A typical design: an east-west compute fabric for GPU-to-GPU traffic, the fastest; a north-south storage and ingest network; a management network for the OS and orchestration; and a separate out-of-band BMC network for remote hardware access. Traffic does not interfere, and management works even during failures.
+QS: ¿Por qué un clúster de GPU suele tener varias redes separadas?
+OS: Cómputo, almacenamiento, gestión y BMC no se estorban | Cada cliente tiene su red física, así que hay tantas como clientes | Una red respalda a la otra: si falla, el tráfico pasa a la segunda | Hacen falta redes distintas para GPU de NVIDIA y AMD en un clúster
+ES: Un diseño típico: una red de cómputo este-oeste para el tráfico entre GPU, la más rápida; una red norte-sur de almacenamiento e ingesta; una red de gestión para el sistema y la orquestación; y una red BMC fuera de banda para el acceso remoto al hardware. El tráfico no se mezcla y la gestión sigue con fallas.
+
+@3.1
+Q: Сколько сетевых портов на узел HGX B200/B300 обычно отводят под вычислительную фабрику?
+O: По порту 400–800 Гбит/с на каждую GPU | Два порта по 100 Гбит/с на весь узел, остальное идёт по NVLink между узлами | Один порт 800 Гбит/с на узел, потому что GPU делят его через NVSwitch | Четыре порта: по одному на каждую пару GPU
+R: Для обучения каждая GPU получает свой сетевой адаптер (NIC): ConnectX-7 на 400 Гбит/с у Hopper и B200 или ConnectX-8 на 800 Гбит/с у B300. Итого 8 портов на узел только под east-west, плюс отдельные порты под хранилище и управление. Поэтому кабелей и оптики в AI-зале очень много.
+QE: How many network ports does an HGX B200/B300 node usually get for the compute fabric?
+OE: One 400–800 Gb/s port per GPU | Two 100 Gb/s ports per node; the rest goes over NVLink between nodes | One 800 Gb/s port per node, which GPUs share via NVSwitch | Four ports: one for each pair of GPUs
+E: For training each GPU gets its own NIC: ConnectX-7 at 400 Gb/s on Hopper and B200, or ConnectX-8 at 800 Gb/s on B300. That is 8 ports per node for east-west alone, plus separate ports for storage and management. That is why an AI hall has so many cables and optics.
+QS: ¿Cuántos puertos de red suele tener un nodo HGX B200/B300 para la red de cómputo?
+OS: Un puerto de 400–800 Gb/s por GPU | Dos puertos de 100 Gb/s por nodo; el resto va por NVLink entre nodos | Un puerto de 800 Gb/s por nodo que las GPU comparten por NVSwitch | Cuatro puertos: uno por cada par de GPU
+ES: Para entrenar cada GPU recibe su propia tarjeta de red: ConnectX-7 a 400 Gb/s en Hopper y B200, o ConnectX-8 a 800 Gb/s en B300. Son 8 puertos por nodo solo para este-oeste, más puertos aparte para almacenamiento y gestión. Por eso una sala de IA tiene tantos cables y ópticas.
+
+@3.2
+Q: Чем InfiniBand отличается от RoCE (Ethernet для AI)?
+O: IB — отдельная сеть без потерь; RoCE — RDMA поверх Ethernet | InfiniBand работает только внутри стойки, а RoCE соединяет стойки между собой | RoCE не поддерживает RDMA, поэтому для обучения больших моделей не годится | InfiniBand — сеть AMD, а RoCE — сеть NVIDIA
+R: Обе технологии дают RDMA — передачу данных из памяти одного узла в память другого без участия CPU. InfiniBand (NVIDIA Quantum) изначально создан для HPC: без потерь, с низкой задержкой и встроенным управлением. RoCE работает поверх Ethernet (например, NVIDIA Spectrum-X) и требует настроек против потерь, но привычнее сетевикам и даёт выбор поставщиков.
+QE: How does InfiniBand differ from RoCE (Ethernet for AI)?
+OE: IB is a separate lossless fabric; RoCE is RDMA over Ethernet | InfiniBand works only inside a rack, while RoCE joins racks together | RoCE does not support RDMA, so it is unfit for training large models | InfiniBand is AMD's network and RoCE is NVIDIA's
+E: Both provide RDMA, moving data from one node's memory to another's without the CPU. InfiniBand (NVIDIA Quantum) was built for HPC: lossless, low latency, with built-in management. RoCE runs over Ethernet (for example NVIDIA Spectrum-X) and needs tuning against loss, but network teams know it and it offers vendor choice.
+QS: ¿En qué se diferencia InfiniBand de RoCE (Ethernet para IA)?
+OS: IB es una red aparte sin pérdidas; RoCE es RDMA sobre Ethernet | InfiniBand solo funciona dentro del rack y RoCE une los racks entre sí | RoCE no soporta RDMA, así que no sirve para entrenar modelos grandes | InfiniBand es la red de AMD y RoCE la de NVIDIA
+ES: Ambas dan RDMA: mover datos de la memoria de un nodo a la de otro sin la CPU. InfiniBand (NVIDIA Quantum) se creó para HPC: sin pérdidas, baja latencia y gestión integrada. RoCE funciona sobre Ethernet (por ejemplo, NVIDIA Spectrum-X) y requiere ajustes contra pérdidas, pero los equipos de red lo conocen y permite elegir proveedor.
+
+@3.2
+Q: Что такое RDMA и зачем он AI-кластеру?
+O: Прямой доступ к памяти другого узла, минуя CPU | Резервирование сети: каждый пакет отправляется по двум путям сразу | Шифрование трафика между GPU, которое требуют для данных клиентов | Сжатие данных перед отправкой, чтобы сеть передавала больше
+R: RDMA (Remote Direct Memory Access) позволяет сетевой карте читать и писать память другого сервера напрямую, а с GPUDirect — память GPU. Это снимает нагрузку с CPU и резко снижает задержку. Без RDMA обмен градиентами между тысячами GPU тормозил бы всё обучение.
+QE: What is RDMA, and why does an AI cluster need it?
+OE: Direct access to another node's memory, bypassing the CPU | Network redundancy: every packet is sent over two paths at once | Encryption of GPU-to-GPU traffic required for client data | Compressing data before sending so the network carries more
+E: RDMA (Remote Direct Memory Access) lets a NIC read and write another server's memory directly, and with GPUDirect, GPU memory. That offloads the CPU and cuts latency sharply. Without RDMA, exchanging gradients among thousands of GPUs would slow the whole training run.
+QS: ¿Qué es RDMA y para qué lo necesita un clúster de IA?
+OS: Acceso directo a la memoria de otro nodo, sin pasar por la CPU | Redundancia de red: cada paquete se envía por dos rutas a la vez | Cifrado del tráfico entre GPU que exigen los datos de clientes | Comprimir datos antes de enviarlos para que la red lleve más
+ES: RDMA (Remote Direct Memory Access) permite que la tarjeta de red lea y escriba la memoria de otro servidor directamente, y con GPUDirect, la memoria de la GPU. Eso descarga la CPU y reduce mucho la latencia. Sin RDMA, intercambiar gradientes entre miles de GPU frenaría todo el entrenamiento.
+
+@3.2
+Q: Что значит rail-optimized топология?
+O: GPU №N всех узлов подключены к одному leaf | Все порты одного узла подключены к одному коммутатору, чтобы сократить кабели | Каждая стойка имеет свой spine, а между стойками сеть не нужна | Узлы соединены в кольцо, и данные идут по кругу от соседа к соседу
+R: В узле 8 GPU и 8 сетевых портов. В rail-optimized схеме порт GPU №1 каждого узла идёт в коммутатор «рельса 1», GPU №2 — в «рельс 2» и так далее. Самый частый обмен (между одинаковыми GPU разных узлов) проходит через один коммутатор, без лишних переходов через spine.
+QE: What does a rail-optimized topology mean?
+OE: GPU #N of every node connects to one leaf | All ports of one node go to one switch to save cables | Each rack has its own spine, and no network is needed between racks | Nodes form a ring and data travels from neighbor to neighbor
+E: A node has 8 GPUs and 8 network ports. In a rail-optimized design, GPU #1's port of every node goes to the "rail 1" switch, GPU #2 to "rail 2" and so on. The most frequent exchange, between same-numbered GPUs of different nodes, crosses a single switch without extra hops through the spine.
+QS: ¿Qué significa una topología rail-optimized?
+OS: La GPU n.º N de cada nodo va al mismo leaf | Todos los puertos de un nodo van a un switch para ahorrar cables | Cada rack tiene su spine y no hace falta red entre racks | Los nodos forman un anillo y los datos pasan de vecino a vecino
+ES: Un nodo tiene 8 GPU y 8 puertos de red. En un diseño rail-optimized, el puerto de la GPU n.º 1 de cada nodo va al switch del «riel 1», la GPU n.º 2 al «riel 2», y así. El intercambio más frecuente, entre GPU con el mismo número de distintos nodos, cruza un solo switch sin saltos extra por el spine.
+
+@3.2
+Q: Что такое leaf и spine в сети кластера?
+O: Leaf — коммутаторы у узлов, spine — уровень над ними | Leaf — сетевые карты в серверах, spine — кабели между стойками | Leaf — коммутаторы NVLink внутри стойки, spine — InfiniBand между ЦОД | Leaf — запасная сеть, spine — основная, которая работает всегда
+R: В схеме leaf-spine (fat-tree) серверы подключаются к коммутаторам нижнего уровня (leaf), а каждый leaf связан со всеми коммутаторами верхнего уровня (spine). Любые два узла находятся на одинаковом небольшом числе переходов. Для «неблокирующей» сети вверх идёт столько же полосы, сколько вниз.
+QE: What are leaf and spine in a cluster network?
+OE: Leaves are switches by the nodes; the spine is the tier above | Leaves are NICs in servers; the spine is cables between racks | Leaves are NVLink switches in a rack; the spine is InfiniBand between sites | Leaves are the backup network; the spine is the main one that always runs
+E: In a leaf-spine (fat-tree) design servers connect to lower-tier switches (leaves), and each leaf links to every upper-tier switch (spine). Any two nodes are the same small number of hops apart. For a non-blocking network as much bandwidth goes up as comes down.
+QS: ¿Qué son leaf y spine en la red de un clúster?
+OS: Los leaf son switches junto a los nodos; el spine, la capa superior | Los leaf son tarjetas de red y el spine los cables entre racks | Los leaf son switches NVLink del rack y el spine InfiniBand entre sitios | Los leaf son la red de respaldo y el spine la principal
+ES: En un diseño leaf-spine (fat-tree) los servidores se conectan a switches de capa inferior (leaf) y cada leaf se une a todos los switches de la capa superior (spine). Cualquier par de nodos está al mismo pequeño número de saltos. Para una red no bloqueante sube tanto ancho de banda como baja.
+
+@3.3
+Q: Какое хранилище обычно нужно AI-кластеру для обучения?
+O: Быстрое параллельное NVMe-хранилище для данных и checkpoint | Обычный файловый сервер на HDD: датасет читают один раз в начале обучения | Только локальные диски в каждом узле, общая система хранения не нужна | Облачное объектное хранилище в другом регионе, ради надёжности
+R: Тысячам GPU нужно одновременно читать датасет и периодически записывать checkpoint — снимок модели на десятки и сотни ГБ, чтобы после сбоя продолжить с него. Для этого используют параллельные файловые системы и NVMe-хранилища (Lustre, WEKA, VAST, DDN и др.) с отдельной быстрой сетью.
+QE: What storage does an AI cluster usually need for training?
+OE: Fast parallel NVMe storage for data and checkpoints | An ordinary HDD file server: the dataset is read once at the start | Only local drives in each node; no shared storage is needed | Cloud object storage in another region, for safety
+E: Thousands of GPUs must read the dataset at once and periodically write checkpoints, snapshots of the model of tens to hundreds of GB, to resume after a failure. That calls for parallel file systems and NVMe storage (Lustre, WEKA, VAST, DDN and others) on a separate fast network.
+QS: ¿Qué almacenamiento suele necesitar un clúster de IA para entrenar?
+OS: Almacenamiento paralelo NVMe rápido para datos y checkpoints | Un servidor de archivos común en HDD: el dataset se lee una vez al inicio | Solo discos locales en cada nodo; no hace falta almacenamiento común | Almacenamiento de objetos en otra región de la nube, por seguridad
+ES: Miles de GPU deben leer el dataset a la vez y escribir checkpoints periódicos, instantáneas del modelo de decenas o cientos de GB, para reanudar tras una falla. Para eso se usan sistemas de archivos paralelos y almacenamiento NVMe (Lustre, WEKA, VAST, DDN y otros) con una red rápida aparte.
+
+@3.3
+Q: Зачем при обучении пишут checkpoint?
+O: Чтобы после сбоя продолжить с последней точки | Чтобы освободить память GPU: веса выгружают на диск и загружают обратно | Чтобы ускорить обучение: из checkpoint модель читается быстрее, чем из памяти | Чтобы передать модель клиенту, пока обучение ещё идёт
+R: В кластере из тысяч GPU что-то ломается почти каждый день: GPU, кабель, узел. Если не сохранять состояние модели, сбой отбросит обучение к началу. Checkpoint раз в некоторое время сохраняет веса и состояние оптимизатора, и задача перезапускается с него, теряя минуты или часы, а не недели.
+QE: Why are checkpoints written during training?
+OE: To resume from the last point after a failure | To free GPU memory: weights are offloaded to disk and loaded back | To speed up training: a checkpoint reads faster than memory | To hand the model to the client while training is still running
+E: In a cluster of thousands of GPUs something breaks almost daily: a GPU, a cable, a node. Without saving the model state, a failure would send training back to the start. A checkpoint every so often saves the weights and optimizer state, and the job restarts from it, losing minutes or hours instead of weeks.
+QS: ¿Para qué se escriben checkpoints al entrenar?
+OS: Para seguir desde el último punto tras una falla | Para liberar memoria de GPU: los pesos se bajan a disco y se vuelven a cargar | Para acelerar el entrenamiento: un checkpoint se lee más rápido que la memoria | Para entregar el modelo al cliente mientras aún se entrena
+ES: En un clúster de miles de GPU algo se rompe casi a diario: una GPU, un cable, un nodo. Sin guardar el estado del modelo, una falla devolvería el entrenamiento al inicio. Un checkpoint cada cierto tiempo guarda los pesos y el estado del optimizador, y el trabajo se reanuda desde ahí, perdiendo minutos u horas y no semanas.
+
+@3.4
+Q: Чем Slurm отличается от Kubernetes в GPU-кластере?
+O: Slurm — очередь задач для обучения, Kubernetes — контейнеры и сервисы | Slurm управляет GPU NVIDIA, а Kubernetes — только GPU AMD | Kubernetes нужен для обучения, а Slurm только для веб-сайтов компании | Slurm следит за температурой GPU, Kubernetes — за электропитанием
+R: Slurm пришёл из суперкомпьютеров: пользователь ставит задачу в очередь («дай 64 GPU на 12 часов»), планировщик выделяет узлы целиком. Kubernetes управляет контейнерами и долгоживущими сервисами — например, инференсом с автомасштабированием. Многие кластеры используют Slurm для обучения и Kubernetes для инференса или их связки.
+QE: How does Slurm differ from Kubernetes in a GPU cluster?
+OE: Slurm queues training jobs; Kubernetes runs containers and services | Slurm manages NVIDIA GPUs and Kubernetes only AMD GPUs | Kubernetes is for training, and Slurm only for the company websites | Slurm watches GPU temperature and Kubernetes the power supply
+E: Slurm comes from supercomputing: a user queues a job ("give me 64 GPUs for 12 hours") and the scheduler allocates whole nodes. Kubernetes manages containers and long-running services such as autoscaled inference. Many clusters use Slurm for training and Kubernetes for inference, or combinations of the two.
+QS: ¿En qué se diferencia Slurm de Kubernetes en un clúster de GPU?
+OS: Slurm gestiona colas de entrenamiento; Kubernetes, contenedores y servicios | Slurm gestiona GPU de NVIDIA y Kubernetes solo GPU de AMD | Kubernetes es para entrenar y Slurm solo para los sitios web de la empresa | Slurm vigila la temperatura de las GPU y Kubernetes la energía
+ES: Slurm viene de las supercomputadoras: el usuario pone un trabajo en cola («dame 64 GPU por 12 horas») y el planificador asigna nodos enteros. Kubernetes gestiona contenedores y servicios de larga duración, como inferencia con autoescalado. Muchos clústeres usan Slurm para entrenar y Kubernetes para inferencia, o combinaciones de ambos.
+
+@3.4
+Q: Что такое MIG?
+O: Деление одной GPU на изолированные части | Объединение нескольких GPU в одну большую по NVLink для крупной модели | Перенос задачи с одной GPU на другую без остановки при сбое | Режим низкого энергопотребления GPU ночью
+R: MIG (Multi-Instance GPU) делит одну GPU A100/H100/H200/B200 на до 7 изолированных экземпляров со своей памятью и вычислительными блоками. Так одну большую GPU можно продать нескольким небольшим пользователям или задачам инференса, и они не мешают друг другу.
+QE: What is MIG?
+OE: Splitting one GPU into isolated parts | Joining several GPUs into one big one over NVLink for a large model | Moving a job from one GPU to another without stopping on failure | A low-power GPU mode for the night
+E: MIG (Multi-Instance GPU) splits one A100/H100/H200/B200 GPU into up to 7 isolated instances, each with its own memory and compute. One big GPU can then serve several small users or inference jobs without them interfering.
+QS: ¿Qué es MIG?
+OS: Dividir una GPU en partes aisladas | Unir varias GPU en una grande por NVLink para un modelo grande | Pasar un trabajo de una GPU a otra sin detenerlo ante una falla | Un modo de bajo consumo de la GPU para la noche
+ES: MIG (Multi-Instance GPU) divide una GPU A100/H100/H200/B200 en hasta 7 instancias aisladas, cada una con su memoria y cálculo. Así una GPU grande puede servir a varios usuarios o trabajos de inferencia pequeños sin que se estorben.
+
+@3.4
+Q: Что такое DCGM и что им отслеживают?
+O: Инструмент NVIDIA для мониторинга и диагностики GPU | Планировщик NVIDIA, который распределяет задачи по GPU вместо Slurm | Система управления питанием стоек, которая отключает перегретые узлы | Драйвер NVIDIA, без которого GPU не видны в системе
+R: DCGM (Data Center GPU Manager) собирает метрики всех GPU кластера: загрузку, память, температуру, мощность, ошибки памяти (ECC, XID), состояние NVLink. Его экспортёр отдаёт метрики в Prometheus и Grafana, а встроенные тесты (dcgmi diag) проверяют GPU перед выдачей клиенту.
+QE: What is DCGM, and what is monitored with it?
+OE: NVIDIA's tool for monitoring and diagnosing GPUs | An NVIDIA scheduler that assigns jobs to GPUs instead of Slurm | A rack power manager that shuts down overheated nodes | The NVIDIA driver without which GPUs are invisible to the OS
+E: DCGM (Data Center GPU Manager) collects metrics from every GPU in the cluster: load, memory, temperature, power, memory errors (ECC, XID) and NVLink health. Its exporter feeds Prometheus and Grafana, and built-in tests (dcgmi diag) check GPUs before they go to a client.
+QS: ¿Qué es DCGM y qué se vigila con él?
+OS: La herramienta de NVIDIA para monitorear y diagnosticar GPU | Un planificador de NVIDIA que reparte trabajos entre GPU en lugar de Slurm | Un gestor de energía de racks que apaga nodos sobrecalentados | El driver de NVIDIA sin el cual el sistema no ve las GPU
+ES: DCGM (Data Center GPU Manager) recoge métricas de todas las GPU del clúster: carga, memoria, temperatura, potencia, errores de memoria (ECC, XID) y estado de NVLink. Su exportador envía métricas a Prometheus y Grafana, y sus pruebas (dcgmi diag) revisan las GPU antes de entregarlas a un cliente.
+
+@3.4
+Q: Клиент жалуется, что одна GPU из восьми работает медленнее и сильно греется. Что проверить в первую очередь?
+O: DCGM: температуру, троттлинг, ошибки и мощность этой GPU | Сеть InfiniBand: медленная GPU почти всегда означает плохой кабель к leaf | Версию модели: новая версия могла занять больше памяти на этой GPU | Ничего: одна GPU в узле всегда работает медленнее остальных
+R: Медленная и горячая GPU часто троттлит — снижает частоты из-за перегрева или лимита мощности. В DCGM/nvidia-smi видно причину троттлинга, температуру и ошибки. Дальше смотрят охлаждение (поток воздуха или жидкости), прошивку и, если нужно, выводят узел в ремонт (RMA).
+QE: A client complains that one GPU of eight runs slower and gets very hot. What do you check first?
+OE: DCGM: that GPU's temperature, throttling, errors and power | The InfiniBand network: a slow GPU almost always means a bad cable to the leaf | The model version: a new one may use more memory on that GPU | Nothing: one GPU in a node is always slower than the rest
+E: A slow, hot GPU is often throttling: lowering clocks due to heat or a power cap. DCGM/nvidia-smi shows the throttle reason, temperature and errors. Next, check cooling (air or liquid flow) and firmware, and if needed take the node out for repair (RMA).
+QS: Un cliente se queja de que una GPU de ocho va más lenta y se calienta mucho. ¿Qué se revisa primero?
+OS: DCGM: temperatura, throttling, errores y potencia de esa GPU | La red InfiniBand: una GPU lenta casi siempre es un mal cable al leaf | La versión del modelo: una nueva pudo ocupar más memoria en esa GPU | Nada: una GPU del nodo siempre va más lenta que las otras
+ES: Una GPU lenta y caliente suele estar en throttling: baja frecuencias por calor o por límite de potencia. DCGM/nvidia-smi muestra la causa, la temperatura y los errores. Luego se revisa la refrigeración (flujo de aire o líquido) y el firmware y, si hace falta, el nodo va a reparación (RMA).
+
+G 3.1: Scale-up | Объединение GPU в один быстрый домен по NVLink. | Joining GPUs into one fast NVLink domain. | Unir GPU en un dominio rápido por NVLink.
+G 3.1: Scale-out | Соединение многих узлов через сеть InfiniBand/Ethernet. | Connecting many nodes over an InfiniBand/Ethernet network. | Conectar muchos nodos por una red InfiniBand/Ethernet.
+G 3.1: East-west | Трафик между узлами внутри кластера, в основном GPU↔GPU. | Traffic between nodes inside the cluster, mostly GPU↔GPU. | Tráfico entre nodos dentro del clúster, sobre todo GPU↔GPU.
+G 3.2: InfiniBand | Специализированная сеть без потерь с RDMA для HPC и AI. | A purpose-built lossless RDMA network for HPC and AI. | Una red dedicada sin pérdidas con RDMA para HPC e IA.
+G 3.2: RoCE | RDMA поверх Ethernet: AI-сеть на привычном железе. | RDMA over Ethernet: an AI network on familiar gear. | RDMA sobre Ethernet: red de IA con equipos conocidos.
+G 3.2: Rail-optimized | GPU №N всех узлов идут в один leaf-коммутатор. | GPU #N of every node goes to one leaf switch. | La GPU n.º N de cada nodo va al mismo switch leaf.
+G 3.3: Checkpoint | Снимок модели во время обучения для перезапуска после сбоя. | A snapshot of the model during training, to restart after failure. | Instantánea del modelo al entrenar para reanudar tras una falla.
+G 3.4: Slurm | Планировщик очереди задач: «дай N GPU на M часов». | A job queue scheduler: "give me N GPUs for M hours". | Un planificador de colas: «dame N GPU por M horas».
+G 3.4: Kubernetes | Оркестратор контейнеров и долгоживущих сервисов. | An orchestrator for containers and long-running services. | Un orquestador de contenedores y servicios de larga duración.
+G 3.4: MIG | Деление одной GPU на до 7 изолированных частей. | Splitting one GPU into up to 7 isolated parts. | Dividir una GPU en hasta 7 partes aisladas.
+G 3.4: DCGM | Мониторинг и диагностика GPU кластера от NVIDIA. | NVIDIA's cluster GPU monitoring and diagnostics. | Monitoreo y diagnóstico de GPU del clúster de NVIDIA.
