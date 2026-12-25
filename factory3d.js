@@ -52,7 +52,7 @@
     });
   }
   function labelTex(text, color) {
-    return canvasTex('lbl-' + text + color, 512, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,106,19,.10)'; g.fillRect(0, 0, w, h); g.strokeStyle = color; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = color; g.font = '700 40px "DejaVu Sans Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
+    return canvasTex('lbl-' + text + color, 512, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(8,8,8,.8)'; g.fillRect(0, 0, w, h); g.strokeStyle = color; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = color; let fs = 40; do { g.font = `700 ${fs}px "DejaVu Sans Mono", ui-monospace, monospace`; fs -= 2; } while (fs > 18 && g.measureText(text).width > w - 44); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
   }
   function skyTex() {
     return canvasTex('sky', 16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0d1420'); gr.addColorStop(0.55, '#33405a'); gr.addColorStop(0.82, '#b9764d'); gr.addColorStop(1, '#e2a066'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -243,9 +243,9 @@
       case 12: case 13: { // software layers float over the hall
         const layers = k === 12 ? (vendor === 'AMD' ? ['amdgpu · ROCm', 'HIP · RCCL · PyTorch'] : vendor === 'NVIDIA' ? ['Driver · CUDA', 'CUDA-X · NCCL · PyTorch'] : ['Driver · CUDA / ROCm', 'NCCL / RCCL · PyTorch']) : ['Slurm · Kubernetes'];
         layers.forEach((txt, i) => {
-          const y = 8.2 + (k === 12 ? i : 2) * 1.5;
-          const m = new (T().MeshBasicMaterial)({ map: labelTex(txt, i === 0 && k === 12 ? '#FF6A13' : '#F4F0E8'), transparent: true, opacity: 0.92, side: T().DoubleSide, depthWrite: false });
-          const p = new (T().Mesh)(new (T().PlaneGeometry)(9, 1.7), m); p.position.set(-5, y, -11); p.rotation.x = -0.2; g.add(p);
+          const y = 8.2 + (k === 12 ? i : 2) * 2.4;
+          const m = new (T().MeshBasicMaterial)({ map: labelTex(txt, i === 0 && k === 12 ? '#FF6A13' : '#F4F0E8'), transparent: true, opacity: 0.92, side: T().DoubleSide, depthWrite: false, depthTest: false });
+          const p = new (T().Mesh)(new (T().PlaneGeometry)(8.5, 1.6), m); p.renderOrder = 10; p.position.set(-5, y, -11); p.rotation.x = -0.2; g.add(p);
           anim.push(t => { p.position.y = y + Math.sin(t * 1.2 + i) * 0.12; });
         });
         break;
