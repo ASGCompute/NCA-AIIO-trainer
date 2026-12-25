@@ -24,7 +24,7 @@ Environment: `NCA_LANG` (en, ru, es; language of explanations, questions stay En
 | `get_syllabus` | Blueprint with mastery per topic | |
 | `get_lesson` | Notes, flashcards, basics, videos for a topic | yes |
 | `get_quiz` | Questions without answers, chosen by spaced repetition (FSRS, same model as the app: due → weak → new, with interleaving) | yes |
-| `check_answer` | Grades a letter (+ confidence 1-3), explains, schedules the next review | |
+| `check_answer` | Grades a letter (+ seconds taken), explains, schedules the next review | |
 | `get_flashcards` / `grade_flashcard` | Active recall cards | |
 | `start_mock_exam` / `submit_mock_exam` | Timed exam by blueprint weights, score by domain, every mistake | yes |
 | `get_progress` | Readiness, mastery, due reviews, weak topics, next step | yes |
@@ -38,7 +38,7 @@ Also: prompts `tutor_session`, `mock_exam`, `explain_simply`; resources `asg-aca
 
 - `server.mjs`: JSON-RPC, stdio and Streamable HTTP transports, tool definitions
 - `content.mjs`: loads the course scripts in a sandbox exactly like the browser; `pack-core.mjs`: builds packs (shared with the app's `agent.js`)
-- `tutor.mjs`: FSRS-5 scheduler (same weights as the app; confidence 1-3 maps to ratings 2-4), quiz selection, exams, mastery, plans, app-code sync
+- `tutor.mjs`: FSRS-5 scheduler (same weights as the app; a right answer over 30 s is rated 2, like the app), quiz selection, exams, mastery, plans, app-code sync
 - `tutor-text.mjs`: teaching method for agents in EN/RU/ES
 - `ui/tutor.html`: the interactive cards (self-contained; `?demo&view=quiz|lesson|progress|exam` runs it standalone)
 - `Dockerfile`, `fly.toml`: remote deployment

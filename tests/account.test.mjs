@@ -80,7 +80,7 @@ test('MCP client signs in with OAuth (DCR + PKCE) and learner progress lands in 
     const quiz = await call('get_quiz', { course: 'aiio', count: 1 });
     const qid = quiz.body.result.structuredContent.questions[0].id;
     const pack = buildPack('aiio', 'en', { courses: listCourses() }), right = pack.questions.find(q => q.id === qid).answer;
-    const ans = await call('check_answer', { question_id: qid, answer: right, confidence: 3 }, 3);
+    const ans = await call('check_answer', { question_id: qid, answer: right, seconds: 8 }, 3);
     assert.equal(ans.body.result.structuredContent.correct, true);
     // Stale token → 401 with the resource metadata pointer; refresh gives a new pair.
     const stale = await j('/mcp', { method: 'POST', headers: { authorization: 'Bearer ' + 'x'.repeat(43) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });

@@ -22,8 +22,8 @@ export function migrateCard(c, now = Date.now()) {
   c.l = c.due ? Math.max(0, c.due - INTERVAL[c.b]) : now;
   return c;
 }
-// Confidence maps to the FSRS rating: right but guessed = 2 (hard), right = 3, right and sure = 4 (easy); wrong = 1.
-export const ratingOf = (ok, confidence) => (!ok ? 1 : confidence === 1 ? 2 : confidence === 3 ? 4 : 3);
+// FSRS rating, same rule as the app: wrong = 1, right but slower than 30 s = 2 (hard), right = 3.
+export const ratingOf = (ok, seconds) => (!ok ? 1 : seconds > 30 ? 2 : 3);
 
 export const freshState = () => ({ v: 2, lang: null, courses: {}, exams: {} });
 export function courseState(st, id) {
@@ -115,23 +115,21 @@ export function pickQuiz(pack, cs, { topic, domain, count = 5, mode = 'auto' } =
   return out.map(q => publicQ(q, pack));
 }
 
-export function answer(pack, cs, qid, letter, confidence, now = Date.now()) {
+export function answer(pack, cs, qid, letter, seconds, now = Date.now()) {
   const q = pack.questions.find(x => x.id === qid);
   if (!q) return null;
   const L = String(letter || '').trim().toUpperCase().slice(0, 1);
   const ok = L === q.answer;
   const before = (cs.cards[qid] || {}).b || 0;
-  const c = grade(cs, qid, ok, now, ratingOf(ok, confidence));
+  const c = grade(cs, qid, ok, now, ratingOf(ok, seconds));
   cs.answered++; if (ok) { cs.correct++; cs.xp += 2; }
-  cs.history.push({ at: now, id: qid, ok, conf: confidence || null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
+  cs.history.push({ at: now, id: qid, ok, sec: seconds > 0 ? Math.round(seconds) : null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
   const idx = LETTERS.indexOf(q.answer), chosen = LETTERS.indexOf(L);
   const opts = q.optionsEn || q.options;
   const m = mastery(pack, cs).topics[q.topic];
   return {
     kind: 'answer', id: qid, correct: ok, chosen: L || null, answer: q.answer, answerText: opts[idx], chosenText: chosen >= 0 ? opts[chosen] : null,
-    explanation: q.explanation, confidence: confidence || null,
-    hypercorrection: !ok && confidence === 3,
-    luckyGuess: ok && confidence === 1,
+    explanation: q.explanation, slow: ok && seconds > 30,
     box: c.b, boxBefore: before, nextReview: new Date(c.due).toISOString(),
     topic: { id: q.topic, title: m.title, mastery: pct(m.mastery) },
   };

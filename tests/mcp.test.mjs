@@ -55,7 +55,7 @@ test('spaced repetition uses the app FSRS model', () => {
   assert.ok(Math.abs(cs.cards.q1.s - 3.173) < 1e-9); assert.equal(cs.cards.q1.due, now + 3 * DAY); assert.equal(cs.cards.q1.b, 3);
   T.grade(cs, 'q1', false, now + 3 * DAY, 1);
   assert.equal(cs.cards.q1.due, now + 3 * DAY + T.INTERVAL[1]); assert.equal(cs.cards.q1.w, 1); assert.ok(cs.cards.q1.s < 3.173);
-  assert.equal(T.ratingOf(true, 1), 2); assert.equal(T.ratingOf(true, 3), 4); assert.equal(T.ratingOf(false, 3), 1);
+  assert.equal(T.ratingOf(true, 45), 2); assert.equal(T.ratingOf(true, 8), 3); assert.equal(T.ratingOf(true), 3); assert.equal(T.ratingOf(false, 8), 1);
   const old = T.migrateCard({ b: 3, due: now, c: 2, w: 1 });
   assert.equal(old.s, 3); assert.equal(old.l, now - T.INTERVAL[3]);
 });
@@ -123,7 +123,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.equal(quiz.structuredContent.questions.length, 3);
     assert.doesNotMatch(quiz.content[0].text, /Explanation|Correct/);
     const q = quiz.structuredContent.questions[0];
-    const r = await c.tool('check_answer', { question_id: q.id, answer: 'b', confidence: 3 });
+    const r = await c.tool('check_answer', { question_id: q.id, answer: 'b', seconds: 8 });
     assert.equal(typeof r.structuredContent.correct, 'boolean');
     assert.match(r.structuredContent.answer, /^[A-D]$/);
     assert.match(r.content[0].text, /Explanation: /);
