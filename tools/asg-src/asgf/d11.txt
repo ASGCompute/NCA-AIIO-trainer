@@ -1,0 +1,180 @@
+@2.6
+Q: Кто такие OEM на рынке GPU-серверов?
+O: Производители серверов: Supermicro, Dell, HPE, Lenovo и другие | Компании, которые сами разрабатывают и выпускают кристаллы GPU, как NVIDIA и AMD | Операторы ЦОД, которые сдают стойки в аренду под чужие серверы | Банки
+R: NVIDIA и AMD делают чипы и эталонные платы (например, HGX). Готовый сервер — корпус, процессоры, память, диски, сеть, питание и охлаждение вокруг этих GPU — собирают OEM (Original Equipment Manufacturer): Supermicro, Dell, HPE, Lenovo, Gigabyte, ASUS и другие. Они же дают гарантию и поддержку на свой сервер.
+QE: Who are OEMs in the GPU server market?
+OE: Server makers: Supermicro, Dell, HPE, Lenovo and others | Companies that design and produce GPU chips themselves, like NVIDIA and AMD | Data center operators that rent out racks for other people's servers | Banks
+E: NVIDIA and AMD make chips and reference boards (for example HGX). The finished server, with the chassis, CPUs, memory, disks, network, power and cooling around those GPUs, is built by OEMs (Original Equipment Manufacturers): Supermicro, Dell, HPE, Lenovo, Gigabyte, ASUS and others. They also provide warranty and support for their server.
+QS: ¿Quiénes son los OEM en el mercado de servidores GPU?
+OS: Fabricantes de servidores: Supermicro, Dell, HPE, Lenovo y otros | Empresas que diseñan y fabrican los chips de GPU, como NVIDIA y AMD | Operadores de centros de datos que alquilan racks para servidores ajenos | Bancos
+ES: NVIDIA y AMD hacen los chips y las placas de referencia (por ejemplo, HGX). El servidor terminado, con chasis, CPU, memoria, discos, red, energía y refrigeración alrededor de esas GPU, lo arman los OEM (Original Equipment Manufacturer): Supermicro, Dell, HPE, Lenovo, Gigabyte, ASUS y otros. También dan la garantía y el soporte de su servidor.
+
+@2.6
+Q: Чем ODM отличается от OEM?
+O: ODM собирает серверы по заказу, часто без своего бренда | ODM продаёт только б/у серверы, а OEM — только новые с гарантией | ODM — это программа сертификации NVIDIA для партнёров | Ничем
+R: ODM (Original Design Manufacturer) — контрактные производители вроде Foxconn, Quanta или Wistron. Они проектируют и собирают серверы и целые стойки по заказу: для гиперскейлеров, для OEM-брендов или для крупных клиентов, часто без собственного логотипа на корпусе. Многие стойки NVL72 собирают именно на таких заводах.
+QE: How does an ODM differ from an OEM?
+OE: An ODM builds servers to order, often without its own brand | An ODM sells only used servers, while an OEM sells only new ones with warranty | ODM is an NVIDIA certification program for partners | No difference
+E: ODMs (Original Design Manufacturers) are contract manufacturers such as Foxconn, Quanta or Wistron. They design and build servers and whole racks to order: for hyperscalers, for OEM brands or for large clients, often with no logo of their own on the chassis. Many NVL72 racks are built in such factories.
+QS: ¿En qué se diferencia un ODM de un OEM?
+OS: Un ODM fabrica servidores por encargo, a menudo sin marca propia | Un ODM vende solo servidores usados y un OEM solo nuevos con garantía | ODM es un programa de certificación de NVIDIA para socios | En nada
+ES: Los ODM (Original Design Manufacturer) son fabricantes por contrato como Foxconn, Quanta o Wistron. Diseñan y arman servidores y racks enteros por encargo: para hiperescaladores, para marcas OEM o para grandes clientes, a menudo sin logotipo propio en el chasis. Muchos racks NVL72 se arman en esas fábricas.
+
+@2.6
+Q: Кто такие реселлеры и системные интеграторы?
+O: Компании, которые продают железо OEM и добавляют свои услуги | Производители, которые собирают GPU-кристаллы на своих заводах | Государственные органы, которые выдают разрешения на импорт GPU | Майнеры
+R: OEM обычно не продают напрямую каждому клиенту. Между ними стоят дистрибьюторы (оптовые склады и логистика) и реселлеры — компании, которые продают серверы клиенту. Реселлер с добавленной ценностью (VAR) или системный интегратор ещё и подбирает конфигурацию, собирает, тестирует, ставит в стойку и поддерживает систему.
+QE: Who are resellers and system integrators?
+OE: Companies that sell OEM hardware and add their own services | Manufacturers that produce GPU chips in their own fabs | Government bodies that issue GPU import permits | Miners
+E: OEMs usually do not sell directly to every client. Between them sit distributors (wholesale stock and logistics) and resellers, companies that sell servers to the client. A value-added reseller (VAR) or system integrator also chooses the configuration, assembles, tests, racks and supports the system.
+QS: ¿Quiénes son los revendedores y los integradores de sistemas?
+OS: Empresas que venden hardware de los OEM y suman sus propios servicios | Fabricantes que producen chips de GPU en sus propias plantas | Organismos públicos que dan permisos para importar GPU | Mineros
+ES: Los OEM no suelen vender directo a cada cliente. En medio están los distribuidores (stock mayorista y logística) y los revendedores, empresas que venden servidores al cliente. Un revendedor de valor añadido (VAR) o integrador de sistemas además elige la configuración, arma, prueba, monta en rack y da soporte al sistema.
+
+@2.6
+Q: В каком порядке обычно идёт GPU-сервер от производителя до клиента?
+O: Чип NVIDIA/AMD → сервер OEM/ODM → дистрибьютор или реселлер → клиент | Клиент → реселлер → OEM → NVIDIA, потому что заказ всегда идёт снизу вверх | ЦОД → банк → OEM → клиент, так как оборудование сначала закладывают | Порядок у всех разный
+R: Цепочка поставки: вендор чипов (NVIDIA, AMD) делает GPU и эталонные платы → OEM или ODM собирает из них сервер → дистрибьютор и реселлер или интегратор продают и ставят его → клиент запускает. Крупные клиенты иногда покупают напрямую у OEM или ODM, но роли в цепочке те же.
+QE: In what order does a GPU server usually travel from maker to client?
+OE: NVIDIA/AMD chip → OEM/ODM server → distributor or reseller → client | Client → reseller → OEM → NVIDIA, since orders always flow upward | Data center → bank → OEM → client, since equipment is pledged first | The order differs for everyone
+E: The supply chain: the chip vendor (NVIDIA, AMD) makes GPUs and reference boards → an OEM or ODM builds a server from them → a distributor and a reseller or integrator sell and install it → the client runs it. Large clients sometimes buy straight from the OEM or ODM, but the roles in the chain are the same.
+QS: ¿En qué orden suele llegar un servidor GPU del fabricante al cliente?
+OS: Chip de NVIDIA/AMD → servidor OEM/ODM → distribuidor o revendedor → cliente | Cliente → revendedor → OEM → NVIDIA, porque el pedido siempre sube | Centro de datos → banco → OEM → cliente, porque el equipo se empeña primero | El orden es distinto para cada uno
+ES: La cadena de suministro: el fabricante de chips (NVIDIA, AMD) hace las GPU y las placas de referencia → un OEM u ODM arma el servidor → un distribuidor y un revendedor o integrador lo venden e instalan → el cliente lo pone en marcha. Los grandes clientes a veces compran directo al OEM u ODM, pero los papeles en la cadena son los mismos.
+
+@2.6
+Q: Клиент сравнивает HGX B200 от двух разных OEM. Что у них, скорее всего, одинаковое, а что отличается?
+O: Плата с GPU одна, а корпус, охлаждение, сеть и поддержка разные | Различаются сами GPU: каждый OEM делает свою версию B200 со своей памятью | Всё одинаковое, кроме цвета корпуса и логотипа на передней панели | Ничего общего
+R: Внутри обоих серверов одна и та же плата HGX B200 от NVIDIA с 8 GPU. А вокруг неё каждый OEM делает по-своему: корпус и размер, воздух или жидкость, процессоры и память, сетевые карты, блоки питания, гарантия и скорость поддержки, сроки поставки. Поэтому сравнивают не только цену, но и всё это.
+QE: A client compares HGX B200 servers from two different OEMs. What is most likely the same, and what differs?
+OE: The GPU board is the same; the chassis, cooling, network and support differ | The GPUs themselves differ: each OEM makes its own B200 with its own memory | Everything is the same except the chassis colour and the front logo | Nothing in common
+E: Inside both servers is the same NVIDIA HGX B200 board with 8 GPUs. Around it each OEM does things its own way: chassis and size, air or liquid, CPUs and memory, network cards, power supplies, warranty and support speed, delivery dates. So you compare all of that, not just the price.
+QS: Un cliente compara servidores HGX B200 de dos OEM distintos. ¿Qué es probablemente igual y qué cambia?
+OS: La placa con las GPU es la misma; chasis, refrigeración, red y soporte cambian | Cambian las propias GPU: cada OEM hace su B200 con su propia memoria | Todo es igual salvo el color del chasis y el logotipo frontal | Nada en común
+ES: Dentro de ambos servidores está la misma placa HGX B200 de NVIDIA con 8 GPU. Alrededor, cada OEM lo hace a su manera: chasis y tamaño, aire o líquido, CPU y memoria, tarjetas de red, fuentes, garantía y rapidez del soporte, plazos de entrega. Por eso se compara todo eso, no solo el precio.
+
+@2.6
+Q: К кому клиент обращается, если в купленном сервере сломалась GPU или блок питания?
+O: По гарантии к OEM или к реселлеру, у которого купил | Напрямую в NVIDIA, потому что гарантию на сервер даёт только производитель чипа | К оператору ЦОД, так как он отвечает за всё железо в своём здании | Никуда
+R: Гарантию и поддержку на сервер целиком даёт OEM, а часто первую линию поддержки ведёт реселлер или интегратор, который продавал и ставил систему. Поэтому при выборе смотрят условия гарантии, наличие запчастей и скорость замены — это прямо влияет на простой GPU.
+QE: Whom does a client contact if a GPU or power supply fails in a server they bought?
+OE: Under warranty, the OEM or the reseller they bought from | NVIDIA directly, since only the chip maker gives a server warranty | The data center operator, since it is responsible for all hardware in its building | Nobody
+E: The OEM gives the warranty and support for the whole server, and often the reseller or integrator that sold and installed the system runs first-line support. So when choosing, check warranty terms, spare parts and replacement speed: they directly affect GPU downtime.
+QS: ¿A quién acude un cliente si falla una GPU o una fuente en un servidor que compró?
+OS: Por garantía, al OEM o al revendedor donde lo compró | A NVIDIA directamente, porque solo el fabricante del chip da garantía al servidor | Al operador del centro de datos, que responde por todo el hardware del edificio | A nadie
+ES: El OEM da la garantía y el soporte del servidor completo, y a menudo el revendedor o integrador que lo vendió e instaló lleva el soporte de primera línea. Por eso al elegir se miran las condiciones de garantía, los repuestos y la rapidez de reemplazo: afectan directo al tiempo parado de las GPU.
+
+@1.3
+Q: Чем узел отличается от кластера?
+O: Узел — один сервер с GPU, кластер — много узлов, связанных сетью | Узел — одна GPU, а кластер — восемь GPU внутри одного сервера | Узел — это здание ЦОД, а кластер — комната внутри него | Это одно и то же
+R: Узел (нода) — это один сервер, обычно с 8 GPU, процессорами, памятью и сетевыми картами. Кластер — много таких узлов, соединённых быстрой сетью, которые работают над задачами как одна система. Узлы ставят в стойки, стойки — в зал ЦОД.
+QE: How does a node differ from a cluster?
+OE: A node is one GPU server; a cluster is many nodes joined by a network | A node is one GPU; a cluster is the eight GPUs inside one server | A node is the data center building; a cluster is a room inside it | They are the same
+E: A node is one server, usually with 8 GPUs, CPUs, memory and network cards. A cluster is many such nodes joined by a fast network that work on jobs as one system. Nodes go into racks, and racks into a data center hall.
+QS: ¿En qué se diferencia un nodo de un clúster?
+OS: Un nodo es un servidor con GPU; un clúster, muchos nodos unidos por red | Un nodo es una GPU; un clúster, las ocho GPU dentro de un servidor | Un nodo es el edificio del centro; un clúster, una sala dentro de él | Son lo mismo
+ES: Un nodo es un servidor, normalmente con 8 GPU, CPU, memoria y tarjetas de red. Un clúster son muchos de esos nodos unidos por una red rápida que trabajan como un solo sistema. Los nodos van en racks y los racks, en una sala del centro de datos.
+
+G 2.6: OEM | Производитель серверов под своим брендом: Supermicro, Dell, HPE, Lenovo. | A server maker under its own brand: Supermicro, Dell, HPE, Lenovo. | Un fabricante de servidores con marca propia: Supermicro, Dell, HPE, Lenovo.
+G 2.6: ODM | Контрактный производитель серверов и стоек по заказу: Foxconn, Quanta, Wistron. | A contract maker of servers and racks to order: Foxconn, Quanta, Wistron. | Un fabricante por contrato de servidores y racks: Foxconn, Quanta, Wistron.
+G 2.6: Дистрибьютор | Оптовый поставщик: держит склад и логистику между OEM и реселлерами. | A wholesaler holding stock and logistics between OEMs and resellers. | Un mayorista con stock y logística entre los OEM y los revendedores.
+G 2.6: Реселлер | Компания, которая продаёт серверы OEM конечному клиенту. | A company that sells OEM servers to the end client. | Una empresa que vende servidores de los OEM al cliente final.
+G 2.6: VAR / интегратор | Реселлер с услугами: подбор, сборка, тесты, монтаж и поддержка. | A reseller with services: sizing, assembly, testing, installation and support. | Un revendedor con servicios: elección, armado, pruebas, montaje y soporte.
+G 2.6: Эталонная плата | Готовая плата вендора чипов (например, HGX), на которой OEM строят серверы. | A chip vendor's ready board (for example HGX) that OEMs build servers on. | Una placa lista del fabricante de chips (por ejemplo, HGX) sobre la que los OEM arman servidores.
+
+@2.7
+Q: Что такое BIS и EAR?
+O: Бюро Минторга США и его правила экспорта товаров и технологий | Международная биржа, где торгуют GPU-часами и фьючерсами на вычисления | Стандарт надёжности ЦОД, похожий на уровни Tier | Налог на импорт
+R: BIS (Bureau of Industry and Security) — бюро Министерства торговли США, которое отвечает за экспортный контроль товаров двойного назначения. Его правила называются EAR (Export Administration Regulations). Мощные GPU, серверы на них и связанные технологии входят в EAR, поэтому их продажа и передача в другие страны идут по этим правилам.
+QE: What are BIS and the EAR?
+OE: A US Commerce bureau and its export rules for goods and technology | An international exchange that trades GPU-hours and compute futures | A data center reliability standard similar to Tier levels | An import tax
+E: BIS (Bureau of Industry and Security) is the bureau of the US Department of Commerce in charge of export control for dual-use goods. Its rules are the EAR (Export Administration Regulations). Powerful GPUs, servers built on them and related technology fall under the EAR, so selling and moving them to other countries follows these rules.
+QS: ¿Qué son BIS y las EAR?
+OS: Una oficina de Comercio de EE. UU. y sus reglas de exportación | Una bolsa internacional donde se negocian horas de GPU y futuros de cómputo | Un estándar de fiabilidad de centros de datos parecido a los Tier | Un impuesto de importación
+ES: BIS (Bureau of Industry and Security) es la oficina del Departamento de Comercio de EE. UU. que se encarga del control de exportaciones de bienes de doble uso. Sus reglas son las EAR (Export Administration Regulations). Las GPU potentes, los servidores con ellas y la tecnología relacionada están bajo las EAR, así que venderlas y moverlas a otros países sigue estas reglas.
+
+@2.7
+Q: Сервер с американскими GPU купили не в США. Действуют ли на него правила EAR?
+O: Да: правила идут за товаром, включая перепродажу и передачу дальше | Нет: правила США перестают действовать, как только товар покинул территорию США | Только если покупатель — гражданин США и платит в долларах | Нет
+R: EAR следует за товаром. Под правила попадают не только первая отгрузка из США, но и реэкспорт (из второй страны в третью) и передача внутри страны новому владельцу или под новую цель. Поэтому даже сервер, собранный и проданный за пределами США, проверяют, если внутри американские чипы.
+QE: A server with US GPUs was bought outside the US. Do the EAR rules apply to it?
+OE: Yes: the rules follow the item, including resale and onward transfer | No: US rules stop applying as soon as the item leaves US territory | Only if the buyer is a US citizen and pays in dollars | No
+E: The EAR follows the item. The rules cover not only the first shipment from the US but also reexport (from a second country to a third) and transfer within a country to a new owner or a new purpose. So even a server built and sold outside the US is checked if it has US chips inside.
+QS: Un servidor con GPU de EE. UU. se compró fuera de EE. UU. ¿Se le aplican las EAR?
+OS: Sí: las reglas siguen al producto, también en reventa y traspaso | No: las reglas de EE. UU. dejan de valer en cuanto el producto sale de su territorio | Solo si el comprador es ciudadano de EE. UU. y paga en dólares | No
+ES: Las EAR siguen al producto. Cubren no solo el primer envío desde EE. UU., sino también la reexportación (de un segundo país a un tercero) y el traspaso dentro de un país a un nuevo dueño o para un nuevo fin. Por eso incluso un servidor armado y vendido fuera de EE. UU. se revisa si lleva chips estadounidenses.
+
+@2.7
+Q: Какие четыре вопроса задаёт любая проверка экспортного контроля?
+O: Что за товар, куда идёт, кто получатель и для чего | Сколько стоит, кто производитель, какой срок поставки и какая гарантия у OEM | Какой PUE у зала, какой Tier и сколько мегаватт подключено к площадке | Только цена
+R: Проверка всегда разбирает четыре вещи. Что: классификация товара (номер ECCN; например, мощные AI-чипы — 3A090, серверы с ними — 4A090). Куда: страна назначения. Кто: конечный пользователь (end user) и его владельцы. Для чего: конечное использование (end use). Нужна ли лицензия, зависит от сочетания всех четырёх.
+QE: What four questions does every export control check ask?
+OE: What the item is, where it goes, who receives it and for what | What it costs, who makes it, the lead time and the OEM warranty | The hall's PUE, its Tier and how many megawatts the site has | Only the price
+E: A check always looks at four things. What: the item's classification (its ECCN; for example, powerful AI chips are 3A090 and servers with them are 4A090). Where: the destination country. Who: the end user and its owners. For what: the end use. Whether a license is needed depends on all four together.
+QS: ¿Qué cuatro preguntas hace todo control de exportación?
+OS: Qué es el producto, adónde va, quién lo recibe y para qué | Cuánto cuesta, quién lo fabrica, el plazo de entrega y la garantía del OEM | El PUE de la sala, su Tier y cuántos megavatios tiene el sitio | Solo el precio
+ES: Una revisión siempre mira cuatro cosas. Qué: la clasificación del producto (su ECCN; por ejemplo, los chips de IA potentes son 3A090 y los servidores con ellos, 4A090). Adónde: el país de destino. Quién: el usuario final y sus dueños. Para qué: el uso final. Si hace falta licencia depende de las cuatro juntas.
+
+@2.7
+Q: Что такое end user и end use?
+O: Кто в итоге пользуется товаром и для какой цели | Последний покупатель в цепочке реселлеров, который получает самую низкую цену и скидку | Дата окончания гарантии OEM и срок, после которого сервер списывают | Конец сделки
+R: End user (конечный пользователь) — компания или человек, который в итоге будет пользоваться оборудованием, а не посредник в цепочке. End use (конечное использование) — для чего его применят. Одни и те же GPU могут быть разрешены для одного пользователя и цели и запрещены для другого, поэтому эти данные собирают и проверяют до сделки.
+QE: What are end user and end use?
+OE: Who finally uses the item, and for what purpose | The last buyer in the reseller chain, who gets the lowest price and the discount | The date the OEM warranty ends and the time after which the server is written off | The end of the deal
+E: The end user is the company or person that will finally use the equipment, not an intermediary in the chain. The end use is what it will be used for. The same GPUs can be allowed for one user and purpose and forbidden for another, so this information is collected and checked before the deal.
+QS: ¿Qué son el usuario final (end user) y el uso final (end use)?
+OS: Quién usará al final el producto y con qué fin | El último comprador de la cadena de revendedores, que obtiene el precio más bajo y el descuento | La fecha en que vence la garantía del OEM y el plazo para dar de baja el servidor | El final del trato
+ES: El usuario final es la empresa o persona que al final usará el equipo, no un intermediario de la cadena. El uso final es para qué se usará. Las mismas GPU pueden estar permitidas para un usuario y fin y prohibidas para otro, por eso estos datos se reúnen y revisan antes del trato.
+
+@2.7
+Q: Клиент торопит, платит вперёд, но не говорит, кто будет пользоваться серверами, а адрес доставки — склад экспедитора. Что делать?
+O: Остановиться и передать сделку на проверку комплаенсу | Продолжать: предоплата получена, а вопросы о конечном пользователе — это уже его личное дело | Разбить заказ на несколько мелких поставок, чтобы ни одна не привлекала внимания | Отгрузить
+R: Это типичные «красные флаги» (red flags): скрытый конечный пользователь, спешка, непонятная цель, доставка посреднику. По EAR знание включает не только точное знание, но и «есть основания знать». Проигнорировать флаг — значит взять риск на себя. Правильно: остановиться, собрать данные и передать вопрос тем, кто отвечает за комплаенс.
+QE: A client is in a hurry, pays upfront, but will not say who will use the servers, and the delivery address is a freight forwarder's warehouse. What do you do?
+OE: Stop and pass the deal to compliance for review | Carry on: the prepayment is in, and questions about the end user are their own business | Split the order into several small shipments so none of them draws attention | Ship it
+E: These are typical red flags: a hidden end user, a rush, an unclear purpose, delivery to an intermediary. Under the EAR, knowledge includes not only knowing for sure but also "reason to know". Ignoring a flag means taking the risk on yourself. The right move: stop, gather the facts and pass the question to the people responsible for compliance.
+QS: Un cliente tiene prisa, paga por adelantado, pero no dice quién usará los servidores, y la entrega es en el almacén de un transitario. ¿Qué haces?
+OS: Parar y pasar el trato a revisión de cumplimiento | Seguir: el anticipo ya llegó y quién sea el usuario final es asunto suyo | Dividir el pedido en varios envíos pequeños para que ninguno llame la atención | Enviar
+ES: Son «banderas rojas» típicas: usuario final oculto, prisa, fin poco claro, entrega a un intermediario. Según las EAR, el conocimiento incluye no solo saber con certeza, sino también «tener motivos para saber». Ignorar una bandera es asumir el riesgo. Lo correcto: parar, reunir datos y pasar la consulta a quienes llevan el cumplimiento.
+
+@2.7
+Q: Почему экспортный контроль касается и облака, а не только отгрузки чипов?
+O: Вычисления можно арендовать удалённо, не получая сами чипы | Потому что облачные серверы всегда стоят на территории США и подчиняются только их законам | Облако считается услугой связи, а не вычислениями, поэтому его лицензирует регулятор связи | Не касается
+R: Компания, которой нельзя купить мощные GPU, могла бы просто арендовать их в чужом ЦОД через облако. Поэтому правила BIS всё больше охватывают и удалённый доступ к продвинутым чипам. Например, правило, вступившее в силу 19 ноября 2026 года, требует от ЦОД знать своих клиентов (KYC) и проверять их владельцев. Детали меняются, их уточняет комплаенс.
+QE: Why does export control cover the cloud too, not only chip shipments?
+OE: Compute can be rented remotely without receiving the chips | Because cloud servers always sit on US soil and answer only to US law | The cloud counts as a telecom service, not compute, so the telecom regulator licenses it | It does not
+E: A company that may not buy powerful GPUs could simply rent them in someone else's data center through the cloud. So BIS rules increasingly cover remote access to advanced chips too. For example, a rule in force since November 19, 2026 requires data centers to know their customers (KYC) and check who owns them. The details change; compliance confirms them.
+QS: ¿Por qué el control de exportaciones abarca también la nube y no solo el envío de chips?
+OS: El cómputo se puede alquilar a distancia sin recibir los chips | Porque los servidores en la nube siempre están en EE. UU. y solo responden a sus leyes | La nube cuenta como servicio de telecomunicaciones y la licencia el regulador de telecom | No la abarca
+ES: Una empresa que no puede comprar GPU potentes podría simplemente alquilarlas en el centro de datos de otro a través de la nube. Por eso las reglas de BIS cubren cada vez más el acceso remoto a chips avanzados. Por ejemplo, una regla vigente desde el 19 de noviembre de 2026 exige a los centros de datos conocer a sus clientes (KYC) y revisar quiénes son sus dueños. Los detalles cambian; cumplimiento los confirma.
+
+@2.7
+Q: Что такое Entity List и как его используют?
+O: Список BIS компаний и лиц, которым поставки требуют лицензии | Каталог OEM, которым NVIDIA официально разрешила собирать сервера на платах HGX | Рейтинг ЦОД по надёжности, который публикует Uptime Institute | Список клиентов
+R: Entity List — опубликованный BIS список компаний, организаций и людей, для поставок которым нужна лицензия, и её обычно не дают. Помимо него есть и другие санкционные и ограничительные списки США. Поэтому до сделки всех участников — покупателя, получателя, конечного пользователя, посредников — проверяют по этим спискам (screening).
+QE: What is the Entity List and how is it used?
+OE: A BIS list of companies and people that need a license to be supplied | A catalog of OEMs that NVIDIA officially allows to build servers on HGX boards | A data center reliability ranking published by the Uptime Institute | A client list
+E: The Entity List is a list published by BIS of companies, organizations and people that need a license to be supplied, and such a license is usually not granted. There are also other US sanctions and restricted-party lists. So before a deal, everyone involved (buyer, consignee, end user, intermediaries) is checked against these lists (screening).
+QS: ¿Qué es la Entity List y cómo se usa?
+OS: Una lista de BIS de empresas y personas que requieren licencia para recibir envíos | Un catálogo de OEM a los que NVIDIA permite oficialmente armar servidores con placas HGX | Un ranking de fiabilidad de centros de datos que publica el Uptime Institute | Una lista de clientes
+ES: La Entity List es una lista publicada por BIS de empresas, organizaciones y personas que requieren licencia para recibir envíos, y esa licencia normalmente no se da. Además hay otras listas de sanciones y de partes restringidas de EE. UU. Por eso, antes de un trato, se revisa a todos los participantes (comprador, destinatario, usuario final, intermediarios) en esas listas (screening).
+
+@2.7
+Q: Какая роль у партнёра в экспортном комплаенсе?
+O: Собрать данные о клиенте и цели и передать на проверку | Самому решить, нужна ли лицензия, и пообещать клиенту поставку в нужную ему страну | Никакой: за экспортный контроль отвечает только производитель чипов NVIDIA или AMD | Подписать
+R: Партнёру не нужно быть юристом по экспорту. Его задача — честно собрать данные: кто клиент и его владельцы, где будет стоять оборудование, для чего оно, кто получит доступ. Затем передать их на проверку и ничего не обещать до её итога. Отвечают все участники цепочки, а не только производитель.
+QE: What is a partner's role in export compliance?
+OE: Gather the client and purpose facts and pass them for review | Decide alone whether a license is needed and promise delivery to the client's chosen country | None: only the chip maker, NVIDIA or AMD, is responsible for export control | Sign
+E: A partner does not need to be an export lawyer. The job is to gather the facts honestly: who the client and its owners are, where the equipment will sit, what it is for, who will get access. Then pass them for review and promise nothing until the result. Everyone in the chain is responsible, not only the maker.
+QS: ¿Cuál es el papel de un socio en el cumplimiento de exportaciones?
+OS: Reunir los datos del cliente y del fin y pasarlos a revisión | Decidir solo si hace falta licencia y prometer al cliente la entrega en el país que quiera | Ninguno: solo el fabricante del chip, NVIDIA o AMD, responde por el control | Firmar
+ES: Un socio no necesita ser abogado de exportaciones. Su tarea es reunir los datos con honestidad: quién es el cliente y sus dueños, dónde estará el equipo, para qué es, quién tendrá acceso. Luego pasarlos a revisión y no prometer nada hasta el resultado. Responden todos en la cadena, no solo el fabricante.
+
+G 2.7: BIS | Бюро Минторга США, которое ведёт экспортный контроль. | The US Commerce bureau that runs export control. | La oficina de Comercio de EE. UU. que lleva el control de exportaciones.
+G 2.7: EAR | Правила экспорта США; идут за товаром, включая реэкспорт. | US export rules; they follow the item, including reexport. | Las reglas de exportación de EE. UU.; siguen al producto, también al reexportar.
+G 2.7: ECCN | Код товара в правилах EAR: AI-чипы — 3A090, серверы с ними — 4A090. | An item's code under the EAR: AI chips are 3A090, servers with them 4A090. | El código de un producto en las EAR: chips de IA 3A090, servidores con ellos 4A090.
+G 2.7: End user / end use | Кто в итоге пользуется оборудованием и для чего. | Who finally uses the equipment, and for what. | Quién usa al final el equipo y para qué.
+G 2.7: Entity List | Список BIS: поставки этим компаниям и лицам только по лицензии. | A BIS list: supplying these companies and people needs a license. | Una lista de BIS: abastecer a estas empresas y personas exige licencia.
+G 2.7: Красный флаг | Признак риска в сделке: скрыт пользователь, спешка, посредник. Повод остановиться. | A risk sign in a deal: hidden user, a rush, an intermediary. A reason to stop. | Una señal de riesgo: usuario oculto, prisa, intermediario. Motivo para parar.
+G 2.7: KYC | «Знай своего клиента»: проверка, кто клиент и кто им владеет. | Know your customer: checking who the client is and who owns it. | Conoce a tu cliente: revisar quién es el cliente y quién es su dueño.
+G 2.7: Реэкспорт | Передача товара из второй страны в третью; тоже под правилами EAR. | Moving an item from a second country to a third; also under the EAR. | Pasar un producto de un segundo país a un tercero; también bajo las EAR.

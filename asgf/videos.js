@@ -16,6 +16,8 @@ const VIDEOS = {
     "2.3": { q: "AMD Instinct MI355X ROCm explained" },
     "2.4": { q: "HBM memory NVLink explained" },
     "2.5": { q: "nvidia-smi output explained" },
+    "2.6": { q: "server OEM ODM distributor reseller explained" },
+    "2.7": { q: "BIS export controls EAR end user compliance explained" },
     "3.1": { q: "scale up vs scale out GPU cluster networking" },
     "3.2": { q: "InfiniBand vs RoCE AI cluster rail optimized" },
     "3.3": { q: "AI training storage checkpoints parallel file system" },
