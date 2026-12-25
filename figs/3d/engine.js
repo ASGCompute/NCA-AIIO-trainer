@@ -294,7 +294,7 @@
     let sel = null;
     const ACC = K.accent.clone();
     function highlight(id) {
-      Object.values(MATS).forEach((m) => { const on = id && def.tint !== false && m.userData.group === id && !m.userData.keep; m.emissive.copy(on ? ACC : m.userData.base); m.emissiveIntensity = on ? 0.04 : 1; });
+      Object.values(MATS).forEach((m) => { const on = id && (def0.studio ? def.tint === true : def.tint !== false) && m.userData.group === id && !m.userData.keep; m.emissive.copy(on ? ACC : m.userData.base); m.emissiveIntensity = on ? 0.04 : 1; });
       dirty = true;
     }
     const nodeOf = (id) => NODES.find((n) => n.id === id);
@@ -334,8 +334,10 @@
       const c = tmpS.center.clone(); if (o.dy) c.y += o.dy;
       return [c.clone().addScaledVector(dir, dist), c];
     }
+    // the camera is fitted to where the parts will be once the model has finished coming apart (eGoal)
     function fly(name, d) {
-      const [p1, q1] = fitCam(name);
+      let p1, q1;
+      if (hasEx && eGoal !== eCur) { applyExplode(eGoal); [p1, q1] = fitCam(name); applyExplode(eCur); } else [p1, q1] = fitCam(name);
       tween = { t0: performance.now(), d: reduce ? 1 : d ?? 1150, p0: camera.position.clone(), q0: controls.target.clone(), p1, q1 };
     }
     controls.addEventListener('start', () => { tween = null; $('hint').hidden = true; spin = false; });
