@@ -1,0 +1,151 @@
+@5.1
+Q: Почему платёж картой на пару центов за каждый запрос агента не работает?
+O: Фиксированная комиссия съедает всю сумму | Карты физически не умеют проводить суммы меньше доллара | Банки запрещают картам платить за программы | Картой нельзя платить ночью
+R: У карточного платежа есть фиксированная часть комиссии, поэтому платёж в пару центов убыточен. К тому же нужна регистрация и подтверждения, а деньги продавцу идут днями.
+QE: Why does a card payment of a few cents for every agent request not work?
+OE: The fixed fee eats the whole amount | Cards physically cannot process amounts under a dollar | Banks forbid cards from paying for software | Cards cannot pay at night
+E: A card payment has a fixed fee component, so a payment of a few cents loses money. It also needs sign-ups and confirmations, and the seller gets the money days later.
+QS: ¿Por qué no funciona pagar con tarjeta unos céntimos por cada petición del agente?
+OS: La comisión fija se come todo el importe | Las tarjetas no pueden procesar importes de menos de un dólar | Los bancos prohíben pagar programas con tarjeta | No se puede pagar con tarjeta de noche
+ES: Un pago con tarjeta tiene una parte fija de comisión, así que un pago de unos céntimos da pérdidas. Además exige registros y confirmaciones, y el vendedor cobra días después.
+
+@5.1
+Q: Какие два пути появились, чтобы агенты могли платить?
+O: Особые карты и токены, или стейблкоины прямо в HTTP-запросе | Наличные через курьера, или чек по почте на адрес продавца | Только бартер услугами между агентами | Никаких
+R: Первый путь — дать агенту карты и токены, привязанные к человеку и его лимитам. Второй — платить цифровыми долларами внутри запроса через протоколы вроде x402 и MPP.
+QE: Which two paths have appeared so that agents can pay?
+OE: Special cards and tokens, or stablecoins right inside the HTTP request | Cash by courier, or a cheque mailed to the seller's address | Only bartering services between agents | None
+E: The first path is to give the agent cards and tokens tied to a person and their limits. The second is to pay with digital dollars inside the request through protocols like x402 and MPP.
+QS: ¿Qué dos caminos han surgido para que los agentes puedan pagar?
+OS: Tarjetas y tokens especiales, o stablecoins dentro de la petición HTTP | Efectivo por mensajero, o un cheque enviado a la dirección del vendedor | Solo trueque de servicios entre agentes | Ninguno
+ES: El primer camino es dar al agente tarjetas y tokens ligados a una persona y a sus límites. El segundo es pagar con dólares digitales dentro de la petición mediante protocolos como x402 y MPP.
+
+@5.1
+Q: Что из этого — требование агента к платежам, которое не выполняют обычные карты?
+O: Платить центы за запрос, сразу и без регистрации | Платить только в рабочие дни и только в местной валюте | Получать бумажный чек в каждом магазине | Ничего
+R: Агенту нужны микроплатежи, мгновенный расчёт, работа в любой стране и без анкет. Обычные карты рассчитаны на людей и крупные покупки.
+QE: Which of these is an agent's payment need that regular cards do not meet?
+OE: Paying cents per request, instantly, without signing up | Paying only on working days and only in the local currency | Getting a paper receipt in every shop | None
+E: An agent needs micropayments, instant settlement, any country and no forms. Regular cards are built for people and larger purchases.
+QS: ¿Cuál de estas es una necesidad de pago del agente que las tarjetas normales no cubren?
+OS: Pagar céntimos por petición, al instante y sin registrarse | Pagar solo en días laborables y solo en moneda local | Recibir un recibo en papel en cada tienda | Ninguna
+ES: Un agente necesita micropagos, liquidación inmediata, cualquier país y sin formularios. Las tarjetas normales están pensadas para personas y compras mayores.
+
+@5.2
+Q: Кто управляет деньгами на адресе в блокчейне?
+O: Тот, у кого есть закрытый ключ адреса | Банк, в стране которого открыт адрес | Майнер, который подтвердил последний блок | Никто
+R: Переводы с адреса подписываются закрытым ключом. У кого ключ, тот и распоряжается деньгами. Поэтому ключ — самое ценное, что есть у кошелька.
+QE: Who controls the money at a blockchain address?
+OE: Whoever holds the address's private key | The bank in the country where the address was opened | The miner who confirmed the latest block | Nobody
+E: Transfers from an address are signed with its private key. Whoever holds the key controls the money. That is why the key is the most valuable thing a wallet has.
+QS: ¿Quién controla el dinero de una dirección en una blockchain?
+OS: Quien tiene la clave privada de la dirección | El banco del país donde se abrió la dirección | El minero que confirmó el último bloque | Nadie
+ES: Las transferencias desde una dirección se firman con su clave privada. Quien tiene la clave controla el dinero. Por eso la clave es lo más valioso de una billetera.
+
+@5.2
+Q: Чем перевод в блокчейне принципиально отличается от платежа картой?
+O: После подтверждения его нельзя отменить | Он всегда идёт неделю и обязательно требует подписи нотариуса | Его можно оспорить через банк в течение полугода | Ничем
+R: После окончательного подтверждения (finality) перевод необратим. У карт есть chargeback — возврат по спору, у блокчейна нет. Поэтому ошибки и кражи ключей так опасны.
+QE: How is a blockchain transfer fundamentally different from a card payment?
+OE: Once confirmed it cannot be undone | It always takes a week and always needs a notary's signature | It can be disputed through the bank for half a year | It is not
+E: After final confirmation (finality) a transfer is irreversible. Cards have chargebacks, refunds through a dispute; blockchains do not. That is why mistakes and stolen keys are so dangerous.
+QS: ¿En qué se diferencia de fondo una transferencia en blockchain de un pago con tarjeta?
+OS: Una vez confirmada no se puede deshacer | Siempre tarda una semana y siempre necesita la firma de un notario | Se puede reclamar en el banco durante medio año | En nada
+ES: Tras la confirmación definitiva (finalidad) una transferencia es irreversible. Las tarjetas tienen contracargos, devoluciones por disputa; las blockchains no. Por eso los errores y las claves robadas son tan peligrosos.
+
+@5.2
+Q: Что такое gas?
+O: Комиссия сети за проведение транзакции | Скорость, с которой растёт цена токена | Название первой криптовалюты | Объём памяти GPU
+R: Gas — плата сети за обработку транзакции. В быстрых сетях это доли цента. Некоторые платформы берут её на себя (gasless), чтобы агенту хватало одного USDC.
+QE: What is gas?
+OE: The network fee for processing a transaction | The speed at which a token's price grows | The name of the first cryptocurrency | The amount of GPU memory
+E: Gas is the network's charge for processing a transaction. On fast networks it is a fraction of a cent. Some platforms cover it (gasless) so the agent only needs USDC.
+QS: ¿Qué es el gas?
+OS: La comisión de la red por procesar una transacción | La velocidad a la que sube el precio de un token | El nombre de la primera criptomoneda | La cantidad de memoria de la GPU
+ES: El gas es lo que cobra la red por procesar una transacción. En redes rápidas es una fracción de céntimo. Algunas plataformas lo cubren (gasless) para que al agente le baste USDC.
+
+@5.2
+Q: Что такое кошелёк в блокчейне?
+O: Программа, которая хранит ключ и подписывает переводы | Банковский счёт, который открыт на паспорт владельца в его стране | Физическое устройство, в котором лежат монеты | Сайт биржи
+R: Деньги лежат в самом блокчейне, на адресе. Кошелёк хранит ключ к этому адресу и подписывает им переводы.
+QE: What is a blockchain wallet?
+OE: A program that stores the key and signs transfers | A bank account opened on the owner's passport in their own country | A physical device that holds the coins | An exchange website
+E: The money sits on the blockchain itself, at an address. The wallet stores the key to that address and signs transfers with it.
+QS: ¿Qué es una billetera de blockchain?
+OS: Un programa que guarda la clave y firma transferencias | Una cuenta bancaria abierta con el pasaporte del dueño en su propio país | Un dispositivo físico donde están las monedas | La web de un exchange
+ES: El dinero está en la propia blockchain, en una dirección. La billetera guarda la clave de esa dirección y firma con ella las transferencias.
+
+@5.3
+Q: Что такое стейблкоин USDC?
+O: Цифровой доллар 1:1, обеспеченный резервами | Акция компании Circle с плавающей ценой на бирже | Бонусный балл, который нельзя обменять на деньги | Валюта одной страны
+R: USDC выпускает Circle: каждый токен обеспечен наличными и краткосрочными гособлигациями США и меняется обратно на доллар один к одному.
+QE: What is the USDC stablecoin?
+OE: A 1:1 digital dollar backed by reserves | A share in Circle with a floating exchange price | A bonus point that cannot be exchanged for money | One country's currency
+E: USDC is issued by Circle: each token is backed by cash and short-term US Treasury bills and can be redeemed for a dollar one to one.
+QS: ¿Qué es la stablecoin USDC?
+OS: Un dólar digital 1:1 respaldado por reservas | Una acción de Circle con precio flotante en bolsa | Un punto de bonificación que no se puede cambiar por dinero | La moneda de un país
+ES: USDC la emite Circle: cada token está respaldado por efectivo y bonos del Tesoro de EE. UU. a corto plazo y se canjea por un dólar uno a uno.
+
+@5.3
+Q: У агента USDC в сети Solana, а продавец принимает USDC в сети Base. Что нужно?
+O: Мост или обмен между сетями | Ничего, сети автоматически видят балансы друг друга | Купить новую видеокарту | Позвонить в Circle
+R: Это один и тот же доллар, но в разных блокчейнах. Чтобы перенести его, нужен мост (bridge) или обмен. Поэтому платёжные сервисы часто берут эту работу на себя.
+QE: An agent has USDC on Solana, but the seller accepts USDC on Base. What is needed?
+OE: A bridge or a swap between networks | Nothing, networks automatically see each other's balances | Buying a new graphics card | Calling Circle
+E: It is the same dollar, but on different blockchains. Moving it takes a bridge or a swap. That is why payment services often take this work on themselves.
+QS: Un agente tiene USDC en Solana, pero el vendedor acepta USDC en Base. ¿Qué hace falta?
+OS: Un puente o un intercambio entre redes | Nada, las redes ven automáticamente los saldos de las demás | Comprar una tarjeta gráfica nueva | Llamar a Circle
+ES: Es el mismo dólar, pero en blockchains distintas. Para moverlo hace falta un puente o un intercambio. Por eso los servicios de pago suelen encargarse de esto.
+
+@5.3
+Q: Что требует принятый в США в 2025 году закон GENIUS Act о платёжных стейблкоинах?
+O: Полного обеспечения резервами и регулярной отчётности | Запрета на любые стейблкоины для граждан США | Обязательной привязки стейблкоинов к цене золота | Ничего
+R: GENIUS Act задаёт правила для платёжных стейблкоинов: полное обеспечение резервами и регулярное раскрытие информации. Это делает их понятнее для бизнеса.
+QE: What does the GENIUS Act on payment stablecoins, passed in the US in 2025, require?
+OE: Full reserve backing and regular reporting | A ban on all stablecoins for US citizens | Pegging stablecoins to the price of gold | Nothing
+E: The GENIUS Act sets rules for payment stablecoins: full reserve backing and regular disclosure. This makes them clearer for businesses.
+QS: ¿Qué exige la ley GENIUS Act sobre stablecoins de pago, aprobada en EE. UU. en 2025?
+OS: Respaldo total en reservas e informes periódicos | Prohibir todas las stablecoins a los ciudadanos de EE. UU. | Ligar las stablecoins al precio del oro | Nada
+ES: La GENIUS Act fija reglas para las stablecoins de pago: respaldo total en reservas e información periódica. Eso las hace más claras para las empresas.
+
+@5.4
+Q: Чем некастодиальный кошелёк отличается от кастодиального?
+O: Ключ у владельца, а не у компании | Он бесплатный, а кастодиальный всегда платный | В нём можно хранить только биткоин | Ничем
+R: В некастодиальном кошельке ключ у владельца или его агента: полная свобода и полная ответственность. В кастодиальном ключ хранит компания: удобнее, доступ можно восстановить, но нужно ей доверять.
+QE: How is a non-custodial wallet different from a custodial one?
+OE: The owner holds the key, not a company | It is free, while a custodial one always costs money | It can only hold bitcoin | It is not
+E: In a non-custodial wallet the owner or their agent holds the key: full freedom and full responsibility. In a custodial one a company keeps the key: more convenient, access can be restored, but you must trust it.
+QS: ¿En qué se diferencia una billetera no custodiada de una custodiada?
+OS: La clave la tiene el dueño, no una empresa | Es gratis, mientras que la custodiada siempre se paga | Solo puede guardar bitcoin | En nada
+ES: En una billetera no custodiada la clave la tiene el dueño o su agente: libertad total y responsabilidad total. En una custodiada la guarda una empresa: más cómodo, se puede recuperar el acceso, pero hay que confiar en ella.
+
+@5.4
+Q: Что такое on-ramp?
+O: Обмен обычных денег на стейблкоин | Вывод стейблкоина обратно на карту | Подключение агента к MCP-серверу | Пандус
+R: On-ramp — вход: карта или банк превращаются в USDC на кошельке. Off-ramp — обратно. Обычно это делается через сервис, который проверяет клиента (KYC).
+QE: What is an on-ramp?
+OE: Exchanging regular money for a stablecoin | Cashing a stablecoin back out to a card | Connecting an agent to an MCP server | A wheelchair ramp
+E: An on-ramp is the way in: a card or bank becomes USDC in a wallet. An off-ramp is the way back. It is usually done through a service that verifies the customer (KYC).
+QS: ¿Qué es un on-ramp?
+OS: Cambiar dinero normal por una stablecoin | Retirar una stablecoin de vuelta a una tarjeta | Conectar un agente a un servidor MCP | Una rampa
+ES: Un on-ramp es la entrada: una tarjeta o un banco se convierten en USDC en una billetera. Un off-ramp es la salida. Suele hacerse con un servicio que verifica al cliente (KYC).
+
+@5.4
+Q: Агент держит ключ своего некастодиального кошелька, и этот ключ утёк. Что это значит?
+O: Тот, кто получил ключ, может вывести деньги | Ничего, банк заблокирует перевод и вернёт средства | Деньги автоматически переедут на новый адрес | Ключ сменится сам
+R: В некастодиальном кошельке нет банка, который отменит перевод. Кто знает ключ — распоряжается деньгами. Поэтому на кошельке агента держат только сумму под задачу, а ключи хранят отдельно от текста, который видит модель.
+QE: An agent holds the key to its non-custodial wallet, and the key leaked. What does that mean?
+OE: Whoever got the key can move the money out | Nothing, a bank will block the transfer and return the funds | The money automatically moves to a new address | The key changes itself
+E: A non-custodial wallet has no bank to reverse a transfer. Whoever knows the key controls the money. So an agent's wallet holds only what the task needs, and keys are kept apart from the text the model sees.
+QS: Un agente tiene la clave de su billetera no custodiada y la clave se filtró. ¿Qué significa?
+OS: Quien obtuvo la clave puede sacar el dinero | Nada, un banco bloqueará la transferencia y devolverá los fondos | El dinero se moverá solo a una dirección nueva | La clave cambia sola
+ES: Una billetera no custodiada no tiene un banco que revierta una transferencia. Quien conoce la clave controla el dinero. Por eso la billetera del agente guarda solo lo que necesita la tarea, y las claves se guardan aparte del texto que ve el modelo.
+
+G 5.1: Микроплатёж | Платёж в центы или доли цента за отдельный запрос. | A payment of cents or fractions of a cent for a single request. | Un pago de céntimos o fracciones de céntimo por una petición.
+G 5.2: Закрытый ключ | Секрет, которым подписывают переводы; у кого ключ, у того деньги. | The secret that signs transfers; whoever has it has the money. | El secreto que firma las transferencias; quien lo tiene tiene el dinero.
+G 5.2: Finality | Окончательное подтверждение транзакции: после него отменить нельзя. | Final confirmation of a transaction: after it, no undo. | Confirmación definitiva de una transacción: después no se puede deshacer.
+G 5.2: Gas | Комиссия сети за проведение транзакции. | The network fee for processing a transaction. | La comisión de la red por procesar una transacción.
+G 5.3: Стейблкоин | Токен, привязанный к обычной валюте, чаще к доллару 1:1. | A token pegged to a regular currency, usually the dollar 1:1. | Un token ligado a una moneda normal, casi siempre al dólar 1:1.
+G 5.3: USDC | Стейблкоин Circle, обеспеченный наличными и гособлигациями США. | Circle's stablecoin, backed by cash and US Treasuries. | La stablecoin de Circle, respaldada por efectivo y bonos del Tesoro.
+G 5.4: On-ramp / off-ramp | Обмен обычных денег на стейблкоин и обратно. | Exchanging regular money for stablecoins and back. | Cambiar dinero normal por stablecoins y al revés.
+G 5.4: Кастодиальный кошелёк | Кошелёк, ключ которого хранит компания. | A wallet whose key a company keeps. | Una billetera cuya clave guarda una empresa.

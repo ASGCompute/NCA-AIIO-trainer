@@ -1,0 +1,140 @@
+@2.1
+Q: Какую задачу решает MCP (Model Context Protocol)?
+O: Единый способ подключать сервисы к ИИ-ассистентам | Сжимает модели, чтобы они помещались в память одной видеокарты | Защищает переписку пользователя сквозным шифрованием в мессенджерах | Обучает модели
+R: Раньше каждый сервис подключали к каждому ассистенту по-своему. MCP — общий стандарт подключения: сервер один раз описывает свои возможности, и любой совместимый хост ими пользуется.
+QE: What problem does MCP (Model Context Protocol) solve?
+OE: One common way to connect services to AI assistants | It compresses models so they fit into the memory of one graphics card | It protects user chats with end-to-end encryption in messengers | It trains models
+E: In the past every service was wired into every assistant in its own way. MCP is a shared connection standard: a server describes its capabilities once, and any compatible host can use them.
+QS: ¿Qué problema resuelve MCP (Model Context Protocol)?
+OS: Una forma común de conectar servicios a asistentes de IA | Comprime modelos para que quepan en la memoria de una sola tarjeta gráfica | Protege los chats del usuario con cifrado de extremo a extremo | Entrena modelos
+ES: Antes cada servicio se conectaba a cada asistente a su manera. MCP es un estándar común de conexión: un servidor describe sus capacidades una vez y cualquier host compatible puede usarlas.
+
+@2.1
+Q: Кто в MCP называется хостом?
+O: Приложение, в котором живёт модель, например Claude | Компания, которая арендует сервер под MCP и платит за трафик | Отдельная база данных, где хранятся все вызовы инструментов | Сеть
+R: Хост — приложение с моделью (Claude, ChatGPT и другие). Внутри хоста работают клиенты, по одному на каждый подключённый сервер. Сервер — сервис, который отдаёт возможности.
+QE: What is called the host in MCP?
+OE: The app where the model lives, for example Claude | The company that rents a server for MCP and pays for traffic | A separate database that stores every tool call | The network
+E: The host is the app with the model (Claude, ChatGPT and others). Clients run inside the host, one for each connected server. The server is the service that offers capabilities.
+QS: ¿A qué se llama host en MCP?
+OS: La aplicación donde vive el modelo, por ejemplo Claude | La empresa que alquila un servidor para MCP y paga el tráfico | Una base de datos aparte que guarda todas las llamadas a herramientas | La red
+ES: El host es la aplicación con el modelo (Claude, ChatGPT y otras). Dentro del host funcionan los clientes, uno por cada servidor conectado. El servidor es el servicio que ofrece capacidades.
+
+@2.1
+Q: Какие три вида возможностей отдаёт MCP-сервер?
+O: Инструменты, ресурсы и промпты | Видеокарты, процессоры и оперативную память для запуска модели | Пароли, ключи и платёжные карты пользователя хоста | Логи
+R: Инструменты — действия, которые можно вызвать. Ресурсы — данные, которые можно прочитать. Промпты — готовые сценарии. Агент сам выбирает, чем воспользоваться.
+QE: Which three kinds of capabilities does an MCP server offer?
+OE: Tools, resources and prompts | Graphics cards, processors and RAM for running the model | The host user's passwords, keys and payment cards | Logs
+E: Tools are actions that can be called. Resources are data that can be read. Prompts are ready-made scenarios. The agent chooses what to use.
+QS: ¿Qué tres tipos de capacidades ofrece un servidor MCP?
+OS: Herramientas, recursos y prompts | Tarjetas gráficas, procesadores y memoria RAM para ejecutar el modelo | Las contraseñas, claves y tarjetas de pago del usuario del host | Registros
+ES: Las herramientas son acciones que se pueden llamar. Los recursos son datos que se pueden leer. Los prompts son escenarios listos. El agente elige qué usar.
+
+@2.1
+Q: В хосте подключены три MCP-сервера. Сколько в нём MCP-клиентов?
+O: Три, по одному на сервер | Один общий клиент на все серверы сразу, независимо от их числа | Ни одного, клиенты живут только на стороне серверов | Шесть
+R: По архитектуре MCP хост создаёт отдельного клиента для каждого сервера: у каждого соединения своё состояние и свои права.
+QE: Three MCP servers are connected in a host. How many MCP clients does it have?
+OE: Three, one per server | One shared client for all servers, however many there are | None, clients live only on the server side | Six
+E: In the MCP architecture the host creates a separate client for each server: every connection has its own state and its own permissions.
+QS: Hay tres servidores MCP conectados en un host. ¿Cuántos clientes MCP tiene?
+OS: Tres, uno por servidor | Un solo cliente común para todos los servidores, sean cuantos sean | Ninguno, los clientes viven solo del lado de los servidores | Seis
+ES: En la arquitectura MCP el host crea un cliente distinto para cada servidor: cada conexión tiene su propio estado y sus propios permisos.
+
+@2.2
+Q: Чем удалённый MCP-сервер (Streamable HTTP) удобнее локального (stdio)?
+O: Подключается ссылкой, ставить ничего не надо | Он всегда бесплатный, а за локальный нужно платить разработчику протокола | Он работает без интернета, а локальный требует постоянной связи | Он быстрее
+R: Локальный сервер — программа на компьютере пользователя, её надо установить. Удалённый живёт по адресу в интернете: хосту достаточно ссылки. Цена и скорость от способа подключения не зависят.
+QE: Why is a remote MCP server (Streamable HTTP) easier than a local one (stdio)?
+OE: It connects by link, nothing to install | It is always free, while a local one must be paid for to the protocol's developer | It works offline, while a local one needs a constant connection | It is faster
+E: A local server is a program on the user's computer that must be installed. A remote one lives at an internet address: a link is enough for the host. Price and speed do not depend on the connection type.
+QS: ¿Por qué un servidor MCP remoto (Streamable HTTP) es más cómodo que uno local (stdio)?
+OS: Se conecta con un enlace, sin instalar nada | Siempre es gratis, mientras que por uno local hay que pagar al autor del protocolo | Funciona sin internet, y el local necesita conexión constante | Es más rápido
+ES: Un servidor local es un programa en el ordenador del usuario que hay que instalar. Uno remoto vive en una dirección de internet: al host le basta un enlace. El precio y la velocidad no dependen del tipo de conexión.
+
+@2.2
+Q: Как удалённый MCP-сервер узнаёт, кто к нему подключился?
+O: Через OAuth-токен или API-ключ в запросе | По цвету интерфейса хоста и версии операционной системы пользователя | По IP-адресу видеокарты, на которой работает модель | Никак
+R: MCP использует OAuth: пользователь один раз разрешает доступ, хост получает токен и показывает его серверу в каждом запросе. Простой вариант — API-ключ в заголовке.
+QE: How does a remote MCP server know who connected to it?
+OE: Through an OAuth token or an API key in the request | By the host's interface colour and the user's operating system version | By the IP address of the graphics card the model runs on | It cannot
+E: MCP uses OAuth: the user grants access once, the host gets a token and shows it to the server in every request. A simple alternative is an API key in a header.
+QS: ¿Cómo sabe un servidor MCP remoto quién se ha conectado?
+OS: Con un token OAuth o una clave de API en la petición | Por el color de la interfaz del host y la versión del sistema del usuario | Por la dirección IP de la tarjeta gráfica donde corre el modelo | No puede
+ES: MCP usa OAuth: el usuario concede acceso una vez, el host recibe un token y lo muestra al servidor en cada petición. Una alternativa sencilla es una clave de API en una cabecera.
+
+@2.2
+Q: MCP-сервер — программа, которую хост запускает на компьютере пользователя и общается с ней через стандартный ввод и вывод. Какой это транспорт?
+O: stdio | Streamable HTTP | OAuth | A2A
+R: stdio — локальный транспорт: хост запускает процесс и обменивается с ним сообщениями через stdin/stdout. Streamable HTTP — удалённый. OAuth — способ входа, A2A — отдельный протокол между агентами.
+QE: An MCP server is a program the host starts on the user's computer and talks to through standard input and output. Which transport is it?
+OE: stdio | Streamable HTTP | OAuth | A2A
+E: stdio is the local transport: the host starts a process and exchanges messages with it through stdin/stdout. Streamable HTTP is the remote one. OAuth is a sign-in method, A2A is a separate protocol between agents.
+QS: Un servidor MCP es un programa que el host inicia en el ordenador del usuario y con el que habla por la entrada y salida estándar. ¿Qué transporte es?
+OS: stdio | Streamable HTTP | OAuth | A2A
+ES: stdio es el transporte local: el host inicia un proceso e intercambia mensajes con él por stdin/stdout. Streamable HTTP es el remoto. OAuth es un método de acceso y A2A es otro protocolo entre agentes.
+
+@2.3
+Q: Для чего нужен протокол A2A (Agent2Agent)?
+O: Чтобы агенты общались и делили работу друг с другом | Чтобы подключать видеокарты к серверу напрямую, без шины PCIe | Чтобы переводить деньги между банками разных стран | Для сжатия
+R: MCP соединяет агента с сервисом, A2A — агента с агентом: покупатель договаривается с продавцом, менеджер раздаёт задачи исполнителям. A2A начал Google, теперь это открытый проект под Linux Foundation.
+QE: What is the A2A (Agent2Agent) protocol for?
+OE: Letting agents talk to each other and share work | Connecting graphics cards to a server directly, without the PCIe bus | Transferring money between banks in different countries | Compression
+E: MCP connects an agent to a service, A2A connects an agent to an agent: a buyer negotiates with a seller, a manager hands out tasks to workers. Google started A2A, and it is now an open project under the Linux Foundation.
+QS: ¿Para qué sirve el protocolo A2A (Agent2Agent)?
+OS: Para que los agentes hablen entre sí y se repartan el trabajo | Para conectar tarjetas gráficas al servidor directamente, sin el bus PCIe | Para transferir dinero entre bancos de distintos países | Para comprimir
+ES: MCP conecta un agente con un servicio, A2A conecta un agente con otro: un comprador negocia con un vendedor, un gestor reparte tareas. Google inició A2A y hoy es un proyecto abierto bajo la Linux Foundation.
+
+@2.3
+Q: Что такое «карточка агента» в A2A?
+O: Описание того, что агент умеет и как к нему обращаться | Пластиковая банковская карта, которую выдают каждому агенту при регистрации | Скриншот интерфейса, который агент показывает пользователю | Пароль
+R: Каждый агент публикует карточку — машиночитаемое описание навыков и способа связи. По ней другие агенты понимают, к кому и с чем обращаться.
+QE: What is an "agent card" in A2A?
+OE: A description of what the agent can do and how to reach it | A plastic bank card issued to every agent when it signs up | A screenshot of the interface the agent shows to the user | A password
+E: Every agent publishes a card, a machine-readable description of its skills and how to contact it. Other agents use it to know whom to ask for what.
+QS: ¿Qué es una «tarjeta de agente» en A2A?
+OS: Una descripción de lo que sabe hacer el agente y cómo contactarlo | Una tarjeta bancaria de plástico que se da a cada agente al registrarse | Una captura de la interfaz que el agente muestra al usuario | Una contraseña
+ES: Cada agente publica una tarjeta, una descripción legible por máquinas de sus habilidades y de cómo contactarlo. Otros agentes la usan para saber a quién pedir qué.
+
+@2.3
+Q: Агент пришёл в сервис оплатить покупку от имени компании. Что сервис должен проверить кроме самой оплаты?
+O: Полномочия агента: от чьего имени он действует | Только скорость интернета у агента и размер его контекста | Цвет логотипа компании, от имени которой пришёл агент | Ничего
+R: Деньги могут быть настоящими, а полномочий может не быть. Поэтому развивается идентичность агентов: подписанные удостоверения, привязка к владельцу, история. Сервис проверяет и оплату, и право агента действовать.
+QE: An agent comes to a service to pay for a purchase on behalf of a company. What must the service check besides the payment itself?
+OE: The agent's authority: on whose behalf it acts | Only the agent's internet speed and the size of its context | The colour of the logo of the company the agent represents | Nothing
+E: The money may be real while the authority is missing. That is why agent identity is developing: signed credentials, binding to an owner, history. A service checks both the payment and the agent's right to act.
+QS: Un agente llega a un servicio para pagar una compra en nombre de una empresa. ¿Qué debe comprobar el servicio además del pago?
+OS: La autoridad del agente: en nombre de quién actúa | Solo la velocidad de internet del agente y el tamaño de su contexto | El color del logotipo de la empresa que representa el agente | Nada
+ES: El dinero puede ser real y faltar la autoridad. Por eso se desarrolla la identidad de agentes: credenciales firmadas, vínculo con un dueño, historial. Un servicio comprueba el pago y el derecho del agente a actuar.
+
+@2.4
+Q: Вы подключили MCP ASG Academy к ассистенту и написали «учи меня». Почему не нужна длинная инструкция?
+O: Сервер сам описывает свои инструменты, и агент их видит | Ассистент заранее прошёл этот курс на заводе и помнит все вопросы | Инструкцию в фоне пишет оператор ASG Academy вручную | Так быстрее
+R: При подключении хост запрашивает у сервера список инструментов с описаниями. Модель читает их и сама решает, что вызвать: урок, вопрос, проверку ответа.
+QE: You connected the ASG Academy MCP to your assistant and wrote "teach me". Why is no long instruction needed?
+OE: The server describes its own tools, and the agent sees them | The assistant took this course at the factory and remembers every question | An ASG Academy operator writes the instruction by hand in the background | It is faster
+E: On connection the host asks the server for its list of tools with descriptions. The model reads them and decides what to call: a lesson, a question, an answer check.
+QS: Conectaste el MCP de ASG Academy a tu asistente y escribiste «enséñame». ¿Por qué no hace falta una instrucción larga?
+OS: El servidor describe sus herramientas y el agente las ve | El asistente hizo este curso en fábrica y recuerda todas las preguntas | Un operador de ASG Academy escribe la instrucción a mano en segundo plano | Es más rápido
+ES: Al conectarse, el host pide al servidor su lista de herramientas con descripciones. El modelo las lee y decide qué llamar: una lección, una pregunta, una comprobación.
+
+@2.4
+Q: Что общего у подключения MCP ASG Academy и подключения агента к облаку или платёжному сервису?
+O: Один и тот же протокол: сервер описывает себя, агент вызывает | Оба способа требуют установить на компьютер отдельную видеокарту | Оба работают только в мобильном приложении на iPhone | Ничего
+R: MCP один для всех: курс, облако, платежи. Поэтому, научившись подключать один сервер, вы понимаете, как агент подключается к любому другому.
+QE: What do connecting the ASG Academy MCP and connecting an agent to a cloud or payment service have in common?
+OE: The same protocol: the server describes itself, the agent calls it | Both require installing a separate graphics card in the computer | Both only work in the mobile app on an iPhone | Nothing
+E: MCP is the same for everything: a course, a cloud, payments. Once you have connected one server, you understand how an agent connects to any other.
+QS: ¿Qué tienen en común conectar el MCP de ASG Academy y conectar un agente a una nube o a un servicio de pagos?
+OS: El mismo protocolo: el servidor se describe, el agente lo llama | Ambos exigen instalar una tarjeta gráfica aparte en el ordenador | Ambos solo funcionan en la app móvil para iPhone | Nada
+ES: MCP es igual para todo: un curso, una nube, pagos. Una vez conectado un servidor, entiendes cómo un agente se conecta a cualquier otro.
+
+G 2.1: MCP | Открытый стандарт подключения сервисов к ИИ-ассистентам. | An open standard for connecting services to AI assistants. | Un estándar abierto para conectar servicios a asistentes de IA.
+G 2.1: MCP-хост | Приложение с моделью, например Claude или ChatGPT. | The app with the model, such as Claude or ChatGPT. | La aplicación con el modelo, como Claude o ChatGPT.
+G 2.1: MCP-сервер | Сервис, который отдаёт агенту инструменты, ресурсы и промпты. | A service that gives the agent tools, resources and prompts. | Un servicio que da al agente herramientas, recursos y prompts.
+G 2.2: stdio | Локальный транспорт MCP: сервер — программа на компьютере. | Local MCP transport: the server is a program on the computer. | Transporte local de MCP: el servidor es un programa en el ordenador.
+G 2.2: Streamable HTTP | Удалённый транспорт MCP: сервер по адресу в интернете. | Remote MCP transport: the server at an internet address. | Transporte remoto de MCP: el servidor en una dirección de internet.
+G 2.2: OAuth | Вход с разрешением доступа: хост получает токен и показывает его серверу. | Sign-in with granted access: the host gets a token and shows it to the server. | Acceso con permiso: el host recibe un token y lo muestra al servidor.
+G 2.3: A2A | Протокол общения агентов друг с другом. | A protocol for agents to talk to each other. | Un protocolo para que los agentes hablen entre sí.
+G 2.3: Карточка агента | Описание навыков агента и способа связи с ним. | A description of an agent's skills and how to reach it. | Una descripción de las habilidades de un agente y de cómo contactarlo.

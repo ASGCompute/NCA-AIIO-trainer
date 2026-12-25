@@ -1,0 +1,128 @@
+@3.1
+Q: За что в первую очередь платят, когда агент «думает» на языковой модели?
+O: За входные и выходные токены инференса | За количество символов в названии модели и длину её описания на сайте | За число пользователей, которые хоть раз видели ответ агента | За диск
+R: Каждый шаг агента — это инференс: модель читает входные токены и генерирует выходные. Цену считают в токенах, причём выходные обычно дороже.
+QE: What do you mainly pay for when an agent "thinks" on a language model?
+OE: Input and output tokens of inference | The number of characters in the model's name and the length of its web description | The number of users who ever saw the agent's answer | Disk
+E: Every agent step is inference: the model reads input tokens and generates output tokens. The price is counted in tokens, and output tokens usually cost more.
+QS: ¿Por qué se paga sobre todo cuando un agente «piensa» con un modelo de lenguaje?
+OS: Por los tokens de entrada y salida de la inferencia | Por el número de caracteres del nombre del modelo y la longitud de su descripción web | Por el número de usuarios que alguna vez vieron la respuesta | Por el disco
+ES: Cada paso del agente es inferencia: el modelo lee tokens de entrada y genera tokens de salida. El precio se cuenta en tokens, y los de salida suelen costar más.
+
+@3.1
+Q: Агент держит в контексте всю историю за неделю. Что произойдёт со стоимостью каждого шага?
+O: Вырастет, ведь каждый шаг читает весь длинный контекст | Упадёт, потому что модель уже знает ответы и думает меньше | Останется прежней: цена инференса не зависит от объёма текста | Обнулится
+R: Входные токены оплачиваются на каждом шаге. Чем длиннее контекст, тем дороже и медленнее каждый круг цикла. Поэтому важное хранят в памяти, а в контекст кладут только нужное.
+QE: An agent keeps a whole week of history in its context. What happens to the cost of each step?
+OE: It rises, since every step reads the whole long context | It falls, because the model already knows the answers and thinks less | It stays the same: inference price does not depend on the amount of text | It drops to zero
+E: Input tokens are paid for on every step. The longer the context, the more expensive and slower every loop turn. That is why important things go to memory and only what is needed goes into the context.
+QS: Un agente guarda en su contexto todo el historial de una semana. ¿Qué pasa con el coste de cada paso?
+OS: Sube, porque cada paso lee todo el contexto largo | Baja, porque el modelo ya sabe las respuestas y piensa menos | Sigue igual: el precio de la inferencia no depende de la cantidad de texto | Llega a cero
+ES: Los tokens de entrada se pagan en cada paso. Cuanto más largo el contexto, más caro y lento cada vuelta del ciclo. Por eso lo importante va a la memoria y al contexto solo lo necesario.
+
+@3.1
+Q: Почему рост числа агентов важен для рынка вычислений, о котором шла речь в Foundations?
+O: Агентам нужно много инференса, а значит GPU и ЦОД | Агенты работают без электричества и освобождают мощности дата-центров | Агенты заменяют видеокарты обычными процессорами в ноутбуках | Никак
+R: Каждый шаг каждого агента — запрос к модели на GPU. Миллионы агентов, работающих круглосуточно, — это огромный новый спрос на инференс, а с ним на GPU, электричество и ЦОД.
+QE: Why does the growth in the number of agents matter for the compute market covered in Foundations?
+OE: Agents need lots of inference, and with it GPUs and data centers | Agents run without electricity and free up data center capacity | Agents replace graphics cards with regular laptop processors | It does not
+E: Every step of every agent is a request to a model on a GPU. Millions of agents running around the clock are a huge new demand for inference, and with it for GPUs, power and data centers.
+QS: ¿Por qué importa el crecimiento del número de agentes para el mercado de cómputo visto en Foundations?
+OS: Los agentes necesitan mucha inferencia, y con ella GPU y centros de datos | Los agentes funcionan sin electricidad y liberan capacidad de los centros | Los agentes sustituyen las tarjetas gráficas por procesadores de portátil | No importa
+ES: Cada paso de cada agente es una petición a un modelo en una GPU. Millones de agentes trabajando día y noche son una gran demanda nueva de inferencia, y con ella de GPU, electricidad y centros de datos.
+
+@3.1
+Q: Что обычно стоит дороже у языковых моделей?
+O: Выходные токены | Входные токены | Они всегда стоят одинаково | Пробелы
+R: У большинства провайдеров генерация (выходные токены) дороже чтения (входные). Поэтому агенту выгодно отвечать коротко и по делу.
+QE: What usually costs more with language models?
+OE: Output tokens | Input tokens | They always cost the same | Spaces
+E: With most providers generation (output tokens) costs more than reading (input tokens). So it pays for an agent to answer briefly and to the point.
+QS: ¿Qué suele costar más en los modelos de lenguaje?
+OS: Los tokens de salida | Los tokens de entrada | Siempre cuestan lo mismo | Los espacios
+ES: Con la mayoría de proveedores generar (tokens de salida) cuesta más que leer (tokens de entrada). Por eso conviene que el agente responda breve y al grano.
+
+@3.2
+Q: Зачем запускать код, который написал агент, в песочнице?
+O: Чтобы ошибка или чужая команда не задели систему вокруг | Чтобы код выполнялся на квантовом компьютере и считал в сотни раз быстрее | Чтобы код автоматически переводился на другие языки программирования | Для красоты
+R: Код написала модель: в нём может быть ошибка или подсказка из чужих данных. Песочница изолирована, с лимитами и закрытой сетью, поэтому навредить она может только себе.
+QE: Why run code written by an agent in a sandbox?
+OE: So a bug or a planted order cannot touch the system around it | So the code runs on a quantum computer and computes hundreds of times faster | So the code is automatically translated into other programming languages | For looks
+E: The model wrote the code: it may contain a bug or an instruction picked up from someone else's data. A sandbox is isolated, with limits and a closed network, so it can only harm itself.
+QS: ¿Por qué ejecutar en un sandbox el código que escribió un agente?
+OS: Para que un fallo o una orden ajena no afecten al sistema | Para que el código corra en un ordenador cuántico cientos de veces más rápido | Para que el código se traduzca solo a otros lenguajes de programación | Por estética
+ES: El código lo escribió el modelo: puede tener un error o una instrucción sacada de datos ajenos. Un sandbox está aislado, con límites y red cerrada, así que solo puede dañarse a sí mismo.
+
+@3.2
+Q: Что из этого НЕ относится к ограничениям песочницы?
+O: Полный доступ к базе клиентов компании | Лимит времени выполнения | Временный диск, который исчезает после работы | Закрытый или ограниченный интернет
+R: Песочница даёт временный диск, лимиты времени и памяти и ограниченную сеть. Доступ к боевым данным компании — ровно то, от чего песочница защищает.
+QE: Which of these is NOT one of a sandbox's limits?
+OE: Full access to the company's customer database | An execution time limit | A temporary disk that disappears after the run | Closed or restricted internet
+E: A sandbox gives a temporary disk, time and memory limits and a restricted network. Access to the company's live data is exactly what the sandbox protects against.
+QS: ¿Cuál de estos NO es un límite de un sandbox?
+OS: Acceso total a la base de clientes de la empresa | Un límite de tiempo de ejecución | Un disco temporal que desaparece tras la ejecución | Internet cerrado o restringido
+ES: Un sandbox da un disco temporal, límites de tiempo y memoria y una red restringida. El acceso a los datos reales de la empresa es justo aquello de lo que protege el sandbox.
+
+@3.2
+Q: Код в песочнице завис и пытается работать бесконечно. Что его остановит?
+O: Лимит времени выполнения песочницы | Пользователь должен сам перезагрузить облако дата-центра вручную | Ничего, такой код будет работать вечно и копить счёт | Антивирус
+R: У песочницы есть лимит времени (например, 30 секунд по умолчанию): по его истечении выполнение прерывается. Это часть защиты от зацикливания и лишних трат.
+QE: Code in a sandbox hangs and tries to run forever. What stops it?
+OE: The sandbox's execution time limit | The user has to reboot the data center cloud by hand | Nothing, such code runs forever and keeps running up the bill | An antivirus
+E: A sandbox has a time limit (for example, 30 seconds by default): when it expires, execution is cut off. It is part of the protection against loops and extra spending.
+QS: El código en un sandbox se cuelga e intenta correr para siempre. ¿Qué lo detiene?
+OS: El límite de tiempo de ejecución del sandbox | El usuario tiene que reiniciar a mano la nube del centro de datos | Nada, ese código corre para siempre y sigue sumando a la factura | Un antivirus
+ES: Un sandbox tiene un límite de tiempo (por ejemplo, 30 segundos por defecto): al cumplirse se corta la ejecución. Es parte de la protección contra bucles y gasto extra.
+
+@3.3
+Q: Агент повторил платный запрос после сбоя сети. Что защищает от двойного списания?
+O: Ключ идемпотентности | Большой контекст | Квантование модели | Песочница
+R: С ключом идемпотентности сервис понимает, что это повтор того же запроса, и возвращает прежний результат и чек, не списывая деньги второй раз.
+QE: An agent repeated a paid request after a network failure. What protects against being charged twice?
+OE: An idempotency key | A large context | Model quantization | A sandbox
+E: With an idempotency key the service sees it is a repeat of the same request and returns the earlier result and receipt without charging again.
+QS: Un agente repitió una petición de pago tras un fallo de red. ¿Qué protege contra el doble cobro?
+OS: Una clave de idempotencia | Un contexto grande | La cuantización del modelo | Un sandbox
+ES: Con una clave de idempotencia el servicio ve que es la repetición de la misma petición y devuelve el resultado y el recibo anteriores sin cobrar otra vez.
+
+@3.3
+Q: Зачем задавать бюджет и на всю задачу, и на отдельный шаг?
+O: Чтобы ни задача целиком, ни один шаг не вышли за потолок | Чтобы модель отвечала на другом языке, когда деньги заканчиваются | Чтобы облако давало скидку за каждый новый бюджет | Это требование закона
+R: Общий бюджет не даёт задаче опустошить счёт, бюджет шага не даёт одному вызову съесть весь общий лимит. Дошли до потолка — остановка с понятной ошибкой.
+QE: Why set a budget for both the whole task and each step?
+OE: So neither the whole task nor any single step goes past its ceiling | So the model answers in another language when the money runs out | So the cloud gives a discount for every new budget | It is a legal requirement
+E: The total budget keeps the task from draining the account, the step budget keeps one call from eating the whole limit. Hit the ceiling and it stops with a clear error.
+QS: ¿Por qué fijar un presupuesto para toda la tarea y para cada paso?
+OS: Para que ni la tarea entera ni un paso superen su techo | Para que el modelo responda en otro idioma cuando se acaba el dinero | Para que la nube haga un descuento por cada presupuesto nuevo | Lo exige la ley
+ES: El presupuesto total evita que la tarea vacíe la cuenta, el del paso evita que una llamada se coma todo el límite. Al llegar al techo se detiene con un error claro.
+
+@3.3
+Q: Что такое TTL (время жизни) задачи агента?
+O: Сколько задача может длиться до автоматической отмены | Количество токенов, которое модель может выдать за один ответ | Скорость интернета, нужная для работы агента | Цена
+R: TTL — срок, после которого задача или ресурс отменяются сами. Это ещё одна рамка: зависшая задача не будет висеть и тратить деньги бесконечно.
+QE: What is the TTL (time to live) of an agent task?
+OE: How long the task may run before it is cancelled automatically | The number of tokens the model may output in one answer | The internet speed the agent needs to work | The price
+E: TTL is the deadline after which a task or resource cancels itself. It is one more limit: a stuck task will not hang around spending money forever.
+QS: ¿Qué es el TTL (tiempo de vida) de una tarea de agente?
+OS: Cuánto puede durar la tarea antes de cancelarse sola | El número de tokens que el modelo puede generar en una respuesta | La velocidad de internet que necesita el agente | El precio
+ES: El TTL es el plazo tras el cual una tarea o recurso se cancela solo. Es otro límite: una tarea colgada no seguirá gastando dinero para siempre.
+
+@3.3
+Q: Утром выяснилось, что агент ночью потратил вдвое больше обычного. Что поможет понять почему?
+O: Журналы, трассировки и чеки по каждому шагу | Спросить модель, что она помнит о прошлой ночи, и поверить ответу | Посмотреть на загрузку процессора ноутбука разработчика | Ничего
+R: Наблюдаемость — это записи о каждом шаге: какой инструмент вызван, с какими параметрами, сколько стоил. По ним видно, где агент зациклился или выбрал дорогой путь. Память модели для этого ненадёжна.
+QE: In the morning you find the agent spent twice the usual amount overnight. What helps you understand why?
+OE: Logs, traces and receipts for every step | Ask the model what it remembers about last night and trust the answer | Look at the CPU load on the developer's laptop | Nothing
+E: Observability means a record of every step: which tool was called, with what parameters, at what cost. It shows where the agent looped or took an expensive path. The model's memory is unreliable for this.
+QS: Por la mañana ves que el agente gastó el doble de lo normal por la noche. ¿Qué ayuda a entender por qué?
+OS: Registros, trazas y recibos de cada paso | Preguntar al modelo qué recuerda de anoche y fiarse de la respuesta | Mirar la carga de CPU del portátil del desarrollador | Nada
+ES: La observabilidad es un registro de cada paso: qué herramienta se llamó, con qué parámetros y a qué coste. Muestra dónde el agente entró en bucle o eligió un camino caro. La memoria del modelo no es fiable para esto.
+
+G 3.1: Инференс | Работа готовой модели: чтение входа и генерация ответа на GPU. | A trained model at work: reading input and generating output on a GPU. | Un modelo entrenado trabajando: lee la entrada y genera la respuesta en GPU.
+G 3.1: Цена за токен | Основная единица оплаты моделей; выходные токены обычно дороже. | The main billing unit for models; output tokens usually cost more. | La unidad básica de cobro de los modelos; los de salida suelen costar más.
+G 3.2: Песочница | Изолированная среда с лимитами для запуска чужого кода. | An isolated, limited environment for running untrusted code. | Un entorno aislado y limitado para ejecutar código ajeno.
+G 3.3: Бюджет | Потолок трат на задачу или шаг. | A spending ceiling for a task or a step. | Un techo de gasto para una tarea o un paso.
+G 3.3: Ключ идемпотентности | Метка запроса: повтор не спишет деньги второй раз. | A request tag: a repeat is not charged twice. | Una marca de la petición: una repetición no se cobra dos veces.
+G 3.3: TTL | Время жизни задачи или ресурса до автоматической отмены. | How long a task or resource lives before automatic cancellation. | Cuánto vive una tarea o recurso antes de cancelarse sola.
+G 3.3: Наблюдаемость | Журналы, трассировки и чеки, по которым видно, что сделал агент. | Logs, traces and receipts that show what the agent did. | Registros, trazas y recibos que muestran qué hizo el agente.

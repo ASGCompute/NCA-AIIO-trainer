@@ -1,0 +1,126 @@
+@8.1
+Q: Какую задачу решает ASG Pay?
+O: Пополнить кошелёк агента по одной ссылке | Обучить модель агента на личных данных его владельца | Выдать агенту отдельный банковский счёт с кредитом | Сжать трафик
+R: Агент создаёт ссылку на пополнение, человек открывает её и платит картой, банком, мостом из другой сети или прямым переводом. Агент получает USDC на свой адрес.
+QE: What problem does ASG Pay solve?
+OE: Top up an agent's wallet through one link | Train the agent's model on its owner's personal data | Give the agent its own bank account with credit | Compress traffic
+E: The agent creates a funding link, a person opens it and pays by card, bank, a bridge from another network or a direct transfer. The agent receives USDC at its address.
+QS: ¿Qué problema resuelve ASG Pay?
+OS: Recargar la billetera de un agente con un enlace | Entrenar el modelo del agente con los datos personales de su dueño | Dar al agente su propia cuenta bancaria con crédito | Comprimir tráfico
+ES: El agente crea un enlace de recarga, una persona lo abre y paga con tarjeta, banco, un puente desde otra red o una transferencia directa. El agente recibe USDC en su dirección.
+
+@8.1
+Q: Какие три пути пополнения агента есть в ASG Pay?
+O: Карта или банк, мост из другой сети, прямой перевод | Наличные, чек и почтовый перевод | Только криптобиржа | Бартер, кредит, подарок
+R: Карта или банк (покупка USDC через Stripe), мост и обмен из другой сети, прямой перевод из кошелька. Как бы человек ни заплатил, агент получает USDC.
+QE: What are the three ways to top up an agent in ASG Pay?
+OE: Card or bank, a bridge from another network, a direct transfer | Cash, cheque and postal order | A crypto exchange only | Barter, credit, gift
+E: Card or bank (buying USDC through Stripe), a bridge and swap from another network, a direct transfer from a wallet. However the person pays, the agent receives USDC.
+QS: ¿Cuáles son las tres formas de recargar a un agente en ASG Pay?
+OS: Tarjeta o banco, un puente desde otra red, una transferencia directa | Efectivo, cheque y giro postal | Solo un exchange de cripto | Trueque, crédito, regalo
+ES: Tarjeta o banco (compra de USDC con Stripe), un puente e intercambio desde otra red, una transferencia directa desde una billetera. Pague como pague la persona, el agente recibe USDC.
+
+@8.1
+Q: С какими сетями работает ASG Pay?
+O: EVM (в том числе Base), Solana и Stellar | Только с одной закрытой частной сетью ASG | Только с банковской системой SWIFT | Ни с какими
+R: ASG Pay работает с сетями EVM, в первую очередь Base, а также с Solana и Stellar.
+QE: Which networks does ASG Pay work with?
+OE: EVM (including Base), Solana and Stellar | Only with a single closed private ASG network | Only with the SWIFT banking system | None
+E: ASG Pay works with EVM networks, Base first of all, and with Solana and Stellar.
+QS: ¿Con qué redes funciona ASG Pay?
+OS: EVM (incluida Base), Solana y Stellar | Solo con una única red privada y cerrada de ASG | Solo con el sistema bancario SWIFT | Con ninguna
+ES: ASG Pay funciona con redes EVM, sobre todo Base, y con Solana y Stellar.
+
+@8.1
+Q: Какие протоколы агентных платежей поддерживает ASG Pay?
+O: x402 и MPP | Только ACP для магазинов | Только AP2 | Никакие
+R: ASG Pay поддерживает оба протокола расчёта, x402 и MPP. Агенту не нужно писать свою логику оплаты под каждый из них.
+QE: Which agent payment protocols does ASG Pay support?
+OE: x402 and MPP | Only ACP for shops | Only AP2 | None
+E: ASG Pay supports both settlement protocols, x402 and MPP. The agent does not need to write its own payment logic for each of them.
+QS: ¿Qué protocolos de pagos de agentes admite ASG Pay?
+OS: x402 y MPP | Solo ACP para tiendas | Solo AP2 | Ninguno
+ES: ASG Pay admite los dos protocolos de liquidación, x402 y MPP. El agente no necesita escribir su propia lógica de pago para cada uno.
+
+@8.1
+Q: У агента заканчиваются деньги посреди задачи. Как ASG Pay помогает здесь?
+O: Агент сам создаёт ссылку на пополнение и отправляет человеку | Агент автоматически берёт кредит у ASG без согласия владельца | Задача продолжается бесплатно, а счёт придёт позже | Никак
+R: Через SDK или MCP-сервер агент может сам сформировать ссылку на пополнение. Человек решает, пополнить ли, и платит удобным способом.
+QE: An agent is running out of money in the middle of a task. How does ASG Pay help here?
+OE: The agent creates a funding link itself and sends it to a person | The agent automatically takes a loan from ASG without the owner's consent | The task continues for free and the bill comes later | It does not
+E: Through the SDK or MCP server the agent can build a funding link itself. The person decides whether to top up and pays in a convenient way.
+QS: A un agente se le acaba el dinero en mitad de una tarea. ¿Cómo ayuda ASG Pay?
+OS: El agente crea él mismo un enlace de recarga y se lo envía a una persona | El agente pide un préstamo a ASG sin permiso del dueño | La tarea sigue gratis y la factura llega después | No ayuda
+ES: Con el SDK o el servidor MCP el agente puede crear él mismo un enlace de recarga. La persona decide si recarga y paga de forma cómoda.
+
+@8.2
+Q: Зачем агенту ASG Card, если у него уже есть USDC?
+O: Платить там, где принимают только карты | Получать проценты на остаток на кошельке | Майнить новые токены | Обходить KYC
+R: Многие сервисы и магазины не принимают стейблкоины. Виртуальная карта даёт агенту выход в мир обычных карточных платежей.
+QE: Why would an agent need ASG Card if it already has USDC?
+OE: To pay where only cards are accepted | To earn interest on the wallet balance every month | To mine new tokens | To get around KYC
+E: Many services and shops do not accept stablecoins. A virtual card gives the agent a way into the world of regular card payments.
+QS: ¿Para qué quiere un agente ASG Card si ya tiene USDC?
+OS: Para pagar donde solo aceptan tarjetas | Para cobrar intereses por el saldo de la billetera cada mes | Para minar tokens nuevos | Para evitar el KYC
+ES: Muchos servicios y tiendas no aceptan stablecoins. Una tarjeta virtual abre al agente el mundo de los pagos con tarjeta normales.
+
+@8.2
+Q: Как агент выпускает и пополняет ASG Card?
+O: Оплачивает через x402 | Отправляет бумажное заявление в банк | Через звонок в колл-центр | Никак, только человек
+R: Выпуск и пополнение карты оплачиваются по протоколу x402, то есть тем же способом, каким агент платит за другие запросы.
+QE: How does an agent issue and top up an ASG Card?
+OE: It pays through x402 | It sends a paper application to a bank | By calling a call centre | It cannot, only a person can
+E: Issuing and topping up the card are paid through the x402 protocol, the same way the agent pays for other requests.
+QS: ¿Cómo emite y recarga un agente una ASG Card?
+OS: Paga mediante x402 | Envía una solicitud en papel a un banco | Llamando a un centro de atención | No puede, solo una persona
+ES: La emisión y la recarga de la tarjeta se pagan con el protocolo x402, igual que el agente paga otras peticiones.
+
+@8.2
+Q: Клиент спрашивает о тарифах ASG Card. Что правильно сделать?
+O: Отправить к официальным материалам продукта | Назвать цифры по памяти, они не меняются | Пообещать бесплатный выпуск навсегда | Ничего не отвечать
+R: Курс объясняет идею продукта, а условия и тарифы могут меняться. Точные цифры — только из официальных материалов.
+QE: A client asks about ASG Card's fees. What is the right thing to do?
+OE: Point them to the product's official materials | Quote figures from memory, they never change | Promise free issuance forever | Not answer at all
+E: The course explains the product idea, while terms and fees can change. Exact figures come only from the official materials.
+QS: Un cliente pregunta por las tarifas de ASG Card. ¿Qué es lo correcto?
+OS: Remitirlo a los materiales oficiales del producto | Dar cifras de memoria, nunca cambian | Prometer emisión gratis para siempre | No contestar
+ES: El curso explica la idea del producto, y las condiciones y tarifas pueden cambiar. Las cifras exactas solo salen de los materiales oficiales.
+
+@8.3
+Q: Какую роль играет каждый продукт ASG для агента?
+O: Agent Cloud — работа, ASG Pay — вход денег, ASG Card — оплата картой | Все три делают одно и то же под разными названиями | Agent Cloud — кошелёк, ASG Pay — облако, ASG Card — модель | Никакую
+R: В Agent Cloud агент работает и тратит, через ASG Pay получает деньги, через ASG Card платит там, где нужны карты. x402 и MPP — общий язык оплаты.
+QE: What role does each ASG product play for an agent?
+OE: Agent Cloud for work, ASG Pay for money in, ASG Card for card payments | All three do the same thing under different names | Agent Cloud is a wallet, ASG Pay a cloud, ASG Card a model | None
+E: In Agent Cloud the agent works and spends, through ASG Pay it receives money, through ASG Card it pays where cards are needed. x402 and MPP are the shared payment language.
+QS: ¿Qué papel tiene cada producto de ASG para un agente?
+OS: Agent Cloud para trabajar, ASG Pay para recibir dinero, ASG Card para pagar con tarjeta | Los tres hacen lo mismo con distintos nombres | Agent Cloud es una billetera, ASG Pay una nube, ASG Card un modelo | Ninguno
+ES: En Agent Cloud el agente trabaja y gasta, con ASG Pay recibe dinero, con ASG Card paga donde hacen falta tarjetas. x402 y MPP son el idioma común de pago.
+
+@8.3
+Q: Как агентные продукты ASG связаны с её основным делом?
+O: Агенты создают спрос на инференс, то есть на GPU | Никак, это совсем отдельный бизнес без общих клиентов и продуктов | Агентные продукты заменяют дата-центры | Через рекламу
+R: Каждый шаг агента — инференс на GPU. Чем больше агентов работает и платит, тем больше нужно вычислений — основного дела ASG Compute.
+QE: How are ASG's agent products connected to its core business?
+OE: Agents create demand for inference, that is, for GPUs | They are not, it is a completely separate business with no shared customers or products | Agent products replace data centers | Through advertising
+E: Every agent step is inference on a GPU. The more agents work and pay, the more compute is needed, which is ASG Compute's core business.
+QS: ¿Cómo se conectan los productos para agentes de ASG con su negocio principal?
+OS: Los agentes crean demanda de inferencia, es decir, de GPU | No se conectan, es un negocio totalmente aparte sin clientes ni productos comunes | Los productos para agentes sustituyen a los centros de datos | Por la publicidad
+ES: Cada paso de un agente es inferencia en una GPU. Cuantos más agentes trabajan y pagan, más cómputo hace falta, que es el negocio principal de ASG Compute.
+
+@8.3
+Q: Агент берёт деньги по ссылке ASG Pay, работает в Agent Cloud и покупает домен у регистратора, который принимает только карты. Что ему нужно для последнего шага?
+O: ASG Card | Ещё одна ссылка ASG Pay | Sandbox | Optify VRAM
+R: Регистратор принимает только карты, поэтому агенту нужна виртуальная карта. ASG Pay — вход денег, Sandbox и Optify — сервисы Agent Cloud.
+QE: An agent gets money through an ASG Pay link, works on Agent Cloud and buys a domain from a registrar that only takes cards. What does it need for the last step?
+OE: ASG Card | Another ASG Pay link | Sandbox | Optify VRAM
+E: The registrar only takes cards, so the agent needs a virtual card. ASG Pay is money in, Sandbox and Optify are Agent Cloud services.
+QS: Un agente recibe dinero con un enlace de ASG Pay, trabaja en Agent Cloud y compra un dominio a un registrador que solo acepta tarjetas. ¿Qué necesita para el último paso?
+OS: ASG Card | Otro enlace de ASG Pay | Sandbox | Optify VRAM
+ES: El registrador solo acepta tarjetas, así que el agente necesita una tarjeta virtual. ASG Pay es la entrada de dinero, Sandbox y Optify son servicios de Agent Cloud.
+
+G 8.1: ASG Pay | Пополнение кошелька агента по одной ссылке: карта, банк, мост или перевод. | Topping up an agent's wallet via one link: card, bank, bridge or transfer. | Recargar la billetera de un agente con un enlace: tarjeta, banco, puente o transferencia.
+G 8.1: Ссылка на пополнение | Ссылка, которую создаёт агент, чтобы человек его пополнил. | A link the agent creates so a person can top it up. | Un enlace que crea el agente para que una persona lo recargue.
+G 8.1: EVM | Сети, совместимые с Ethereum, например Base. | Ethereum-compatible networks, such as Base. | Redes compatibles con Ethereum, como Base.
+G 8.2: ASG Card | Виртуальная карта для агента, выпуск и пополнение через x402. | A virtual card for an agent, issued and topped up via x402. | Una tarjeta virtual para un agente, emitida y recargada mediante x402.
+G 8.3: Экосистема ASG для агентов | Agent Cloud — работа, ASG Pay — вход денег, ASG Card — оплата картой. | Agent Cloud for work, ASG Pay for money in, ASG Card for card payments. | Agent Cloud para trabajar, ASG Pay para recibir dinero, ASG Card para pagar con tarjeta.

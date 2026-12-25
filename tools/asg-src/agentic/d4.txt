@@ -1,0 +1,162 @@
+@4.1
+Q: Чем ASG Agent Cloud отличается от обычного облака для людей?
+O: Агент подключается по MCP и платит за каждый вызов сам | Агент должен сначала заполнить анкету и дождаться звонка менеджера | Счёт выставляется раз в месяц на банковский счёт компании-клиента | Ничем
+R: Обычное облако требует регистрации, карты и платит раз в месяц. Agent Cloud сделан для агентов: подключение по MCP, цена и оплата за конкретный вызов, результат с чеком.
+QE: How is ASG Agent Cloud different from a regular cloud for people?
+OE: The agent connects over MCP and pays for each call itself | The agent must first fill in a form and wait for a sales manager's call | An invoice is sent once a month to the client company's bank account | It is not
+E: A regular cloud needs a sign-up and a card and bills monthly. Agent Cloud is built for agents: connection over MCP, a price and a payment per call, a result with a receipt.
+QS: ¿En qué se diferencia ASG Agent Cloud de una nube normal para personas?
+OS: El agente se conecta por MCP y paga cada llamada él mismo | El agente debe rellenar un formulario y esperar la llamada de un comercial | Se envía una factura al mes a la cuenta bancaria de la empresa cliente | En nada
+ES: Una nube normal pide registro y tarjeta y factura cada mes. Agent Cloud está hecho para agentes: conexión por MCP, precio y pago por llamada, resultado con recibo.
+
+@4.1
+Q: Какой принцип оплаты заложен в Agent Cloud по публичной документации?
+O: Только предоплата: сначала цена и оплата, потом работа | Кредитная линия с оплатой в конце квартала по итогам использования | Подписка на год вперёд с минимальным объёмом вызовов | Бесплатно
+R: Agent Cloud работает по предоплате: агент получает котировку, платит и только потом получает результат. Без кредитов, счетов и минимальных сумм.
+QE: What payment principle does Agent Cloud follow, according to its public documentation?
+OE: Prepaid only: price and payment first, then the work | A credit line paid at the end of the quarter based on usage | A subscription a year ahead with a minimum number of calls | Free
+E: Agent Cloud is prepaid: the agent gets a quote, pays and only then gets the result. No credit, no invoices, no minimums.
+QS: ¿Qué principio de pago sigue Agent Cloud según su documentación pública?
+OS: Solo prepago: primero precio y pago, luego el trabajo | Una línea de crédito pagada al final del trimestre según el uso | Una suscripción anual por adelantado con un mínimo de llamadas | Gratis
+ES: Agent Cloud es de prepago: el agente recibe una cotización, paga y solo entonces recibe el resultado. Sin crédito, sin facturas, sin mínimos.
+
+@4.1
+Q: Чем агент платит в Agent Cloud?
+O: Стейблкоином USDC | Банковским переводом в евро | Подарочными сертификатами | Бонусными баллами
+R: Платформа принимает USDC — цифровой доллар, который программа может отправить сама. Сетевую комиссию за перевод платформа берёт на себя.
+QE: What does an agent pay with on Agent Cloud?
+OE: The USDC stablecoin | A bank transfer in euros | Gift vouchers | Bonus points
+E: The platform accepts USDC, a digital dollar that a program can send by itself. The platform covers the network fee for the transfer.
+QS: ¿Con qué paga un agente en Agent Cloud?
+OS: Con la stablecoin USDC | Con una transferencia bancaria en euros | Con vales de regalo | Con puntos de bonificación
+ES: La plataforma acepta USDC, un dólar digital que un programa puede enviar solo. La plataforma cubre la comisión de red de la transferencia.
+
+@4.2
+Q: Какие сервисы Agent Cloud доступны сейчас по публичной документации?
+O: Inference, Sandbox и Optify VRAM | Только выделенные GPU-машины H100 с доступом по SSH | Serverless и GPU, а всё остальное только в планах | Почта
+R: Сейчас работают Inference (более сотни моделей), Sandbox (код на Python и JavaScript) и Optify VRAM (оценка видеопамяти). Serverless и GPU — в планах.
+QE: Which Agent Cloud services are available now, according to the public documentation?
+OE: Inference, Sandbox and Optify VRAM | Only dedicated H100 GPU machines with SSH access | Serverless and GPU, with everything else only planned | Email
+E: Inference (over a hundred models), Sandbox (Python and JavaScript code) and Optify VRAM (video memory estimates) work today. Serverless and GPU are planned.
+QS: ¿Qué servicios de Agent Cloud están disponibles hoy según la documentación pública?
+OS: Inference, Sandbox y Optify VRAM | Solo máquinas GPU H100 dedicadas con acceso por SSH | Serverless y GPU, y todo lo demás solo en planes | Correo
+ES: Hoy funcionan Inference (más de cien modelos), Sandbox (código en Python y JavaScript) y Optify VRAM (estimación de memoria de vídeo). Serverless y GPU están en planes.
+
+@4.2
+Q: Клиент спрашивает, можно ли уже сегодня арендовать через Agent Cloud выделенную GPU. Как ответить честно?
+O: Это в планах, сейчас доступны Inference, Sandbox и Optify | Да, любые GPU уже доступны без ограничений и по любой цене | Нет, и платформа никогда не будет работать с GPU | Не знаю
+R: Правило разговора с клиентом: «доступно» — только то, что работает сегодня. GPU в документации помечены как «скоро», поэтому называем это планом и предлагаем то, что работает.
+QE: A client asks whether they can already rent a dedicated GPU through Agent Cloud today. What is the honest answer?
+OE: It is planned; Inference, Sandbox and Optify work now | Yes, any GPU is already available with no limits and at any price | No, and the platform will never work with GPUs | I don't know
+E: The rule with clients: "available" means only what works today. GPUs are marked "coming soon" in the documentation, so we call it a plan and offer what works.
+QS: Un cliente pregunta si ya puede alquilar hoy una GPU dedicada en Agent Cloud. ¿Cuál es la respuesta honesta?
+OS: Está en planes; hoy funcionan Inference, Sandbox y Optify | Sí, cualquier GPU ya está disponible sin límites y a cualquier precio | No, y la plataforma nunca trabajará con GPU | No lo sé
+ES: La regla con clientes: «disponible» es solo lo que funciona hoy. Las GPU figuran como «próximamente» en la documentación, así que lo llamamos plan y ofrecemos lo que funciona.
+
+@4.2
+Q: Для чего в Agent Cloud сервис Optify VRAM?
+O: Оценить, сколько видеопамяти нужно модели | Перевести текст модели на испанский язык | Хранить пароли агента в зашифрованном виде | Рисовать схемы
+R: Optify VRAM считает, сколько памяти GPU потребует модель, — тот же расчёт, что в калькуляторе Optify на сайте. Агенту это помогает выбрать подходящую конфигурацию.
+QE: What is the Optify VRAM service on Agent Cloud for?
+OE: Estimating how much video memory a model needs | Translating the model's text into Spanish | Storing the agent's passwords in encrypted form | Drawing diagrams
+E: Optify VRAM calculates how much GPU memory a model will need, the same calculation as the Optify calculator on the website. It helps an agent pick a suitable configuration.
+QS: ¿Para qué sirve el servicio Optify VRAM en Agent Cloud?
+OS: Para estimar cuánta memoria de vídeo necesita un modelo | Para traducir el texto del modelo al español | Para guardar cifradas las contraseñas del agente | Para dibujar esquemas
+ES: Optify VRAM calcula cuánta memoria de GPU necesitará un modelo, el mismo cálculo que la calculadora Optify del sitio. Ayuda al agente a elegir una configuración adecuada.
+
+@4.3
+Q: Агент вызвал платный инструмент без оплаты. Что ответит шлюз Agent Cloud?
+O: 402 Payment Required с котировкой и адресом для оплаты | 200 OK с результатом, а счёт придёт в конце месяца | 404 Not Found, потому что инструмент скрыт до оплаты | Ничего
+R: Первый вызов без оплаты возвращает 402 и котировку: цену, срок её действия и куда платить. Агент платит и повторяет вызов с доказательством оплаты.
+QE: An agent called a paid tool without paying. What does the Agent Cloud gateway answer?
+OE: 402 Payment Required with a quote and a payment address | 200 OK with the result, and the bill comes at the end of the month | 404 Not Found, because the tool is hidden until paid | Nothing
+E: The first call without payment returns 402 and a quote: the price, how long it is valid and where to pay. The agent pays and repeats the call with proof of payment.
+QS: Un agente llamó a una herramienta de pago sin pagar. ¿Qué responde la pasarela de Agent Cloud?
+OS: 402 Payment Required con una cotización y la dirección de pago | 200 OK con el resultado, y la factura llega a fin de mes | 404 Not Found, porque la herramienta se oculta hasta pagar | Nada
+ES: La primera llamada sin pago devuelve 402 y una cotización: el precio, cuánto vale y adónde pagar. El agente paga y repite la llamada con la prueba de pago.
+
+@4.3
+Q: Расставьте шаги платного вызова в Agent Cloud по порядку.
+O: Вызов → 402 и котировка → оплата → повтор → результат и чек | Оплата → регистрация → вызов → счёт в конце месяца → результат | Котировка → результат → оплата через месяц → чек → повтор | Чек → вызов → 402 → результат → оплата
+R: Сначала вызов без оплаты, ответ 402 с котировкой, затем перевод USDC, повтор того же вызова с доказательством оплаты и результат вместе с чеком.
+QE: Put the steps of a paid Agent Cloud call in order.
+OE: Call → 402 and quote → payment → retry → result and receipt | Payment → sign-up → call → month-end invoice → result | Quote → result → payment a month later → receipt → retry | Receipt → call → 402 → result → payment
+E: First a call without payment, a 402 answer with a quote, then a USDC transfer, a retry of the same call with proof of payment, and the result together with a receipt.
+QS: Ordena los pasos de una llamada de pago en Agent Cloud.
+OS: Llamada → 402 y cotización → pago → reintento → resultado y recibo | Pago → registro → llamada → factura de fin de mes → resultado | Cotización → resultado → pago al mes → recibo → reintento | Recibo → llamada → 402 → resultado → pago
+ES: Primero una llamada sin pago, una respuesta 402 con cotización, luego una transferencia de USDC, el reintento de la misma llamada con la prueba de pago y el resultado junto con un recibo.
+
+@4.3
+Q: Агент не успел заплатить, и котировка истекла. Что делать?
+O: Запросить новую котировку и заплатить по ней | Заплатить по старой: истёкшая котировка действует ещё сутки | Позвонить в поддержку и попросить продлить котировку вручную | Сдаться
+R: Котировка живёт недолго. Если срок вышел, агент просто снова вызывает инструмент и получает свежую цену.
+QE: The agent did not pay in time and the quote expired. What should it do?
+OE: Ask for a new quote and pay that one | Pay the old one: an expired quote stays valid for another day | Call support and ask them to extend the quote by hand | Give up
+E: A quote lives briefly. If it has expired, the agent simply calls the tool again and gets a fresh price.
+QS: El agente no pagó a tiempo y la cotización caducó. ¿Qué debe hacer?
+OS: Pedir una cotización nueva y pagarla | Pagar la vieja: una cotización caducada vale un día más | Llamar a soporte y pedir que amplíen la cotización a mano | Rendirse
+ES: Una cotización dura poco. Si caducó, el agente vuelve a llamar a la herramienta y recibe un precio nuevo.
+
+@4.3
+Q: Зачем в Agent Cloud есть бесплатные инструменты вроде проверки статуса?
+O: Проверить подключение до пополнения кошелька | Чтобы агент мог бесплатно обучать на них свою модель | Чтобы обходить оплату остальных инструментов | Для рекламы
+R: Бесплатные вызовы проходят без котировки и 402. Ими удобно убедиться, что подключение и ключ работают, прежде чем класть деньги на кошелёк.
+QE: Why does Agent Cloud have free tools such as the status check?
+OE: To test the connection before topping up the wallet | So the agent can train its own model on them for free | To get around paying for the other tools | For advertising
+E: Free calls skip the quote and the 402. They are handy for making sure the connection and key work before putting money into the wallet.
+QS: ¿Por qué Agent Cloud tiene herramientas gratuitas como la consulta de estado?
+OS: Para probar la conexión antes de recargar la billetera | Para que el agente entrene gratis su propio modelo con ellas | Para evitar pagar las demás herramientas | Para publicidad
+ES: Las llamadas gratuitas no pasan por cotización ni 402. Sirven para asegurarse de que la conexión y la clave funcionan antes de poner dinero en la billetera.
+
+@4.4
+Q: Чем Run отличается от Step в Agent Cloud?
+O: Run — контейнер задачи с бюджетом, Step — отдельный вызов в нём | Run — бесплатный вызов, а Step — платный вызов того же инструмента | Run работает на GPU, а Step всегда только на процессоре | Это одно и то же
+R: Run объединяет связанную работу: общий бюджет и время жизни. Внутри идут Step — отдельные вызовы, у каждого свой бюджет и свой чек.
+QE: How is a Run different from a Step on Agent Cloud?
+OE: A Run is a task container with a budget, a Step is one call inside it | A Run is a free call and a Step is a paid call of the same tool | A Run runs on a GPU, while a Step always runs on a CPU only | They are the same
+E: A Run groups related work: a shared budget and time to live. Inside it are Steps, individual calls, each with its own budget and receipt.
+QS: ¿En qué se diferencia un Run de un Step en Agent Cloud?
+OS: Un Run es un contenedor con presupuesto, un Step es una llamada dentro | Un Run es una llamada gratuita y un Step una de pago de la misma herramienta | Un Run corre en GPU y un Step siempre solo en CPU | Son lo mismo
+ES: Un Run agrupa trabajo relacionado: un presupuesto y un tiempo de vida comunes. Dentro hay Steps, llamadas individuales, cada una con su presupuesto y su recibo.
+
+@4.4
+Q: Сколько microusd в одном центе?
+O: 10 000 | 100 | 1 000 000 | 1 000
+R: Microusd — миллионная доля доллара: 1 доллар = 1 000 000 microusd, значит один цент (0,01 доллара) = 10 000 microusd.
+QE: How many microusd are in one cent?
+OE: 10,000 | 100 | 1,000,000 | 1,000
+E: A microusd is a millionth of a dollar: 1 dollar = 1,000,000 microusd, so one cent (0.01 dollars) = 10,000 microusd.
+QS: ¿Cuántos microusd hay en un céntimo?
+OS: 10 000 | 100 | 1 000 000 | 1 000
+ES: Un microusd es una millonésima de dólar: 1 dólar = 1 000 000 microusd, así que un céntimo (0,01 dólares) = 10 000 microusd.
+
+@4.4
+Q: Что значит gasless в Agent Cloud?
+O: Нужен только USDC, комиссию сети платит платформа | Агент не платит вообще ничего, и все вызовы бесплатные навсегда | Платежи идут без блокчейна, через обычный банк | Без бензина
+R: В блокчейне за перевод берут сетевую комиссию (gas). Gasless значит, что её покрывает платформа, а агенту не нужно держать отдельную монету для комиссий.
+QE: What does gasless mean on Agent Cloud?
+OE: Only USDC is needed; the platform pays the network fee | The agent pays nothing at all, and every call is free forever and ever | Payments skip the blockchain and go through a regular bank | No petrol
+E: A blockchain charges a network fee (gas) for a transfer. Gasless means the platform covers it, so the agent does not need to hold a separate coin for fees.
+QS: ¿Qué significa gasless en Agent Cloud?
+OS: Solo hace falta USDC; la plataforma paga la comisión de red | El agente no paga nada de nada, y todas las llamadas son gratis para siempre | Los pagos no usan blockchain y van por un banco normal | Sin gasolina
+ES: Una blockchain cobra una comisión de red (gas) por cada transferencia. Gasless significa que la cubre la plataforma, y el agente no necesita otra moneda para comisiones.
+
+@4.4
+Q: Агент упёрся в бюджет Run. Что он получит?
+O: Ошибку BUDGET_EXCEEDED | Автоматический кредит на ту же сумму от платформы | Скидку на следующий месяц | Двойной лимит
+R: Бюджет — это потолок: при его превышении шлюз возвращает ошибку BUDGET_EXCEEDED, и лишние деньги не тратятся.
+QE: An agent hit its Run budget. What does it get?
+OE: A BUDGET_EXCEEDED error | An automatic credit for the same amount from the platform | A discount for next month | A doubled limit
+E: A budget is a ceiling: when it is exceeded, the gateway returns a BUDGET_EXCEEDED error and no extra money is spent.
+QS: Un agente llegó al presupuesto de su Run. ¿Qué recibe?
+OS: Un error BUDGET_EXCEEDED | Un crédito automático de la plataforma por el mismo importe | Un descuento para el mes que viene | El límite duplicado
+ES: Un presupuesto es un techo: al superarlo, la pasarela devuelve un error BUDGET_EXCEEDED y no se gasta dinero de más.
+
+G 4.1: ASG Agent Cloud | Облако ASG для агентов: MCP, оплата за вызов, результат с чеком. | ASG's cloud for agents: MCP, pay per call, result with a receipt. | La nube de ASG para agentes: MCP, pago por llamada, resultado con recibo.
+G 4.2: Inference | Сервис Agent Cloud: ответы более сотни языковых моделей. | Agent Cloud service: answers from over a hundred language models. | Servicio de Agent Cloud: respuestas de más de cien modelos de lenguaje.
+G 4.2: Sandbox | Сервис Agent Cloud: изолированный запуск кода на Python и JavaScript. | Agent Cloud service: isolated Python and JavaScript code runs. | Servicio de Agent Cloud: ejecución aislada de código Python y JavaScript.
+G 4.3: Котировка | Цена конкретного вызова со сроком действия. | The price of a specific call, valid for a limited time. | El precio de una llamada concreta, válido por poco tiempo.
+G 4.3: Чек (receipt) | Доказательство выполненной и оплаченной работы. | Proof of work done and paid for. | Prueba del trabajo hecho y pagado.
+G 4.4: Run / Step | Задача с общим бюджетом / отдельный вызов внутри неё. | A task with a shared budget / a single call inside it. | Una tarea con presupuesto común / una llamada dentro de ella.
+G 4.4: microusd | Миллионная доля доллара: 1 $ = 1 000 000 microusd. | A millionth of a dollar: $1 = 1,000,000 microusd. | Una millonésima de dólar: 1 $ = 1 000 000 microusd.
+G 4.4: Gasless | Агент платит только USDC, сетевую комиссию покрывает платформа. | The agent pays only USDC; the platform covers the network fee. | El agente paga solo USDC; la plataforma cubre la comisión de red.
