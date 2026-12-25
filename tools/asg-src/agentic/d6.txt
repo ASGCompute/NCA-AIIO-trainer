@@ -1,0 +1,217 @@
+@6.1
+Q: Что означает HTTP-код 402?
+O: Payment Required — требуется оплата | Not Found — страница не найдена | Too Many Requests — слишком много запросов | Unauthorized — нужен вход
+R: Код 402 Payment Required зарезервировали в HTTP ещё в 1990-х, но почти не использовали. Агентные платежи дали ему новую жизнь.
+QE: What does HTTP code 402 mean?
+OE: Payment Required | Not Found | Too Many Requests | Unauthorized
+E: Code 402 Payment Required was reserved in HTTP back in the 1990s but hardly used. Agent payments gave it a new life.
+QS: ¿Qué significa el código HTTP 402?
+OS: Payment Required, se requiere pago | Not Found, página no encontrada | Too Many Requests, demasiadas peticiones | Unauthorized, hace falta iniciar sesión
+ES: El código 402 Payment Required se reservó en HTTP en los años 90, pero casi no se usó. Los pagos de agentes le dieron nueva vida.
+
+@6.1
+Q: Почему код 402 тридцать лет почти не использовали?
+O: Не было способа платить прямо внутри запроса | Его запретили законом в большинстве стран мира | Браузеры не умели показывать коды больше 400 | Он означал ошибку сервера
+R: Код зарезервировали «на будущее», но удобных денег для машин не было. Стейблкоины и агенты дали способ заплатить прямо в ответ на 402.
+QE: Why was code 402 hardly used for thirty years?
+OE: There was no way to pay inside a request | It was banned by law in most countries of the world | Browsers could not show codes above 400 | It meant a server error
+E: The code was reserved "for the future", but there was no convenient money for machines. Stablecoins and agents gave a way to pay right in response to a 402.
+QS: ¿Por qué el código 402 casi no se usó durante treinta años?
+OS: No había forma de pagar dentro de una petición | Lo prohibió la ley en la mayoría de los países del mundo | Los navegadores no podían mostrar códigos mayores de 400 | Significaba un error del servidor
+ES: El código se reservó «para el futuro», pero no había dinero cómodo para máquinas. Las stablecoins y los agentes dieron una forma de pagar en respuesta a un 402.
+
+@6.1
+Q: Какой общий порядок у платежа через код 402?
+O: Запрос → 402 → оплата → повтор с доказательством → ресурс | Регистрация → привязка карты → запрос → счёт в конце месяца → ресурс | Оплата заранее за год → запрос → ресурс | Ресурс → счёт → 402
+R: Сервер отвечает 402 и пишет, сколько, чем и кому заплатить. Клиент платит и повторяет запрос с доказательством. Так работают и x402, и MPP.
+QE: What is the general order of a payment through code 402?
+OE: Request → 402 → payment → retry with proof → resource | Sign-up → attach a card → request → month-end invoice → resource | Paying a year ahead → request → resource | Resource → invoice → 402
+E: The server answers 402 and says how much to pay, with what and to whom. The client pays and repeats the request with proof. Both x402 and MPP work this way.
+QS: ¿Cuál es el orden general de un pago mediante el código 402?
+OS: Petición → 402 → pago → reintento con prueba → recurso | Registro → vincular tarjeta → petición → factura de fin de mes → recurso | Pago de un año por adelantado → petición → recurso | Recurso → factura → 402
+ES: El servidor responde 402 e indica cuánto pagar, con qué y a quién. El cliente paga y repite la petición con la prueba. Así funcionan x402 y MPP.
+
+@6.2
+Q: Кто в x402 проверяет платёж и проводит его в блокчейне за продавца?
+O: Фасилитатор | Сам клиент-агент | Майнер сети | Хост MCP
+R: Участники x402: клиент (агент), сервер ресурса (продавец) и фасилитатор. Фасилитатор выполняет verify и settle, чтобы продавцу не нужно было работать с блокчейном самому.
+QE: Who in x402 verifies the payment and settles it on the blockchain for the seller?
+OE: The facilitator | The client agent itself | A network miner | The MCP host
+E: The x402 parties are the client (agent), the resource server (seller) and the facilitator. The facilitator performs verify and settle so the seller does not have to deal with the blockchain itself.
+QS: ¿Quién en x402 verifica el pago y lo liquida en la blockchain por el vendedor?
+OS: El facilitador | El propio agente cliente | Un minero de la red | El host MCP
+ES: Las partes de x402 son el cliente (agente), el servidor del recurso (vendedor) y el facilitador. El facilitador hace verify y settle para que el vendedor no tenga que tratar con la blockchain.
+
+@6.2
+Q: В каком заголовке сервер x402 передаёт условия оплаты вместе с ответом 402?
+O: PAYMENT-REQUIRED | PAYMENT-SIGNATURE | PAYMENT-RESPONSE | WWW-Authenticate
+R: Сервер кладёт условия в PAYMENT-REQUIRED. Клиент отвечает подписанным платежом в PAYMENT-SIGNATURE. Итог расчёта сервер возвращает в PAYMENT-RESPONSE. WWW-Authenticate используется в MPP.
+QE: In which header does an x402 server send the payment terms along with the 402 response?
+OE: PAYMENT-REQUIRED | PAYMENT-SIGNATURE | PAYMENT-RESPONSE | WWW-Authenticate
+E: The server puts the terms in PAYMENT-REQUIRED. The client replies with a signed payment in PAYMENT-SIGNATURE. The server returns the settlement result in PAYMENT-RESPONSE. WWW-Authenticate is used by MPP.
+QS: ¿En qué cabecera envía un servidor x402 las condiciones de pago junto con la respuesta 402?
+OS: PAYMENT-REQUIRED | PAYMENT-SIGNATURE | PAYMENT-RESPONSE | WWW-Authenticate
+ES: El servidor pone las condiciones en PAYMENT-REQUIRED. El cliente responde con un pago firmado en PAYMENT-SIGNATURE. El servidor devuelve el resultado en PAYMENT-RESPONSE. WWW-Authenticate es de MPP.
+
+@6.2
+Q: Чем схема upto в x402 отличается от схемы exact?
+O: upto — оплата по факту, но не выше потолка | upto всегда бесплатна для первых ста запросов | upto работает только с картами, а exact — только с банком | Ничем
+R: exact — фиксированная сумма за запрос. upto — клиент разрешает максимум, а списывается фактическая стоимость, например по числу токенов.
+QE: How does the upto scheme in x402 differ from the exact scheme?
+OE: upto pays for actual use, up to a ceiling | upto is always free for the first hundred requests | upto only works with cards, exact only with banks | No difference
+E: exact is a fixed amount per request. With upto the client authorizes a maximum and the actual cost is charged, for example by the number of tokens.
+QS: ¿En qué se diferencia el esquema upto de x402 del esquema exact?
+OS: upto paga el uso real, hasta un techo | upto siempre es gratis en las primeras cien peticiones | upto solo funciona con tarjetas y exact solo con bancos | En nada
+ES: exact es un importe fijo por petición. Con upto el cliente autoriza un máximo y se cobra el coste real, por ejemplo por número de tokens.
+
+@6.2
+Q: Кто сейчас ведёт протокол x402?
+O: x402 Foundation с участием Visa, Mastercard, Google, AWS и Circle | Только одна частная компания, без партнёров и открытой спецификации | Центральный банк США | IETF
+R: x402 начала Coinbase, а развивает его x402 Foundation с крупными участниками рынка. Спецификация открыта, текущая версия — v2 (декабрь 2025).
+QE: Who runs the x402 protocol now?
+OE: The x402 Foundation, with Visa, Mastercard, Google, AWS and Circle | A single private company only, with no partners or open specification | The US central bank | The IETF
+E: Coinbase started x402, and the x402 Foundation with major market players develops it. The specification is open, and the current version is v2 (December 2025).
+QS: ¿Quién dirige hoy el protocolo x402?
+OS: La x402 Foundation, con Visa, Mastercard, Google, AWS y Circle | Una sola empresa privada, sin socios ni especificación abierta | El banco central de EE. UU. | El IETF
+ES: x402 lo inició Coinbase, y lo desarrolla la x402 Foundation con grandes actores del mercado. La especificación es abierta y la versión actual es la v2 (diciembre de 2025).
+
+@6.2
+Q: Как x402 работает внутри MCP?
+O: Оплата идёт в служебном поле вызова инструмента | MCP не поддерживает оплату, нужен отдельный сайт | Агент отправляет продавцу письмо со скриншотом перевода | Никак
+R: Платный инструмент возвращает ошибку с условиями оплаты. Клиент повторяет вызов, положив платёж в служебное поле _meta, а сервер возвращает результат с данными о расчёте.
+QE: How does x402 work inside MCP?
+OE: The payment travels in a metadata field of the tool call | MCP does not support payment, a separate website is needed | The agent emails the seller a screenshot of the transfer | In no way
+E: A paid tool returns an error with payment terms. The client repeats the call with the payment in the _meta field, and the server returns the result with settlement data.
+QS: ¿Cómo funciona x402 dentro de MCP?
+OS: El pago viaja en un campo de metadatos de la llamada | MCP no admite pagos, hace falta una web aparte | El agente envía al vendedor un correo con captura de la transferencia | De ninguna manera
+ES: Una herramienta de pago devuelve un error con las condiciones. El cliente repite la llamada con el pago en el campo _meta, y el servidor devuelve el resultado con los datos de liquidación.
+
+@6.3
+Q: Кто авторы протокола MPP (Machine Payments Protocol)?
+O: Stripe и Tempo | Coinbase и Circle | Visa и Mastercard | OpenAI и Google
+R: MPP — открытый протокол Stripe и Tempo, запущен в марте 2026 года вместе с основной сетью Tempo. Его ядро подано в IETF как черновик стандарта.
+QE: Who created the MPP (Machine Payments Protocol)?
+OE: Stripe and Tempo | Coinbase and Circle | Visa and Mastercard | OpenAI and Google
+E: MPP is an open protocol from Stripe and Tempo, launched in March 2026 together with Tempo's mainnet. Its core has been submitted to the IETF as a draft standard.
+QS: ¿Quién creó el protocolo MPP (Machine Payments Protocol)?
+OS: Stripe y Tempo | Coinbase y Circle | Visa y Mastercard | OpenAI y Google
+ES: MPP es un protocolo abierto de Stripe y Tempo, lanzado en marzo de 2026 junto con la red principal de Tempo. Su núcleo se presentó al IETF como borrador de estándar.
+
+@6.3
+Q: Какими заголовками обмениваются стороны в MPP?
+O: WWW-Authenticate: Payment, затем Authorization: Payment | PAYMENT-REQUIRED, затем PAYMENT-SIGNATURE и PAYMENT-RESPONSE | Cookie и Set-Cookie с номером карты | Только Content-Type
+R: MPP опирается на стандартную HTTP-аутентификацию: «вызов» в WWW-Authenticate: Payment, «удостоверение» в Authorization: Payment, чек — в Payment-Receipt. Заголовки PAYMENT-REQUIRED и PAYMENT-SIGNATURE — это x402.
+QE: Which headers do the parties exchange in MPP?
+OE: WWW-Authenticate: Payment, then Authorization: Payment | PAYMENT-REQUIRED, then PAYMENT-SIGNATURE and PAYMENT-RESPONSE | Cookie and Set-Cookie with a card number | Only Content-Type
+E: MPP builds on standard HTTP authentication: the "challenge" in WWW-Authenticate: Payment, the "credential" in Authorization: Payment, the receipt in Payment-Receipt. The PAYMENT-REQUIRED and PAYMENT-SIGNATURE headers belong to x402.
+QS: ¿Qué cabeceras intercambian las partes en MPP?
+OS: WWW-Authenticate: Payment, y luego Authorization: Payment | PAYMENT-REQUIRED, y luego PAYMENT-SIGNATURE y PAYMENT-RESPONSE | Cookie y Set-Cookie con el número de tarjeta | Solo Content-Type
+ES: MPP se apoya en la autenticación HTTP estándar: el «desafío» en WWW-Authenticate: Payment, la «credencial» en Authorization: Payment y el recibo en Payment-Receipt. Las cabeceras PAYMENT-REQUIRED y PAYMENT-SIGNATURE son de x402.
+
+@6.3
+Q: Агенту нужно сделать тысячи мелких платных запросов подряд. Какое намерение MPP подходит лучше всего?
+O: session | charge | subscription | refund
+R: session — агент заранее разрешает потолок и дальше платит потоком мелких сумм, без отдельного расчёта на каждый запрос. charge — разовый платёж, subscription — регулярная подписка.
+QE: An agent needs to make thousands of small paid requests in a row. Which MPP intent fits best?
+OE: session | charge | subscription | refund
+E: session means the agent authorizes a ceiling up front and then pays in a stream of small amounts, without separate settlement for each request. charge is a one-off payment, subscription is recurring.
+QS: Un agente necesita hacer miles de peticiones de pago pequeñas seguidas. ¿Qué intención de MPP encaja mejor?
+OS: session | charge | subscription | refund
+ES: session significa que el agente autoriza un techo por adelantado y luego paga en un flujo de importes pequeños, sin liquidar cada petición. charge es un pago único, subscription una suscripción.
+
+@6.3
+Q: Что в MPP называется методом?
+O: Чем платить: стейблкоин, карта, Lightning | Тип платежа: разовый, сессия или регулярная подписка | Язык программирования сервера | Вид ответа
+R: MPP разделяет «что» (намерение: charge, session, subscription) и «как» (метод: Tempo, Solana, Stellar, карты через Stripe, Lightning и другие).
+QE: What is a method in MPP?
+OE: What to pay with: a stablecoin, a card, Lightning | The kind of payment: one-off, session or a recurring subscription | The server's programming language | The response type
+E: MPP separates the "what" (intent: charge, session, subscription) from the "how" (method: Tempo, Solana, Stellar, cards via Stripe, Lightning and others).
+QS: ¿Qué es un método en MPP?
+OS: Con qué pagar: stablecoin, tarjeta, Lightning | El tipo de pago: único, por sesión o una suscripción periódica | El lenguaje de programación del servidor | El tipo de respuesta
+ES: MPP separa el «qué» (intención: charge, session, subscription) del «cómo» (método: Tempo, Solana, Stellar, tarjetas vía Stripe, Lightning y otros).
+
+@6.4
+Q: Что общего у x402 и MPP?
+O: Оба используют 402 и работают по HTTP и внутри MCP | Оба требуют регистрации и банковской карты у каждого агента | Оба принадлежат одной компании и закрыты | Ничего
+R: Оба протокола открытые, оба строятся на коде 402, позволяют платить за отдельный запрос без регистрации и работают и по HTTP, и в MCP. Сервис может поддерживать оба сразу.
+QE: What do x402 and MPP have in common?
+OE: Both use 402 and work over HTTP and inside MCP | Both require a sign-up and a bank card for every agent | Both belong to one company and are closed | Nothing
+E: Both protocols are open, both build on code 402, let you pay for a single request without signing up and work both over HTTP and in MCP. A service can support both at once.
+QS: ¿Qué tienen en común x402 y MPP?
+OS: Ambos usan 402 y funcionan por HTTP y dentro de MCP | Ambos exigen registro y tarjeta bancaria para cada agente | Ambos son de una sola empresa y cerrados | Nada
+ES: Ambos protocolos son abiertos, se basan en el código 402, permiten pagar una sola petición sin registro y funcionan por HTTP y en MCP. Un servicio puede admitir los dos.
+
+@6.4
+Q: Сервису нужно принимать от агентов и стейблкоины, и обычные карты через один протокол. Что лучше подходит из коробки?
+O: MPP | x402 | Только банковский перевод | Ни один
+R: MPP с самого начала мультирельсовый: в нём есть методы и для стейблкоинов, и для карт через Stripe. x402 вырос из мира стейблкоинов и центрирован на расчёте в блокчейне.
+QE: A service needs to accept both stablecoins and regular cards from agents through one protocol. What fits best out of the box?
+OE: MPP | x402 | Bank transfer only | Neither
+E: MPP is multi-rail from the start: it has methods for stablecoins and for cards via Stripe. x402 grew out of the stablecoin world and is centered on settlement on chain.
+QS: Un servicio necesita aceptar de los agentes stablecoins y tarjetas normales con un solo protocolo. ¿Qué encaja mejor de serie?
+OS: MPP | x402 | Solo transferencia bancaria | Ninguno
+ES: MPP es multirraíl desde el principio: tiene métodos para stablecoins y para tarjetas vía Stripe. x402 nació del mundo de las stablecoins y se centra en la liquidación en blockchain.
+
+@6.4
+Q: Может ли один сервис поддерживать и x402, и MPP?
+O: Да, и предложить клиенту выбор | Нет, протоколы запрещают друг друга по лицензии | Только если сервис работает без интернета | Только по воскресеньям
+R: Протоколы не исключают друг друга. Сервис может принимать оба и указать в ответе 402 подходящие варианты, а клиент выберет поддерживаемый.
+QE: Can one service support both x402 and MPP?
+OE: Yes, and let the client choose | No, the protocols forbid each other by licence | Only if the service runs without internet | Only on Sundays
+E: The protocols do not exclude each other. A service can accept both and list suitable options in its 402 response, and the client picks one it supports.
+QS: ¿Puede un mismo servicio admitir x402 y MPP?
+OS: Sí, y dejar elegir al cliente | No, las licencias de los protocolos se prohíben entre sí | Solo si el servicio funciona sin internet | Solo los domingos
+ES: Los protocolos no se excluyen. Un servicio puede aceptar ambos e indicar en su respuesta 402 las opciones adecuadas, y el cliente elige una que admita.
+
+@6.5
+Q: За что отвечает AP2 (Agent Payments Protocol)?
+O: За мандаты: человек разрешил агенту покупку | За сам перевод денег в блокчейне от агента к продавцу | За оформление корзины в интернет-магазине | За скорость
+R: AP2 (Google с партнёрами) — слой полномочий: мандаты доказывают, что человек разрешил агенту конкретную покупку. Деньги сам AP2 не двигает.
+QE: What is AP2 (Agent Payments Protocol) responsible for?
+OE: Mandates: a person allowed the agent to buy | The actual on-chain transfer of money from the agent to the seller | Building a cart in an online shop | Speed
+E: AP2 (Google and partners) is the authority layer: mandates prove that a person allowed the agent a specific purchase. AP2 does not move money itself.
+QS: ¿De qué se encarga AP2 (Agent Payments Protocol)?
+OS: Los mandatos: una persona autorizó la compra | La transferencia real de dinero en la blockchain del agente al vendedor | Armar el carrito en una tienda online | La velocidad
+ES: AP2 (Google y socios) es la capa de autoridad: los mandatos prueban que una persona permitió al agente una compra concreta. AP2 no mueve dinero por sí mismo.
+
+@6.5
+Q: Какой протокол отвечает за оформление покупки ИИ-ассистентом в магазине?
+O: ACP | x402 и MPP вместе | MCP | AP2
+R: ACP (Agentic Commerce Protocol) стандартизирует оформление заказа между ИИ-ассистентом и магазином. Полномочия — AP2, расчёт — x402 и MPP.
+QE: Which protocol handles an AI assistant checking out a purchase at a shop?
+OE: ACP | x402 and MPP together | MCP | AP2
+E: ACP (Agentic Commerce Protocol) standardizes checkout between an AI assistant and a shop. Authority is AP2, settlement is x402 and MPP.
+QS: ¿Qué protocolo se encarga de que un asistente de IA haga una compra en una tienda?
+OS: ACP | x402 y MPP juntos | MCP | AP2
+ES: ACP (Agentic Commerce Protocol) estandariza el proceso de compra entre un asistente de IA y una tienda. La autoridad es AP2, la liquidación x402 y MPP.
+
+@6.5
+Q: Как правильно описать связь ACP, AP2, x402 и MPP?
+O: Это слои одного стека, а не прямые конкуренты | Это четыре названия одного и того же протокола | Это конкуренты, и выживет только один | Это языки программирования
+R: ACP — оформление покупки, AP2 — полномочия, x402 и MPP — расчёт. Один сценарий может задействовать сразу несколько слоёв.
+QE: How should the relationship between ACP, AP2, x402 and MPP be described?
+OE: They are layers of one stack, not direct competitors | They are four names for the same protocol | They are competitors, and only one will survive | They are programming languages
+E: ACP is checkout, AP2 is authority, x402 and MPP are settlement. One scenario can use several layers at once.
+QS: ¿Cómo describir la relación entre ACP, AP2, x402 y MPP?
+OS: Son capas de una misma pila, no competidores directos | Son cuatro nombres del mismo protocolo | Son competidores y solo sobrevivirá uno | Son lenguajes de programación
+ES: ACP es el proceso de compra, AP2 la autoridad, x402 y MPP la liquidación. Un mismo escenario puede usar varias capas a la vez.
+
+@6.5
+Q: Зачем Visa и Mastercard выпускают агентские токены карт?
+O: Чтобы агенты платили картой в рамках прав владельца | Чтобы постепенно заменить доллар собственной криптовалютой платёжной системы | Чтобы запретить агентам любые покупки | Для рекламы
+R: Агентский токен привязан к владельцу карты и его разрешениям. Продавец и банк видят, что покупку делает допущенный агент, и в каких пределах.
+QE: Why do Visa and Mastercard issue agent card tokens?
+OE: So agents pay by card within the owner's permissions | To gradually replace the dollar with the card network's own cryptocurrency | To ban agents from making any purchases | For advertising
+E: An agent token is tied to the cardholder and their permissions. The seller and the bank see that an approved agent makes the purchase, and within what limits.
+QS: ¿Por qué Visa y Mastercard emiten tokens de tarjeta para agentes?
+OS: Para que los agentes paguen con tarjeta dentro de los permisos del titular | Para sustituir poco a poco el dólar por una criptomoneda propia de la red de tarjetas | Para prohibir a los agentes cualquier compra | Por publicidad
+ES: Un token de agente está ligado al titular de la tarjeta y a sus permisos. El vendedor y el banco ven que la compra la hace un agente autorizado, y con qué límites.
+
+G 6.1: HTTP 402 | Код ответа Payment Required: «требуется оплата». | The Payment Required response code. | El código de respuesta Payment Required, «se requiere pago».
+G 6.2: x402 | Открытый протокол оплаты по коду 402; ведёт x402 Foundation. | An open payment protocol built on code 402, run by the x402 Foundation. | Un protocolo abierto de pago basado en el código 402, de la x402 Foundation.
+G 6.2: Фасилитатор | Сервис x402, который проверяет (verify) и проводит (settle) платёж. | The x402 service that verifies and settles the payment. | El servicio de x402 que verifica y liquida el pago.
+G 6.2: exact / upto | Схемы x402: точная сумма / по факту, но не выше потолка. | x402 schemes: a fixed amount / actual use up to a ceiling. | Esquemas de x402: importe fijo / uso real hasta un techo.
+G 6.3: MPP | Протокол машинных платежей Stripe и Tempo, черновик стандарта IETF. | The machine payments protocol from Stripe and Tempo, an IETF draft. | El protocolo de pagos entre máquinas de Stripe y Tempo, borrador del IETF.
+G 6.3: Намерение MPP | Тип платежа: charge, session или subscription. | The kind of payment: charge, session or subscription. | El tipo de pago: charge, session o subscription.
+G 6.5: ACP | Протокол оформления покупки ИИ-ассистентом (OpenAI и Stripe). | The checkout protocol for AI assistants (OpenAI and Stripe). | El protocolo de compra para asistentes de IA (OpenAI y Stripe).
+G 6.5: AP2 | Протокол полномочий: подписанные мандаты пользователя. | The authority protocol: the user's signed mandates. | El protocolo de autoridad: mandatos firmados del usuario.

@@ -1116,6 +1116,12 @@ html.calm .shr, html.calm .shr * { animation: none !important; }
 .tab.on { background: rgba(255,106,19,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 18px rgba(255,106,19,.12); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs-in { background-color: rgba(18,18,20,.94); } }
 @media (prefers-reduced-transparency: reduce) { .tabs-in { background: rgba(18,18,20,.96); } }
+/* Agentic campus: switch between the data center and the campus on the Factory tab */
+.fac-seg { margin: 0 0 12px; }
+.fac-seg button { position: relative; }
+.fac-seg .dot { position: absolute; top: 8px; margin-left: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.fac-scene.campus .fac3d-wait { aspect-ratio: 1 / .78; background: linear-gradient(#a9c9e4, #e9eef0 70%, #6c8c43 70%); opacity: .35; }
+.stage-pic.is3d { padding: 0; }
 
 /* Home colour balance (Aidar, 2026-12-25): orange stays on the learning path only.
    Section banners are matte "stealth" metal with a silver title, the coach button is silver,

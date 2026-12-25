@@ -9,3 +9,5 @@
 - `apply_fix.py asgf` replaces the options of questions listed in `asgf/fix*.txt` (Q/O/OE/OS blocks), for bulk rewrites of distractors.
 
 The course is public: module 7 stays general (who ASG Compute is and the field it works in). No deal terms, sites or other internal details.
+
+`agentic/` holds ASG Agentic Foundations (ASG-AF, course key `agentic`): same layout, built with `python3 build.py agentic`. It has no figures of its own yet (`agentic/figs-index.js` is an empty stub). Its part B cases live in `course.js` (`exam.cases`), with EN/ES in `agentic/meta.py` EXTRA. Public rules: ASG products only as in their public docs; El Salvador appears only as an example of a public law, never linked to ASG; the tokenization topics say they are education, not legal or investment advice.
