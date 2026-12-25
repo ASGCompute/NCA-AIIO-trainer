@@ -6,6 +6,14 @@
 const SITE = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
 // Address of the hosted MCP server; empty until it is deployed (then ChatGPT and claude.ai can connect by URL).
 const REMOTE = 'https://asg-academy-mcp.fly.dev/mcp';
+// Personal connector address: ?u= keeps the learner's progress in every new chat without an account (one id per device).
+const MY = (() => {
+  try {
+    let u = localStorage.getItem('asg-mcp-u');
+    if (!/^[\w-]{16,64}$/.test(u || '')) { u = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14); localStorage.setItem('asg-mcp-u', u); }
+    return REMOTE + '?u=' + u;
+  } catch (e) { return REMOTE; }
+})();
 
 // Strings: Russian originals, translated here so this file does not touch the shared tables.
 const T = {
@@ -48,11 +56,12 @@ const T = {
     'Выдели текст и скопируй вручную': 'Select the text and copy it manually',
     'Не удалось подготовить файл': 'Could not prepare the file',
     'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Connect ASG Academy to your assistant. It will give you lessons, quizzes and mock exams with cards right in the chat, and remember your progress.',
+    'Это твой личный адрес: по нему ассистент помнит твой прогресс в каждом новом чате. Не публикуй его.': 'This is your personal address: with it the assistant remembers your progress in every new chat. Don\'t post it publicly.',
     'Адрес коннектора': 'Connector address',
     'Выбери ассистента:': 'Pick your assistant:',
     'Потом просто напиши ассистенту: «Учи меня по {0}».': 'Then just tell it: "Teach me {0}".',
-    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.': 'Address copied. In Claude: "Add custom connector" → paste it → "Connect" → sign in to ASG Academy.',
-    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.': 'Address copied. In ChatGPT: "Apps & Connectors" → "Create" → paste it → sign in to ASG Academy.',
+    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить».': 'Address copied. In Claude: "Add custom connector" → paste it → "Connect".',
+    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес.': 'Address copied. In ChatGPT: "Apps & Connectors" → "Create" → paste it.',
     'Команда скопирована. Выполни её в терминале.': 'Command copied. Run it in a terminal.',
     'Открываем {0}…': 'Opening {0}…',
     'Без MCP: промпт и файл курса': 'Without MCP: prompt and course file',
@@ -97,11 +106,12 @@ const T = {
     'Выдели текст и скопируй вручную': 'Selecciona el texto y cópialo a mano',
     'Не удалось подготовить файл': 'No se pudo preparar el archivo',
     'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Conecta ASG Academy a tu asistente. Te dará lecciones, tests y exámenes de prueba con tarjetas en el chat y recordará tu progreso.',
+    'Это твой личный адрес: по нему ассистент помнит твой прогресс в каждом новом чате. Не публикуй его.': 'Es tu dirección personal: con ella el asistente recuerda tu progreso en cada chat nuevo. No la publiques.',
     'Адрес коннектора': 'Dirección del conector',
     'Выбери ассистента:': 'Elige tu asistente:',
     'Потом просто напиши ассистенту: «Учи меня по {0}».': 'Luego dile: «Enséñame {0}».',
-    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.': 'Dirección copiada. En Claude: «Añadir conector personalizado» → pégala → «Conectar» → entra en ASG Academy.',
-    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.': 'Dirección copiada. En ChatGPT: «Apps y conectores» → «Crear» → pégala → entra en ASG Academy.',
+    'Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить».': 'Dirección copiada. En Claude: «Añadir conector personalizado» → pégala → «Conectar».',
+    'Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес.': 'Dirección copiada. En ChatGPT: «Apps y conectores» → «Crear» → pégala.',
     'Команда скопирована. Выполни её в терминале.': 'Comando copiado. Ejecútalo en una terminal.',
     'Открываем {0}…': 'Abriendo {0}…',
     'Без MCP: промпт и файл курса': 'Sin MCP: prompt y archivo del curso',
@@ -116,9 +126,9 @@ const toast = m => (A() && A().toast ? A().toast(m) : null);
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
 const PROMPT_TXT = {
-  en: { intro: 'You are my tutor for the {0} ({1}) certification exam.', file: 'Course material: {0}\nRead it first and teach only from it. If you cannot open links, tell me and I will attach the file.', mcp: 'Best way: the ASG Academy MCP server, ' + REMOTE + ' (add it as a connector). If it is connected, use its tools (get_progress, get_lesson, get_quiz, check_answer) instead of the file.', prog: 'My progress from the ASG Academy app ({0}):', start: 'Start by asking what I want to do today and how much time I have. Talk to me in English.', ready: 'readiness', answered: 'answered', acc: 'accuracy', exam: 'last mock exam', weak: 'weakest topics', due: 'due for review now', none: 'not started yet', mistakes: 'questions I got wrong (ids)' },
-  ru: { intro: 'Ты мой репетитор по экзамену {0} ({1}).', file: 'Материалы курса: {0}\nСначала прочитай их и учи только по ним. Если не можешь открыть ссылку, скажи, и я приложу файл.', mcp: 'Лучший способ: MCP-сервер ASG Academy, ' + REMOTE + ' (добавь как коннектор). Если он подключён, используй его инструменты (get_progress, get_lesson, get_quiz, check_answer) вместо файла.', prog: 'Мой прогресс в приложении ASG Academy ({0}):', start: 'Начни с вопроса, чем я хочу заняться сегодня и сколько у меня времени. Говори со мной по-русски.', ready: 'готовность', answered: 'ответов', acc: 'точность', exam: 'последний пробный экзамен', weak: 'слабые темы', due: 'пора повторить сейчас', none: 'ещё не начинал', mistakes: 'вопросы, где я ошибся (id)' },
-  es: { intro: 'Eres mi tutor para el examen de certificación {0} ({1}).', file: 'Material del curso: {0}\nLéelo primero y enseña solo con él. Si no puedes abrir enlaces, dímelo y adjuntaré el archivo.', mcp: 'La mejor opción: el servidor MCP de ASG Academy, ' + REMOTE + ' (añádelo como conector). Si está conectado, usa sus herramientas (get_progress, get_lesson, get_quiz, check_answer) en lugar del archivo.', prog: 'Mi progreso en la app ASG Academy ({0}):', start: 'Empieza preguntando qué quiero hacer hoy y cuánto tiempo tengo. Háblame en español.', ready: 'preparación', answered: 'respondidas', acc: 'acierto', exam: 'último simulacro', weak: 'temas más débiles', due: 'pendientes de repaso ahora', none: 'aún sin empezar', mistakes: 'preguntas falladas (ids)' },
+  en: { intro: 'You are my tutor for the {0} ({1}) certification exam.', file: 'Course material: {0}\nRead it first and teach only from it. If you cannot open links, tell me and I will attach the file.', mcp: 'Best way: the ASG Academy MCP server, ' + MY + ' (add it as a connector). If it is connected, use its tools (get_progress, get_lesson, get_quiz, check_answer) instead of the file.', prog: 'My progress from the ASG Academy app ({0}):', start: 'Start by asking what I want to do today and how much time I have. Talk to me in English.', ready: 'readiness', answered: 'answered', acc: 'accuracy', exam: 'last mock exam', weak: 'weakest topics', due: 'due for review now', none: 'not started yet', mistakes: 'questions I got wrong (ids)' },
+  ru: { intro: 'Ты мой репетитор по экзамену {0} ({1}).', file: 'Материалы курса: {0}\nСначала прочитай их и учи только по ним. Если не можешь открыть ссылку, скажи, и я приложу файл.', mcp: 'Лучший способ: MCP-сервер ASG Academy, ' + MY + ' (добавь как коннектор). Если он подключён, используй его инструменты (get_progress, get_lesson, get_quiz, check_answer) вместо файла.', prog: 'Мой прогресс в приложении ASG Academy ({0}):', start: 'Начни с вопроса, чем я хочу заняться сегодня и сколько у меня времени. Говори со мной по-русски.', ready: 'готовность', answered: 'ответов', acc: 'точность', exam: 'последний пробный экзамен', weak: 'слабые темы', due: 'пора повторить сейчас', none: 'ещё не начинал', mistakes: 'вопросы, где я ошибся (id)' },
+  es: { intro: 'Eres mi tutor para el examen de certificación {0} ({1}).', file: 'Material del curso: {0}\nLéelo primero y enseña solo con él. Si no puedes abrir enlaces, dímelo y adjuntaré el archivo.', mcp: 'La mejor opción: el servidor MCP de ASG Academy, ' + MY + ' (añádelo como conector). Si está conectado, usa sus herramientas (get_progress, get_lesson, get_quiz, check_answer) en lugar del archivo.', prog: 'Mi progreso en la app ASG Academy ({0}):', start: 'Empieza preguntando qué quiero hacer hoy y cuánto tiempo tengo. Háblame en español.', ready: 'preparación', answered: 'respondidas', acc: 'acierto', exam: 'último simulacro', weak: 'temas más débiles', due: 'pendientes de repaso ahora', none: 'aún sin empezar', mistakes: 'preguntas falladas (ids)' },
 };
 
 // ── data ──
@@ -236,14 +246,14 @@ let withProg = true, showPrompt = false, cached = null;
 const CLIENTS = [
   ['claude', 'Claude', 'C', '#d97757'], ['chatgpt', 'ChatGPT', 'G', '#10a37f'], ['cursor', 'Cursor', '⌘', '#8a8a8a'], ['vscode', 'VS Code', 'V', '#2f80ed'], ['claudecode', 'Claude Code', '>_', '#d97757'],
 ];
-const CC_CMD = `claude mcp add --transport http asg-academy ${REMOTE}`;
+const CC_CMD = `claude mcp add --transport http asg-academy ${MY}`;
 function connectClient(k) {
   const hint = document.querySelector('[data-agent-hint]');
   const say = txt => { if (hint) { hint.textContent = txt; hint.hidden = false; } };
-  if (k === 'claude') { copy(REMOTE, t('Скопировано')); say(t('Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить» → войди в ASG Academy.')); return window.open('https://claude.ai/settings/connectors', '_blank', 'noopener'); }
-  if (k === 'chatgpt') { copy(REMOTE, t('Скопировано')); say(t('Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес → войди в ASG Academy.')); return window.open('https://chatgpt.com/#settings/Connectors', '_blank', 'noopener'); }
-  if (k === 'cursor') { say(t('Открываем {0}…', 'Cursor')); location.href = 'cursor://anysphere.cursor-deeplink/mcp/install?name=asg-academy&config=' + encodeURIComponent(btoa(JSON.stringify({ url: REMOTE }))); return; }
-  if (k === 'vscode') { say(t('Открываем {0}…', 'VS Code')); location.href = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({ name: 'asg-academy', type: 'http', url: REMOTE })); return; }
+  if (k === 'claude') { copy(MY, t('Скопировано')); say(t('Адрес скопирован. В Claude: «Добавить свой коннектор» → вставь адрес → «Подключить».')); return window.open('https://claude.ai/settings/connectors', '_blank', 'noopener'); }
+  if (k === 'chatgpt') { copy(MY, t('Скопировано')); say(t('Адрес скопирован. В ChatGPT: «Приложения и коннекторы» → «Создать» → вставь адрес.')); return window.open('https://chatgpt.com/#settings/Connectors', '_blank', 'noopener'); }
+  if (k === 'cursor') { say(t('Открываем {0}…', 'Cursor')); location.href = 'cursor://anysphere.cursor-deeplink/mcp/install?name=asg-academy&config=' + encodeURIComponent(btoa(JSON.stringify({ url: MY }))); return; }
+  if (k === 'vscode') { say(t('Открываем {0}…', 'VS Code')); location.href = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({ name: 'asg-academy', type: 'http', url: MY })); return; }
   if (k === 'claudecode') { copy(CC_CMD, t('Скопировано')); say(t('Команда скопирована. Выполни её в терминале.') + '\n' + CC_CMD); }
 }
 
@@ -262,7 +272,8 @@ window.renderAgent = async function renderAgent() {
   app.page(`<div class="ag">
     <div class="row" style="justify-content:flex-start"><button class="btn sm dark" data-back style="flex:none">←</button><span></span></div>
     <section class="ag-hero"><span class="ag-n" style="width:44px;height:44px;border-radius:14px">${ICON}</span><h1>${t('ИИ-репетитор')}</h1><p class="muted">${t('Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.')}</p>
-      <div class="ag-one" aria-label="${t('Адрес коннектора')}"><code>${esc(REMOTE)}</code><button class="btn sm" data-agent-copy="remote">${t('Скопировать')}</button></div>
+      <div class="ag-one" aria-label="${t('Адрес коннектора')}"><code>${esc(MY)}</code><button class="btn sm" data-agent-copy="remote">${t('Скопировать')}</button></div>
+      <p class="muted small">${t('Это твой личный адрес: по нему ассистент помнит твой прогресс в каждом новом чате. Не публикуй его.')}</p>
       <p class="muted small">${t('Выбери ассистента:')}</p>
       <div class="ag-cl">${CLIENTS.map(([k, n, ic, col]) => `<button data-agent-client="${k}"><i style="color:${col}">${ic}</i>${n}</button>`).join('')}</div>
       <p class="ag-hint" data-agent-hint hidden style="white-space:pre-wrap"></p>
@@ -296,7 +307,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if ('agent' in d) { e.stopPropagation(); return window.renderAgent(); }
   if (d.agentClient) return connectClient(d.agentClient);
-  if (d.agentCopy === 'remote') return copy(REMOTE, t('Скопировано'));
+  if (d.agentCopy === 'remote') return copy(MY, t('Скопировано'));
   if (!cached) return;
   const { pack, m } = cached;
   if (d.agentCopy === 'prompt') return copy(prompt(pack, withProg), t('Промпт скопирован. Вставь его в чат с ассистентом'));

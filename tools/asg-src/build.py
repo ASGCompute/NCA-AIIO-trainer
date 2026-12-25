@@ -61,6 +61,24 @@ out.append('const BASICS = [')
 for term, (ru, en, es) in M.BASICS:
     out.append('  [%s, %s],' % (J(term), J(ru))); add(ru, en, es, 'basic')
 out.append('];')
+# Lesson text per topic: asgf/lessons.txt blocks "@t" then RU:/EN:/ES: lines, one line per paragraph (same count in each language).
+LS = {}
+lp = os.path.join(SRC, course, 'lessons.txt')
+if os.path.exists(lp):
+    for blk in open(lp).read().strip().split('\n\n'):
+        ls = [l for l in blk.strip().split('\n') if l.strip()]
+        t = ls[0][1:].strip(); assert t in M.TOPICS, ('lesson topic', t)
+        by = {'RU': [], 'EN': [], 'ES': []}
+        for l in ls[1:]:
+            k, v = l.split(': ', 1); by[k].append(v.strip())
+        assert len(by['RU']) == len(by['EN']) == len(by['ES']) and by['RU'], ('lesson paragraphs', t)
+        for r, e, x in zip(by['RU'], by['EN'], by['ES']): add(r, e, x, 'lesson')
+        LS[t] = by['RU']
+    for t in M.TOPICS: assert t in LS, ('no lesson', t)
+out.append('// Connected lesson text per topic, shown before the cards (paragraphs).')
+out.append('const LESSONS = {')
+for t, ps in LS.items(): out.append('  %s: %s,' % (J(t), J(ps)))
+out.append('};')
 for _, (ru, en, es) in M.LEVELS: add(ru, en, es, 'lvl')
 for _, (ru, en, es) in M.RANKS: add(ru, en, es, 'rank')
 for t in M.TIPS: add(*t, 'tip')
@@ -77,7 +95,8 @@ G.forEach(g => { g[3] = g[1]; g[1] = tr(g[1]); g[2] = tr(g[2]); });
 Object.values(DOMAINS).forEach(d => { d.name = tr(d.name); d.ru = tr(d.ru); });
 Object.keys(TOPICS).forEach(k => { TOPICS[k] = tr(TOPICS[k]); });
 Object.values(NOTES).forEach(list => list.forEach(n => { n[0] = tr(n[0]); n[1] = n[1].map(b => tr(b)); }));
-BASICS.forEach(b => { b[1] = tr(b[1]); });''')
+BASICS.forEach(b => { b[1] = tr(b[1]); });
+Object.keys(LESSONS).forEach(k => { LESSONS[k] = LESSONS[k].map(p => tr(p)); });''')
 open(os.path.join(REPO, course, 'data.js'), 'w').write('\n'.join(out) + '\n')
 
 mp = ['// %s map: one building per domain, one object per topic. Illustrations come from mapart.js and dc/mapart-dc.js.' % NAME, 'const ROOMS = [']
