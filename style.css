@@ -1041,3 +1041,19 @@ html, body { overflow-x: clip; }
 .shr .btn:not(.sm) svg { width: 20px; height: 20px; }
 @media (min-width: 700px) { .shr { align-items: center; } .shr-in { border-radius: 20px; border: 1px solid var(--line); } }
 html.calm .shr, html.calm .shr * { animation: none !important; }
+
+/* Logo headings in the course picker (VENDOR_LOGOS in app.js). */
+.vbadge.vl { gap: 7px; height: 28px; padding: 0 11px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--ink); letter-spacing: .02em; text-transform: none; }
+.vbadge.vl svg { height: 16px; width: auto; flex: none; }
+.vbadge.vl b { font: 800 .8125rem var(--f); letter-spacing: .02em; }
+.vl-nvidia svg { color: #76B900; height: 18px; }
+.vl-nvidia b { color: var(--ink); font-weight: 900; letter-spacing: .04em; }
+.vl-amd { padding: 0 12px; }
+.vl-amd svg.wm { height: 15px; color: #fff; }
+.vl-asg svg.asg { height: 12px; }
+.course .ccode.clogo { display: inline-flex; align-items: center; gap: 6px; height: 20px; color: var(--ink); }
+.course .clogo svg { height: 16px; width: auto; }
+.course .clogo svg.wm { height: 13px; color: #fff; }
+.course .clogo svg.asg { height: 11px; }
+.course .clogo i { font-style: normal; font-weight: 800; font-size: 0.8125rem; letter-spacing: .02em; }
+.course .clogo > svg:first-child:not(.wm):not(.asg) { color: #76B900; }
