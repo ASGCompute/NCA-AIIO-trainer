@@ -273,5 +273,50 @@
   "ru": "Нажмите на деталь, номер или шаг процесса",
   "en": "Tap a part, a number or a step",
   "es": "Toca una pieza, un número o un paso"
+ },
+ {
+  "ru": "Крутите пальцем, сводите для зума",
+  "en": "Drag to turn, pinch to zoom",
+  "es": "Gira con el dedo, pellizca para zoom"
+ },
+ {
+  "ru": "3D-модель: {0}",
+  "en": "3D model: {0}",
+  "es": "Modelo 3D: {0}"
+ },
+ {
+  "ru": "Проверь себя",
+  "en": "Check yourself",
+  "es": "Ponte a prueba"
+ },
+ {
+  "ru": "Найди на модели",
+  "en": "Find it on the model",
+  "es": "Encuéntralo en el modelo"
+ },
+ {
+  "ru": "{0} из {1} с первой попытки",
+  "en": "{0} of {1} on the first try",
+  "es": "{0} de {1} al primer intento"
+ },
+ {
+  "ru": "Ещё раз",
+  "en": "Again",
+  "es": "Otra vez"
+ },
+ {
+  "ru": "Хватит",
+  "en": "Stop",
+  "es": "Basta"
+ },
+ {
+  "ru": "Упрощённая 3D-модель ASG Academy по открытым данным. Пропорции и числа — для учёбы, не для проекта.",
+  "en": "A simplified ASG Academy 3D model built from public data. Proportions and numbers are for learning, not for design.",
+  "es": "Modelo 3D simplificado de ASG Academy basado en datos públicos. Proporciones y cifras para aprender, no para proyectar."
+ },
+ {
+  "ru": "3D-модель: крутите пальцем",
+  "en": "3D model: turn it with a finger",
+  "es": "Modelo 3D: gíralo con el dedo"
  }
 ]
