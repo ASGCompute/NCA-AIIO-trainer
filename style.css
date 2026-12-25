@@ -978,3 +978,20 @@ html, body { overflow-x: clip; }
 .n-cta { position: sticky; bottom: 0; padding: 14px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--bg) 40%); }
 .n-cta .btn { width: 100%; }
 .n-tt .lvl-dots { width: 54px; gap: 4px; } .n-tt .lvl-dots i { height: 5px; }
+
+/* Minimal path (Aidar, after Duolingo/Apple): the unit banner carries only its number and name; mastery is a quiet bar on its lower edge. */
+.unit { padding: 16px 14px 18px 18px; }
+.unit .notes-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 14px; border: 2px solid currentColor; opacity: .9; }
+.unit .notes-btn svg { width: 20px; height: 20px; }
+.unit .k { opacity: .75; }
+.u-prog { position: absolute; left: 0; bottom: 0; height: 4px; background: currentColor; opacity: .55; border-radius: 0 2px 2px 0; }
+.path { padding-top: 64px; }
+.coach { gap: 10px; padding: 12px; }
+.coach-top { grid-template-columns: 56px 1fr auto; }
+.coach-top .bubble { font-size: .9375rem; }
+.xinfo summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.xinfo summary::-webkit-details-marker { display: none; }
+.xinfo summary::after { content: "+"; font: 800 1.25rem var(--f); color: var(--muted); }
+.xinfo[open] summary::after { content: "−"; }
+.xinfo summary h3 { margin: 0; }
+.xinfo[open] summary { margin-bottom: 10px; }

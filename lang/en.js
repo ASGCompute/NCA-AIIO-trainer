@@ -1865,4 +1865,10 @@ Object.assign(DICT, {
   "Откроется по пути": "Opens along the path",
   "Проверить себя: {0}": "Test yourself: {0}",
   "· {0}% курса": "· {0}% of the course",
+  "Закончим «{0}»? Осталось {1}.": "Finish “{0}”? {1} left.",
+  "Пора повторить {0}, пока не забылось.": "Time to review {0} before they fade.",
+  "Раздел пройден. Сдай контрольную, чтобы открыть следующий.": "Unit done. Pass the unit test to open the next one.",
+  "разбор в конце": "review at the end",
+  "Вопросов по разделам": "Questions per unit",
+  "Пробеги глазами, потом проверь себя: так запоминается лучше.": "Skim it, then test yourself: that's what makes it stick.",
 });

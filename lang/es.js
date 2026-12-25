@@ -2904,4 +2904,10 @@ Object.assign(DICT, {
   "Откроется по пути": "Se abre en el camino",
   "Проверить себя: {0}": "Ponte a prueba: {0}",
   "· {0}% курса": "· {0}% del curso",
+  "Закончим «{0}»? Осталось {1}.": "¿Terminamos «{0}»? Quedan {1}.",
+  "Пора повторить {0}, пока не забылось.": "Toca repasar {0} antes de olvidarlas.",
+  "Раздел пройден. Сдай контрольную, чтобы открыть следующий.": "Sección terminada. Aprueba la prueba para abrir la siguiente.",
+  "разбор в конце": "revisión al final",
+  "Вопросов по разделам": "Preguntas por sección",
+  "Пробеги глазами, потом проверь себя: так запоминается лучше.": "Échale un vistazo y luego ponte a prueba: así se recuerda mejor.",
 });
