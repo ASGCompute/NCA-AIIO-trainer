@@ -1,0 +1,98 @@
+@3.3
+Q: Зачем при обучении регулярно сохранять чекпоинты?
+O: Чтобы после сбоя продолжить с последней точки, а не с начала | Чтобы модель быстрее сходилась: каждое сохранение снижает ошибку на следующем шаге | Чтобы освободить память GPU, выгрузив веса на диск до конца эпохи | Это требование лицензии
+R: Обучение большой модели идёт недели на тысячах GPU, и сбои неизбежны: падает узел, линк или GPU. Чекпоинт — снимок весов и состояния оптимизатора. После сбоя задача стартует с последнего чекпоинта. Поэтому хранилище должно быстро записывать терабайты за минуты.
+QE: Why save checkpoints regularly during training?
+OE: To resume from the last point after a failure, not from the start | To make the model converge faster: each save lowers the error at the next step | To free GPU memory by moving weights to disk until the epoch ends | The license requires it
+E: Training a large model runs for weeks on thousands of GPUs, and failures are certain: a node, link or GPU drops. A checkpoint is a snapshot of the weights and optimizer state. After a failure the job restarts from the last checkpoint. So storage must write terabytes within minutes.
+QS: ¿Para qué guardar checkpoints con frecuencia al entrenar?
+OS: Para seguir desde el último punto tras una falla, no desde cero | Para que el modelo converja antes: cada guardado baja el error del paso siguiente | Para liberar memoria de la GPU pasando los pesos al disco hasta el fin de la época | Lo exige la licencia
+ES: Entrenar un modelo grande dura semanas en miles de GPU, y las fallas son seguras: cae un nodo, un enlace o una GPU. Un checkpoint es una foto de los pesos y del estado del optimizador. Tras una falla el trabajo vuelve al último checkpoint. Por eso el almacenamiento debe escribir terabytes en minutos.
+
+@3.3
+Q: Какое хранилище обычно ставят рядом с GPU-кластером для обучения?
+O: Параллельную файловую систему на NVMe | Ленточную библиотеку, потому что она дешевле всего хранит большие датасеты | Локальные HDD в каждом узле без общей файловой системы | Облачный диск в другом регионе
+R: Тысячам GPU нужно одновременно читать датасет и быстро писать чекпоинты. Для этого ставят параллельную файловую систему на NVMe (например, Lustre, WEKA, VAST, DDN), подключённую к отдельной сети хранилища. Ленты и объектное хранилище используют для архива, а не для «горячих» данных.
+QE: What storage usually sits next to a GPU training cluster?
+OE: A parallel file system on NVMe | A tape library, since it stores large datasets most cheaply | Local HDDs in each node with no shared file system | A cloud disk in another region
+E: Thousands of GPUs must read the dataset at once and write checkpoints fast. That calls for a parallel file system on NVMe (for example Lustre, WEKA, VAST or DDN) on a separate storage network. Tape and object storage are for archives, not hot data.
+QS: ¿Qué almacenamiento suele ir junto a un clúster de GPU para entrenar?
+OS: Un sistema de archivos paralelo en NVMe | Una biblioteca de cintas, porque guarda grandes datasets al menor costo | Discos HDD locales en cada nodo, sin sistema de archivos compartido | Un disco en la nube de otra región
+ES: Miles de GPU deben leer el dataset a la vez y escribir checkpoints rápido. Para eso se usa un sistema de archivos paralelo en NVMe (por ejemplo Lustre, WEKA, VAST o DDN) en una red de almacenamiento aparte. La cinta y el almacenamiento de objetos sirven para archivo, no para datos calientes.
+
+@2.3
+Q: Чем ROCm важен для клиента, который выбирает GPU AMD?
+O: Это программный стек AMD, от него зависит, заведутся ли модели | Это система охлаждения AMD, без которой Instinct нельзя ставить в стойку | Это сетевой протокол AMD, заменяющий InfiniBand внутри кластера | Это бренд серверов
+R: ROCm — открытый программный стек AMD для GPU: драйвер, компиляторы, библиотеки и поддержка PyTorch, vLLM и других фреймворков. Железо Instinct сильное, но клиенту важно проверить, что его модели и инструменты работают на ROCm нужной версии. Многие популярные модели уже поддерживаются.
+QE: Why does ROCm matter to a client choosing AMD GPUs?
+OE: It is AMD's software stack and decides whether models will run | It is AMD's cooling system, without which Instinct cannot be racked | It is AMD's network protocol that replaces InfiniBand inside the cluster | It is a server brand
+E: ROCm is AMD's open GPU software stack: driver, compilers, libraries and support for PyTorch, vLLM and other frameworks. Instinct hardware is strong, but the client should check that their models and tools run on the right ROCm version. Many popular models are already supported.
+QS: ¿Por qué importa ROCm a un cliente que elige GPU de AMD?
+OS: Es la pila de software de AMD y decide si los modelos funcionarán | Es el sistema de refrigeración de AMD, sin el que Instinct no se monta en rack | Es el protocolo de red de AMD que reemplaza InfiniBand dentro del clúster | Es una marca de servidores
+ES: ROCm es la pila abierta de software de AMD para GPU: driver, compiladores, bibliotecas y soporte para PyTorch, vLLM y otros frameworks. El hardware Instinct es potente, pero el cliente debe comprobar que sus modelos y herramientas funcionan con la versión correcta de ROCm. Muchos modelos populares ya están soportados.
+
+@2.4
+Q: Модель в FP16 весит 140 ГБ. Поместится ли она в одну H100 80GB?
+O: Нет: нужны 2+ GPU или квантизация | Да: GPU сжимает веса на лету, и 140 ГБ занимают в HBM около 70 ГБ | Да, если включить MIG и разделить GPU на семь частей | Да, лишнее уйдёт в NVMe без потери скорости
+R: Веса должны лежать в памяти GPU, плюс нужно место под KV-кэш и активации. 140 ГБ не помещаются в 80 ГБ. Варианты: разделить модель на 2–4 GPU по NVLink (tensor parallel), взять GPU с большей памятью (H200 141 ГБ — впритык, B200/B300 — с запасом) или квантизовать в FP8/INT4.
+QE: A model is 140 GB in FP16. Will it fit on one H100 80GB?
+OE: No: it needs 2+ GPUs or quantization | Yes: the GPU compresses weights on the fly, so 140 GB takes about 70 GB of HBM | Yes, if MIG is on and the GPU is split into seven parts | Yes, the rest spills to NVMe with no loss of speed
+E: Weights must sit in GPU memory, plus room for the KV cache and activations. 140 GB does not fit in 80 GB. Options: split the model across 2–4 GPUs over NVLink (tensor parallel), take a GPU with more memory (H200 141 GB is too tight, B200/B300 have room), or quantize to FP8/INT4.
+QS: Un modelo pesa 140 GB en FP16. ¿Cabe en una H100 de 80 GB?
+OS: No: hacen falta 2+ GPU o cuantización | Sí: la GPU comprime los pesos al vuelo y 140 GB ocupan unos 70 GB de HBM | Sí, si se activa MIG y se divide la GPU en siete partes | Sí, el resto pasa a NVMe sin perder velocidad
+ES: Los pesos deben estar en la memoria de la GPU, más espacio para la caché KV y las activaciones. 140 GB no caben en 80 GB. Opciones: dividir el modelo en 2–4 GPU por NVLink (tensor parallel), usar una GPU con más memoria (H200 de 141 GB queda justa, B200/B300 sobran) o cuantizar a FP8/INT4.
+
+@2.4
+Q: Сколько памяти примерно занимают веса модели на 70 млрд параметров в FP8?
+O: Около 70 ГБ | Около 140 ГБ, потому что каждый параметр в FP8 занимает два байта | Около 280 ГБ, как и в FP32, ведь формат влияет только на скорость | Около 7 ГБ
+R: Правило: память весов = параметры × байты на параметр. FP32 — 4 байта, FP16/BF16 — 2, FP8 — 1, FP4 — 0,5. 70 млрд × 1 байт ≈ 70 ГБ. К этому добавляют KV-кэш и активации, поэтому реальный запас памяти нужен больше.
+QE: Roughly how much memory do the weights of a 70-billion-parameter model take in FP8?
+OE: About 70 GB | About 140 GB, since each FP8 parameter takes two bytes | About 280 GB, the same as FP32, since the format only affects speed | About 7 GB
+E: The rule: weight memory = parameters × bytes per parameter. FP32 is 4 bytes, FP16/BF16 2, FP8 1, FP4 0.5. 70 billion × 1 byte ≈ 70 GB. Add the KV cache and activations, so real headroom must be larger.
+QS: ¿Cuánta memoria ocupan más o menos los pesos de un modelo de 70 mil millones de parámetros en FP8?
+OS: Unos 70 GB | Unos 140 GB, porque cada parámetro en FP8 ocupa dos bytes | Unos 280 GB, igual que en FP32, ya que el formato solo afecta la velocidad | Unos 7 GB
+ES: La regla: memoria de pesos = parámetros × bytes por parámetro. FP32 son 4 bytes, FP16/BF16 2, FP8 1, FP4 0,5. 70 mil millones × 1 byte ≈ 70 GB. Hay que sumar la caché KV y las activaciones, así que el margen real debe ser mayor.
+
+@5.2
+Q: IT-нагрузка 2 МВт, PUE 1,3. Сколько всего берёт площадка из сети?
+O: 2,6 МВт | 1,54 МВт, потому что PUE делит IT-нагрузку на коэффициент эффективности | 3,3 МВт: к IT прибавляют 1,3 МВт на охлаждение и потери | 2,0 МВт
+R: PUE = вся мощность площадки / мощность IT. Значит, вся мощность = IT × PUE = 2 × 1,3 = 2,6 МВт. Разница 0,6 МВт уходит на охлаждение, потери в ИБП и трансформаторах, свет и прочее.
+QE: IT load is 2 MW, PUE is 1.3. How much does the site draw from the grid in total?
+OE: 2.6 MW | 1.54 MW, since PUE divides the IT load by the efficiency factor | 3.3 MW: you add 1.3 MW for cooling and losses on top of IT | 2.0 MW
+E: PUE = total facility power / IT power. So total power = IT × PUE = 2 × 1.3 = 2.6 MW. The 0.6 MW difference goes to cooling, UPS and transformer losses, lighting and the rest.
+QS: La carga de TI es de 2 MW y el PUE de 1,3. ¿Cuánto toma el sitio de la red en total?
+OS: 2,6 MW | 1,54 MW, porque el PUE divide la carga de TI por el factor de eficiencia | 3,3 MW: a la TI se suman 1,3 MW de frío y pérdidas | 2,0 MW
+ES: PUE = potencia total del sitio / potencia de TI. Así que la potencia total = TI × PUE = 2 × 1,3 = 2,6 MW. Los 0,6 MW de diferencia van a refrigeración, pérdidas de UPS y transformadores, iluminación y demás.
+
+@6.1
+Q: Узел из 8 GPU потребляет 12 кВт, электричество стоит $0,10 за кВт·ч. Сколько стоит электричество на один GPU-час (без PUE)?
+O: $0,15 | $1,20, потому что 12 кВт умножают на цену и не делят на число GPU | $0,012, так как цену делят на 8 GPU, а потом ещё на 12 кВт | $0,80
+R: Узел за час тратит 12 кВт·ч × $0,10 = $1,20. На 8 GPU это $1,20 / 8 = $0,15 за GPU-час. С PUE 1,3 будет около $0,20. Электричество — заметная, но не главная часть цены GPU-часа: главная — амортизация железа.
+QE: An 8-GPU node draws 12 kW and power costs $0.10 per kWh. What is the electricity cost per GPU-hour (without PUE)?
+OE: $0.15 | $1.20, since 12 kW is multiplied by the price and not divided by the GPUs | $0.012, since the price is divided by 8 GPUs and then by 12 kW | $0.80
+E: The node uses 12 kWh × $0.10 = $1.20 per hour. Over 8 GPUs that is $1.20 / 8 = $0.15 per GPU-hour. With PUE 1.3 it is about $0.20. Electricity is a visible but not the main part of the GPU-hour price: hardware amortization is.
+QS: Un nodo de 8 GPU consume 12 kW y la energía cuesta $0,10 por kWh. ¿Cuánto cuesta la energía por hora-GPU (sin PUE)?
+OS: $0,15 | $1,20, porque se multiplican 12 kW por el precio sin dividir entre las GPU | $0,012, porque el precio se divide entre 8 GPU y luego entre 12 kW | $0,80
+ES: El nodo gasta 12 kWh × $0,10 = $1,20 por hora. Entre 8 GPU son $1,20 / 8 = $0,15 por hora-GPU. Con PUE 1,3 queda en unos $0,20. La energía es una parte visible pero no la principal del precio de la hora-GPU: la principal es la amortización del hardware.
+
+@4.1
+Q: Стойка на 8 кВт питается от 230 В. Какой примерно ток она потребляет?
+O: Около 35 А | Около 8 А, потому что ток в амперах равен мощности в киловаттах | Около 1 840 А, так как напряжение умножают на мощность | Около 350 А
+R: Ток = мощность / напряжение. 8 000 Вт / 230 В ≈ 35 А на одной фазе. Поэтому для плотных стоек берут трёхфазное питание (400–415 В) и несколько PDU: тот же ток проходит по трём фазам, и мощности хватает.
+QE: An 8 kW rack runs on 230 V. Roughly what current does it draw?
+OE: About 35 A | About 8 A, since current in amps equals power in kilowatts | About 1,840 A, since voltage is multiplied by power | About 350 A
+E: Current = power / voltage. 8,000 W / 230 V ≈ 35 A on one phase. That is why dense racks use three-phase power (400–415 V) and several PDUs: the current is spread over three phases and there is enough power.
+QS: Un rack de 8 kW funciona a 230 V. ¿Qué corriente consume más o menos?
+OS: Unos 35 A | Unos 8 A, porque la corriente en amperios es igual a la potencia en kilovatios | Unos 1.840 A, porque se multiplica la tensión por la potencia | Unos 350 A
+ES: Corriente = potencia / tensión. 8.000 W / 230 V ≈ 35 A en una fase. Por eso los racks densos usan alimentación trifásica (400–415 V) y varias PDU: la corriente se reparte en tres fases y alcanza la potencia.
+
+@8.1
+Q: Клиент хочет дообучать модель 8B раз в неделю и обслуживать 50 запросов в минуту. Что подобрать для старта?
+O: Один узел на 8 GPU: и дообучение, и инференс | Стойку NVL72, потому что любое дообучение требует NVLink-домена на 72 GPU | Кластер из 1 000 GPU с InfiniBand, чтобы дообучение шло за минуты | Только CPU
+R: Модель на 8 млрд параметров — небольшая: дообучение (например, LoRA) идёт на одной или нескольких GPU за часы, а 50 запросов в минуту легко держит одна GPU с vLLM. Одного узла HGX (или даже меньшего) хватает с запасом. Масштабировать стоит, когда вырастет нагрузка.
+QE: A client wants to fine-tune an 8B model weekly and serve 50 requests a minute. What should they start with?
+OE: One 8-GPU node for both fine-tuning and inference | An NVL72 rack, since any fine-tuning needs a 72-GPU NVLink domain | A 1,000-GPU cluster with InfiniBand so fine-tuning takes minutes | CPUs only
+E: An 8-billion-parameter model is small: fine-tuning (for example LoRA) runs on one or a few GPUs in hours, and one GPU with vLLM easily handles 50 requests a minute. One HGX node (or less) is plenty. Scale when the load grows.
+QS: Un cliente quiere ajustar un modelo de 8B cada semana y atender 50 solicitudes por minuto. ¿Con qué empezar?
+OS: Un nodo de 8 GPU para ajuste e inferencia | Un rack NVL72, porque todo ajuste necesita un dominio NVLink de 72 GPU | Un clúster de 1.000 GPU con InfiniBand para ajustar en minutos | Solo CPU
+ES: Un modelo de 8 mil millones de parámetros es pequeño: el ajuste (por ejemplo LoRA) corre en una o pocas GPU en horas, y una GPU con vLLM atiende de sobra 50 solicitudes por minuto. Basta un nodo HGX (o menos). Conviene escalar cuando crezca la carga.

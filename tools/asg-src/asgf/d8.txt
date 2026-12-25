@@ -1,0 +1,139 @@
+@8.1
+Q: С чего начинается расчёт конфигурации под запрос клиента?
+O: С нагрузки: какая модель, обучение или инференс, сколько пользователей и какой срок | С выбора цвета стоек и логотипа на дверях | С заказа самых дорогих GPU, а потом поиска задачи | С выбора города, где красивее офис
+R: Железо подбирают под задачу, а не наоборот. Сначала: модель и её размер, точность (FP16/FP8), тип нагрузки, ожидаемый трафик или объём обучения, требования к задержке, срок. Отсюда следуют память, число GPU, сеть, а уже потом — мощность, охлаждение и цена.
+QE: Where does sizing a configuration for a client request start?
+OE: With the workload: which model, training or inference, how many users and what term | With the rack color and the logo on the doors | With ordering the priciest GPUs and then finding a job | With picking the city with the nicest office
+E: Hardware is sized to the job, not the other way round. First: the model and its size, precision (FP16/FP8), workload type, expected traffic or training volume, latency needs and term. Memory, GPU count and network follow from that, and only then power, cooling and price.
+QS: ¿Por dónde empieza el dimensionado de una configuración para un cliente?
+OS: Por la carga: qué modelo, entrenamiento o inferencia, cuántos usuarios y qué plazo | Por el color de los racks y el logo de las puertas | Por pedir las GPU más caras y luego buscar una tarea | Por elegir la ciudad con la oficina más bonita
+ES: El hardware se dimensiona para la tarea, no al revés. Primero: el modelo y su tamaño, la precisión (FP16/FP8), el tipo de carga, el tráfico o volumen de entrenamiento esperado, la latencia y el plazo. De ahí salen la memoria, el número de GPU y la red, y solo después potencia, frío y precio.
+
+@8.1
+Q: Клиенту нужен инференс модели на 70 млрд параметров в FP8 (~70 ГБ весов). Какая минимальная конфигурация разумна для старта?
+O: Одна GPU на 141+ ГБ (H200/B200) или пара H100, с запасом под KV-кэш | Один ноутбук с видеокартой на 8 ГБ | 1 000 GPU B300 в стойках NVL72 | Только CPU-сервер без GPU
+R: 70 ГБ весов плюс KV-кэш на много одновременных запросов: на одной H100 (80 ГБ) почти не остаётся места. Разумно взять GPU с 141–192 ГБ (H200, B200) или разделить модель на 2 H100. Под рост трафика добавляют реплики — ещё GPU с копией модели — а не одну гигантскую систему.
+QE: A client needs inference of a 70-billion-parameter model in FP8 (~70 GB of weights). What minimal configuration is sensible to start?
+OE: One 141+ GB GPU (H200/B200) or a pair of H100s, with room for KV cache | One laptop with an 8 GB graphics card | 1,000 B300 GPUs in NVL72 racks | A CPU-only server with no GPUs
+E: 70 GB of weights plus KV cache for many concurrent requests leaves almost no room on one H100 (80 GB). It makes sense to use a 141–192 GB GPU (H200, B200) or split the model over 2 H100s. For traffic growth you add replicas, more GPUs with a copy of the model, not one giant system.
+QS: Un cliente necesita inferencia de un modelo de 70 mil millones de parámetros en FP8 (~70 GB de pesos). ¿Qué configuración mínima es sensata para empezar?
+OS: Una GPU de 141+ GB (H200/B200) o un par de H100, con espacio para la caché KV | Una laptop con tarjeta gráfica de 8 GB | 1.000 GPU B300 en racks NVL72 | Un servidor solo con CPU y sin GPU
+ES: 70 GB de pesos más la caché KV para muchas solicitudes simultáneas dejan casi sin espacio una H100 (80 GB). Conviene una GPU de 141–192 GB (H200, B200) o repartir el modelo en 2 H100. Para crecer en tráfico se agregan réplicas, más GPU con una copia del modelo, no un sistema gigante.
+
+@8.1
+Q: Клиент хочет 256 GPU B300 для дообучения. Сколько это узлов HGX?
+O: 32 узла по 8 GPU | 256 узлов по 1 GPU | 8 узлов по 32 GPU | 4 узла по 64 GPU
+R: В HGX-узле 8 GPU: 256 / 8 = 32 узла. Дальше считают сеть: 32 узла × 8 портов = 256 портов вычислительной фабрики (rail-optimized, 8 рельсов по 32 порта), плюс порты хранилища и управления, коммутаторы и оптику.
+QE: A client wants 256 B300 GPUs for fine-tuning. How many HGX nodes is that?
+OE: 32 nodes of 8 GPUs | 256 nodes of 1 GPU | 8 nodes of 32 GPUs | 4 nodes of 64 GPUs
+E: An HGX node has 8 GPUs: 256 / 8 = 32 nodes. Then the network: 32 nodes × 8 ports = 256 compute fabric ports (rail-optimized, 8 rails of 32 ports), plus storage and management ports, switches and optics.
+QS: Un cliente quiere 256 GPU B300 para ajuste fino. ¿Cuántos nodos HGX son?
+OS: 32 nodos de 8 GPU | 256 nodos de 1 GPU | 8 nodos de 32 GPU | 4 nodos de 64 GPU
+ES: Un nodo HGX tiene 8 GPU: 256 / 8 = 32 nodos. Luego la red: 32 nodos × 8 puertos = 256 puertos de cómputo (rail-optimized, 8 rieles de 32 puertos), más puertos de almacenamiento y gestión, switches y ópticas.
+
+@8.1
+Q: Клиенту нужно 2 000 GPU для обучения большой модели. Что предложить, кроме самих GPU?
+O: Неблокирующую фабрику InfiniBand/RoCE, быстрое хранилище и план площадки на мегаватты | Только больше дисков, сеть не важна | Wi-Fi роутеры в каждую стойку | Ничего: GPU сами договорятся
+R: 2 000 GPU — это ~250 узлов HGX или ~28 стоек NVL72, около 3–4 МВт IT. Им нужна быстрая scale-out сеть без узких мест, параллельное хранилище под датасет и checkpoint, мониторинг (DCGM), планировщик (Slurm/K8s) и площадка, где есть мегаватты и жидкостное охлаждение.
+QE: A client needs 2,000 GPUs to train a large model. What do you propose besides the GPUs?
+OE: A non-blocking InfiniBand/RoCE fabric, fast storage and a site plan for megawatts | Just more drives; the network does not matter | Wi-Fi routers in every rack | Nothing: the GPUs will sort it out
+E: 2,000 GPUs is ~250 HGX nodes or ~28 NVL72 racks, about 3–4 MW of IT. They need a fast scale-out network with no bottlenecks, parallel storage for the dataset and checkpoints, monitoring (DCGM), a scheduler (Slurm/K8s) and a site with megawatts and liquid cooling.
+QS: Un cliente necesita 2.000 GPU para entrenar un modelo grande. ¿Qué se propone además de las GPU?
+OS: Una red InfiniBand/RoCE no bloqueante, almacenamiento rápido y un plan de sitio para megavatios | Solo más discos; la red no importa | Routers Wi-Fi en cada rack | Nada: las GPU se arreglan solas
+ES: 2.000 GPU son ~250 nodos HGX o ~28 racks NVL72, unos 3–4 MW de TI. Necesitan una red scale-out rápida sin cuellos de botella, almacenamiento paralelo para dataset y checkpoints, monitoreo (DCGM), planificador (Slurm/K8s) y un sitio con megavatios y refrigeración líquida.
+
+@8.2
+Q: Мини-кластер: 4 узла HGX B300 по ~14,5 кВт. Сколько IT-мощности и сколько от сети при PUE 1,35?
+O: ~58 кВт IT и ~78 кВт от сети | ~14,5 кВт IT и ~19,6 кВт от сети | ~580 кВт IT и ~783 кВт от сети | ~5,8 кВт IT и ~7,8 кВт от сети
+R: IT: 4 × 14,5 = 58 кВт (без коммутаторов и хранилища, их добавляют отдельно). От сети: 58 × 1,35 ≈ 78 кВт. Это уже больше, чем выдерживает одна обычная стойка на 8–10 кВт, поэтому узлы раскладывают по стойкам с учётом бюджета мощности и охлаждения.
+QE: A mini-cluster: 4 HGX B300 nodes at ~14.5 kW. How much IT power, and how much from the grid at PUE 1.35?
+OE: ~58 kW IT and ~78 kW from the grid | ~14.5 kW IT and ~19.6 kW from the grid | ~580 kW IT and ~783 kW from the grid | ~5.8 kW IT and ~7.8 kW from the grid
+E: IT: 4 × 14.5 = 58 kW (switches and storage are added separately). From the grid: 58 × 1.35 ≈ 78 kW. That is already more than one ordinary 8–10 kW rack can take, so nodes are spread across racks within the power and cooling budget.
+QS: Un mini clúster: 4 nodos HGX B300 de ~14,5 kW. ¿Cuánta potencia de TI y cuánta de la red con PUE 1,35?
+OS: ~58 kW de TI y ~78 kW de la red | ~14,5 kW de TI y ~19,6 kW de la red | ~580 kW de TI y ~783 kW de la red | ~5,8 kW de TI y ~7,8 kW de la red
+ES: TI: 4 × 14,5 = 58 kW (los switches y el almacenamiento se suman aparte). De la red: 58 × 1,35 ≈ 78 kW. Ya es más de lo que aguanta un rack común de 8–10 kW, así que los nodos se reparten en racks según el presupuesto de potencia y frío.
+
+@8.2
+Q: Площадка даёт 40 кВт на стойку с воздушным охлаждением. Сколько узлов HGX по ~14 кВт можно поставить в одну стойку?
+O: 2 узла (~28 кВт), третий уже не влезет по мощности | 6 узлов, мощность значения не имеет | 40 узлов, по одному на кВт | Ни одного: HGX не ставят в стойки
+R: 2 × 14 = 28 кВт — укладывается в 40 кВт с запасом на коммутаторы. Три узла дадут 42 кВт — выше лимита. Поэтому в воздушных залах HGX-узлы часто ставят по 2 на стойку, а плотнее — только с жидкостью и усиленным питанием.
+QE: A site offers 40 kW per air-cooled rack. How many ~14 kW HGX nodes fit in one rack?
+OE: 2 nodes (~28 kW); a third exceeds the power budget | 6 nodes; power does not matter | 40 nodes, one per kW | None: HGX does not go into racks
+E: 2 × 14 = 28 kW fits within 40 kW with room for switches. Three nodes would be 42 kW, over the limit. So in air-cooled halls HGX nodes often go 2 per rack, and denser only with liquid and upgraded power.
+QS: Un sitio ofrece 40 kW por rack con aire. ¿Cuántos nodos HGX de ~14 kW caben en un rack?
+OS: 2 nodos (~28 kW); un tercero supera la potencia | 6 nodos; la potencia no importa | 40 nodos, uno por kW | Ninguno: HGX no va en racks
+ES: 2 × 14 = 28 kW caben en 40 kW con margen para switches. Tres nodos serían 42 kW, por encima del límite. Por eso en salas por aire los nodos HGX suelen ir de 2 por rack, y más densos solo con líquido y energía reforzada.
+
+@8.2
+Q: Клиент хочет 3 стойки GB300 NVL72. Что проверить на площадке в первую очередь?
+O: ~400 кВт на 3 стойки, жидкостный контур с CDU и перекрытие под ~1,4 т каждая | Есть ли рядом кафе для инженеров | Только наличие Wi-Fi в зале | Хватит ли розеток 220 В в офисе
+R: Три NVL72 — это ~400 кВт IT, жидкостное охлаждение с CDU и подачей тёплой воды, путь доставки и перекрытие под ~1,4 т на стойку, мощный шинопровод и место для сетевых стоек рядом. Если площадка этого не даёт, стойки GB300 туда не поставить без переделки.
+QE: A client wants 3 GB300 NVL72 racks. What do you check at the site first?
+OE: ~400 kW for 3 racks, a liquid loop with CDUs, and a slab for ~1.4 t each | Whether there is a café nearby for engineers | Only Wi-Fi in the hall | Whether the office has enough 220 V outlets
+E: Three NVL72s are ~400 kW of IT, liquid cooling with CDUs and warm-water supply, a delivery path and slab for ~1.4 t per rack, heavy busway and room for network racks nearby. If the site lacks these, GB300 racks cannot go there without a retrofit.
+QS: Un cliente quiere 3 racks GB300 NVL72. ¿Qué se revisa primero en el sitio?
+OS: ~400 kW para 3 racks, un circuito líquido con CDU y un forjado para ~1,4 t cada uno | Si hay un café cerca para los ingenieros | Solo el Wi-Fi de la sala | Si la oficina tiene suficientes enchufes de 220 V
+ES: Tres NVL72 son ~400 kW de TI, refrigeración líquida con CDU e impulsión de agua templada, ruta de entrega y forjado para ~1,4 t por rack, barras potentes y lugar para racks de red cerca. Si el sitio no lo tiene, los racks GB300 no caben sin una reforma.
+
+@8.2
+Q: Почему в расчёт мощности кластера добавляют сеть и хранилище, а не только GPU-узлы?
+O: Коммутаторы, оптика и хранилище тоже потребляют заметные киловатты | Они работают от отдельных батареек и в счёт не входят | Их мощность всегда равна нулю | Это нужно только для отчёта, физически они не греются
+R: В большом кластере коммутаторы, тысячи трансиверов и системы хранения добавляют порядка 5–15 % к мощности GPU-узлов. Если их забыть, площадке не хватит питания и охлаждения ровно в тот момент, когда кластер выйдет на полную нагрузку.
+QE: Why add network and storage to a cluster's power budget, not only the GPU nodes?
+OE: Switches, optics and storage also draw noticeable kilowatts | They run on separate batteries and do not count | Their power is always zero | It is only for the report; they do not heat up
+E: In a large cluster, switches, thousands of transceivers and storage systems add on the order of 5–15% to the GPU node power. Forget them and the site runs short of power and cooling exactly when the cluster reaches full load.
+QS: ¿Por qué se suman la red y el almacenamiento al presupuesto de potencia, no solo los nodos GPU?
+OS: Los switches, las ópticas y el almacenamiento también consumen kilovatios notables | Funcionan con baterías aparte y no cuentan | Su potencia siempre es cero | Es solo para el informe; no se calientan
+ES: En un clúster grande, los switches, miles de transceptores y el almacenamiento suman del orden de un 5–15 % a la potencia de los nodos GPU. Si se olvidan, al sitio le faltará energía y frío justo cuando el clúster llegue a carga completa.
+
+@8.3
+Q: Клиенту нужно 16 GPU на 2 недели для эксперимента. Какая модель оплаты подходит?
+O: Почасовая или краткосрочная аренда (on-demand/резерв на недели) | Offtake на 5 лет с предоплатой | Покупка узлов в собственность | Строительство своего ЦОД
+R: Короткий эксперимент — классический случай для on-demand или резервации на недели: клиент платит только за нужное время и не связывает себя обязательствами. Долгосрочный контракт и покупка имеют смысл, когда нагрузка стабильна месяцами и годами.
+QE: A client needs 16 GPUs for 2 weeks for an experiment. Which payment model fits?
+OE: Hourly or short-term rental (on-demand or a reservation for weeks) | A 5-year offtake with prepayment | Buying the nodes outright | Building their own data center
+E: A short experiment is the classic case for on-demand or a reservation of weeks: the client pays only for the time needed and makes no long commitment. A long-term contract or a purchase makes sense when the load is steady for months and years.
+QS: Un cliente necesita 16 GPU durante 2 semanas para un experimento. ¿Qué modelo de pago conviene?
+OS: Alquiler por hora o de corto plazo (on-demand o reserva por semanas) | Un offtake de 5 años con prepago | Comprar los nodos en propiedad | Construir su propio centro de datos
+ES: Un experimento corto es el caso clásico para on-demand o una reserva de semanas: el cliente paga solo el tiempo que necesita y no se compromete a largo plazo. Un contrato largo o una compra tienen sentido cuando la carga es estable durante meses y años.
+
+@8.3
+Q: AI-сервис клиента стабильно загружает 64 GPU круглые сутки и планирует так работать 3 года. Что выгоднее рассмотреть?
+O: Долгосрочный контракт или offtake: ниже ставка и гарантия мощности | Только on-demand, каждый день заново | Бесплатный пробный период каждый месяц | Перенос сервиса на CPU
+R: При стабильной загрузке on-demand — самый дорогой вариант. Долгий контракт (резерв на 1–3 года или offtake) снижает ставку за GPU-час и гарантирует, что мощность будет. Альтернатива — покупка, но тогда клиенту нужны площадка, люди и деньги на CapEx; сравнивают по TCO.
+QE: A client's AI service keeps 64 GPUs busy around the clock and plans to run that way for 3 years. What is better to consider?
+OE: A long-term contract or offtake: lower rate and guaranteed capacity | Only on-demand, renewed every day | A free trial every month | Moving the service to CPUs
+E: With steady load, on-demand is the most expensive option. A long contract (a 1–3 year reservation or an offtake) cuts the GPU-hour rate and guarantees the capacity will be there. The alternative is buying, but then the client needs a site, people and CapEx; compare on TCO.
+QS: El servicio de IA de un cliente usa 64 GPU todo el día y planea seguir así 3 años. ¿Qué conviene considerar?
+OS: Un contrato largo u offtake: tarifa menor y capacidad garantizada | Solo on-demand, renovado cada día | Una prueba gratis cada mes | Pasar el servicio a CPU
+ES: Con carga estable, on-demand es la opción más cara. Un contrato largo (reserva de 1–3 años u offtake) baja la tarifa por hora-GPU y garantiza la capacidad. La alternativa es comprar, pero el cliente necesita sitio, personal y CapEx; se compara por TCO.
+
+@8.3
+Q: 64 GPU по $3 за GPU-час работают круглосуточно. Сколько это примерно в месяц?
+O: Около $140 000 | Около $14 000 | Около $1,4 млн | Около $4 600
+R: 64 × $3 = $192 в час. Месяц ~730 часов: 192 × 730 ≈ $140 000. За год — около $1,7 млн. Такой расчёт показывают клиенту, чтобы сравнить аренду с долгим контрактом и покупкой.
+QE: 64 GPUs at $3 per GPU-hour run around the clock. Roughly how much is that per month?
+OE: About $140,000 | About $14,000 | About $1.4 million | About $4,600
+E: 64 × $3 = $192 an hour. A month is ~730 hours: 192 × 730 ≈ $140,000. About $1.7 million a year. This is the calculation you show a client to compare renting with a long contract and buying.
+QS: 64 GPU a $3 por hora-GPU funcionan día y noche. ¿Cuánto es aproximadamente al mes?
+OS: Unos $140.000 | Unos $14.000 | Unos $1,4 millones | Unos $4.600
+ES: 64 × $3 = $192 por hora. Un mes son ~730 horas: 192 × 730 ≈ $140.000. Al año, unos $1,7 millones. Este cálculo se le muestra al cliente para comparar el alquiler con un contrato largo y con la compra.
+
+@8.3
+Q: Каким должен быть итог мини-расчёта для клиента?
+O: Одна страница: нагрузка, число GPU и узлов, кВт, охлаждение, варианты оплаты и что уточнить | Сто страниц спецификаций без выводов | Только цена без объяснения, откуда она | Устное «всё будет хорошо» без цифр
+R: Клиенту нужна понятная картина: что мы поняли о задаче, сколько GPU и узлов предлагаем и почему, сколько это кВт IT и от сети, какое охлаждение нужно, какие варианты оплаты есть (аренда, контракт, покупка) и какие вопросы ещё открыты. Цены и сроки в финальном предложении подтверждает команда.
+QE: What should the result of a mini-sizing for a client look like?
+OE: One page: workload, GPUs and nodes, kW, cooling, payment options and open questions | A hundred pages of specs with no conclusions | Just a price with no explanation | A verbal "it will be fine" with no numbers
+E: The client needs a clear picture: what we understood about the job, how many GPUs and nodes we propose and why, how many kW of IT and from the grid, what cooling is needed, which payment options exist (rent, contract, purchase) and what is still open. The team confirms prices and dates in the final proposal.
+QS: ¿Cómo debe verse el resultado de un mini dimensionado para el cliente?
+OS: Una página: carga, GPU y nodos, kW, refrigeración, opciones de pago y qué falta aclarar | Cien páginas de especificaciones sin conclusiones | Solo un precio sin explicar de dónde sale | Un «todo saldrá bien» verbal sin cifras
+ES: El cliente necesita un panorama claro: qué entendimos de la tarea, cuántas GPU y nodos proponemos y por qué, cuántos kW de TI y de red, qué refrigeración hace falta, qué opciones de pago hay (alquiler, contrato, compra) y qué queda abierto. Los precios y plazos los confirma el equipo en la propuesta final.
+
+G 8.1: Сайзинг | Подбор GPU, узлов и сети под конкретную нагрузку клиента. | Sizing GPUs, nodes and network to a client's workload. | Dimensionar GPU, nodos y red para la carga del cliente.
+G 8.1: Реплика | Ещё одна копия модели на своих GPU для роста трафика. | Another copy of the model on its own GPUs for more traffic. | Otra copia del modelo en sus GPU para más tráfico.
+G 8.1: KV-кэш | Память под контекст запросов при инференсе, растёт с нагрузкой. | Memory for request context in inference; grows with load. | Memoria para el contexto de las solicitudes; crece con la carga.
+G 8.2: IT × PUE | Формула мощности от сети по IT-нагрузке. | The formula for grid power from IT load. | La fórmula de potencia de red a partir de la carga de TI.
+G 8.2: Бюджет стойки | Сколько кВт площадка даёт на одну стойку. | How many kW the site gives one rack. | Cuántos kW da el sitio a un rack.
+G 8.3: 730 часов | Примерное число часов в месяце для расчёта аренды. | The approximate hours in a month for rental math. | Las horas aproximadas de un mes para calcular el alquiler.
+G 8.3: Одностраничник | Итог расчёта для клиента: задача, конфигурация, кВт, оплата. | The sizing summary for a client: job, config, kW, payment. | El resumen para el cliente: tarea, configuración, kW, pago.

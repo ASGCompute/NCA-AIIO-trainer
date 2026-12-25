@@ -1,0 +1,174 @@
+@7.1
+Q: Как одной фразой описать, чем занимается ASG Compute?
+O: AI-инфраструктура: от развёртывания до эксплуатации | Собственное облако с ЦОД по всему миру и гарантированным SLA для любых клиентов | Перепродажа GPU-серверов со склада с доставкой за один день | Разработка собственных языковых моделей
+R: Официальная формулировка бренда — «AI infrastructure, from deployment to operations»: ASG Compute помогает спроектировать, развернуть и эксплуатировать GPU-инфраструктуру и делает софт вокруг неё. ASG Compute не производит чипы: она работает с оборудованием NVIDIA и других вендоров.
+QE: How do you describe in one phrase what ASG Compute does?
+OE: AI infrastructure, from deployment to operations | Its own cloud with data centers worldwide and a guaranteed SLA for any client | Reselling GPU servers from stock with one-day delivery | Building its own language models
+E: The brand's official line is "AI infrastructure, from deployment to operations": ASG Compute helps design, deploy and run GPU infrastructure and builds software around it. ASG Compute does not make chips: it works with hardware from NVIDIA and other vendors.
+QS: ¿Cómo se describe en una frase lo que hace ASG Compute?
+OS: Infraestructura de IA, del despliegue a la operación | Su propia nube con centros en todo el mundo y SLA garantizado para todos | Reventa de servidores GPU en stock con entrega en un día | Desarrollar sus propios modelos de lenguaje
+ES: La frase oficial de la marca es «AI infrastructure, from deployment to operations»: ASG Compute ayuda a diseñar, desplegar y operar infraestructura de GPU y crea software alrededor de ella. ASG Compute no fabrica chips: trabaja con hardware de NVIDIA y otros fabricantes.
+
+@7.1
+Q: Какие две части объединяет ASG Compute?
+O: GPU-инфраструктуру и софт, через который агенты покупают вычисления | Производство серверов и продажу электроэнергии из собственных электростанций | Обучение своих моделей и продажу подписок на чат-бота | Майнинг и хостинг ASIC
+R: Первая часть — инфраструктура: подобрать GPU под нагрузку, найти оборудование и площадку, развернуть и поддерживать кластер. Вторая — софт: инструменты, которые помогают рассчитать нужное железо и позволяют AI-агентам самим покупать вычисления и платить за них. Вместе это «один стек»: посчитать, продать, принять оплату.
+QE: Which two parts does ASG Compute combine?
+OE: GPU infrastructure, and software through which agents buy compute | Making servers and selling electricity from its own power plants | Training its own models and selling chatbot subscriptions | Mining and ASIC hosting
+E: The first part is infrastructure: matching GPUs to the workload, sourcing hardware and a site, deploying and supporting the cluster. The second is software: tools that help size the hardware and let AI agents buy and pay for compute themselves. Together it is "one stack": size it, sell it, take the payment.
+QS: ¿Qué dos partes combina ASG Compute?
+OS: Infraestructura de GPU y software con el que los agentes compran cómputo | Fabricar servidores y vender energía de sus propias centrales | Entrenar sus modelos y vender suscripciones a un chatbot | Minería y hosting de ASIC
+ES: La primera parte es infraestructura: elegir GPU para la carga, conseguir el hardware y el sitio, desplegar y mantener el clúster. La segunda es software: herramientas que ayudan a dimensionar el hardware y permiten a los agentes de IA comprar y pagar cómputo por sí mismos. Juntas son «una sola pila»: dimensionar, vender, cobrar.
+
+@7.1
+Q: Для кого работает ASG Compute?
+O: Для AI-команд, компаний и владельцев GPU | Только для гиперскейлеров, которым нужны сотни мегаватт на одной площадке | Только для частных разработчиков, которые арендуют одну GPU на вечер | Для майнеров
+R: Клиенты — команды, которым нужна GPU-мощность под обучение, дообучение и инференс (стартапы, корпорации), и владельцы или будущие владельцы GPU, которым нужна площадка и люди, чтобы оборудование работало. Отдельно софт ASG рассчитан на разработчиков AI-агентов.
+QE: Who does ASG Compute work for?
+OE: For AI teams, companies and GPU owners | Only hyperscalers that need hundreds of megawatts at one site | Only individual developers who rent one GPU for an evening | For miners
+E: Clients are teams that need GPU capacity for training, fine-tuning and inference (startups, corporations), and current or future GPU owners who need a site and people to keep the hardware running. ASG's software is also aimed at developers of AI agents.
+QS: ¿Para quién trabaja ASG Compute?
+OS: Para equipos de IA, empresas y dueños de GPU | Solo hiperescaladores que necesitan cientos de megavatios en un sitio | Solo desarrolladores que alquilan una GPU por una tarde | Para mineros
+ES: Los clientes son equipos que necesitan capacidad de GPU para entrenar, ajustar e inferir (startups, corporaciones) y dueños actuales o futuros de GPU que necesitan un sitio y personas para que el hardware funcione. El software de ASG también apunta a desarrolladores de agentes de IA.
+
+@7.2
+Q: Что входит в услугу GPU-инфраструктуры ASG Compute?
+O: Разбор задачи, подбор железа и площадки, запуск и эксплуатация | Продажа GPU со склада, а установку и поддержку клиент организует сам | Только аренда места в стойке, без оборудования и обслуживания | Обучение моделей клиента
+R: Услуга идёт по шагам: понять нагрузку клиента (модель, обучение или инференс, срок), подобрать GPU и конфигурацию, найти оборудование и место в ЦОД, установить, подключить сеть и охлаждение, ввести в работу и дальше сопровождать. Это описание услуги, а не обещание конкретных сроков или цен — их даёт команда в предложении.
+QE: What does ASG Compute's GPU infrastructure service include?
+OE: Job review, hardware and site selection, launch and operations | Selling GPUs from stock; the client handles installation and support | Only renting rack space, with no hardware or service | Training the client's models
+E: The service goes step by step: understand the client's workload (model, training or inference, term), pick the GPUs and configuration, source hardware and data center space, install, connect network and cooling, commission and then support. This describes the service, not a promise of specific timelines or prices; the team gives those in a proposal.
+QS: ¿Qué incluye el servicio de infraestructura de GPU de ASG Compute?
+OS: Análisis de la tarea, elección de hardware y sitio, arranque y operación | Vender GPU en stock; la instalación y el soporte los organiza el cliente | Solo alquilar espacio de rack, sin equipos ni servicio | Entrenar los modelos del cliente
+ES: El servicio va por pasos: entender la carga del cliente (modelo, entrenamiento o inferencia, plazo), elegir las GPU y la configuración, conseguir hardware y espacio en el centro de datos, instalar, conectar red y frío, poner en marcha y luego dar soporte. Es la descripción del servicio, no una promesa de plazos o precios: esos los da el equipo en una propuesta.
+
+@7.2
+Q: Что делает Optify от ASG Compute?
+O: Оценивает VRAM, скорость и цену модели на разных GPU | Автоматически переносит задачи клиента на самые дешёвые GPU у разных провайдеров | Гарантирует итоговую цену и скорость, которые клиент получит в контракте | Охлаждает GPU
+R: Optify — бесплатный калькулятор: выбираешь модель и сценарий, он оценивает, сколько памяти GPU нужно, какой скорости ждать и сколько это стоит в час на разных GPU. Оценки строятся по архитектуре модели и открытым спецификациям, поэтому это отправная точка, а не гарантия.
+QE: What does ASG Compute's Optify do?
+OE: Estimates VRAM, speed and cost of a model on different GPUs | Automatically moves client jobs to the cheapest GPUs across providers | Guarantees the final price and speed the client gets in a contract | Cools GPUs
+E: Optify is a free calculator: pick a model and a scenario, and it estimates how much GPU memory is needed, what speed to expect and the hourly cost on different GPUs. Estimates come from the model architecture and public specs, so they are a starting point, not a guarantee.
+QS: ¿Qué hace Optify de ASG Compute?
+OS: Estima VRAM, velocidad y costo de un modelo en distintas GPU | Mueve sola los trabajos del cliente a las GPU más baratas de cada proveedor | Garantiza el precio y la velocidad finales que el cliente tendrá por contrato | Enfría GPU
+ES: Optify es una calculadora gratuita: eliges un modelo y un escenario, y estima cuánta memoria de GPU se necesita, qué velocidad esperar y el costo por hora en distintas GPU. Las estimaciones salen de la arquitectura del modelo y de especificaciones públicas: son un punto de partida, no una garantía.
+
+@7.2
+Q: Что такое Agent Cloud от ASG Compute?
+O: MCP-сервер: агент видит цену, платит за вызов и получает результат | Облако с GPU-подами и пакетными задачами на любой срок, уже доступными всем | Чат-бот ASG, который отвечает клиентам вместо менеджеров | Сеть ЦОД
+R: Agent Cloud — удалённый MCP-сервер: агент подключается из любого MCP-клиента, сначала получает цену, платит за конкретный вызов и получает результат с квитанцией. Схема «цена → оплата → выполнение → квитанция». Статус — работающий MVP: инференс и песочницы есть, остальное в планах, и планы клиенту не обещают.
+QE: What is ASG Compute's Agent Cloud?
+OE: An MCP server: the agent sees the price, pays per call, gets the result | A cloud with GPU pods and batch jobs for any term, already open to all | ASG's chatbot that answers clients instead of managers | A data center network
+E: Agent Cloud is a remote MCP server: an agent connects from any MCP client, first gets a price, pays for that specific call and receives the result with a receipt. The flow is "quote → pay → run → receipt". Status: a working MVP; inference and sandboxes exist, the rest is planned, and plans are not promised to clients.
+QS: ¿Qué es Agent Cloud de ASG Compute?
+OS: Un servidor MCP: el agente ve el precio, paga por llamada y obtiene el resultado | Una nube con pods de GPU y trabajos por lotes para cualquier plazo, ya abierta a todos | El chatbot de ASG que atiende clientes en lugar de los gerentes | Una red de centros de datos
+ES: Agent Cloud es un servidor MCP remoto: el agente se conecta desde cualquier cliente MCP, primero recibe un precio, paga esa llamada y obtiene el resultado con un recibo. El flujo es «cotizar → pagar → ejecutar → recibo». Estado: un MVP funcional; hay inferencia y sandboxes, lo demás está planeado, y los planes no se prometen a clientes.
+
+@7.2
+Q: Что такое ASG Pay?
+O: Открытый SDK: агент платит за API по ответу HTTP 402 | Карта с лимитами трат, которую выдают каждому агенту, и мультивалютный счёт | Закрытая платёжная система ASG для оплаты аренды GPU сотрудниками | Касса
+R: ASG Pay — open-source SDK на TypeScript (пакет на npm). Когда API отвечает «402 Payment Required» с ценой, SDK проводит оплату и повторяет запрос, а агент получает данные. Та же библиотека позволяет серверу брать плату за вызов. О лимитах трат и конкретных сетях клиенту говорят только то, что подтвердила команда.
+QE: What is ASG Pay?
+OE: An open SDK: an agent pays for an API on an HTTP 402 reply | A card with spending limits issued to each agent, plus a multicurrency account | ASG's closed payment system for staff to pay GPU rent | A till
+E: ASG Pay is an open-source TypeScript SDK (a package on npm). When an API answers "402 Payment Required" with a price, the SDK makes the payment and retries, and the agent gets its data. The same library lets a server charge per call. On spending limits and specific networks, tell clients only what the team has confirmed.
+QS: ¿Qué es ASG Pay?
+OS: Un SDK abierto: el agente paga una API ante una respuesta HTTP 402 | Una tarjeta con límites de gasto para cada agente y una cuenta multimoneda | El sistema de pago cerrado de ASG para que el personal pague GPU | Una caja
+ES: ASG Pay es un SDK de código abierto en TypeScript (un paquete en npm). Cuando una API responde «402 Payment Required» con un precio, el SDK paga y repite la solicitud, y el agente recibe sus datos. La misma biblioteca permite a un servidor cobrar por llamada. Sobre límites de gasto y redes concretas, al cliente se le dice solo lo que el equipo confirmó.
+
+@7.2
+Q: Как продукты ASG Compute связаны между собой?
+O: Optify считает, Agent Cloud продаёт агентам, ASG Pay проводит оплату | ASG Pay считает нужное железо, Optify принимает платежи, Agent Cloud охлаждает узлы | Все три — один продукт под разными названиями для разных стран | Никак
+R: Логика стека: сначала понять, какое железо нужно (Optify), затем дать агентам и разработчикам доступ к вычислениям с понятной ценой (Agent Cloud), а деньги провести машинным способом (ASG Pay). Под ними — GPU-инфраструктура, которую ASG помогает развернуть и эксплуатировать.
+QE: How do ASG Compute's products connect?
+OE: Optify sizes, Agent Cloud sells to agents, ASG Pay moves the money | ASG Pay sizes hardware, Optify takes payments, Agent Cloud cools nodes | All three are one product under different names for different countries | They do not
+E: The stack logic: first understand what hardware is needed (Optify), then give agents and developers access to compute at a clear price (Agent Cloud), and move the money machine-to-machine (ASG Pay). Under them sits the GPU infrastructure ASG helps deploy and run.
+QS: ¿Cómo se relacionan los productos de ASG Compute?
+OS: Optify calcula, Agent Cloud vende a agentes y ASG Pay cobra | ASG Pay dimensiona, Optify cobra y Agent Cloud enfría los nodos | Los tres son un producto con distintos nombres según el país | No se relacionan
+ES: La lógica de la pila: primero entender qué hardware hace falta (Optify), luego dar a agentes y desarrolladores acceso al cómputo con precio claro (Agent Cloud) y mover el dinero de máquina a máquina (ASG Pay). Debajo está la infraestructura de GPU que ASG ayuda a desplegar y operar.
+
+@7.3
+Q: Какими словами описывать статус любого проекта или продукта ASG?
+O: Словом, которое совпадает со стадией: планируется, законтрактовано, разворачивается, работает | Всегда «работает», чтобы клиент быстрее подписал | Всегда «скоро», без уточнений | Статус клиенту не сообщают никогда
+R: В ASG действует правило доказательности: проект называют по его реальной стадии — planned, contracted, deploying, operating. «Работает» говорят только о том, что уже запущено и это можно проверить. Цифры по производительности, доступности и клиентам — только при наличии письменного подтверждения.
+QE: What words describe the status of any ASG project or product?
+OE: The word that matches its stage: planned, contracted, deploying, operating | Always "operating", so the client signs faster | Always "soon", without detail | Never tell clients the status
+E: ASG follows a proof rule: a project is named by its real stage: planned, contracted, deploying, operating. "Operating" is said only of what is already running and can be checked. Performance, availability and customer figures appear only with written evidence.
+QS: ¿Con qué palabras se describe el estado de un proyecto o producto de ASG?
+OS: Con la palabra de su etapa: planeado, contratado, en despliegue, en operación | Siempre «en operación», para que el cliente firme antes | Siempre «pronto», sin detalles | Al cliente nunca se le dice el estado
+ES: En ASG rige una regla de evidencia: un proyecto se nombra por su etapa real: planeado, contratado, en despliegue, en operación. «En operación» solo se dice de lo que ya funciona y puede comprobarse. Las cifras de rendimiento, disponibilidad y clientes solo aparecen con prueba escrita.
+
+@7.3
+Q: Клиент спрашивает: «Вы официальный партнёр NVIDIA?» Как правильно ответить?
+O: Не называть ASG «партнёром NVIDIA» и передать точный вопрос команде | Сказать «да, конечно», это поможет сделке | Сказать, что NVIDIA — дочерняя компания ASG | Показать логотип NVIDIA в презентации без разрешения
+R: «Партнёр NVIDIA» — это конкретный статус в программе NVIDIA, и называть так компанию без него нельзя. Логотипы вендоров тоже используют только с письменного разрешения. Если клиент спрашивает о статусах, сертификатах или отношениях с вендорами, правильный ответ — уточнить у команды и ответить ровно тем, что подтверждено.
+QE: A client asks: "Are you an official NVIDIA partner?" What is the right answer?
+OE: Do not call ASG an "NVIDIA partner"; pass the exact question to the team | Say "yes, of course", it will help the deal | Say NVIDIA is an ASG subsidiary | Show the NVIDIA logo in a deck without permission
+E: "NVIDIA partner" is a specific status in an NVIDIA program, and a company without it must not be called that. Vendor logos are used only with written permission too. If a client asks about statuses, certificates or vendor relationships, the right move is to check with the team and answer with exactly what is confirmed.
+QS: Un cliente pregunta: «¿Son socios oficiales de NVIDIA?». ¿Cuál es la respuesta correcta?
+OS: No llamar a ASG «socio de NVIDIA» y pasar la pregunta exacta al equipo | Decir «sí, claro», ayudará al trato | Decir que NVIDIA es filial de ASG | Mostrar el logo de NVIDIA en la presentación sin permiso
+ES: «Socio de NVIDIA» es un estatus concreto en un programa de NVIDIA, y no se puede llamar así a una empresa que no lo tiene. Los logos de fabricantes también se usan solo con permiso escrito. Si el cliente pregunta por estatus, certificados o relación con fabricantes, lo correcto es consultar al equipo y responder solo lo confirmado.
+
+@7.3
+Q: Что партнёр НЕ должен обещать клиенту без письменного подтверждения команды?
+O: Цену, сроки поставки, SLA и доступность конкретного железа | Что ему перезвонят и ответят на вопросы | Что его запрос передадут команде | Что встречу можно назначить онлайн
+R: Цена GPU-часа, дата запуска, уровень доступности, сертификаты ЦОД и наличие конкретных GPU зависят от рынка, поставщиков и договора. Устное обещание партнёра создаёт ожидание, которое компания может не выполнить. Партнёр собирает требования и передаёт их; конкретику даёт команда в письменном предложении.
+QE: What must a partner NOT promise a client without the team's written confirmation?
+OE: Price, delivery dates, SLA and availability of specific hardware | That someone will call back and answer questions | That the request will be passed to the team | That a meeting can be held online
+E: GPU-hour price, launch date, availability level, data center certifications and availability of specific GPUs depend on the market, suppliers and the contract. A partner's verbal promise creates an expectation the company may not meet. The partner gathers requirements and passes them on; the team gives specifics in a written proposal.
+QS: ¿Qué NO debe prometer un socio al cliente sin confirmación escrita del equipo?
+OS: Precio, plazos de entrega, SLA y disponibilidad de hardware concreto | Que lo llamarán y responderán sus preguntas | Que su solicitud pasará al equipo | Que la reunión puede ser en línea
+ES: El precio de la hora-GPU, la fecha de arranque, el nivel de disponibilidad, las certificaciones del centro y la existencia de GPU concretas dependen del mercado, los proveedores y el contrato. Una promesa verbal del socio crea una expectativa que la empresa quizá no cumpla. El socio reúne requisitos y los pasa; el equipo da lo concreto en una propuesta escrita.
+
+@7.3
+Q: Партнёр узнал на встрече детали другой сделки ASG. Можно ли рассказать их новому клиенту как пример?
+O: Нет: детали сделок, клиентов и цен конфиденциальны | Да, если клиент пообещает никому не говорить | Да, это повышает доверие к компании | Да, но только цены, без названий
+R: Имена клиентов, условия, цены и структура сделок — конфиденциальная информация, часто под NDA. Пример для клиента берут только из публичных материалов или из того, что команда разрешила рассказывать. Если сомневаешься, публично ли что-то, — считай, что нет, и спроси.
+QE: At a meeting a partner learned details of another ASG deal. May they tell a new client about it as an example?
+OE: No: deal, client and price details are confidential | Yes, if the client promises not to tell anyone | Yes, it builds trust in the company | Yes, but only prices, without names
+E: Client names, terms, prices and deal structures are confidential, often under NDA. An example for a client comes only from public materials or from what the team allowed to be shared. If unsure whether something is public, assume it is not, and ask.
+QS: En una reunión un socio conoció detalles de otro trato de ASG. ¿Puede contárselos a un cliente nuevo como ejemplo?
+OS: No: los detalles de tratos, clientes y precios son confidenciales | Sí, si el cliente promete no contarlo | Sí, aumenta la confianza en la empresa | Sí, pero solo precios, sin nombres
+ES: Los nombres de clientes, condiciones, precios y estructuras de tratos son confidenciales, a menudo bajo NDA. Un ejemplo para el cliente sale solo de material público o de lo que el equipo autorizó contar. Si dudas de si algo es público, asume que no lo es y pregunta.
+
+@7.4
+Q: Что партнёр выясняет у клиента на первой встрече, прежде чем передать запрос команде?
+O: Задачу (обучение или инференс), модель, объём GPU, срок, сроки старта и ограничения | Только любимый цвет логотипа клиента | Пароль от его облачного аккаунта | Ничего, сразу присылает счёт
+R: Хороший первый разговор — это вопросы: что запускают (обучение, дообучение, инференс), какая модель и какого размера, сколько GPU и какого класса, на какой срок, когда нужен старт, есть ли требования к месту хранения данных и безопасности, какой бюджет и модель оплаты. С этим команда может готовить предложение.
+QE: What does a partner find out from a client at the first meeting before passing the request to the team?
+OE: The job (training or inference), model, GPU volume, term, start date and constraints | Only the client's favorite logo color | The password to their cloud account | Nothing; they send an invoice right away
+E: A good first conversation is questions: what runs (training, fine-tuning, inference), which model and size, how many GPUs and of what class, for how long, when it must start, any data location and security requirements, budget and payment model. With that the team can prepare a proposal.
+QS: ¿Qué averigua el socio en la primera reunión antes de pasar la solicitud al equipo?
+OS: La tarea (entrenar o inferir), el modelo, el volumen de GPU, el plazo, el arranque y las restricciones | Solo el color favorito del logo del cliente | La contraseña de su cuenta en la nube | Nada; envía una factura enseguida
+ES: Una buena primera conversación son preguntas: qué se ejecuta (entrenamiento, ajuste, inferencia), qué modelo y de qué tamaño, cuántas GPU y de qué clase, por cuánto tiempo, cuándo debe empezar, si hay requisitos de ubicación de datos y seguridad, qué presupuesto y modelo de pago. Con eso el equipo prepara una propuesta.
+
+@7.4
+Q: Как предложить клиенту начать работу с ASG Compute?
+O: Назначить короткий звонок с командой через сайт asgcompute.com | Попросить сразу перевести предоплату на личную карту партнёра | Отправить ему договор без обсуждения задачи | Сказать, чтобы он сам купил GPU и потом позвонил
+R: Самый понятный первый шаг — короткий звонок с командой: клиент рассказывает задачу, команда задаёт уточняющие вопросы и готовит предложение. Записаться можно через страницу контактов на asgcompute.com. Деньги никогда не переводят на личные счета: все платежи идут только по договору с компанией.
+QE: How do you suggest a client start working with ASG Compute?
+OE: Book a short call with the team through asgcompute.com | Ask for a prepayment to the partner's personal card right away | Send a contract without discussing the job | Tell them to buy GPUs themselves and call later
+E: The clearest first step is a short call with the team: the client describes the job, the team asks follow-up questions and prepares a proposal. Booking is through the contact page on asgcompute.com. Money never goes to personal accounts: all payments go only under a contract with the company.
+QS: ¿Cómo se le propone a un cliente empezar a trabajar con ASG Compute?
+OS: Agendar una llamada corta con el equipo desde asgcompute.com | Pedir un prepago a la tarjeta personal del socio | Enviarle un contrato sin hablar de la tarea | Decirle que compre GPU por su cuenta y llame después
+ES: El primer paso más claro es una llamada corta con el equipo: el cliente cuenta la tarea, el equipo hace preguntas y prepara una propuesta. Se agenda desde la página de contacto de asgcompute.com. El dinero nunca va a cuentas personales: todos los pagos van solo por contrato con la empresa.
+
+@7.4
+Q: Клиент давит: «Скажите цену прямо сейчас, иначе уйду к конкуренту». Что лучше сделать?
+O: Дать публичный рыночный ориентир и пообещать точное предложение от команды | Назвать любую низкую цену, лишь бы он остался | Сказать, что цена секретная и обсуждать её нельзя | Пообещать цену ниже любого конкурента на 50 %
+R: Можно честно объяснить, от чего зависит цена (GPU, срок, объём, модель оплаты), и сослаться на публичные рыночные ориентиры, но конкретную ставку даёт только команда. Хороший ход — сразу назначить звонок и собрать требования, чтобы предложение пришло быстро. Придуманная цифра потом дорого обходится обеим сторонам.
+QE: A client pushes: "Tell me the price right now or I go to a competitor." What is the best move?
+OE: Give a public market reference and promise an exact proposal from the team | Name any low price just to keep them | Say the price is secret and cannot be discussed | Promise a price 50% below any competitor
+E: You can honestly explain what the price depends on (GPU, term, volume, payment model) and cite public market references, but only the team gives a specific rate. A good move is to book a call right away and gather the requirements so the proposal comes fast. An invented figure later costs both sides dearly.
+QS: El cliente presiona: «Dígame el precio ahora o me voy con la competencia». ¿Qué conviene hacer?
+OS: Dar una referencia pública del mercado y prometer una propuesta exacta del equipo | Decir cualquier precio bajo para retenerlo | Decir que el precio es secreto y no se discute | Prometer un precio 50 % menor que cualquier competidor
+ES: Se puede explicar con honestidad de qué depende el precio (GPU, plazo, volumen, modelo de pago) y citar referencias públicas del mercado, pero la tarifa concreta la da solo el equipo. Un buen paso es agendar ya la llamada y reunir los requisitos para que la propuesta llegue rápido. Una cifra inventada luego les sale cara a ambos.
+
+G 7.1: ASG Compute | AI-инфраструктура: от развёртывания до эксплуатации. | AI infrastructure, from deployment to operations. | Infraestructura de IA, del despliegue a la operación.
+G 7.2: Optify | Бесплатный калькулятор VRAM, скорости и цены модели на GPU. | A free calculator of VRAM, speed and cost of a model on GPUs. | Calculadora gratuita de VRAM, velocidad y costo de un modelo en GPU.
+G 7.2: Agent Cloud | MCP-сервер: агент видит цену, платит за вызов, получает квитанцию. | An MCP server: the agent sees the price, pays per call, gets a receipt. | Servidor MCP: el agente ve el precio, paga por llamada y recibe un recibo.
+G 7.2: ASG Pay | Открытый SDK для оплаты агентами по HTTP 402. | An open SDK for agents to pay over HTTP 402. | Un SDK abierto para que los agentes paguen por HTTP 402.
+G 7.2: MCP | Стандартный протокол, через который AI-агенты подключают инструменты. | The standard protocol AI agents use to connect tools. | El protocolo estándar con el que los agentes de IA conectan herramientas.
+G 7.2: HTTP 402 | Ответ «Payment Required»: сервис просит оплату за запрос. | The "Payment Required" reply: a service asks to be paid for a request. | La respuesta «Payment Required»: el servicio pide pago por la solicitud.
+G 7.3: Proof rule | Статус по стадии: planned, contracted, deploying, operating. | Status by stage: planned, contracted, deploying, operating. | Estado por etapa: planeado, contratado, en despliegue, en operación.
+G 7.3: NDA | Соглашение о неразглашении: детали сделок не пересказывают. | A non-disclosure agreement: deal details are not retold. | Acuerdo de confidencialidad: los detalles de tratos no se cuentan.
+G 7.4: Discovery | Первые вопросы клиенту: задача, модель, GPU, срок, старт. | First questions to a client: job, model, GPUs, term, start. | Primeras preguntas al cliente: tarea, modelo, GPU, plazo, arranque.

@@ -1,0 +1,199 @@
+@1.1
+Q: Как проще всего объяснить, чем машинное обучение отличается от обычной программы?
+O: Правила не пишут руками, модель выводит их из примеров | Машинное обучение работает только на суперкомпьютерах и квантовых машинах | Обычная программа всегда ошибается, а модель никогда | Это одно и то же, разница только в названии
+R: В обычной программе человек сам записывает правила: «если сумма больше X — отказ». В машинном обучении модели показывают много примеров, и она сама подбирает параметры, которые лучше всего их объясняют. Модель тоже ошибается, просто иначе: статистически.
+QE: What is the simplest way to explain how machine learning differs from a regular program?
+OE: Nobody writes the rules; the model learns them from examples | Machine learning runs only on supercomputers and quantum machines | A regular program always errs, a model never does | They are the same thing under a different name
+E: In a regular program a person writes the rules: "if the amount is above X, decline". In machine learning the model sees many examples and tunes its own parameters to explain them best. Models make mistakes too, just statistically.
+QS: ¿Cuál es la forma más sencilla de explicar en qué se diferencia el aprendizaje automático de un programa normal?
+OS: Nadie escribe las reglas; el modelo las aprende de ejemplos | El aprendizaje automático solo funciona en supercomputadoras y máquinas cuánticas | Un programa normal siempre falla y un modelo nunca | Son lo mismo con otro nombre
+ES: En un programa normal una persona escribe las reglas: «si el monto supera X, rechazar». En el aprendizaje automático el modelo ve muchos ejemplos y ajusta sus propios parámetros para explicarlos mejor. Los modelos también fallan, solo que de forma estadística.
+
+@1.1
+Q: Как соотносятся понятия AI, ML и LLM?
+O: LLM — вид модели ML, а ML — часть AI | Это три конкурирующие технологии, и компания выбирает одну | LLM — это аппаратный ускоритель, а AI — программа для него | AI — часть LLM, а ML — часть AI
+R: AI — широкая область «машины решают задачи, похожие на человеческие». Машинное обучение (ML) — главный способ делать AI сегодня: модель учится на данных. LLM (большая языковая модель) — одна из моделей ML, обученная на огромном объёме текста предсказывать следующее слово.
+QE: How do AI, ML and LLM relate to each other?
+OE: An LLM is a kind of ML model, and ML is part of AI | They are three competing technologies and a company picks one | An LLM is a hardware accelerator and AI is the program for it | AI is part of LLMs and ML is part of AI
+E: AI is the broad field of machines solving human-like tasks. Machine learning (ML) is the main way to build AI today: a model learns from data. An LLM (large language model) is one kind of ML model, trained on huge amounts of text to predict the next word.
+QS: ¿Cómo se relacionan IA, ML y LLM?
+OS: Un LLM es un tipo de modelo de ML, y el ML es parte de la IA | Son tres tecnologías rivales y una empresa elige una | Un LLM es un acelerador de hardware y la IA es su programa | La IA es parte de los LLM y el ML es parte de la IA
+ES: La IA es el campo amplio de máquinas que resuelven tareas parecidas a las humanas. El aprendizaje automático (ML) es la forma principal de hacer IA hoy: un modelo aprende de datos. Un LLM (modelo de lenguaje grande) es un tipo de modelo de ML entrenado con enormes cantidades de texto para predecir la siguiente palabra.
+
+@1.1
+Q: Что такое «параметры» модели и почему их число важно для железа?
+O: Числа внутри модели: чем их больше, тем больше памяти и расчётов | Настройки ответа (длина, тон), которые меняют только скорость интерфейса | Число серверов, на которых модель обучали, оно влияет только на цену | Ограничения лицензии: сколько пользователей может работать с моделью
+R: Параметры (веса) — миллиарды чисел, которые модель подобрала при обучении. Их надо хранить в памяти GPU и прогонять через них каждое слово. Модель на 70 млрд параметров в формате FP16 весит около 140 ГБ — это уже больше одной GPU H100 (80 ГБ).
+QE: What are a model's "parameters", and why does their count matter for hardware?
+OE: Numbers inside the model: more of them means more memory and math | Answer settings (length, tone) that only change interface speed | The number of servers it was trained on, which only affects price | License limits on how many users may work with the model
+E: Parameters (weights) are billions of numbers the model tuned during training. They must sit in GPU memory, and every word passes through them. A 70-billion-parameter model in FP16 takes about 140 GB, already more than one H100 GPU (80 GB).
+QS: ¿Qué son los «parámetros» de un modelo y por qué su número importa para el hardware?
+OS: Números dentro del modelo: más números, más memoria y cálculo | Ajustes de respuesta (largo, tono) que solo cambian la velocidad de la interfaz | La cantidad de servidores con que se entrenó, que solo afecta al precio | Límites de licencia sobre cuántos usuarios pueden usar el modelo
+ES: Los parámetros (pesos) son miles de millones de números que el modelo ajustó al entrenar. Deben estar en la memoria de la GPU y cada palabra pasa por ellos. Un modelo de 70 mil millones de parámetros en FP16 ocupa unos 140 GB, más que una GPU H100 (80 GB).
+
+@1.1
+Q: Что такое токен для языковой модели?
+O: Кусочек текста, примерно ¾ английского слова | Криптовалюта, которой платят за каждый запрос к модели | Пароль, который выдают пользователю для входа | Один сервер GPU в кластере
+R: Модель читает и пишет текст кусочками — токенами. В английском один токен в среднем около ¾ слова, в русском и испанском слова дробятся сильнее. Цену инференса и скорость модели обычно считают в токенах: «$ за миллион токенов», «токенов в секунду».
+QE: What is a token for a language model?
+OE: A piece of text, about ¾ of an English word | A cryptocurrency paid for each request to the model | A password the user gets to sign in | One GPU server in a cluster
+E: A model reads and writes text in pieces called tokens. In English one token is on average about ¾ of a word; Russian and Spanish words split into more tokens. Inference price and speed are usually counted in tokens: "$ per million tokens", "tokens per second".
+QS: ¿Qué es un token para un modelo de lenguaje?
+OS: Un trozo de texto, cerca de ¾ de una palabra en inglés | Una criptomoneda que se paga por cada consulta al modelo | Una contraseña que recibe el usuario para entrar | Un servidor GPU dentro del clúster
+ES: El modelo lee y escribe texto en trozos llamados tokens. En inglés un token es en promedio unos ¾ de palabra; en ruso y español las palabras se dividen en más tokens. El precio y la velocidad de la inferencia se miden en tokens: «$ por millón de tokens», «tokens por segundo».
+
+@1.2
+Q: Чем обучение модели отличается от инференса?
+O: Обучение создаёт модель, инференс отвечает с её помощью | Инференс — это обучение, только на CPU вместо GPU | Обучение идёт у пользователя на телефоне, инференс в ЦОД | Разницы нет: это два названия одного процесса
+R: Обучение (training) — долгий процесс, когда модель на тысячах GPU неделями подбирает веса по огромному набору данных. Инференс — использование готовой модели: на каждый запрос она выдаёт ответ. Обучение — большой разовый проект, инференс идёт постоянно и растёт вместе с числом пользователей.
+QE: How does training a model differ from inference?
+OE: Training creates the model; inference answers with it | Inference is training done on CPUs instead of GPUs | Training runs on the user's phone, inference in the data center | No difference: two names for one process
+E: Training is the long process where a model on thousands of GPUs tunes its weights over a huge dataset for weeks. Inference is using the finished model: it answers each request. Training is a big one-off project; inference runs all the time and grows with the number of users.
+QS: ¿En qué se diferencia el entrenamiento de un modelo de la inferencia?
+OS: El entrenamiento crea el modelo; la inferencia responde con él | La inferencia es entrenar en CPU en lugar de GPU | El entrenamiento corre en el teléfono y la inferencia en el centro de datos | No hay diferencia: son dos nombres del mismo proceso
+ES: El entrenamiento es el proceso largo en el que un modelo, en miles de GPU, ajusta sus pesos con un enorme conjunto de datos durante semanas. La inferencia es usar el modelo terminado: responde a cada solicitud. Entrenar es un gran proyecto puntual; la inferencia corre todo el tiempo y crece con los usuarios.
+
+@1.2
+Q: Что важнее всего для кластера, на котором обучают большую модель?
+O: Много GPU, быстрая сеть между ними и стабильное питание | Самые быстрые CPU и большой объём дисков, а сеть между узлами вторична | Минимальная задержка до пользователей, поэтому узлы ставят в разных городах | Максимум памяти на одной GPU, тогда остальные GPU кластеру не нужны
+R: Большая модель не помещается в одну GPU, поэтому обучение делят на тысячи GPU, которые постоянно обмениваются данными. Если сеть медленная, GPU простаивают и ждут друг друга. Плюс все GPU нагружаются одновременно, поэтому питание и охлаждение должны выдерживать полную нагрузку неделями.
+QE: What matters most for a cluster that trains a large model?
+OE: Many GPUs, a fast network between them and steady power | The fastest CPUs and lots of disk, with the network between nodes secondary | The lowest latency to users, so nodes are placed in different cities | The most memory on one GPU, so the cluster needs no other GPUs
+E: A large model does not fit in one GPU, so training is split across thousands of GPUs that constantly exchange data. If the network is slow, GPUs sit idle waiting for each other. And all GPUs load up at once, so power and cooling must hold full load for weeks.
+QS: ¿Qué es lo más importante para un clúster que entrena un modelo grande?
+OS: Muchas GPU, red rápida entre ellas y energía estable | Las CPU más rápidas y mucho disco, con la red entre nodos en segundo plano | La menor latencia a los usuarios, por eso los nodos van en distintas ciudades | La mayor memoria en una GPU, así el clúster no necesita otras GPU
+ES: Un modelo grande no cabe en una GPU, así que el entrenamiento se reparte en miles de GPU que intercambian datos sin parar. Si la red es lenta, las GPU esperan unas a otras sin trabajar. Además todas cargan a la vez, por lo que la energía y el frío deben aguantar carga completa durante semanas.
+
+@1.2
+Q: Что такое AI-агент в отличие от простого чат-бота?
+O: Модель, которая сама планирует шаги и вызывает инструменты | Чат-бот с длинной памятью, который помнит прошлые разговоры, но ничего не делает | Набор готовых ответов, которые оператор заранее записал под частые вопросы | Модель, обученная заново под каждую компанию, поэтому ей не нужен инференс
+R: Чат-бот отвечает на одно сообщение. Агент получает цель («найди поставщика и сравни цены»), сам разбивает её на шаги и вызывает инструменты: поиск, API, код, оплату. Каждый шаг — новый вызов модели, поэтому агенты потребляют в разы больше инференса, чем чат.
+QE: What is an AI agent, compared with a simple chatbot?
+OE: A model that plans its own steps and calls tools | A chatbot with long memory that recalls past chats but takes no actions | A set of canned answers an operator wrote in advance for common questions | A model retrained for each company, so it needs no inference
+E: A chatbot answers one message. An agent gets a goal ("find a supplier and compare prices"), breaks it into steps itself and calls tools: search, APIs, code, payments. Every step is another model call, so agents use many times more inference than a chat.
+QS: ¿Qué es un agente de IA frente a un chatbot simple?
+OS: Un modelo que planifica sus pasos y llama herramientas | Un chatbot con memoria larga que recuerda charlas pero no actúa | Un conjunto de respuestas que un operador escribió para preguntas frecuentes | Un modelo reentrenado para cada empresa, por eso no necesita inferencia
+ES: Un chatbot responde un mensaje. Un agente recibe un objetivo («busca un proveedor y compara precios»), lo divide en pasos y llama herramientas: búsqueda, API, código, pagos. Cada paso es otra llamada al modelo, así que los agentes consumen muchas veces más inferencia que un chat.
+
+@1.2
+Q: Почему рост агентов и «рассуждающих» моделей увеличивает спрос на инференс?
+O: Каждый ответ требует многих шагов и тысяч лишних токенов | Агенты работают только ночью, когда электричество дешевле | Агенты обучаются заново при каждом запросе пользователя | Наоборот, агенты уменьшают нагрузку на GPU в разы
+R: «Рассуждающая» модель перед ответом пишет длинную цепочку мыслей, агент делает десятки вызовов модели и инструментов на одну задачу. На один вопрос пользователя приходится в десятки раз больше токенов, чем у простого чата. Поэтому инференс становится главным потребителем GPU.
+QE: Why does the rise of agents and "reasoning" models increase inference demand?
+OE: Each answer takes many steps and thousands of extra tokens | Agents only run at night when power is cheaper | Agents retrain from scratch on every user request | The opposite: agents cut GPU load many times over
+E: A "reasoning" model writes a long chain of thought before answering, and an agent makes dozens of model and tool calls per task. One user question costs tens of times more tokens than a simple chat. That is why inference is becoming the main GPU consumer.
+QS: ¿Por qué el auge de los agentes y los modelos que «razonan» aumenta la demanda de inferencia?
+OS: Cada respuesta exige muchos pasos y miles de tokens extra | Los agentes solo funcionan de noche, cuando la luz es más barata | Los agentes se reentrenan desde cero en cada solicitud | Al contrario: los agentes reducen mucho la carga de GPU
+ES: Un modelo que «razona» escribe una larga cadena de pensamiento antes de responder, y un agente hace decenas de llamadas al modelo y a herramientas por tarea. Una pregunta cuesta decenas de veces más tokens que un chat simple. Por eso la inferencia se vuelve el principal consumidor de GPU.
+
+@1.2
+Q: Что такое fine-tuning (дообучение)?
+O: Доучивание готовой модели на своих данных под задачу | Подсказки в запросе к модели, которые меняют ответ без изменения весов | Обучение новой модели с нуля, только на меньшем наборе данных компании | Сжатие модели до FP8 или FP4, чтобы она работала на меньшем числе GPU
+R: Обучать большую модель с нуля дорого. Компании берут готовую открытую модель и дообучают её на своих документах или диалогах. Это требует GPU, но в сотни раз меньше, чем исходное обучение: часто хватает одного или нескольких узлов на часы или дни.
+QE: What is fine-tuning?
+OE: Further training a finished model on your own data for a task | Prompt instructions that change the answer without changing weights | Training a new model from scratch, only on the company's smaller dataset | Compressing the model to FP8 or FP4 so it runs on fewer GPUs
+E: Training a large model from scratch is expensive. Companies take a finished open model and fine-tune it on their own documents or dialogs. That needs GPUs, but hundreds of times fewer than the original training: often one or a few nodes for hours or days.
+QS: ¿Qué es el fine-tuning (ajuste fino)?
+OS: Seguir entrenando un modelo listo con datos propios para una tarea | Instrucciones en el prompt que cambian la respuesta sin cambiar pesos | Entrenar un modelo nuevo desde cero, solo con los datos de la empresa | Comprimir el modelo a FP8 o FP4 para que use menos GPU
+ES: Entrenar un modelo grande desde cero es caro. Las empresas toman un modelo abierto ya listo y lo ajustan con sus documentos o diálogos. Hace falta GPU, pero cientos de veces menos que el entrenamiento original: a menudo uno o pocos nodos durante horas o días.
+
+@1.3
+Q: Почему AI считают именно на GPU, а не на обычных процессорах?
+O: GPU делает тысячи одинаковых умножений матриц параллельно | У GPU частота выше, чем у CPU, поэтому каждая операция выполняется быстрее | GPU потребляет меньше электричества, чем CPU, и поэтому дешевле в работе | У GPU больше обычной оперативной памяти, а скорость расчётов почти та же
+R: Нейросеть — это в основном огромные умножения матриц: одна и та же простая операция над миллионами чисел. CPU имеет десятки сложных ядер, а GPU — тысячи простых, плюс специальные тензорные ядра. Поэтому на таких задачах GPU в десятки и сотни раз быстрее.
+QE: Why is AI computed on GPUs rather than ordinary processors?
+OE: A GPU runs thousands of identical matrix multiplies in parallel | A GPU's clock is higher than a CPU's, so each operation runs faster | A GPU uses less electricity than a CPU and is cheaper to run | A GPU has more ordinary RAM, while compute speed is about the same
+E: A neural network is mostly huge matrix multiplications: the same simple operation over millions of numbers. A CPU has dozens of complex cores; a GPU has thousands of simple ones plus special tensor cores. So on these tasks a GPU is tens to hundreds of times faster.
+QS: ¿Por qué la IA se calcula en GPU y no en procesadores comunes?
+OS: La GPU hace miles de multiplicaciones de matrices iguales en paralelo | La GPU tiene más frecuencia que la CPU, así que cada operación va más rápido | La GPU consume menos electricidad que la CPU y es más barata de operar | La GPU tiene más RAM común y su velocidad de cálculo es casi igual
+ES: Una red neuronal es sobre todo multiplicación de matrices enormes: la misma operación simple sobre millones de números. Una CPU tiene decenas de núcleos complejos; una GPU, miles de núcleos simples y núcleos tensoriales especiales. Por eso en estas tareas la GPU es decenas o cientos de veces más rápida.
+
+@1.3
+Q: Сколько электричества потребляет одна современная GPU для ЦОД (уровень B200/B300)?
+O: Около 1–1,4 кВт | Около 300 Вт, примерно как мощная игровая видеокарта в домашнем ПК | Около 10 кВт, поэтому одна GPU занимает всю стойку целиком | Около 100 Вт, столько же, сколько серверный процессор
+R: H100 и H200 потребляют до ~700 Вт, B200 — около 1 кВт, B300 — до ~1,1–1,4 кВт. Узел из 8 GPU с процессорами и сетью тянет ~10–15 кВт, а стойка GB200/GB300 NVL72 — около 120–140 кВт. Отсюда главный вопрос любого AI-проекта: где взять мегаватты.
+QE: How much electricity does one modern data center GPU (B200/B300 class) draw?
+OE: About 1–1.4 kW | About 300 W, roughly like a powerful gaming card in a home PC | About 10 kW, so a single GPU fills a whole rack | About 100 W, the same as a server CPU
+E: H100 and H200 draw up to ~700 W, B200 about 1 kW, B300 up to ~1.1–1.4 kW. An 8-GPU node with CPUs and network pulls ~10–15 kW, and a GB200/GB300 NVL72 rack about 120–140 kW. Hence the key question of any AI project: where to get the megawatts.
+QS: ¿Cuánta electricidad consume una GPU moderna de centro de datos (clase B200/B300)?
+OS: Unos 1–1,4 kW | Unos 300 W, como una tarjeta gráfica potente de un PC de casa | Unos 10 kW, por eso una sola GPU ocupa un rack entero | Unos 100 W, lo mismo que un procesador de servidor
+ES: H100 y H200 consumen hasta ~700 W, B200 cerca de 1 kW y B300 hasta ~1,1–1,4 kW. Un nodo de 8 GPU con CPU y red consume ~10–15 kW, y un rack GB200/GB300 NVL72 unos 120–140 kW. De ahí la pregunta clave de todo proyecto de IA: de dónde sacar los megavatios.
+
+@1.3
+Q: Что чаще всего ограничивает запуск нового крупного AI-кластера сегодня?
+O: Доступная мощность от сети и площадка под неё | Нехватка открытых моделей, которые можно запускать на собственных GPU | Лицензии на ПО: NVIDIA продаёт CUDA только крупным компаниям | Скорость интернета до ЦОД, без которой обучение нельзя начать
+R: GPU можно заказать, а вот десятки и сотни мегаватт подключения к сети, подстанцию и здание с жидкостным охлаждением строят годами. Поэтому в индустрии говорят «power is the new bottleneck»: проекты выбирают место там, где есть энергия, а не наоборот.
+QE: What most often limits the launch of a new large AI cluster today?
+OE: Available grid power and a site to use it | A lack of open models that can run on your own GPUs | Software licenses: NVIDIA sells CUDA only to large companies | Internet speed to the data center, without which training cannot start
+E: GPUs can be ordered, but tens to hundreds of megawatts of grid connection, a substation and a liquid-cooled building take years to build. That is why the industry says "power is the new bottleneck": projects go where the energy is, not the other way round.
+QS: ¿Qué limita con más frecuencia el arranque de un gran clúster de IA hoy?
+OS: La potencia disponible de la red y un sitio para usarla | La falta de modelos abiertos que se puedan ejecutar en GPU propias | Las licencias: NVIDIA vende CUDA solo a grandes empresas | La velocidad de internet al centro, sin la cual no se puede entrenar
+ES: Las GPU se pueden pedir, pero decenas o cientos de megavatios de conexión, una subestación y un edificio con refrigeración líquida tardan años. Por eso la industria dice «la energía es el nuevo cuello de botella»: los proyectos van donde hay energía, no al revés.
+
+@1.3
+Q: Почему GPU в простое — прямой убыток для владельца кластера?
+O: GPU дорого стоит и дешевеет, даже когда не считает | Простаивающая GPU портится и требует ремонта каждую неделю | За простой GPU производитель выставляет штраф | Простой не важен: электричество в простое бесплатное
+R: Узел из 8 GPU стоит сотни тысяч долларов, а через несколько лет выходит поколение в разы быстрее. Деньги на покупку часто взяты в долг, и проценты идут каждый день. Поэтому бизнес считает загрузку (utilization): каждый непроданный GPU-час — потерянная выручка.
+QE: Why is an idle GPU a direct loss for a cluster owner?
+OE: A GPU is expensive and loses value even when not computing | An idle GPU breaks and needs repair every week | The manufacturer charges a fine for idle GPUs | Idle time does not matter: idle power is free
+E: An 8-GPU node costs hundreds of thousands of dollars, and in a few years a much faster generation arrives. The purchase is often financed with debt, and interest accrues every day. So the business tracks utilization: every unsold GPU-hour is lost revenue.
+QS: ¿Por qué una GPU inactiva es una pérdida directa para el dueño del clúster?
+OS: La GPU es cara y pierde valor aunque no calcule | Una GPU inactiva se estropea y necesita reparación cada semana | El fabricante cobra una multa por las GPU inactivas | La inactividad no importa: la energía en reposo es gratis
+ES: Un nodo de 8 GPU cuesta cientos de miles de dólares y en pocos años llega una generación mucho más rápida. La compra suele financiarse con deuda y los intereses corren cada día. Por eso el negocio mide la utilización: cada hora-GPU sin vender es ingreso perdido.
+
+@1.4
+Q: Кто крупнейшие покупатели AI-вычислений?
+O: Гиперскейлеры, AI-лаборатории, неоклауды и крупные компании | В основном университеты и национальные суперкомпьютерные центры | В основном майнеры криптовалют, которые перешли с ASIC на GPU | Малый бизнес, который ставит по одной GPU в офисе
+R: Больше всего GPU покупают гиперскейлеры (облака Microsoft, Google, Amazon, Oracle, Meta), AI-лаборатории, которые обучают свои модели, и «неоклауды» — облака, специализирующиеся на GPU. Дальше идут корпорации, стартапы, исследовательские центры и государственные программы «суверенного AI».
+QE: Who are the largest buyers of AI compute?
+OE: Hyperscalers, AI labs, neoclouds and large companies | Mostly universities and national supercomputing centers | Mostly crypto miners who moved from ASICs to GPUs | Small businesses that put one GPU in each office
+E: Most GPUs are bought by hyperscalers (the clouds of Microsoft, Google, Amazon, Oracle, Meta), AI labs training their own models, and "neoclouds" that specialize in GPU cloud. Then come corporations, startups, research centers and government "sovereign AI" programs.
+QS: ¿Quiénes son los mayores compradores de cómputo de IA?
+OS: Hiperescaladores, laboratorios de IA, neoclouds y grandes empresas | Sobre todo universidades y centros nacionales de supercómputo | Sobre todo mineros de criptomonedas que pasaron de ASIC a GPU | Pequeñas empresas que ponen una GPU en cada oficina
+ES: La mayoría de las GPU las compran los hiperescaladores (las nubes de Microsoft, Google, Amazon, Oracle, Meta), los laboratorios de IA que entrenan sus modelos y los «neoclouds», nubes especializadas en GPU. Luego vienen corporaciones, startups, centros de investigación y programas estatales de «IA soberana».
+
+@1.4
+Q: Что такое «неоклауд»?
+O: Облако, построенное в основном под аренду GPU для AI | Новый вид погодного спутника для ЦОД | Облачная версия офисного пакета документов | Бесплатное облако для студентов от производителя GPU
+R: Неоклауды (CoreWeave, Lambda, Nebius и другие) появились на волне AI: вместо сотен облачных сервисов они продают главным образом доступ к GPU-кластерам — по часам, по резервации или по долгим контрактам. Часто их клиенты — AI-лаборатории и сами гиперскейлеры.
+QE: What is a "neocloud"?
+OE: A cloud built mainly to rent out GPUs for AI | A new kind of weather satellite for data centers | A cloud version of an office suite | A free cloud for students from a GPU vendor
+E: Neoclouds (CoreWeave, Lambda, Nebius and others) grew with the AI wave: instead of hundreds of cloud services they mainly sell access to GPU clusters, by the hour, by reservation or on long contracts. Their customers are often AI labs and the hyperscalers themselves.
+QS: ¿Qué es un «neocloud»?
+OS: Una nube creada sobre todo para alquilar GPU para IA | Un nuevo tipo de satélite meteorológico para centros de datos | La versión en la nube de un paquete de oficina | Una nube gratuita para estudiantes de un fabricante de GPU
+ES: Los neoclouds (CoreWeave, Lambda, Nebius y otros) crecieron con la ola de la IA: en lugar de cientos de servicios venden sobre todo acceso a clústeres de GPU, por hora, por reserva o con contratos largos. Sus clientes suelen ser laboratorios de IA y los propios hiperescaladores.
+
+@1.4
+Q: Что такое «суверенный AI»?
+O: AI-мощности внутри страны, под её законы и контроль над данными | Модели, которые государство запрещает использовать за пределами своих границ | Любой AI, купленный у национального производителя чипов, а не у NVIDIA | Облако крупной американской компании с филиалом в этой стране
+R: Многие страны хотят, чтобы данные граждан, госсервисы и важные модели работали на мощностях внутри страны, под местными законами. Под это строят национальные AI-кластеры. Для поставщиков вычислений это отдельный рынок со своими требованиями к локализации и безопасности.
+QE: What is "sovereign AI"?
+OE: AI capacity inside a country, under its laws and data control | Models the state forbids from being used outside its borders | Any AI bought from a national chipmaker rather than NVIDIA | A big US company's cloud with a branch in that country
+E: Many countries want citizens' data, public services and key models to run on capacity inside the country, under local law. National AI clusters are built for that. For compute providers it is a separate market with its own localization and security requirements.
+QS: ¿Qué es la «IA soberana»?
+OS: Capacidad de IA dentro del país, bajo sus leyes y control de datos | Modelos que el Estado prohíbe usar fuera de sus fronteras | Cualquier IA comprada a un fabricante nacional de chips y no a NVIDIA | La nube de una gran empresa de EE. UU. con sucursal en ese país
+ES: Muchos países quieren que los datos de los ciudadanos, los servicios públicos y los modelos clave funcionen con capacidad dentro del país, bajo la ley local. Para eso se construyen clústeres nacionales de IA. Para los proveedores de cómputo es un mercado aparte con requisitos propios de localización y seguridad.
+
+@1.4
+Q: Стартап хочет запустить свой чат-ассистент на открытой модели для 10 000 клиентов. Что ему нужно в первую очередь?
+O: Мощности под инференс с запасом на пики нагрузки | Тысячи GPU на полгода для обучения модели с нуля | Собственная электростанция и подстанция | Только один ноутбук разработчика с хорошей видеокартой
+R: Открытую модель обучать не нужно — её надо обслуживать. Стартапу важны GPU для инференса (часто несколько узлов или аренда по часам), запас на пиковые часы, задержка ответа и цена за токен. Возможно, понадобится немного fine-tuning, но это небольшая доля нагрузки.
+QE: A startup wants to run its chat assistant on an open model for 10,000 customers. What does it need first?
+OE: Inference capacity with headroom for peak load | Thousands of GPUs for half a year to train a model from scratch | Its own power plant and substation | Just one developer laptop with a good graphics card
+E: An open model does not need training; it needs serving. The startup cares about inference GPUs (often a few nodes or hourly rental), headroom for peak hours, response latency and price per token. A little fine-tuning may be needed, but it is a small share of the load.
+QS: Una startup quiere lanzar su asistente sobre un modelo abierto para 10 000 clientes. ¿Qué necesita primero?
+OS: Capacidad de inferencia con margen para picos de carga | Miles de GPU durante medio año para entrenar un modelo desde cero | Su propia central eléctrica y subestación | Solo una laptop de desarrollador con buena tarjeta gráfica
+ES: Un modelo abierto no necesita entrenarse; necesita servirse. A la startup le importan las GPU para inferencia (a menudo pocos nodos o alquiler por hora), el margen para horas pico, la latencia y el precio por token. Quizá haga falta algo de fine-tuning, pero es una parte pequeña de la carga.
+
+G 1.1: AI | Искусственный интеллект: машины решают задачи, похожие на человеческие. | Artificial intelligence: machines solving human-like tasks. | Inteligencia artificial: máquinas que resuelven tareas parecidas a las humanas.
+G 1.1: ML | Машинное обучение: модель сама подбирает правила по примерам. | Machine learning: a model finds the rules from examples. | Aprendizaje automático: el modelo encuentra las reglas a partir de ejemplos.
+G 1.1: LLM | Большая языковая модель: предсказывает следующий токен текста. | Large language model: predicts the next token of text. | Modelo de lenguaje grande: predice el siguiente token del texto.
+G 1.1: Токен | Кусочек текста, единица счёта для цены и скорости модели. | A piece of text, the unit for model price and speed. | Un trozo de texto, la unidad para medir precio y velocidad del modelo.
+G 1.2: Training | Обучение: модель неделями подбирает веса на тысячах GPU. | Training: a model tunes its weights on thousands of GPUs for weeks. | Entrenamiento: el modelo ajusta sus pesos en miles de GPU durante semanas.
+G 1.2: Inference | Инференс: готовая модель отвечает на запросы, постоянно. | Inference: the finished model answers requests, all the time. | Inferencia: el modelo terminado responde solicitudes, todo el tiempo.
+G 1.2: AI-агент | Модель, которая сама планирует шаги и вызывает инструменты. | A model that plans its own steps and calls tools. | Un modelo que planifica sus pasos y llama herramientas.
+G 1.3: GPU-час | Час работы одной GPU: базовая единица цены вычислений. | One hour of one GPU: the basic unit of compute pricing. | Una hora de una GPU: la unidad básica del precio del cómputo.
+G 1.3: Utilization | Загрузка: доля времени, когда GPU продана и считает. | Utilization: the share of time a GPU is sold and computing. | Utilización: la parte del tiempo en que la GPU está vendida y calculando.
+G 1.4: Гиперскейлер | Крупнейшие облака: Microsoft, Google, Amazon, Oracle, Meta. | The largest clouds: Microsoft, Google, Amazon, Oracle, Meta. | Las mayores nubes: Microsoft, Google, Amazon, Oracle, Meta.
+G 1.4: Неоклауд | Облако, построенное в основном под аренду GPU. | A cloud built mainly to rent out GPUs. | Una nube creada sobre todo para alquilar GPU.
+G 1.4: Суверенный AI | Национальные AI-мощности под законы страны. | National AI capacity under the country's laws. | Capacidad nacional de IA bajo las leyes del país.
