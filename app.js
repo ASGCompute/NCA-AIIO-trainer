@@ -315,7 +315,7 @@ function moment(o) { momentQ.push(o); if (view !== 'lesson' && view !== 'examrun
 let momentBusy = false;
 function flushMoments(delay = 0) {
   if (momentBusy || !momentQ.length) return;
-  momentBusy = true;
+  momentBusy = true; bigShown = true;
   // At most one big moment at a time: the most important one shows, the rest stay in the profile (unit > streak > the rest).
   const rank = o => (o.kind === 'exam' ? 0 : o.kind === 'unit' ? 1 : o.kind === 'streak' ? 2 : 3);
   momentQ.sort((a, b) => rank(a) - rank(b)); momentQ.length = 1;
@@ -377,7 +377,7 @@ function confetti() {
 }
 
 // ── progress ──
-let pendingStreak = false, goalHit = false;
+let pendingStreak = false, goalHit = false, bigShown = false;
 function addXP(n) {
   if (n <= 0) return 0;
   const t = today();
@@ -388,7 +388,7 @@ function addXP(n) {
     S.streak.day = t; S.streak.best = Math.max(S.streak.best || 0, S.streak.count);
     pendingStreak = true; S.lostStreak = 0;
     const m = MILESTONES.find(x => x === S.streak.count);
-    if (m && !S.milestones.includes(m)) { S.milestones.push(m); const fz = m >= 7 && S.freezes < MAX_FREEZES; if (fz) S.freezes++;
+    if (m && !S.milestones.includes(m)) { S.milestones.push(m); pendingStreak = false; const fz = m >= 7 && S.freezes < MAX_FREEZES; if (fz) S.freezes++;
       moment(Object.assign({ kind: 'streak', badge: `<div class="lvl-badge">${I.fire}<b>${m}</b></div>`, title: tr('Серия {0}!', days(m)), sub: fz ? tr('+1 заморозка серии') : tr('Маленький шаг каждый день, и цель всё ближе.'), sound: 'streak' }, shareOpt('streak:' + m))); }
   }
   if (wasBelow && todayXP() >= S.goal) goalHit = true;
@@ -415,10 +415,9 @@ function checkBadges() { BADGES.forEach(([id, , , t]) => { if (!S.badges.include
 // ── chrome ──
 let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, deferredPrompt = null, onb = { step: 0 };
 function statusBar() {
-  const st = streakNow();
   return `<div class="status">
     <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
-    <button class="stat fire ${st ? '' : 'off'} ${atRisk() ? 'risk' : ''}" data-streak aria-label="${tr('Серия дней')}">${I.fire}<span>${st}</span></button>
+    <button class="stat xp" data-tab="map" aria-label="${tr('Опыт')}: ${careerXP()} XP">${I.bolt}<span>${careerXP()}</span></button>
   </div>`;
 }
 function tabBar() {
@@ -1488,8 +1487,10 @@ const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lesson
 // Catalog order follows the career: the ASG base first, then building the data center, then filling it (NVIDIA, AMD).
 const TRACKS = [['asg', 'ASG Compute'], ['dc', 'Строительство ЦОД'], ['nvidia', 'NVIDIA'], ['amd', 'AMD']];
 // Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
-// They are always off in the native iOS/Android build, which must ship without third-party logos.
-const VENDOR_LOGOS = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+// They show on the web and in test builds of the iOS app. The App Store build sets window.ASG_STORE_BUILD = true
+// (native/sync-web.mjs, release step) and goes back to name badges: it must ship without NVIDIA/AMD logos.
+// The ASG mark is the company's own and stays in every build.
+const VENDOR_LOGOS = !window.ASG_STORE_BUILD;
 const TRACK_LOGO = {
   nvidia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>',
   amd: '<svg viewBox="0 8.9 24 6.2" class="wm" role="img" aria-label="AMD"><path fill="currentColor" d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg>',
@@ -1497,7 +1498,7 @@ const TRACK_LOGO = {
 // Web only: the vendor logo stands where the course code was; the code moves into the details line. VENDOR_LOGOS=false brings the codes back.
 const courseLogo = c => { const t = trackOf(c); return t === 'amd' ? TRACK_LOGO.amd : t === 'nvidia' ? `${TRACK_LOGO.nvidia}<i>NVIDIA</i>` : `${ASG_MARK}`; };
 const trackBadge = (id, name) => {
-  if (!VENDOR_LOGOS) return `<span class="vbadge vb-${esc(id)}">${tr(name)}</span>`;
+  if (!VENDOR_LOGOS && (id === 'amd' || id === 'nvidia')) return `<span class="vbadge vb-${esc(id)}">${tr(name)}</span>`;
   if (id === 'amd') return `<span class="vbadge vl vl-amd">${TRACK_LOGO.amd}</span>`;
   if (id === 'nvidia') return `<span class="vbadge vl vl-nvidia">${TRACK_LOGO.nvidia}<b>NVIDIA</b></span>`;
   return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${tr(name)}</b></span>`; // our own tracks carry the ASG mark
@@ -1770,7 +1771,7 @@ $app.addEventListener('click', e => {
   if ('fstory' in d) { if (facStep < CAREER_INTRO.length - 1) { facStep++; sfx.tap(); return renderMap(); } facStoryDone(); facStep = 0; if (typeof FX !== 'undefined' && FX.play) FX.play('whoosh'); return renderMap(); }
   if ('fskip' in d) { facStep = CAREER_INTRO.length - 1; return renderMap(); }
   if ('fclose' in d) { facOpen = null; return renderMap(); }
-  if ('after' in d) { if (careerReady()) { stageDone = -1; return renderStage(); } if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
+  if ('after' in d) { if (careerReady()) { bigShown = false; stageDone = -1; return renderStage(); } const pop = pendingStreak && !bigShown; pendingStreak = false; bigShown = false; home(); if (pop) streakPop('done'); return; }
   // The glossary opened from a theory page closes back to that page.
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
   if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
@@ -1905,6 +1906,36 @@ function recovery(err) {
   document.getElementById('rcopy').onclick = () => { const t = document.getElementById('rawdata'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) {} };
   document.getElementById('rreset').onclick = () => { try { localStorage.setItem(LS + '-broken', raw || ''); localStorage.removeItem(LS); localStorage.removeItem(LS_EXAM); localStorage.removeItem(LS_LES); } catch (e) {} location.reload(); };
 }
+// The streak lives in a small pop-up, at most once a day each: a nudge when the app opens and today is not done yet,
+// and a short "streak extended" after the first lesson of the day (skipped when a bigger moment already showed).
+function streakPop(kind) {
+  const st = streakNow(), t = today(), k = 'asg-streakpop-' + kind;
+  if (view !== 'learn' && kind === 'remind') return;
+  if (kind === 'remind' && (!st || doneToday())) return;
+  if (document.querySelector('.streakpop') || document.querySelector('.objsheet')) return;
+  try { if (localStorage.getItem(k) === t) return; localStorage.setItem(k, t); } catch (e) { return; }
+  const monday = addDays(t, -((parseDay(t).getDay() + 6) % 7));
+  const week = [tr('Пн'), tr('Вт'), tr('Ср'), tr('Чт'), tr('Пт'), tr('Сб'), tr('Вс')].map((lbl, i) => {
+    const d = addDays(monday, i), on = !!S.activeDays[d], ice = S.freezeDays.includes(d);
+    return `<div class="d"><span class="c ${on ? 'on' : ice ? 'ice' : ''} ${d === t ? 'today' : ''}">${on ? I.fire : ice ? I.ice : ''}</span>${lbl}</div>`;
+  }).join('');
+  const done = kind === 'done';
+  const title = done ? (st === 1 ? tr('Серия началась!') : tr('Серия продлена!')) : days(st) + tr(' подряд');
+  const sub = done ? tr('Возвращайся завтра, чтобы огонь не погас.') : tr('Один урок сегодня продлит серию.');
+  const box = document.createElement('div'); box.className = 'streakpop';
+  box.innerHTML = `<button class="backdrop" data-spclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet sp-sheet" role="dialog" aria-modal="true" aria-labelledby="sph"><div class="sheet-in">
+    <div class="sp-hero"><svg class="flame-big ${done ? 'anim' : ''}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5.2-1.5 7.6 0 1.3.9 2.2 2 2.2 1.6 0 2.3-1.6 1.8-3.7C17 10 19 12.8 19 15.5 19 19.6 15.9 22 12 22s-7-2.4-7-6.4C5 10.7 9.8 8.3 12 2z"/></svg><div class="streak-num">${st}</div></div>
+    <h3 id="sph">${title}</h3><p class="muted">${sub}</p>
+    <div class="week">${week}</div>
+    <button class="btn" data-spgo>${done ? tr('Продолжить') : tr('Начать урок')}</button>
+    ${done ? '' : `<button class="btn ghost" data-spclose>${tr('Позже')}</button>`}</div></div>`;
+  const close = () => box.remove();
+  box.querySelectorAll('[data-spclose]').forEach(b => b.addEventListener('click', close));
+  box.querySelector('[data-spgo]').addEventListener('click', () => { close(); if (!done) { const g = $app.querySelector('[data-start]'); if (g) g.click(); } });
+  document.body.appendChild(box);
+  if (done) { fx.play && fx.play('streak'); }
+  setTimeout(() => { const b = box.querySelector('[data-spgo]'); if (b) b.focus(); }, 50);
+}
 // With Russian selected, a vendor course (NVIDIA, AMD) is fully in Russian here, but the real exam is English only:
 // say so once per course, the first time the learner opens it. English and Spanish learners don't get this notice.
 function enExamNote() {
@@ -1929,6 +1960,7 @@ try {
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
+  if (S.onboarded && !reopen) setTimeout(() => streakPop('remind'), 600);
   if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
