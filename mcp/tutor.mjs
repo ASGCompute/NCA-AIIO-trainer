@@ -77,8 +77,9 @@ export function mastery(pack, cs) {
 }
 
 const publicQ = (q, pack) => {
-  const o = { id: q.id, topic: q.topic, domain: q.domain, topicTitle: (pack.domains.flatMap(d => d.topics).find(t => t.id === q.topic) || {}).title, question: q.questionEn || q.question, options: (q.optionsEn || q.options).map((t, i) => ({ letter: LETTERS[i], text: t })) };
-  if (q.questionEn) o.translation = { question: q.question, options: q.options };
+  const o = { id: q.id, topic: q.topic, domain: q.domain, topicTitle: (pack.domains.flatMap(d => d.topics).find(t => t.id === q.topic) || {}).title, question: q.question, options: q.options.map((t, i) => ({ letter: LETTERS[i], text: t })) };
+  // Everything in the learner's language; the exam-language original rides along for an optional peek.
+  if (q.questionEn) o.original = { question: q.questionEn, options: q.optionsEn || q.options };
   return o;
 };
 
@@ -125,7 +126,7 @@ export function answer(pack, cs, qid, letter, seconds, now = Date.now()) {
   cs.answered++; if (ok) { cs.correct++; cs.xp += 2; }
   cs.history.push({ at: now, id: qid, ok, sec: seconds > 0 ? Math.round(seconds) : null }); if (cs.history.length > 500) cs.history.splice(0, cs.history.length - 500);
   const idx = LETTERS.indexOf(q.answer), chosen = LETTERS.indexOf(L);
-  const opts = q.optionsEn || q.options;
+  const opts = q.options;
   const m = mastery(pack, cs).topics[q.topic];
   return {
     kind: 'answer', id: qid, correct: ok, chosen: L || null, answer: q.answer, answerText: opts[idx], chosenText: chosen >= 0 ? opts[chosen] : null,
@@ -169,7 +170,7 @@ export function finishExam(pack, st, examId, answers, now = Date.now()) {
     const a = String((answers || {})[id] || '').toUpperCase().slice(0, 1), ok = a === q.answer;
     by[q.domain][1]++; if (ok) { by[q.domain][0]++; correct++; }
     grade(cs, id, ok, now);
-    if (!ok) mistakes.push({ id, topic: q.topic, question: q.questionEn || q.question, yours: a || null, answer: q.answer, answerText: (q.optionsEn || q.options)[LETTERS.indexOf(q.answer)], explanation: q.explanation });
+    if (!ok) mistakes.push({ id, topic: q.topic, question: q.question, yours: a || null, answer: q.answer, answerText: q.options[LETTERS.indexOf(q.answer)], explanation: q.explanation });
   });
   const score = x.ids.length ? correct / x.ids.length : 0;
   cs.exams.push({ at: now, score, by }); cs.answered += x.ids.length; cs.correct += correct; cs.xp += 50 + 2 * correct;
@@ -237,7 +238,7 @@ export function search(packs, query, limit = 12) {
   packs.forEach(p => {
     p.glossary.forEach(g => { const s = score(g.term) * 3 + score(g.definition); if (s) out.push({ s, type: 'flashcard', course: p.course.id, topic: g.topic, id: g.id, title: g.term, text: g.definition }); });
     Object.entries(p.notes).forEach(([d, list]) => list.forEach(n => n.points.forEach(x => { const s = score(x) + score(n.heading); if (s) out.push({ s, type: 'note', course: p.course.id, domain: d, title: n.heading, text: x }); })));
-    p.questions.forEach(q => { const s = score(q.questionEn || q.question); if (s) out.push({ s: s - 0.5, type: 'question', course: p.course.id, topic: q.topic, id: q.id, title: q.questionEn || q.question }); });
+    p.questions.forEach(q => { const s = score(q.question + ' ' + (q.questionEn || '')); if (s) out.push({ s: s - 0.5, type: 'question', course: p.course.id, topic: q.topic, id: q.id, title: q.question }); });
     p.basics.forEach(b => { const s = score(b.term) * 3 + score(b.definition); if (s) out.push({ s, type: 'basic', course: p.course.id, title: b.term, text: b.definition }); });
   });
   return out.sort((a, b) => b.s - a.s).slice(0, limit).map(({ s, ...r }) => r);
