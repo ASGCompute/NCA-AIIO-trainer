@@ -97,7 +97,8 @@ const PRO = (() => {
     welcome_trial: { en: 'Your free trial has started. We’ll email you before it ends.', ru: 'Пробный период начался. Напомним письмом до его окончания.', es: 'Tu prueba gratis empezó. Te avisaremos por correo antes de que termine.' },
     welcome_s: { en: 'Everything is unlocked:', ru: 'Всё открыто:', es: 'Todo está desbloqueado:' },
     go: { en: 'Let’s go', ru: 'Поехали', es: 'Vamos' },
-    teams: { en: 'Training a team? Write to us for seats and invoices.', ru: 'Обучаешь команду? Напиши нам: места и оплата по счёту.', es: '¿Formas a un equipo? Escríbenos: licencias y factura.' },
+    teams: { en: 'Training a team? Write to us for seats and invoices:', ru: 'Обучаешь команду? Напиши нам про места и оплату по счёту:', es: '¿Formas a un equipo? Escríbenos sobre licencias y factura:' },
+    team_short: { en: 'Keys for employees', ru: 'Ключи для сотрудников', es: 'Claves para empleados' },
   };
   const CSS = `#pro-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;align-items:end;justify-items:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #pro-sheet .pro-card{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface,#121212);border:1px solid var(--line-2,#3d3d3d);border-radius:20px;padding:20px;display:grid;gap:12px}
@@ -117,7 +118,8 @@ const PRO = (() => {
 .pro-plan{transition:border-color .15s,transform .15s,background .15s}.pro-plan:active{transform:scale(.98)}.pro-plan.on{background:var(--surface-3,#221a14)}
 .pro-pill{justify-self:start;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--green,#FF6A13);color:#000}
 [data-pro-buy]:not(:disabled){animation:pro-glow 2.4s ease-in-out 1s 2}
-#pro-sheet [data-pro-buy]{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 18px var(--surface,#121212)}
+#pro-sheet .pro-legal a,#pro-sheet .small a{color:inherit;text-decoration:underline}
+@media (max-height:900px){.pro-plan{padding:10px 12px}.pro-feats{gap:3px}#pro-sheet .pro-card{gap:10px}}
 .pro-terms{font-size:.85rem;color:var(--muted,#9a9a9a);text-align:center}.pro-guar{font-size:.85rem;text-align:center}.pro-guar::before{content:"🛡 "}
 .pro-ctx{font-size:1.35rem;margin:0}
 #pro-nudge{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;margin:0 auto;max-width:460px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--surface,#121212);border:1px solid var(--green,#FF6A13);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pro-up .35s cubic-bezier(.2,.9,.25,1.15)}
@@ -148,7 +150,8 @@ const PRO = (() => {
     store(st);
     return st.pro;
   }
-  const money = (a, c) => { try { return new Intl.NumberFormat(typeof LOCALE === 'string' ? LOCALE : 'en-US', { style: 'currency', currency: c.toUpperCase() }).format(a / 100); } catch (e) { return (a / 100).toFixed(2) + ' ' + c.toUpperCase(); } };
+  // Whole amounts without cents ($79, $149) and others with them ($9.99), the way price lists are usually written.
+  const money = (a, c) => { const d = a % 100 ? 2 : 0; try { return new Intl.NumberFormat(typeof LOCALE === 'string' ? LOCALE : 'en-US', { style: 'currency', currency: c.toUpperCase(), minimumFractionDigits: d, maximumFractionDigits: d }).format(a / 100); } catch (e) { return (a / 100).toFixed(d) + ' ' + c.toUpperCase(); } };
 
   function close() { const o = document.getElementById('pro-sheet'); if (o) o.remove(); }
   function sheet(html) {
@@ -179,26 +182,27 @@ const PRO = (() => {
     const head = ctx ? `<h2 class="pro-ctx">${esc(fmt(t('ctx_' + ctx), n || ''))}</h2><p class="muted">${t('ctx_' + ctx + '_s')}</p>`
       : `<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>`;
     const o = sheet(`${head}
-      <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <div class="pro-plans" role="radiogroup">${t('wait')}</div>
       <button class="btn" data-pro-buy disabled>${t('buy')}</button>
       <p class="pro-terms" aria-live="polite"></p>
       <p class="pro-guar">${t('guarantee')}</p>
+      <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <p class="pro-note muted small" aria-live="polite"></p>
       <details class="pro-key"><summary>${t('have_key')}</summary><input id="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn sm dark" data-pro-key>${t('apply')}</button></details>
-      <p class="muted small">${t('secure')} ${t('teams')}</p>
+      <p class="muted small">${t('secure')} ${t('teams')} <a href="mailto:support@asgcompute.com?subject=ASG%20Academy%20Teams">support@asgcompute.com</a></p>
       <p class="muted small pro-legal">${t('agree')} <a href="./legal/terms.html#${L}" target="_blank" rel="noopener">${t('terms')}</a>. <a href="./legal/privacy.html#${L}" target="_blank" rel="noopener">${t('privacy')}</a> · <a href="./legal/refunds.html#${L}" target="_blank" rel="noopener">${t('refunds')}</a></p>
       <button class="btn dark" data-pro-close>${t('later')}</button>`);
     try {
       if (!plans) plans = (await api('/plans')).plans;
       const monthly = plans.find(p => p.id === 'monthly');
       // A/B: which plan is preselected, the one-off Exam Pass (control) or the monthly plan with its free trial.
-      const wantTrial = monthly && monthly.trial && variant('pw_default', 'pass90') === 'trial';
+      // Out of hearts is an impulse moment: offer the free trial first there. Elsewhere it is the pw_default A/B test.
+      const wantTrial = monthly && monthly.trial && (ctx === 'hearts' || variant('pw_default', 'pass90') === 'trial');
       let pick = wantTrial ? 'monthly' : plans.some(p => p.id === 'pass90') ? 'pass90' : plans[0] && plans[0].id;
       let seats = 5;
       const box = o.querySelector('.pro-plans'), buy = o.querySelector('[data-pro-buy]'), terms = o.querySelector('.pro-terms');
       const sub = p => p.id === 'pass90' && p.days ? fmt(t('per_day'), money(Math.round(p.amount / p.days), p.currency))
-        : p.id === 'lifetime' ? t('life_note') : p.id === 'team' ? t('team_note') : '';
+        : p.id === 'lifetime' ? t('life_note') : p.id === 'team' ? t('team_short') : '';
       const draw = () => {
         box.innerHTML = plans.map(p => `<button role="radio" aria-checked="${p.id === pick}" class="pro-plan${p.id === pick ? ' on' : ''}" data-plan="${p.id}"><b>${t(p.id)}</b>${p.trial ? `<span class="pro-pill">${esc(fmt(t('trial_badge'), p.trial))}</span>` : p.id === 'pass90' ? `<span class="pro-best">${t('best')}</span>` : ''}${sub(p) ? `<span class="muted small">${esc(sub(p))}</span>` : ''}<span class="pro-price">${money(p.amount, p.currency)} <small>${p.interval === 'year' ? t('per_seat') : p.interval ? t('per_month') : t('once')}</small></span></button>`).join('')
           + (pick === 'team' ? `<label class="pro-seats">${t('seats')} <input id="pro-seats" type="number" inputmode="numeric" min="2" max="500" value="${seats}"></label>` : '');
