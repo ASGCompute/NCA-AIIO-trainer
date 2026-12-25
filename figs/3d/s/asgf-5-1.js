@@ -1,10 +1,11 @@
 // ASG-CF 5.1 · One hall, two ways to cool: air racks around a contained cold aisle with CRAHs (left), DLC racks with a CDU and dry coolers outside (right).
 FIG3D.def('asgf-5-1', (K) => {
   const L = K.L, FL = 0.12;
-  K.box(null, 9.6, 0.04, 8.4, K.mat('grass', null, { map: L.tGrid() }), 0.1, -0.02, -0.9);
-  K.box(null, 7.2, 0.12, 4.2, 'concrete', 0.1, 0.06, 0);
-  K.box(null, 3.8, 0.1, 1.6, 'concrete', 2.2, 0.05, -3.4);
-  const wall = K.mat('white', null, { map: L.tPanel('#e4e6e3', '#c3c7c3') });
+  K.look({ studio: true, env: 0.9, exposure: 1.0 });
+  L.ground(null, 9.6, 8.4, 0.1, -0.9, 'grass');
+  L.ground(null, 7.2, 4.2, 0.1, 0, 'concrete', 0.06, 0.12);
+  L.ground(null, 3.8, 1.6, 2.2, -3.4, 'concrete', 0.05, 0.1);
+  const wall = K.mat({ color: 0xffffff, metalness: 0.2, roughness: 0.55 }, null, { map: L.tPanel('#e4e6e3', '#c3c7c3'), bumpMap: L.tPanelB(), bumpScale: 0.01 });
   K.box(null, 7.2, 3.0, 0.12, wall, 0.1, FL + 1.5, -2.16);
   K.box(null, 0.12, 3.0, 4.2, wall, -3.56, FL + 1.5, 0);
   K.box(null, 7.2, 0.12, 0.1, 'orange', 0.1, FL + 2.94, -2.09);
