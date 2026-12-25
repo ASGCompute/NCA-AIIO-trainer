@@ -4,7 +4,7 @@ import os, re, sys, json
 REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 # asgf topic -> source figure ids (course folder, id)
 PICK = {
-  '1.2': [('amad', 'a3-1')], '2.2': [('dcai', 'dcai-1-2')], '2.3': [('rocm', 'r2-3')], '2.4': [('amad', 'a8-1')],
+  '2.2': [('dcai', 'dcai-1-2')], '2.3': [('rocm', 'r2-3')], '2.4': [('amad', 'a8-1')],
   '3.1': [('rocmp', 'p4-1')], '4.2': [('dcb', 'dcb-3-1')], '4.3': [('dcb', 'dcb-1-2')], '5.1': [('dcai', 'dcai-3-2')],
   '5.2': [('dcb', 'dcb-8-1')], '5.3': [('dcai', 'dcai-5-2'), ('dcb', 'dcb-4-3')],
 }

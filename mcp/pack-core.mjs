@@ -69,6 +69,7 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     tutor: { instructions: meta.qlang === 'all' ? T.instructions.replace(T.enClause, T.localClause) : T.instructions, method: T.method, sessionPlan: T.sessionPlan, answerFormat: T.answerFormat },
     domains, notes,
     basics: raw.BASICS.map(b => ({ term: stripHtml(b[0]), definition: stripHtml(b[1]) })),
+    ...(raw.LESSONS ? { lessons: Object.fromEntries(Object.entries(raw.LESSONS).map(([t, ps]) => [t, (Array.isArray(ps) ? ps : [ps]).map(stripHtml)])) } : {}),
     glossary, questions,
     videos: videosOf(raw.VIDEOS),
     tips: raw.COURSE_UI && raw.COURSE_UI.tips ? raw.COURSE_UI.tips.map(stripHtml) : undefined,

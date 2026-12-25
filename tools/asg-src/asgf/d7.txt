@@ -172,3 +172,53 @@ G 7.2: HTTP 402 | Ответ «Payment Required»: сервис просит о�
 G 7.3: Proof rule | Статус по стадии: planned, contracted, deploying, operating. | Status by stage: planned, contracted, deploying, operating. | Estado por etapa: planeado, contratado, en despliegue, en operación.
 G 7.3: NDA | Соглашение о неразглашении: детали сделок не пересказывают. | A non-disclosure agreement: deal details are not retold. | Acuerdo de confidencialidad: los detalles de tratos no se cuentan.
 G 7.4: Discovery | Первые вопросы клиенту: задача, модель, GPU, срок, старт. | First questions to a client: job, model, GPUs, term, start. | Primeras preguntas al cliente: tarea, modelo, GPU, plazo, arranque.
+
+@7.1
+Q: Что значит «от развёртывания до эксплуатации» в описании ASG Compute?
+O: Компания помогает на всём пути: задача, подбор, запуск и работа мощности | Компания только продаёт GPU, а установкой и поддержкой клиент занимается сам | Компания арендует офисы для AI-команд на время запуска их моделей | Это название тарифа
+R: Клиенту мало просто купить GPU. Нужно понять задачу, подобрать железо и площадку, запустить мощность, а потом следить, чтобы она работала. «От развёртывания до эксплуатации» и означает, что ASG Compute помогает на каждом из этих шагов.
+QE: What does "from deployment to operations" mean in ASG Compute's description?
+OE: The company helps along the whole path: job, sizing, launch and running the capacity | The company only sells GPUs; the client handles installation and support | The company rents offices to AI teams while their models launch | It is the name of a pricing plan
+E: Just buying GPUs is not enough for a client. You need to understand the job, choose hardware and a site, bring the capacity up and then keep it running. "From deployment to operations" means ASG Compute helps at each of these steps.
+QS: ¿Qué significa «del despliegue a la operación» en la descripción de ASG Compute?
+OS: La empresa ayuda en todo: tarea, elección, arranque y operación | La empresa solo vende GPU; la instalación y el soporte son del cliente | La empresa alquila oficinas a equipos de IA mientras lanzan sus modelos | Es el nombre de una tarifa
+ES: A un cliente no le basta con comprar GPU. Hay que entender la tarea, elegir hardware y sitio, poner en marcha la capacidad y luego mantenerla funcionando. «Del despliegue a la operación» significa que ASG Compute ayuda en cada uno de esos pasos.
+
+@7.1
+Q: Почему у ASG Compute есть и GPU-инфраструктура, и софт для AI-агентов?
+O: Обе отвечают на один рост: больше моделей и агентов — больше вычислений | Софт для агентов нужен только чтобы следить за температурой GPU в залах | Это два разных бизнеса, которые случайно оказались в одной компании | Так дешевле налоги
+R: Спрос на вычисления растёт потому, что моделей и агентов становится больше. Одни клиенты — AI-команды и компании — покупают мощность сами. А всё больше покупок будут делать сами агенты, без человека. Поэтому ASG Compute работает в обеих частях одного рынка.
+QE: Why does ASG Compute have both GPU infrastructure and software for AI agents?
+OE: Both answer one trend: more models and agents need more compute | The agent software exists only to watch GPU temperature in the halls | They are two unrelated businesses that happen to share a company | It lowers taxes
+E: Demand for compute grows because there are more models and agents. Some clients, AI teams and companies, buy capacity themselves. And more and more purchases will be made by agents on their own, with no human. So ASG Compute works in both parts of one market.
+QS: ¿Por qué ASG Compute tiene infraestructura de GPU y también software para agentes de IA?
+OS: Ambas responden a un mismo auge: más modelos y agentes piden más cómputo | El software para agentes solo sirve para vigilar la temperatura de las GPU | Son dos negocios sin relación que coinciden en una empresa | Baja los impuestos
+ES: La demanda de cómputo crece porque hay más modelos y agentes. Algunos clientes, equipos de IA y empresas, compran capacidad ellos mismos. Y cada vez más compras las harán los propios agentes, sin una persona. Por eso ASG Compute trabaja en las dos partes de un mismo mercado.
+
+@7.4
+Q: Клиент не знает, сколько GPU ему нужно. Что предложить первым шагом?
+O: Оценить модель в Optify и обсудить результат на звонке с командой | Сразу продать стойку NVL72 с запасом, чтобы точно хватило на любые задачи | Попросить клиента купить одну GPU и проверить самому | Отложить разговор на год
+R: Optify — бесплатный калькулятор ASG Compute: по модели он показывает, сколько памяти нужно, какой будет скорость и цена на разных GPU. Это даёт клиенту и команде общую отправную точку. Дальше команда уточняет детали на коротком звонке.
+QE: A client does not know how many GPUs they need. What should you offer as the first step?
+OE: Size the model in Optify and discuss the result on a call with the team | Sell an NVL72 rack straight away with headroom for any job | Ask the client to buy one GPU and test it themselves | Postpone the talk for a year
+E: Optify is ASG Compute's free calculator: from the model it shows how much memory is needed and what speed and price it will have on different GPUs. That gives the client and the team a shared starting point. Then the team clarifies the details on a short call.
+QS: Un cliente no sabe cuántas GPU necesita. ¿Qué ofrecerle como primer paso?
+OS: Estimar el modelo en Optify y verlo en una llamada con el equipo | Venderle de una vez un rack NVL72 con margen para cualquier tarea | Pedirle que compre una GPU y lo pruebe por su cuenta | Dejar la charla para dentro de un año
+ES: Optify es la calculadora gratuita de ASG Compute: a partir del modelo muestra cuánta memoria hace falta y qué velocidad y precio tendrá en distintas GPU. Eso da al cliente y al equipo un punto de partida común. Luego el equipo precisa los detalles en una llamada corta.
+
+@7.4
+Q: Что получает клиент после звонка с командой ASG Compute?
+O: Письменное предложение с конфигурацией и вариантами оплаты | Устное обещание партнёра о цене, которое потом уточнят | Доступ к GPU сразу во время звонка, без договора | Скидку за быстрый ответ
+R: Цифры для клиента — конфигурацию, сроки и варианты оплаты — фиксирует команда в письменном предложении. Партнёр не называет цену от себя: так клиент получает точные условия, а компания отвечает за каждую цифру.
+QE: What does a client get after the call with the ASG Compute team?
+OE: A written proposal with a configuration and payment options | A partner's verbal price promise, to be clarified later | GPU access right during the call, with no contract | A discount for a quick reply
+E: The numbers for the client, the configuration, dates and payment options, are set by the team in a written proposal. The partner never quotes a price personally: that way the client gets exact terms and the company stands behind every number.
+QS: ¿Qué recibe el cliente tras la llamada con el equipo de ASG Compute?
+OS: Una propuesta escrita con la configuración y opciones de pago | Una promesa verbal de precio del socio, que se precisará después | Acceso a GPU durante la llamada, sin contrato | Un descuento por responder rápido
+ES: Las cifras para el cliente, configuración, plazos y opciones de pago, las fija el equipo en una propuesta escrita. El socio nunca da un precio por su cuenta: así el cliente recibe condiciones exactas y la empresa respalda cada cifra.
+
+G 7.1: AI-инфраструктура | Всё, на чём работают модели: GPU, сеть, хранилище, ЦОД и софт для управления. | Everything models run on: GPUs, network, storage, data centers and management software. | Todo aquello sobre lo que corren los modelos: GPU, red, almacenamiento, centros de datos y software de gestión.
+G 7.1: Эксплуатация | Ежедневная работа мощности: мониторинг, замена железа, поддержка клиентов. | Running capacity day to day: monitoring, hardware swaps, client support. | La operación diaria de la capacidad: monitoreo, cambio de hardware, soporte a clientes.
+G 7.4: Короткий звонок | Первый разговор клиента с командой, записаться — через asgcompute.com. | The client's first talk with the team, booked via asgcompute.com. | La primera conversación del cliente con el equipo, se agenda en asgcompute.com.
+G 7.4: Передача запроса | Партнёр передаёт команде задачу клиента и свои заметки после discovery. | The partner hands the client's job and their discovery notes to the team. | El socio pasa al equipo la tarea del cliente y sus notas del discovery.
+G 7.4: Письменное предложение | Документ команды: конфигурация, сроки и варианты оплаты для клиента. | The team's document: configuration, dates and payment options for the client. | El documento del equipo: configuración, plazos y opciones de pago para el cliente.

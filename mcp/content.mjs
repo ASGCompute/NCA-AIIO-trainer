@@ -61,7 +61,7 @@ export function loadCourse(course, lang, { root = ROOT, warn = () => {} } = {}) 
     Q: typeof Q !== 'undefined' ? Q : [], G: typeof G !== 'undefined' ? G : [], DOMAINS: typeof DOMAINS !== 'undefined' ? DOMAINS : {},
     TOPICS: typeof TOPICS !== 'undefined' ? TOPICS : {}, NOTES: typeof NOTES !== 'undefined' ? NOTES : {}, BASICS: typeof BASICS !== 'undefined' ? BASICS : [],
     COURSE_UI: typeof COURSE_UI !== 'undefined' ? COURSE_UI : null, VIDEOS: typeof VIDEOS !== 'undefined' ? VIDEOS : null,
-    FIGS: typeof FIGS !== 'undefined' ? FIGS : null,
+    FIGS: typeof FIGS !== 'undefined' ? FIGS : null, LESSONS: typeof LESSONS !== 'undefined' ? LESSONS : null,
   })`, ctx);
   return JSON.parse(JSON.stringify(pick));
 }
