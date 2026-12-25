@@ -343,7 +343,9 @@ let toastT;
 // Toasts wait while a lesson or exam question is on screen, so they never cover the question or the answer sheet.
 if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () => { if (view === 'profile') renderProfile(); }, sfx: k => { if (sfx[k]) sfx[k](); }, confetti: () => confetti() });
 const toastQ = [];
-function toast(msg) { if (view === 'lesson' || view === 'examrun') { toastQ.push(msg); setTimeout(() => { if (view !== 'lesson' && view !== 'examrun' && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
+// The result screens stay clear too: their recap card is what the learner should read, so toasts wait for the path.
+const quietView = () => view === 'lesson' || view === 'examrun' || view === 'done' || view === 'built';
+function toast(msg) { if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
 let confettiRun = 0;
 function confetti() {
@@ -534,7 +536,7 @@ function mascotLine() {
   if (doneToday() && todayXP() >= S.goal) return ['happy', `${tr('Цель дня выполнена, серия <b>{0}</b>. Ещё урок для закрепления?', days(S.streak.count))}`];
   const h = new Date().getHours();
   const tip = TIPS[(new Date().getDate() + h) % TIPS.length];
-  return ['idle', (h < 12 ? tr('Доброе утро! ') : h >= 18 ? tr('Добрый вечер! ') : '') + tr('Факт дня: ') + tip];
+  return ['idle', (h >= 5 && h < 12 ? tr('Доброе утро! ') : h >= 18 ? tr('Добрый вечер! ') : '') + tr('Факт дня: ') + tip];
 }
 
 // ── LEARN ──
@@ -1721,7 +1723,7 @@ function renderBuilt() {
 // ── router ──
 const TABS = () => ({ learn: renderLearn, map: renderMap, practice: renderPractice, quests: renderQuests, exam: renderExamTab, profile: renderProfile });
 let updateReady = false;
-function home() { if (updateReady) { location.reload(); return; } openNode = null; openObj = null; if (tab === 'learn') navRoot(); TABS()[tab](); if (tab !== 'learn') window.scrollTo(0, 0); }
+function home() { if (updateReady) { location.reload(); return; } openNode = null; openObj = null; if (tab === 'learn') navRoot(); TABS()[tab](); if (tab !== 'learn') window.scrollTo(0, 0);  flushToasts(); }
 // Re-render the current tab in place (another tab saved, or the app came back to the foreground) without losing scroll or open popovers.
 function refresh() { const y = window.scrollY; TABS()[tab](); window.scrollTo(0, y); }
 
