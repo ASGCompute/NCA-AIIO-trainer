@@ -1116,3 +1116,23 @@ html.calm .shr, html.calm .shr * { animation: none !important; }
 .tab.on { background: rgba(255,106,19,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 18px rgba(255,106,19,.12); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs-in { background-color: rgba(18,18,20,.94); } }
 @media (prefers-reduced-transparency: reduce) { .tabs-in { background: rgba(18,18,20,.96); } }
+
+/* Home colour balance (Aidar, 2026-12-25): orange stays on the learning path only.
+   Section banners are matte "stealth" metal with a silver title, the coach button is silver,
+   the thin section progress line is green, toasts are dark glass. */
+.unit, .u1 .unit, .u2 .unit, .u3 .unit {
+  color: #E6E7E9; border: 1px solid rgba(255,255,255,.11);
+  background-color: #191a1c;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #34363a 0%, #1b1c1e 46%, #141516 62%, #2a2c2f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.7), 0 16px 30px -16px rgba(0,0,0,.95);
+}
+.unit h2 { background: linear-gradient(180deg, #ffffff 0%, #d4d7db 50%, #9aa0a7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.unit .k, .u3 .unit .k { color: #8f959c; opacity: 1; }
+html[data-vendor="nvidia"] .u1 .unit .k, html[data-vendor="amd"] .u1 .unit .k { color: var(--vendor); }
+.unit::after { border-color: #fff; opacity: .035; }
+.unit .notes-btn { color: #d3d6da; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); opacity: 1; }
+.u-prog { background: var(--ok); opacity: .95; height: 3px; }
+.coach > .btn { background: linear-gradient(180deg, #fbfbfa 0%, #dcdedf 55%, #c3c6ca 100%); color: #0a0a0a; box-shadow: 0 4px 0 #6d7176, inset 0 1px 0 #fff; }
+.coach > .btn:active:not(:disabled) { box-shadow: 0 1px 0 #6d7176, inset 0 1px 0 #fff; }
+.toast { background: rgba(30,31,33,.96); color: var(--ink); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1); }
