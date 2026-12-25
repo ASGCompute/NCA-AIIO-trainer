@@ -188,7 +188,7 @@ function careerArt(i) {
       'Каждый урок двигает проект вперёд. Строишь фабрику — осваиваешь профессию.': 'Every lesson moves the project forward. Build the factory, learn the profession.',
       'Начать карьеру': 'Start the career', 'Глава {0} · {1}': 'Chapter {0} · {1}', 'Этап {0} из {1}': 'Stage {0} of {1}', 'Построить': 'Build', 'Готово': 'Done', 'Новая роль': 'New role',
       'Следующий этап': 'Next stage', 'Откроется через ≈ {0}': 'Opens in ≈ {0}', 'Готов к постройке': 'Ready to build', 'Смотреть ЦОД': 'View data center', 'Карьера пройдена: фабрика построена и растёт.': 'Career complete: the factory is built and growing.',
-      'Каждый урок двигает стройку. Этапы открываются по порядку.': 'Every lesson moves the build. Stages open in order.', 'ГВт': 'GW', 'Твоя карьера': 'Your career', 'Пройдено этапов': 'Stages done',
+      'Каждый урок двигает стройку. Этапы открываются по порядку.': 'Every lesson moves the build. Stages open in order.', 'ГВт': 'GW', 'Твоя карьера': 'Your career', 'Пройдено этапов': 'Stages done', 'Дальше: новые роли': 'Next: new roles',
     },
     es: {
       'Начать день': 'Empezar el día', 'Надеть каску': 'Ponerse el casco', 'Изучить клиентов': 'Conocer a los clientes', 'Поставить сервер': 'Instalar el servidor', 'Открыть продажи': 'Empezar a vender', 'Арендовать клетку': 'Alquilar la jaula', 'Подписать офтейк': 'Firmar el offtake', 'Выбрать площадку': 'Elegir el terreno', 'Подать заявку': 'Presentar la solicitud', 'Договориться': 'Cerrar el acuerdo', 'Получить разрешения': 'Obtener los permisos', 'Купить землю': 'Comprar el terreno', 'Утвердить проект': 'Aprobar el proyecto', 'Начать кампус': 'Empezar el campus', 
@@ -249,7 +249,7 @@ function careerArt(i) {
       'Каждый урок двигает проект вперёд. Строишь фабрику — осваиваешь профессию.': 'Cada lección hace avanzar el proyecto. Construyes la fábrica, aprendes la profesión.',
       'Начать карьеру': 'Empezar la carrera', 'Глава {0} · {1}': 'Capítulo {0} · {1}', 'Этап {0} из {1}': 'Etapa {0} de {1}', 'Построить': 'Construir', 'Готово': 'Hecho', 'Новая роль': 'Nuevo rol',
       'Следующий этап': 'Siguiente etapa', 'Откроется через ≈ {0}': 'Se abre en ≈ {0}', 'Готов к постройке': 'Lista para construir', 'Смотреть ЦОД': 'Ver el centro de datos', 'Карьера пройдена: фабрика построена и растёт.': 'Carrera completa: la fábrica está construida y crece.',
-      'Каждый урок двигает стройку. Этапы открываются по порядку.': 'Cada lección hace avanzar la obra. Las etapas se abren en orden.', 'ГВт': 'GW', 'Твоя карьера': 'Tu carrera', 'Пройдено этапов': 'Etapas hechas',
+      'Каждый урок двигает стройку. Этапы открываются по порядку.': 'Cada lección hace avanzar la obra. Las etapas se abren en orden.', 'ГВт': 'GW', 'Твоя карьера': 'Tu carrera', 'Пройдено этапов': 'Etapas hechas', 'Дальше: новые роли': 'Después: nuevos roles',
     },
   };
   if (T[LANG]) Object.assign(DICT, T[LANG]);

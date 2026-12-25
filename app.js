@@ -332,7 +332,7 @@ function shareOf(arg) {
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
   if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), ring: 1, title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i) + ' · ' + tr('Этап {0} из {1}', i + 1, CAREER_N), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
+  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
@@ -1269,7 +1269,7 @@ function partBCard() {
   return `<div class="card partb" style="margin-top:12px">
       <h3>${tr('Итог курса: часть A и часть B')}</h3>
       ${row(p.aOk, tr('Часть A · тест (60%)'), p.a ? pc(p.a) : '—')}
-      ${row(p.fab >= 1, tr('Часть B · фабрика запущена'), Math.min(careerBuilt(), CAREER_LAUNCH + 1) + '/' + (CAREER_LAUNCH + 1))}
+      ${row(p.fab >= 1, tr('Часть B · фабрика запущена'), Math.round(Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)) * 100) + '%')}
       ${row(p.long && p.c.checks.length === 5, tr('Часть B · кейс по критериям'), p.long ? p.c.checks.length + '/5' : '—')}
       <div class="meter"><i style="width:${p.total * 100}%${p.total < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
       <div class="kv"><b>${p.done ? tr('Курс сдан') : tr('Итог')}</b><span class="mono" style="font-weight:800;color:var(--${p.done ? 'green' : 'muted'})">${pc(p.total)}</span></div>
@@ -1408,10 +1408,8 @@ function renderProfile() {
   page(`<h1 class="section-title">${tr('Профиль')}</h1>
     ${typeof PRO !== 'undefined' ? PRO.profileCard() : ''}
     <button class="card career-card" data-tab="map">
-      <div class="kv"><span class="muted">${tr('Твоя карьера')} · ${careerCh(b)}</span><span class="mono">${careerXP()} XP</span></div>
+      <div class="kv"><span class="muted">${tr('Твоя карьера')}</span><span class="mono">${careerXP()} XP</span></div>
       <h2>${careerRole(b)}</h2>
-      <div class="meter"><i style="width:${b / CAREER_N * 100}%"></i></div>
-      <p class="muted small">${tr('Пройдено этапов')}: ${b} / ${CAREER_N}</p>
     </button>
     <div class="stats-grid" style="margin-top:12px">
       <button class="stat-box" data-streak style="text-align:left"><b style="color:var(--orange)">${I.fire}${streakNow()}</b><span>${tr('Серия · рекорд')} ${S.streak.best || 0}</span></button>
@@ -1578,7 +1576,7 @@ const facStatsHTML = (n, hot) => {
   const cells = [mw && [pw[0], pw[1], ''], gpu && [gpu.toLocaleString(LOCALE), tr('GPU'), ''], gpu && [pf.toLocaleString(LOCALE), tr('PFLOPS'), hot ? 'hot' : '']].filter(Boolean);
   return cells.length ? `<div class="fac-hud" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([v, l, c]) => `<div class="${c}"><b class="mono">${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
 };
-const chTag = i => tr('Глава {0} · {1}', careerChIdx(Math.min(i, CAREER_N - 1)) + 1, careerCh(i));
+const chTag = i => careerCh(i);
 // The picture of a stage: the flat drawing before there is land, the campus scene from the plot on.
 function stagePic(i, built, fresh) {
   const k = i - CAREER_PRE_N;
@@ -1606,12 +1604,12 @@ function careerPlan() {
   return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${seen.map(([nm, ids]) => {
     const got = ids.filter(k => k < b).length, cur = ids.includes(b);
     return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(nm)}</span><span class="fp-d">${ids.map(k => `<i class="${k < b ? 'f' : k === b ? 'c' : ''}"></i>`).join('')}</span></div>`;
-  }).join('')}${left ? `<div class="fp more" role="listitem"><span class="fp-n">${tr('Впереди ещё {0}', left + ' ' + plural(left, tr('глава'), tr('главы'), tr('глав')))}</span><span class="fp-d"><i></i></span></div>` : ''}</div>`;
+  }).join('')}${left ? `<div class="fp more" role="listitem"><span class="fp-n">${tr('Дальше: новые роли')}</span><span class="fp-d"><i></i></span></div>` : ''}</div>`;
 }
 function careerSheet(i) {
   const b = careerBuilt(), built = i < b;
   return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
-    <div class="eyebrow">${chTag(i)} · ${tr('Этап {0} из {1}', i + 1, CAREER_N)}</div><h3 id="fach">${careerTxt(i, 'n')}</h3><div class="muted sm">${careerTxt(i, 's')}</div>
+    <div class="eyebrow">${chTag(i)}</div><h3 id="fach">${careerTxt(i, 'n')}</h3><div class="muted sm">${careerTxt(i, 's')}</div>
     ${built || i === b ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${careerTxt(i, 'f')}</div>` : ''}
     ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>${shareLink('fac:' + i)}` : i === b && careerReady() ? `<button class="btn" data-sbuild>${careerGo(i)}</button>` : i === b ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', careerTxt(b, 'n'))}</button>`}
   </div></div>`;
@@ -1624,7 +1622,7 @@ function renderStage() {
   if (i >= CAREER_N) return home();
   const promo = done && careerRole(i + 1) !== careerRole(i);
   full(`<div class="done-screen stage-screen">
-    <div class="eyebrow">${chTag(i)} · ${tr('Этап {0} из {1}', i + 1, CAREER_N)}</div>
+    <div class="eyebrow">${chTag(i)}</div>
     <div class="stage-pic ${done ? 'built' : 'ghost'} ${careerFlat(i) ? 'art' : ''}">${stagePic(i, done, done)}</div>
     <h1>${careerTxt(i, 'n')}</h1>
     ${done ? (promo ? `<div class="fac-promo">${mascot('cheer', 52)}<div><span class="eyebrow">${tr('Новая роль')}</span><b>${careerRole(i + 1)}</b></div></div>` : '') + `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${careerTxt(i, 'f')}</div>`
@@ -1693,7 +1691,7 @@ function renderMap() {
   const hud = colo ? `<div class="fac-hud" style="grid-template-columns:repeat(2,1fr)"><div><b class="mono">${colo.kw}</b><span>${tr('кВт')}</span></div><div><b class="mono">${colo.gpu}</b><span>GPU</span></div></div>`
     : b > CAREER_POST_AT ? facStatsHTML(n, hot).replace(/<b class="mono">[\d.,\s]+<\/b><span>[^<]*<\/span>/, `<b class="mono">1</b><span>${tr('ГВт')}</span>`) : campus ? facStatsHTML(n, hot) : '';
   page(`<div class="fac-hero ${intro ? 'intro' : ''}">
-      <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя карьера') : tr('Твоя роль') + ' · ' + chTag(b)}</div><h1 class="dc-rank">${careerRole(b)}</h1></div>${b ? `<span class="fac-stage mono">${b}/${CAREER_N}</span>` : ''}</div>
+      <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя карьера') : tr('Твоя роль')}</div><h1 class="dc-rank">${careerRole(b)}</h1></div></div>
       <div class="fac-scene ${flatNow ? 'flat' : ''}">${scene}</div>
       ${intro ? story : `${hud}
       ${hot ? `<div class="svc-bar"><div><b>${tr('Перегрев: мощность −50%')}</b><span>${hotTxt(svc.length)}. ${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : ''}
