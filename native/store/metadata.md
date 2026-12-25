@@ -42,3 +42,10 @@ ASG Academy is an original study app with its own lessons, questions, diagrams a
 6.9" iPhone, 1320×2868, five per language: path, factory map, training, mock exam, profile/streak. Generated with Playwright from native/www; retake after the shell rework lands.
 
 Brand: https://claude.ai/artifact/AVECFabknh983Qw98Mr7GB
+
+## Release checklist (before submitting)
+- No NVIDIA or AMD logos anywhere in the native build (the web course picker gets vendor logos; the switch from the 10/10 thread must turn them off when window.Capacitor is native). Check the app and the store screenshots.
+- No prices or web checkout in native (pro.js NATIVE path).
+- Google sign-in hidden in native (email code only).
+- Privacy label matches what ships (accounts, counters).
+- Build number bumped (CURRENT_PROJECT_VERSION), demo account in review notes if accounts are on.
