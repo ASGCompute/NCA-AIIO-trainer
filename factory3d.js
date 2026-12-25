@@ -80,7 +80,9 @@
       glass: new S({ color: '#9fb7c9', roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.35 }),
       window: new S({ color: '#ffcf8a', emissive: '#ffb45e', emissiveIntensity: 1.1 }), screen: new S({ color: '#163c2a', emissive: '#3DD68C', emissiveIntensity: 0.9 }),
       cut: new S({ color: '#FF6A13', roughness: 0.6, emissive: '#5a2000', emissiveIntensity: 0.3 }), tree: new S({ color: '#2f4a26', roughness: 1 }), tree2: new S({ color: '#3b5a2b', roughness: 1 }), trunk: new S({ color: '#4a3524', roughness: 1 }),
-      cone: new S({ color: '#ff6a13', roughness: 0.6 }), white: new S({ color: '#f1efe8', roughness: 0.7 }),
+      cone: new S({ color: '#ff6a13', roughness: 0.6 }), white: new S({ color: '#f1efe8', roughness: 0.7 }),  hedge: new S({ color: '#3f5f2c', roughness: 1 }),
+      glass: new S({ color: '#1d2a33', roughness: 0.15, metalness: 0.6 }), tyre: new S({ color: '#151515', roughness: 0.9 }), lamp: new S({ color: '#fff1c9', emissive: '#ffd27a', emissiveIntensity: 1.4 }),
+      paint: new S({ color: '#f1efe8', roughness: 0.8 }),
     };
   }
 
@@ -174,13 +176,12 @@
         const F = [[-25, -17], [25, -17], [25, 17], [-25, 17]];
         for (let i = 0; i < 4; i++) {
           const [ax, az] = F[i], [bx, bz] = F[(i + 1) % 4], len = Math.hypot(bx - ax, bz - az), steps = Math.round(len / 3);
-          for (let s = 0; s <= steps; s++) { if (i === 2 && s > steps * 0.42 && s < steps * 0.58) continue; cyl(g, 0.06, 0.06, 2, M.galv, ax + (bx - ax) * s / steps, 0, az + (bz - az) * s / steps, 6); }
+          for (let s = 0; s <= steps; s++) { if (i === 2 && s > steps * 0.3 && s < steps * 0.46) continue; cyl(g, 0.06, 0.06, 2, M.galv, ax + (bx - ax) * s / steps, 0, az + (bz - az) * s / steps, 6); }
           const pl = new (T().Mesh)(new (T().PlaneGeometry)(len, 1.9), fence); pl.position.set((ax + bx) / 2, 1, (az + bz) / 2); pl.rotation.y = -Math.atan2(bz - az, bx - ax); g.add(pl);
         }
-        plane(g, 4.5, 6, M.gravel, 0, 0.03, 20);  // gate to the public road
         if (n < 16) { box(g, 6, 2.5, 2.4, M.cabinO, 17.5, 0, 14.5); box(g, 0.9, 1.8, 0.05, M.dark, 16, 0.3, 15.72, { cast: false }); box(g, 1.6, 0.8, 0.05, M.window, 18.6, 1.1, 15.72, { cast: false }); }
         if (n < 4) [[A.x0, A.z0], [A.x1, A.z0], [A.x1, A.z1], [A.x0, A.z1]].forEach(([x, z]) => { cyl(g, 0.05, 0.05, 1.2, M.white, x, 0, z, 5); box(g, 0.3, 0.1, 0.02, M.orange, x, 1.0, z + 0.05, { cast: false }); });
-        [[-2, 14], [1.5, 14], [4, 15]].forEach(([x, z]) => { const c = new (T().Mesh)(new (T().ConeGeometry)(0.25, 0.7, 10), M.cone); c.position.set(x, 0.35, z); c.castShadow = true; g.add(c); });
+        [[-4, 14], [-2.5, 14.6], [-1, 14]].forEach(([x, z]) => { const c = new (T().Mesh)(new (T().ConeGeometry)(0.25, 0.7, 10), M.cone); c.position.set(x, 0.35, z); c.castShadow = true; g.add(c); });
         break;
       }
       case 1: { // substation with transformers, gantry and a lattice pylon bringing the line in
@@ -265,16 +266,91 @@
       case 17: { hall(g, B, true); [6.6, 9.4].forEach(z => rackRow(g, B.x0 + 1.0, 12, z, 'gpu', anim)); rackRow(g, B.x0 + 1.0, 12, 12.2, n > 18 ? 'gpu' : 'empty', anim); break; }
       case 18: { // second transformer and a second cooler pad between hall A and the road
         box(g, 2.4, 2.2, 1.8, M.transformer, 21.2, 0, -12); for (let i = 0; i < 7; i++) box(g, 0.06, 1.7, 0.5, M.transformer, 20.15 + i * 0.35, 0.2, -10.85);
-        box(g, 12, 0.3, 4, M.concrete, -2, 0, 8.5);
-        [-6, -2, 2].forEach(x => { box(g, 3, 1.6, 3, M.chiller, x, 0.3, 8.5); [-0.7, 0.7].forEach(dz => { const f = new (T().Group)(); for (let b = 0; b < 4; b++) { const bl = new (T().Mesh)(new (T().BoxGeometry)(0.9, 0.03, 0.16), M.fan); bl.rotation.y = b * Math.PI / 4; f.add(bl); } f.position.set(x, 1.96, 8.5 + dz); g.add(f); anim.push(t => { f.rotation.y = t * 6 + x; }); }); });
+        box(g, 12, 0.3, 4, M.concrete, -5, 0, 9.5);
+        [-9, -5, -1].forEach(x => { box(g, 3, 1.6, 3, M.chiller, x, 0.3, 9.5); [-0.7, 0.7].forEach(dz => { const f = new (T().Group)(); for (let b = 0; b < 4; b++) { const bl = new (T().Mesh)(new (T().BoxGeometry)(0.9, 0.03, 0.16), M.fan); bl.rotation.y = b * Math.PI / 4; f.add(bl); } f.position.set(x, 1.96, 9.5 + dz); g.add(f); anim.push(t => { f.rotation.y = t * 6 + x; }); }); });
         break; }
       case 19: { // fibre trench to customers with light pulses
         const m = new (T().MeshBasicMaterial)({ color: '#FF6A13' });
         const dots = []; for (let i = 0; i < 8; i++) { const s = new (T().Mesh)(new (T().SphereGeometry)(0.18, 8, 6), m); g.add(s); dots.push(s); }
-        box(g, 0.4, 0.05, 13, M.ember, 6.5, 0.02, 10.5, { cast: false }); box(g, 1.2, 0.5, 1.2, M.concrete, 6.5, 0, 17.6);
-        anim.push(t => dots.forEach((s, i) => { const u = ((t * 0.35 + i / dots.length) % 1); s.position.set(6.5, 0.25, 4 + u * 13.5); }));
+        box(g, 0.4, 0.05, 13, M.ember, 7.6, 0.02, 10.5, { cast: false }); box(g, 1.2, 0.5, 1.2, M.concrete, 7.6, 0, 17.6);
+        anim.push(t => dots.forEach((s, i) => { const u = ((t * 0.35 + i / dots.length) % 1); s.position.set(7.6, 0.25, 4 + u * 13.5); }));
         break;
       }
+    }
+  }
+
+  // ── vehicles and the life of the site ──
+  const CARS = ['#c9ccd0', '#2b3a4a', '#8a1f1f', '#f1efe8', '#3a3d41', '#556b7a', '#b9a27a'];
+  function wheels(g, xs, w, r) { xs.forEach(x => [-1, 1].forEach(sd => cyl(g, r, r, 0.22, M.tyre, x, r, sd * w / 2, 10, [Math.PI / 2, 0, 0]))); }
+  function car(color) { // faces +x
+    const g = new (T().Group)(); const body = new (T().MeshStandardMaterial)({ color, roughness: 0.35, metalness: 0.5 });
+    box(g, 2.1, 0.55, 0.95, body, 0, 0.22, 0); box(g, 1.15, 0.42, 0.86, M.glass, -0.1, 0.77, 0); wheels(g, [-0.68, 0.68], 0.9, 0.2); return g;
+  }
+  function truck(kind) { // semi with a white box trailer, or a yellow dump truck
+    const g = new (T().Group)(), cabM = kind === 'dump' ? M.gen : M.orange;
+    box(g, 1.2, 1.3, 1.15, cabM, 1.9, 0.35, 0); box(g, 0.05, 0.5, 0.95, M.glass, 2.51, 1.0, 0, { cast: false });
+    if (kind === 'dump') { box(g, 2.6, 0.9, 1.2, M.gen, 0, 0.55, 0); box(g, 2.4, 0.25, 1.0, M.soil, 0, 1.4, 0, { cast: false }); wheels(g, [1.9, 0.5, -0.8], 1.1, 0.3); }
+    else { box(g, 4.4, 1.5, 1.2, M.white, -0.9, 0.45, 0); box(g, 4.4, 0.18, 1.22, M.orange, -0.9, 1.4, 0, { cast: false }); wheels(g, [1.9, -2.2, -2.8], 1.1, 0.3); }
+    return g;
+  }
+  // Moves an object along a path: loop = drive on, otherwise drive in, wait, back out, wait.
+  function drive(anim, o, pts, speed, opt = {}) {
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = L[L.length - 1], wait = opt.wait || 0, run = total / speed, cyc = opt.loop ? run : 2 * run + 2 * wait;
+    const at = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const a = pts[i - 1], b = pts[i], u = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+    const put = d => { const [x, z, h] = at(Math.max(0, Math.min(total, d))); o.position.set(x, 0, z); o.rotation.y = -h; };
+    anim.push(t => {
+      let c = ((t + (opt.offset || 0)) % cyc + cyc) % cyc;
+      if (opt.loop) return put(c * speed);
+      if (c < run) put(c * speed); else if ((c -= run) < wait) put(total); else if ((c -= wait) < run) put(total - c * speed); else put(0);
+    });
+    put(0);
+  }
+  function site(g, n, anim) {
+    const paved = n >= 10;
+    // entry road from the public road through the gate, then along the front of hall A
+    plane(g, 3, 15.5, paved ? M.asphalt : M.gravel, 4.5, 0.028, 13.25).material = paved ? new (T().MeshStandardMaterial)({ color: '#36383b', roughness: 0.9 }) : M.gravel;
+    if (n >= 2) plane(g, 23, 2.6, paved ? new (T().MeshStandardMaterial)({ color: '#36383b', roughness: 0.9 }) : M.gravel, -5.5, 0.029, 5.4);
+    if (paved) { for (let z = 7; z < 20; z += 2.2) box(g, 0.12, 0.01, 1.1, M.paint, 4.5, 0.03, z, { cast: false }); for (let x = -16; x < 5; x += 2.2) box(g, 1.1, 0.01, 0.12, M.paint, x, 0.031, 5.4, { cast: false }); }
+    // traffic on the public road, always
+    [[0, 20.1, 9, 10.5], [5, 21.9, 8, 13], [2, 20.1, 9, 4], [3, 21.9, 8, 20]].forEach(([i, z, sp, off]) => {
+      const v = car(CARS[i]); g.add(v);
+      const p = z < 21 ? [[-95, z], [95, z]] : [[95, z], [-95, z]]; drive(anim, v, p, sp, { loop: true, offset: off });
+    });
+    // construction: a dump truck runs soil out of the site, an excavator digs the foundations
+    if (n >= 1 && n <= 9) { const d = truck('dump'); g.add(d); drive(anim, d, [[-60, 20.1], [2.5, 20.1], [4.5, 18], [4.5, 7.5], [-6, 6.8]], 6, { wait: 3, offset: 9 }); }
+    if (n >= 1 && n <= 4) {
+      const ex = new (T().Group)(); ex.position.set(-9, 0, 7.2); g.add(ex);
+      box(ex, 2.4, 0.45, 1.6, M.tyre, 0, 0, 0); const top = new (T().Group)(); top.position.y = 0.5; ex.add(top);
+      box(top, 1.9, 1.0, 1.5, M.gen, -0.3, 0, 0); box(top, 0.8, 0.8, 0.7, M.glass, 0.35, 1.0, 0.3);
+      const arm = new (T().Group)(); arm.position.set(0.6, 1.0, -0.3); top.add(arm); box(arm, 2.6, 0.3, 0.3, M.gen, 1.3, 0, 0);
+      const stick = new (T().Group)(); stick.position.set(2.6, 0.15, 0); arm.add(stick); box(stick, 0.25, 1.9, 0.25, M.gen, 0, -1.9, 0); box(stick, 0.6, 0.45, 0.6, M.dark, 0.15, -2.2, 0);
+      anim.push(t => { top.rotation.y = -1.2 + Math.sin(t * 0.5) * 0.9; arm.rotation.z = 0.35 + Math.sin(t * 1.0) * 0.25; stick.rotation.z = -0.3 + Math.sin(t * 1.0 + 1) * 0.3; });
+      // spoil heap
+      const heap = new (T().Mesh)(new (T().ConeGeometry)(2.2, 1.4, 9), M.soil); heap.position.set(-13, 0.7, 7.8); heap.castShadow = true; g.add(heap);
+    }
+    if (!paved) return;
+    // gatehouse with a barrier that lifts for the truck
+    box(g, 2.2, 2.4, 1.8, M.panel, 8.1, 0, 16); box(g, 2.5, 0.2, 2.1, M.dpanel, 8.1, 2.4, 16); box(g, 0.05, 0.8, 1.2, M.window, 6.97, 1.2, 16, { cast: false });
+    const bar = new (T().Group)(); bar.position.set(6.3, 0.95, 16.6); g.add(bar); box(bar, 3.4, 0.09, 0.09, M.orange, -1.7, 0, 0, { cast: false });
+    // a semi brings servers to the loading dock at the hall front
+    box(g, 3.2, 0.9, 1.4, M.concrete, 1.8, 0, 4.7); box(g, 3.6, 0.15, 2.2, M.dpanel, 1.8, 3.2, 5.0); box(g, 2.4, 2.2, 0.06, M.dark, 1.8, 0.9, 4.02, { cast: false });
+    const tr = truck('semi'); g.add(tr); drive(anim, tr, [[-60, 20.1], [2.6, 20.1], [4.5, 18], [4.5, 11], [3.2, 8.6], [1.8, 6.4]], 5.5, { wait: 5, offset: 11 });
+    anim.push(() => { const z = tr.position.z, x = tr.position.x; bar.rotation.z = (x > 2 && z > 13 && z < 20) ? -1.35 : 0; });
+    // staff parking: more cars as the campus comes alive
+    if (n >= 9) {
+      const pk = new (T().MeshStandardMaterial)({ color: '#3a3c3f', roughness: 0.9 }); plane(g, 12, 3.8, pk, -5, 0.03, 14.6);
+      for (let i = 0; i <= 5; i++) box(g, 0.08, 0.01, 2.6, M.paint, -11 + i * 2.4, 0.033, 14.8, { cast: false });
+      const cnt = Math.min(5, 1 + Math.floor((n - 8) / 2));
+      for (let i = 0; i < cnt; i++) { const c = car(CARS[(i * 3 + 1) % CARS.length]); c.position.set(-9.8 + [0, 2, 4, 1, 3][i] * 2.4, 0, 14.9); c.rotation.y = Math.PI / 2; g.add(c); }
+      plane(g, 2, 1.6, pk, 2, 0.031, 14.6);
+    }
+    // street lights along the roads
+    [[-14, 7], [-6, 7], [2, 7], [6.4, 11], [6.4, 15], [-11.6, 16.8], [0.6, 16.8]].forEach(([x, z]) => { cyl(g, 0.06, 0.08, 3.6, M.steel, x, 0, z, 6); box(g, 0.6, 0.12, 0.25, M.lamp, x - 0.2, 3.6, z, { cast: false }); });
+    // landscaping once the campus is live: hedges along the fence, round trees by the parking
+    if (n >= 15) {
+      [[-14.5, 16.3, 18], [16, 16.3, 16]].forEach(([x, z, w]) => box(g, w, 0.7, 0.6, M.hedge, x, 0, z));
+      [[-12.6, 13.4], [1.6, 12.8], [-23, 12], [-23, -2], [-23, -12], [23, -6]].forEach(([x, z]) => { cyl(g, 0.1, 0.12, 1.2, M.trunk, x, 0, z, 6); const c = new (T().Mesh)(new (T().SphereGeometry)(0.9, 10, 8), M.tree); c.position.set(x, 1.9, z); c.castShadow = true; g.add(c); });
     }
   }
 
@@ -289,7 +365,8 @@
     // ground: grass field, construction soil inside the plot, public road in front
     const ground = new THREE.Group(); scene.add(ground);
     plane(ground, 260, 260, M.grass, 0, 0, 0);
-    plane(ground, 50, 34, M.soil, 0, 0.02, 0);
+    plane(ground, 50, 34, n >= 15 ? M.grass : M.soil, 0, 0.02, 0);
+    site(ground, n, anim);
     const road = plane(ground, 200, 4.5, M.asphalt, 0, 0.03, 21); road.material.map.repeat.set(30, 1);
     // trees around the site and beyond, deterministic
     for (let i = 0; i < 46; i++) { const a = R(0, Math.PI * 2, i + 3), r = R(30, 70, i + 7), x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r; if (z > 17 && z < 25) continue; if (x > 18 && z < -10) continue; tree(ground, x, z, R(1.1, 1.9, i)); }
