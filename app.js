@@ -338,6 +338,30 @@ function flushMoments(delay = 0) {
   setTimeout(() => { const o = momentQ.shift(); fx.celebrate(Object.assign({ btn: tr('Продолжить') }, o)).then(() => { momentBusy = false; flushMoments(250); }); }, delay);
 }
 
+// ── sharing an achievement: share.js draws the card (ASG Academy logo, the size each network wants) and opens the share sheet ──
+const canShare = () => typeof SHARE !== 'undefined';
+let lastDone = null;
+const facGpu = k => FAC.slice(0, k + 1).reduce((m, x) => Math.max(m, x.gpu || 0), 0);
+function shareOf(arg) {
+  const [kind, v] = String(arg).split(':');
+  const code = CM.code;
+  if (kind === 'level') { const L = levelInfo(); return { eyebrow: tr('Новый уровень'), big: L.n, title: L.name, text: tr('Уровень {0} в ASG Academy! Готовлюсь к {1}.', L.n, code) }; }
+  if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), title: n, text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
+  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', title: tr('Пробный экзамен {0}', code), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
+  if (kind === 'streak') { const n = +v; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), title: tr('Учусь каждый день'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
+  if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', title: lastDone.name, sub: tr('Точность ответов'), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
+  if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', title: CM.name, text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
+  if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
+  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: facRole(k + 1), scene: typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '', text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
+  return null;
+}
+function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
+// The quiet share link used on result screens and sheets (one line under the main button, never a second big button).
+const shareLink = arg => canShare() ? `<button class="share-l" type="button" data-share="${esc(arg)}">${SHARE.icon}<span>${tr('Поделиться')}</span></button>` : '';
+// Options for FX.celebrate that add its share link.
+const shareOpt = arg => canShare() ? { share: () => shareNow(arg), shareLabel: tr('Поделиться'), shareIcon: SHARE.icon } : {};
+if (canShare()) SHARE.attach({ mascot, toast: m => toast(m), now: shareNow });
+
 // ── toast + confetti ──
 let toastT;
 // Toasts wait while a lesson or exam question is on screen, so they never cover the question or the answer sheet.
@@ -416,11 +440,12 @@ function addXP(n) {
     S.streak.day = t; S.streak.best = Math.max(S.streak.best || 0, S.streak.count);
     pendingStreak = true; S.lostStreak = 0;
     const m = MILESTONES.find(x => x === S.streak.count);
-    if (m && !S.milestones.includes(m)) { S.milestones.push(m); S.gems += m * 5; if (m >= 7 && S.freezes < MAX_FREEZES) S.freezes++; }
+    if (m && !S.milestones.includes(m)) { S.milestones.push(m); S.gems += m * 5; if (m >= 7 && S.freezes < MAX_FREEZES) S.freezes++;
+      moment(Object.assign({ kind: 'streak', badge: `<div class="lvl-badge">${I.fire}<b>${m}</b></div>`, title: tr('Серия {0}!', days(m)), sub: tr('+{0} кристаллов', m * 5), sound: 'streak' }, shareOpt('streak:' + m))); }
   }
   questEvent('xp', n);
   const L = levelInfo();
-  if (L.n > before) moment({ kind: 'level', badge: `<div class="lvl-badge">${I.chip}<b>${L.n}</b></div>`, title: tr('Новый уровень {0}', L.n), sub: L.name, sound: 'level' });
+  if (L.n > before) moment(Object.assign({ kind: 'level', badge: `<div class="lvl-badge">${I.chip}<b>${L.n}</b></div>`, title: tr('Новый уровень {0}', L.n), sub: L.name, sound: 'level' }, shareOpt('level')));
   else if (wasBelow && todayXP() >= S.goal) goalHit = true;
   if (!couldBuild && facCanBuild()) setTimeout(() => toast(tr('Хватает бюджета на этап «{0}». Загляни на вкладку ЦОД.', facTxt(FAC[S.fab], 'n'))), 900);
   return n;
@@ -623,7 +648,7 @@ function coachCard(ms, line, cur, qDone) {
   } else if (cur && risk) {
     say = risk + tr('Один урок, и огонь горит дальше.');
     btn = `<button class="btn" data-start="${cur}">${tr('Начать урок')}</button>`;
-  } else return ''; // nothing special: the glowing START node is the one thing to tap
+  } else { say = line; btn = ''; } // nothing special: Tensor just talks, the glowing START node is the one thing to tap
   return `<section class="coach">
     <div class="coach-top">${mascot(ms, 56)}<div class="bubble">${say}</div>${extra}</div>
     ${btn}
@@ -649,7 +674,7 @@ function legendCard() {
 function pathDone() {
   if (!TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS) || !UNITS.every(d => S.units[d])) return '';
   markDone(COURSE);
-  return `<div class="card finale">${mascot('cheer', 96)}<h2>${tr('Путь пройден!')}</h2><p class="muted">${tr('Все темы на максимуме и все контрольные сданы. Теперь сдай пробный экзамен несколько раз подряд на 80% и выше, и можно записываться на настоящий.')}</p><button class="btn" data-tab="exam">${tr('К пробному экзамену')}</button>${nextCourse()}</div>`;
+  return `<div class="card finale">${mascot('cheer', 96)}<h2>${tr('Путь пройден!')}</h2><p class="muted">${tr('Все темы на максимуме и все контрольные сданы. Теперь сдай пробный экзамен несколько раз подряд на 80% и выше, и можно записываться на настоящий.')}</p><button class="btn" data-tab="exam">${tr('К пробному экзамену')}</button>${shareLink('path')}${nextCourse()}</div>`;
 }
 // After a finished path: offer the other courses. Progress of each course is kept apart.
 function nextCourse() {
@@ -1177,7 +1202,9 @@ function finishLesson() {
   if (boostOn() && xp) { xp *= 2; note = (note ? note + ' · ' : '') + tr('Двойной XP!'); }
   const xpBefore = todayXP();
   addXP(xp); S.gems += gems; checkBadges();
-  if (k === 'test' && title === tr('Контрольная сдана!')) moment({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' });
+  if (k === 'test' && title === tr('Контрольная сдана!')) moment(Object.assign({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' }, shareOpt('unit:' + L.d)));
+  const shareable = !failed && (k === 'lesson' || (k === 'test' && title === tr('Контрольная сдана!')));
+  if (shareable) lastDone = { test: k === 'test', acc, name: k === 'test' ? DOMAINS[L.d].name : TOPICS[L.topic] };
   if (k === 'lesson' || k === 'test') clearLesson();
   save();
   view = 'done';
@@ -1193,7 +1220,8 @@ function finishLesson() {
     ${recap(L.missed)}
     <div class="card" style="width:100%;text-align:left"><div class="kv"><span>${tr('Цель дня')}</span><span class="mono">${Math.min(todayXP(), S.goal)} / ${S.goal} XP</span></div><div class="meter goal-m"><i style="width:${Math.min(1, todayXP() / S.goal) * 100}%;background:var(--orange)"></i></div><div class="kv"><span class="muted">${tr('Время')}</span><span class="mono">${Math.floor(secs / 60)}:${pad(secs % 60)}</span></div></div>
   </div>
-  ${back ? `<div class="row2"><button class="btn dark" data-after>${tr('Позже')}</button><button class="btn" data-resume>${tr('Вернуться к уроку')}</button></div>` : `<button class="btn" data-after>${tr('Продолжить')}</button>`}`);
+  ${back ? `<div class="row2"><button class="btn dark" data-after>${tr('Позже')}</button><button class="btn" data-resume>${tr('Вернуться к уроку')}</button></div>` : `<button class="btn" data-after>${tr('Продолжить')}</button>`}
+  ${shareable ? shareLink('lesson') : ''}`);
   if (failed) sfx.bad(); else { sfx.done(); confetti(); }
   doneFx(xpBefore, gems, failed);
   L = null; fbAt = performance.now(); flushToasts();
@@ -1489,7 +1517,7 @@ function finishExam(timedOut) {
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); moment({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }); }
+  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
   flushToasts();
 }
 
@@ -1517,7 +1545,7 @@ function renderProfile() {
     </div>
     ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
-    <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span></div>`).join('')}</div>` : ''}
+    <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span>${canShare() ? `<button class="share-i" type="button" data-share="badge:${id}" aria-label="${tr('Поделиться')}: ${esc(n)}">${SHARE.icon}</button>` : ''}</div>`).join('')}</div>` : ''}
     <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
     <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.')}</p>
     <button class="prac" data-settings style="margin-top:18px"><span class="ic" style="background:var(--surface-3);color:var(--ink)">${I.gear}</span><span><h3>${tr('Настройки')}</h3><span class="muted small">${tr('Язык, дата экзамена, цель дня, звук, ИИ-репетитор, перенос прогресса')}</span></span><span></span></button>
@@ -1677,7 +1705,7 @@ function facSheet(k) {
     ${justNow && facRole(k + 1) !== facRole(k) ? `<div class="fac-promo">${mascot('cheer', 52)}<div><span class="eyebrow">${tr('Новая роль: {0}', '')}</span><b>${facRole(k + 1)}</b></div></div>` : ''}
     <div class="fact"><b>${tr('Что это и зачем')}.</b> ${facTxt(x, 'f')}</div>
     ${justNow && nx ? `<div class="kv"><span>${tr('Глава {0}', n + 1)}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
-    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
+    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>${shareLink('fac:' + k)}` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
   </div></div>`;
 }
 function facBuild() {
@@ -1691,6 +1719,26 @@ function facBuild() {
   // The new part drops into the scene first; the card with what was built and why follows once it has landed.
   facNew = -1; clearTimeout(facT);
   facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
+}
+
+// The 3D campus (factory3d.js + three.js) loads on the first visit to the tab; until then, and without WebGL, the flat drawing shows.
+// One renderer lives for the whole session in a host element that every re-render moves into the new scene slot.
+let fac3d = null, fac3dHost = null, fac3dLoad = null, fac3dKey = '';
+function fac3dAttach(n, fresh, ghost, hot) {
+  const slot = $app.querySelector('.fac-scene'); if (!slot || !hasWebGL()) return;
+  const add = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  fac3dLoad = fac3dLoad || (window.THREE ? Promise.resolve() : add('figs/3d/three.min.js')).then(() => (window.FAC3D ? null : add('factory3d.js'))).catch(e => { fac3dLoad = null; throw e; });
+  fac3dLoad.then(() => {
+    const slot2 = $app.querySelector('.fac-scene'); if (!slot2 || view !== 'map') return;
+    const vendor = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
+    if (!fac3dHost) { fac3dHost = document.createElement('div'); fac3dHost.className = 'fac3d-host'; }
+    slot2.innerHTML = ''; slot2.appendChild(fac3dHost); slot2.classList.add('is3d');
+    const key = [COURSE, n, ghost, hot].join(':');
+    if (!fac3d) { fac3d = FAC3D.mount(fac3dHost, n, { vendor, ghost, hot, onPick: k => { if (view === 'map' && !openObj) { facOpen = k; sfx.tap(); renderMap(); } } }); if (fresh >= 0 && fac3d) fac3d.set(n, fresh); }
+    else if (key !== fac3dKey || fresh >= 0) fac3d.set(n, fresh, { vendor, ghost, hot });
+    else fac3d.resume();
+    fac3dKey = key;
+  }).catch(() => {});
 }
 
 function renderMap() {
@@ -1736,6 +1784,7 @@ function renderMap() {
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
     ${openObj ? objSheet(openObj) : facOpen !== null ? facSheet(facOpen) : ''}`);
+  fac3dAttach(n, facNew, !intro, hot);
 }
 function objSheet(t) {
   const o = OBJ[t], lv = lvOf(t), un = nodeUnlocked(t);
@@ -1787,6 +1836,7 @@ $app.addEventListener('click', e => {
   const since = performance.now();
   if (('next' in d || 'after' in d) && since - fbAt < 450) return;
   if ((d.ch !== undefined || d.mt || d.md || d.xa !== undefined || d.fl !== undefined) && since - stepAt < 300) return;
+  if (d.share) { sfx.tap(); return shareNow(d.share); }
   if (d.fig) return openFigure(d.fig, d.fignode);
   if (d.tab) {
     if (d.tab !== tab) fx.play('tab');
