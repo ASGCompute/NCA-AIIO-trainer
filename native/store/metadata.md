@@ -44,7 +44,7 @@ ASG Academy is an original study app with its own lessons, questions, diagrams a
 Brand: https://claude.ai/artifact/AVECFabknh983Qw98Mr7GB
 
 ## Release checklist (before submitting)
-- No NVIDIA or AMD logos anywhere in the native build (the web course picker gets vendor logos; the switch from the 10/10 thread must turn them off when window.Capacitor is native). Check the app and the store screenshots.
+- Build with `npm run ios:store` (sync-web --store sets window.ASG_STORE_BUILD = true): no NVIDIA or AMD logos. Test builds (`npm run ios`) keep the logos. Check the archive and the store screenshots for logos.
 - No prices or web checkout in native (pro.js NATIVE path).
 - Google sign-in hidden in native (email code only).
 - Privacy label matches what ships (accounts, counters).

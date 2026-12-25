@@ -32,5 +32,9 @@ html = html.replace('<script src="app.js"></script>', '<script src="app.js"></sc
 // The app is already installed, so hide the website's "Install on your phone" hint (it checks navigator.standalone).
 html = html.replace('<script src="i18n.js"></script>', '<script>try { Object.defineProperty(navigator, "standalone", { value: true }); } catch (e) {}</script>\n<script src="i18n.js"></script>');
 if (!html.includes('navigator, "standalone"')) throw new Error('index.html: i18n.js script tag not found');
+// App Store build: `node sync-web.mjs --store` (npm run ios:store) hides the NVIDIA and AMD logos (app.js reads window.ASG_STORE_BUILD).
+// Test builds leave the flag out, so the logos show.
+const STORE = process.argv.includes('--store') || process.env.ASG_STORE_BUILD === '1';
+if (STORE) html = html.replace('<script src="i18n.js"></script>', '<script>window.ASG_STORE_BUILD = true;</script>\n<script src="i18n.js"></script>');
 writeFileSync(idx, html);
-console.log('www ready:', files.length, 'files from sw.js +', DIRS.join(', '));
+console.log(STORE ? 'App Store build (no vendor logos).' : 'Test build (vendor logos on).', 'www ready:', files.length, 'files from sw.js +', DIRS.join(', '));

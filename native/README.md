@@ -23,6 +23,6 @@ npm run open    # opens ios/App/App.xcodeproj in Xcode
 
 In Xcode: select the App target, Signing & Capabilities, pick your team. Run on a simulator or an iPhone. To publish: Product > Archive, then Distribute App > App Store Connect.
 
-Run `npm run ios` again after every change to the web app.
+Run `npm run ios` again after every change to the web app. For the App Store archive use `npm run ios:store`, which hides the NVIDIA and AMD logos.
 
 Bundle id: `com.asgcompute.academy`. App name: ASG Academy. iPhone only, portrait.
