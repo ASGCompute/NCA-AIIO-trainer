@@ -112,7 +112,7 @@ const UNITS = Object.keys(DOMAINS);
 const unitTopics = d => TKEYS.filter(t => 'd' + t.split('.')[0] === d);
 
 // ── state ──
-const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes: {}, units: {}, chests: {}, hearts: MAX_HEARTS, heartsAt: Date.now(), goal: 30, streakGoal: 7,
+const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes: {}, units: {}, chests: {}, hearts: MAX_HEARTS, heartsAt: Date.now(), day1: '', goal: 30, streakGoal: 7,
   streak: { day: '', count: 0, best: 0 }, freezes: 1, freezeDays: [], activeDays: {}, lostStreak: 0, milestones: [],
   quests: { day: '', list: [], chest: false }, boostUntil: 0, sound: true, remindAt: '20:00',
   stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 },
@@ -141,6 +141,7 @@ function normalize(o) {
   s.onboarded = !!o.onboarded;
   s.xp = int(o.xp, 0, 0, 1e7); s.gems = int(o.gems, 50, 0, 1e6);
   s.hearts = int(o.hearts, MAX_HEARTS, 0, MAX_HEARTS); s.heartsAt = num(o.heartsAt, now, 0, now);
+  s.day1 = typeof o.day1 === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.day1) ? o.day1 : '';
   s.goal = [10, 20, 30, 50].includes(o.goal) ? o.goal : 30;
   s.streakGoal = [7, 14, 30, 60].includes(o.streakGoal) ? o.streakGoal : 7;
   if (isObj(o.streak)) s.streak = { day: typeof o.streak.day === 'string' && DAYRE.test(o.streak.day) ? o.streak.day : '', count: int(o.streak.count, 0, 0, 1e5), best: int(o.streak.best, 0, 0, 1e5) };
@@ -923,6 +924,8 @@ function startTest(d) {
   learnY = null;
   newLesson('test', shuffle(items.concat(rest)).slice(0, 12).map(q => mcqItem(q)), { d });
 }
+// First day: mistakes cost no hearts, so a new learner is never stopped before they get going (100-learner test: 7 of 12 mid-level runs ran dry in lesson 2).
+const graceDay = () => { if (!S.day1 && !S.stats.lessons) S.day1 = today(); return S.day1 === today(); };
 function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], hearts: kind === 'lesson' || kind === 'test', correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
 // Lessons and unit tests survive a reload, the back button, a language switch and running out of hearts.
 function storeLesson() {
@@ -955,7 +958,7 @@ function renderLesson() {
   const it = L.items[L.i];
   const pct = Math.round(L.i / L.items.length * 100);
   regenHearts();
-  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar ${L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div>${L.hearts ? `<span class="stat heart" aria-label="${tr('Сердца')}: ${S.hearts}">${I.heart}<span>${S.hearts}</span></span>` : ''}</div>`;
+  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar ${L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div>${L.hearts ? (graceDay() ? `<span class="stat heart free" title="${tr('Сегодня ошибки не отнимают сердца')}" aria-label="${tr('Сегодня ошибки не отнимают сердца')}">${I.heart}<span>∞</span></span>` : `<span class="stat heart" aria-label="${tr('Сердца')}: ${S.hearts}">${I.heart}<span>${S.hearts}</span></span>`) : ''}</div>`;
   const combo = L.combo >= 3 ? `<span class="combo ${L.combo >= 10 ? 'blaze' : ''}">${I.fire}${tr('Серия ×')}${L.combo}</span>` : '';
   const mark = (ok, label) => `<span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span><span class="sr">${label}</span>`;
   let body = '', canCheck = false;
@@ -1025,7 +1028,7 @@ function resolve(ok) {
     if (!it.again) L.miss1++;
     const mk = it.type === 'mcq' ? it.id : it.type === 'tf' ? it.g : null; if (mk && !L.missed.includes(mk)) L.missed.push(mk);
     // Only the first try costs a heart; a repeated question is there to learn, not to punish twice.
-    if (L.hearts && !it.again) { regenHearts(); if (S.hearts === MAX_HEARTS) S.heartsAt = Date.now(); if (S.hearts > 0) L.heartLost = true; S.hearts = Math.max(0, S.hearts - 1); }
+    if (L.hearts && !it.again && !graceDay()) { regenHearts(); if (S.hearts === MAX_HEARTS) S.heartsAt = Date.now(); if (S.hearts > 0) L.heartLost = true; S.hearts = Math.max(0, S.hearts - 1); }
     if (!it.again && it.type !== 'match') { const copy = Object.assign({}, it, { again: true }); if (copy.order) copy.order = shuffle([0, 1, 2, 3]); L.items.push(copy); }
   }
   L.fb = { ok }; fbAt = performance.now();
@@ -1569,7 +1572,7 @@ function renderOnboarding() {
   // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
   if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<button class="btn" data-onb="1">${tr('Поехали')}</button><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];

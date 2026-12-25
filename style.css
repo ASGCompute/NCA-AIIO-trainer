@@ -936,3 +936,7 @@ html.calm .fx-cele, html.calm .fx-cele *, html.calm .lesson-top .bar.shine::afte
 html.calm .lesson-top .bar.shine::after { display: none; }
 .link-row { display: flex; flex-wrap: wrap; gap: 0 6px; margin: -4px -10px -8px; }
 .link-row .link-btn { padding: 8px 10px; min-height: 40px; }
+
+/* First screen: the course list is long on small phones, so the start button stays pinned to the bottom (100-learner test: it sat 3 screens down on iPhone SE). */
+.onb-cta { position: sticky; bottom: 0; z-index: 5; width: 100%; padding: 14px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--bg) 38%); }
+.onb-cta .btn { width: 100%; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
