@@ -103,7 +103,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const odd = await c.call('initialize', { protocolVersion: '1999-01-01', capabilities: {}, clientInfo: { name: 't' } });
     assert.equal(odd.result.protocolVersion, '2025-11-25');
     const tools = (await c.call('tools/list', {})).result.tools;
-    assert.equal(tools.length, 15);
+    assert.equal(tools.length, 16);
     assert.equal(tools[0].name, 'start_learning');
     const first = await c.tool('start_learning', { lang: 'ru' });
     assert.equal(first.structuredContent.kind, 'courses', 'no course yet: let the learner choose');
@@ -111,6 +111,11 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.equal(go.structuredContent.code, 'NCA-AIIO');
     assert.match(go.content[0].text, /playbook/);
     assert.equal((await c.tool('start_learning', { course: 'rocm certified' })).structuredContent.code.startsWith('ROCM'), true);
+    const dg = await c.tool('get_diagram', { course: 'aiio', topic: '1.1', lang: 'en' });
+    assert.equal(dg.structuredContent.kind, 'diagram');
+    assert.match(dg.structuredContent.svg, /^<svg/);
+    assert.ok(dg.structuredContent.parts.length > 2);
+    assert.match((await c.tool('get_diagram', { course: 'dcb' })).content[0].text, /diagrams in DC-BUILD/);
     tools.forEach(t => { assert.equal(t.inputSchema.type, 'object'); assert.ok(t.description.length > 20); assert.ok(t.annotations); });
     assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor.html');
 

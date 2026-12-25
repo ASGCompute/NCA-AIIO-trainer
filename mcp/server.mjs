@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { createServer } from 'node:http';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { listCourses, buildPack, packMarkdown, LANGS, LETTERS, APP_URL } from './content.mjs';
+import { listCourses, buildPack, packMarkdown, loadFigures, loadFigureSvg, LANGS, LETTERS, APP_URL } from './content.mjs';
 import * as T from './tutor.mjs';
 import { checkAccess } from './access.mjs';
 import { createAccounts } from './account.mjs';
@@ -27,7 +27,9 @@ const log = (...a) => process.stderr.write('[asg-academy] ' + a.join(' ') + '\n'
 
 // ── content ──
 let COURSES = listCourses({ warn: m => log('warn', m) });
-const PACKS = new Map();
+const PACKS = new Map(), FIGS = new Map();
+function figures(course, lang) { const k = course + ':' + lang; if (!FIGS.has(k)) FIGS.set(k, loadFigures(course, lang)); return FIGS.get(k); }
+const figsFor = (course, lang, topic) => Object.values(figures(course, lang)).filter(f => f.topic === topic);
 function pack(course, lang) {
   const k = course + '|' + lang;
   if (!PACKS.has(k)) PACKS.set(k, buildPack(course, lang, { courses: COURSES, warn: m => log('warn', course, lang, m) }));
@@ -51,6 +53,7 @@ const TOOLS = [
   { name: 'list_courses', title: 'Courses', description: 'List the certification courses with their exam format, size and the learner\'s readiness. Start here.', inputSchema: S({ lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'get_syllabus', title: 'Syllabus', description: 'Exam blueprint of a course: domains with weights and topics with the learner\'s mastery per topic.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO },
   { name: 'get_lesson', title: 'Lesson', description: 'Teaching material for one topic: cheat-sheet notes of its domain, flashcards (term + definition), beginner basics and videos. Teach from this, then quiz with get_quiz.', inputSchema: S({ course: P.course, topic: P.topic, lang: P.lang }, ['topic']), annotations: RO, _meta: ui },
+  { name: 'get_diagram', title: 'Diagram', description: 'An engineering drawing for a topic (hardware, racks, networks, software stacks, data center power and cooling) with its numbered parts explained. Shows as an interactive card where supported. Use it while teaching a topic that has one (get_lesson lists them), or when the learner asks to see how something looks or connects. Without topic/id it lists all diagrams of the course.', inputSchema: S({ course: P.course, topic: P.topic, id: { type: 'string', description: 'Diagram id from get_lesson or the list, e.g. "t1-1".' }, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'get_quiz', title: 'Quiz', description: 'Get exam-style questions WITHOUT answers, chosen by spaced repetition: due reviews first, then weak spots, then new questions, with earlier topics mixed in. Show one at a time, collect the learner\'s letter and confidence, then call check_answer. Never guess the answer yourself.', inputSchema: S({ course: P.course, topic: P.topic, domain: P.domain, count: { type: 'integer', minimum: 1, maximum: 20, default: 5 }, mode: { type: 'string', enum: ['auto', 'new', 'review', 'weak', 'random'], default: 'auto', description: 'auto = smart mix (recommended); review = only due items; weak = past mistakes; new = unseen questions; random.' }, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'check_answer', title: 'Check answer', description: 'Grade the learner\'s answer to one question, record it for spaced repetition and return the correct option with the explanation. Pass the learner\'s confidence (1 guess, 2 think so, 3 sure) when you have it.', inputSchema: S({ question_id: { type: 'string', description: 'id from get_quiz, e.g. "q1abc2d".' }, answer: { type: 'string', description: 'Letter A-D the learner chose.' }, confidence: { type: 'integer', minimum: 1, maximum: 3 }, course: P.course, lang: P.lang }, ['question_id', 'answer']), annotations: RW },
   { name: 'get_flashcards', title: 'Flashcards', description: 'Flashcards for active recall: show the front, let the learner answer from memory, then reveal the back and call grade_flashcard.', inputSchema: S({ course: P.course, topic: P.topic, count: { type: 'integer', minimum: 1, maximum: 30, default: 8 }, lang: P.lang }), annotations: RO },
@@ -64,7 +67,7 @@ const TOOLS = [
   { name: 'export_app_progress', title: 'Export to app', description: 'Make a progress code with everything practised here, for the learner to paste into the app (Profile → "Paste code").', inputSchema: S({ course: P.course }), annotations: RO },
 ];
 
-const FEATURE = { get_quiz: 'quiz', check_answer: 'quiz', start_mock_exam: 'mock_exam', submit_mock_exam: 'mock_exam', import_app_progress: 'progress_sync', export_app_progress: 'progress_sync', get_lesson: 'content', get_flashcards: 'content' };
+const FEATURE = { get_quiz: 'quiz', check_answer: 'quiz', start_mock_exam: 'mock_exam', submit_mock_exam: 'mock_exam', import_app_progress: 'progress_sync', export_app_progress: 'progress_sync', get_lesson: 'content', get_flashcards: 'content', get_diagram: 'content' };
 
 class ToolError extends Error {}
 const need = (v, msg) => { if (!v) throw new ToolError(msg); return v; };
@@ -126,8 +129,22 @@ async function callTool(name, a, ctx) {
       const v = p.videos && p.videos.byTopic[t.id];
       const cs = T.courseState(st, c), m = T.mastery(p, cs).topics[t.id];
       const first = !Object.keys(cs.cards).length;
-      const lesson = { kind: 'lesson', course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { search: v.search, videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
-      return { structured: lesson, text: `# ${t.id} ${t.title}\nDomain ${t.domain.id} ${t.domain.name} (${t.domain.weight}% of the exam). Learner mastery ${lesson.mastery}%.\n\n## Flashcards\n${cards.map(g => `- **${g.term}**: ${g.definition}`).join('\n') || '–'}\n\n## Domain cheat sheet\n${notes.map(n => `**${n.heading}**\n${n.points.map(x => '- ' + x).join('\n')}`).join('\n\n')}\n${first && p.basics.length ? `\n## Basics (new learner)\n${p.basics.map(b => `- **${b.term}**: ${b.definition}`).join('\n')}\n` : ''}${v && v.videos.length ? `\n## Videos\n${v.videos.map(x => `- [${x.title}](${x.url})`).join('\n')}\n` : ''}\nTeach: start with one question (get_quiz topic=${t.id} count=1) before explaining, keep it to 3-5 bullets, then quiz 5 questions.` };
+      const figs = figsFor(c, lang, t.id).map(f => ({ id: f.id, title: f.title }));
+      const lesson = { kind: 'lesson', figures: figs, course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { search: v.search, videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
+      return { structured: lesson, text: `# ${t.id} ${t.title}\n${figs.length ? `Diagrams: ${figs.map(f => f.id + ' ' + f.title).join('; ')} (show with get_diagram).\n` : ''}Domain ${t.domain.id} ${t.domain.name} (${t.domain.weight}% of the exam). Learner mastery ${lesson.mastery}%.\n\n## Flashcards\n${cards.map(g => `- **${g.term}**: ${g.definition}`).join('\n') || '–'}\n\n## Domain cheat sheet\n${notes.map(n => `**${n.heading}**\n${n.points.map(x => '- ' + x).join('\n')}`).join('\n\n')}\n${first && p.basics.length ? `\n## Basics (new learner)\n${p.basics.map(b => `- **${b.term}**: ${b.definition}`).join('\n')}\n` : ''}${v && v.videos.length ? `\n## Videos\n${v.videos.map(x => `- [${x.title}](${x.url})`).join('\n')}\n` : ''}\nTeach: start with one question (get_quiz topic=${t.id} count=1) before explaining, keep it to 3-5 bullets, then quiz 5 questions.` };
+    }
+    case 'get_diagram': {
+      const c = courseArg(a, st), all = figures(c, lang); st.lastCourse = c;
+      const f = a.id ? all[a.id] : a.topic ? figsFor(c, lang, a.topic)[0] : null;
+      if (!f) {
+        const list = Object.values(all);
+        if (a.id || a.topic) throw new ToolError(`No diagram for ${a.id || 'topic ' + a.topic}. Available: ${list.map(x => x.id + ' (' + x.topic + ')').join(', ') || 'none'}.`);
+        return { text: `${list.length} diagrams in ${COURSES[c].code}:\n` + list.map(x => `- ${x.id} · topic ${x.topic}: ${x.title}`).join('\n') };
+      }
+      const d = loadFigureSvg(f.id);
+      if (!d) throw new ToolError('This diagram could not be loaded.');
+      return { structured: { kind: 'diagram', course: c, code: COURSES[c].code, lang, ...f, w: d.w, h: d.h, svg: d.svg },
+        text: `Diagram ${f.id} (topic ${f.topic}): ${f.title}. ${f.caption}\nParts:\n${f.parts.map((x, i) => `${i + 1}. ${x.name}: ${x.desc}`).join('\n')}\nWalk the learner through the parts, then ask one question about how they connect.` };
     }
     case 'get_quiz': {
       const c = courseArg(a, st), p = pack(c, lang); st.lastCourse = c;
@@ -225,7 +242,7 @@ function resources() {
 let UI_HTML = null;
 function readResource(uri) {
   if (uri === UI_URI) {
-    UI_HTML = UI_HTML || readFileSync(join(HERE, 'ui', 'tutor.html'), 'utf8');
+    UI_HTML = UI_HTML || readFileSync(join(HERE, 'ui', 'tutor.html'), 'utf8').replace('/*FIGCSS*/', () => { try { return readFileSync(join(HERE, '..', 'figs', 'view.css'), 'utf8').replace(/<\/style/gi, ''); } catch (e) { return ''; } });
     return { contents: [{ uri, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetPrefersBorder': true, 'openai/widgetDescription': 'Interactive study cards for the ASG Academy tutor.' } }] };
   }
   const m = /^asg-academy:\/\/packs\/([\w-]+)\/(en|ru|es)\.md$/.exec(uri);
