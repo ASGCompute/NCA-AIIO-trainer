@@ -157,18 +157,19 @@ NOTES = {
 }
 
 BASICS = [
-  ('GPU', b('Графический ускоритель: главный вычислитель AI.', 'The graphics accelerator: the main AI compute engine.', 'El acelerador gráfico: el motor principal del cómputo de IA.')),
+  ('CPU', b('Центральный процессор: десятки сложных ядер, управляет сервером.', 'Central processor: dozens of complex cores, runs the server.', 'Procesador central: decenas de núcleos complejos, dirige el servidor.')),
+  ('GPU', b('Графический ускоритель: тысячи простых ядер, главный вычислитель AI.', 'The graphics accelerator: thousands of simple cores, the main AI compute engine.', 'El acelerador gráfico: miles de núcleos simples, el motor principal de la IA.')),
+  ('Узел (сервер)', b('Один сервер, обычно с 8 GPU. Из узлов собирают кластер.', 'One server, usually with 8 GPUs. Clusters are built from nodes.', 'Un servidor, normalmente con 8 GPU. Los clústeres se arman con nodos.')),
+  ('Стойка', b('Шкаф, в который монтируют узлы, сеть и питание. Мощность считают на стойку.', 'A cabinet holding nodes, network and power. Power is counted per rack.', 'Un armario con nodos, red y energía. La potencia se cuenta por rack.')),
+  ('Кластер', b('Много узлов, связанных быстрой сетью в одну вычислительную систему.', 'Many nodes joined by a fast network into one computing system.', 'Muchos nodos unidos por una red rápida en un solo sistema de cómputo.')),
+  ('ЦОД', b('Дата-центр: здание с мощным питанием, охлаждением и связью для серверов.', 'A data center: a building with heavy power, cooling and connectivity for servers.', 'Un centro de datos: un edificio con mucha energía, refrigeración y conexión para servidores.')),
+  ('AI-фабрика', b('ЦОД, построенный специально под обучение и запуск AI-моделей.', 'A data center built specifically to train and run AI models.', 'Un centro de datos hecho especialmente para entrenar y ejecutar modelos de IA.')),
   ('LLM', b('Большая языковая модель, которая пишет текст токен за токеном.', 'A large language model that writes text token by token.', 'Un modelo de lenguaje grande que escribe token a token.')),
-  ('HBM', b('Быстрая память прямо рядом с GPU. Её объём решает, влезет ли модель.', 'Fast memory right next to the GPU. Its size decides whether a model fits.', 'Memoria rápida junto a la GPU. Su tamaño decide si cabe un modelo.')),
-  ('NVLink', b('Прямая быстрая связь между GPU внутри узла или стойки.', 'A fast direct link between GPUs inside a node or rack.', 'Un enlace directo y rápido entre GPU dentro de un nodo o rack.')),
-  ('InfiniBand', b('Сеть с очень низкой задержкой между узлами кластера.', 'A very low-latency network between cluster nodes.', 'Una red de latencia muy baja entre los nodos del clúster.')),
   ('kW / MW', b('Киловатт и мегаватт (1 000 кВт): мощность стоек и площадок.', 'Kilowatt and megawatt (1,000 kW): the power of racks and sites.', 'Kilovatio y megavatio (1.000 kW): la potencia de racks y sitios.')),
   ('PUE', b('Сколько энергии площадка тратит на каждый ватт IT. 1,0 — идеал.', 'How much energy the site spends per watt of IT. 1.0 is ideal.', 'Cuánta energía gasta el sitio por vatio de TI. 1,0 es lo ideal.')),
-  ('DLC', b('Прямое жидкостное охлаждение: холодные пластины на чипах.', 'Direct liquid cooling: cold plates on the chips.', 'Refrigeración líquida directa: placas frías sobre los chips.')),
   ('GPU-hour', b('Один GPU на один час — единица цены вычислений.', 'One GPU for one hour: the unit of compute pricing.', 'Una GPU durante una hora: la unidad de precio del cómputo.')),
   ('CapEx / OpEx', b('Разовые вложения и текущие расходы.', 'One-off investment and running costs.', 'Inversión única y gastos corrientes.')),
-  ('SLA', b('Обещанный в договоре уровень сервиса и компенсация за его нарушение.', 'The service level promised in a contract and the credit if it is missed.', 'El nivel de servicio pactado y la compensación si no se cumple.')),
-  ('TCO', b('Полная стоимость владения: покупка плюс все расходы за срок службы.', 'Total cost of ownership: purchase plus every cost over the service life.', 'Costo total de propiedad: compra más todos los gastos de la vida útil.')),
+  ('Колокация', b('Аренда места и питания в чужом ЦОД под свои серверы.', 'Renting space and power in someone else\'s data center for your own servers.', 'Alquilar espacio y energía en un centro ajeno para tus propios servidores.')),
 ]
 
 ROOMS = {

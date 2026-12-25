@@ -1,24 +1,24 @@
 @3.3
-Q: Зачем при обучении регулярно сохранять чекпоинты?
-O: Чтобы после сбоя продолжить с последней точки, а не с начала | Чтобы модель быстрее сходилась: каждое сохранение снижает ошибку на следующем шаге | Чтобы освободить память GPU, выгрузив веса на диск до конца эпохи | Это требование лицензии
-R: Обучение большой модели идёт недели на тысячах GPU, и сбои неизбежны: падает узел, линк или GPU. Чекпоинт — снимок весов и состояния оптимизатора. После сбоя задача стартует с последнего чекпоинта. Поэтому хранилище должно быстро записывать терабайты за минуты.
-QE: Why save checkpoints regularly during training?
-OE: To resume from the last point after a failure, not from the start | To make the model converge faster: each save lowers the error at the next step | To free GPU memory by moving weights to disk until the epoch ends | The license requires it
-E: Training a large model runs for weeks on thousands of GPUs, and failures are certain: a node, link or GPU drops. A checkpoint is a snapshot of the weights and optimizer state. After a failure the job restarts from the last checkpoint. So storage must write terabytes within minutes.
-QS: ¿Para qué guardar checkpoints con frecuencia al entrenar?
-OS: Para seguir desde el último punto tras una falla, no desde cero | Para que el modelo converja antes: cada guardado baja el error del paso siguiente | Para liberar memoria de la GPU pasando los pesos al disco hasta el fin de la época | Lo exige la licencia
-ES: Entrenar un modelo grande dura semanas en miles de GPU, y las fallas son seguras: cae un nodo, un enlace o una GPU. Un checkpoint es una foto de los pesos y del estado del optimizador. Tras una falla el trabajo vuelve al último checkpoint. Por eso el almacenamiento debe escribir terabytes en minutos.
+Q: Зачем сеть хранилища отделяют от вычислительной сети между GPU?
+O: Чтобы чтение данных и запись checkpoint не тормозили обмен GPU | Так требует лицензия NVIDIA: в одной сети нельзя держать диски и GPU | Хранилище работает только по Wi-Fi, а GPU — по кабелю | Это делают ради экономии на коммутаторах
+R: GPU во время обучения постоянно обмениваются данными, и любая задержка тормозит весь кластер. Чтение датасета и запись checkpoint — это тоже большой поток. Если пустить их по той же сети, они будут мешать друг другу. Поэтому у хранилища своя сеть, а вычислительная фабрика остаётся только для GPU.
+QE: Why is the storage network kept apart from the compute network between GPUs?
+OE: So reading data and writing checkpoints do not slow GPU exchanges | NVIDIA's license requires it: disks and GPUs cannot share a network | Storage only works over Wi-Fi, while GPUs use cables | It is done to save on switches
+E: During training GPUs exchange data all the time, and any delay slows the whole cluster. Reading the dataset and writing checkpoints is also a heavy flow. If they used the same network, they would get in each other's way. So storage gets its own network, and the compute fabric stays for GPUs only.
+QS: ¿Por qué la red de almacenamiento va separada de la red de cómputo entre GPU?
+OS: Para que leer datos y escribir checkpoints no frene el intercambio de las GPU | Lo exige la licencia de NVIDIA: discos y GPU no pueden compartir red | El almacenamiento solo funciona por Wi-Fi y las GPU por cable | Se hace para ahorrar en switches
+ES: Al entrenar, las GPU intercambian datos todo el tiempo y cualquier retraso frena todo el clúster. Leer el dataset y escribir checkpoints también es un flujo grande. Si fueran por la misma red, se estorbarían. Por eso el almacenamiento tiene su propia red y la de cómputo queda solo para las GPU.
 
 @3.3
-Q: Какое хранилище обычно ставят рядом с GPU-кластером для обучения?
-O: Параллельную файловую систему на NVMe | Ленточную библиотеку, потому что она дешевле всего хранит большие датасеты | Локальные HDD в каждом узле без общей файловой системы | Облачный диск в другом регионе
-R: Тысячам GPU нужно одновременно читать датасет и быстро писать чекпоинты. Для этого ставят параллельную файловую систему на NVMe (например, Lustre, WEKA, VAST, DDN), подключённую к отдельной сети хранилища. Ленты и объектное хранилище используют для архива, а не для «горячих» данных.
-QE: What storage usually sits next to a GPU training cluster?
-OE: A parallel file system on NVMe | A tape library, since it stores large datasets most cheaply | Local HDDs in each node with no shared file system | A cloud disk in another region
-E: Thousands of GPUs must read the dataset at once and write checkpoints fast. That calls for a parallel file system on NVMe (for example Lustre, WEKA, VAST or DDN) on a separate storage network. Tape and object storage are for archives, not hot data.
-QS: ¿Qué almacenamiento suele ir junto a un clúster de GPU para entrenar?
-OS: Un sistema de archivos paralelo en NVMe | Una biblioteca de cintas, porque guarda grandes datasets al menor costo | Discos HDD locales en cada nodo, sin sistema de archivos compartido | Un disco en la nube de otra región
-ES: Miles de GPU deben leer el dataset a la vez y escribir checkpoints rápido. Para eso se usa un sistema de archivos paralelo en NVMe (por ejemplo Lustre, WEKA, VAST o DDN) en una red de almacenamiento aparte. La cinta y el almacenamiento de objetos sirven para archivo, no para datos calientes.
+Q: Почему checkpoint большой модели нужно записывать быстро?
+O: Пока снимок пишется, дорогие GPU простаивают | Медленная запись портит модель, и обучение приходится начинать заново | Checkpoint хранится только в памяти GPU и стирается через минуту | Иначе checkpoint не примет NVIDIA
+R: Снимок большой модели — это терабайты данных. Во время записи обучение обычно ждёт, а тысячи GPU стоят и дешевеют впустую. Поэтому хранилище для обучения должно записывать checkpoint за минуты, а не за часы.
+QE: Why must a large model's checkpoint be written quickly?
+OE: While the snapshot is written, expensive GPUs sit idle | Slow writing corrupts the model, and training must start over | A checkpoint lives only in GPU memory and is erased after a minute | Otherwise NVIDIA will not accept the checkpoint
+E: A large model's snapshot is terabytes of data. While it is written, training usually waits, and thousands of GPUs stand idle and lose value for nothing. So training storage must write a checkpoint in minutes, not hours.
+QS: ¿Por qué hay que escribir rápido el checkpoint de un modelo grande?
+OS: Mientras se escribe la foto, las GPU caras están paradas | La escritura lenta daña el modelo y hay que empezar de nuevo | El checkpoint solo vive en la memoria de la GPU y se borra al minuto | Si no, NVIDIA no acepta el checkpoint
+ES: La foto de un modelo grande son terabytes de datos. Mientras se escribe, el entrenamiento suele esperar, y miles de GPU quedan paradas perdiendo valor. Por eso el almacenamiento de entrenamiento debe escribir un checkpoint en minutos, no en horas.
 
 @2.3
 Q: Чем ROCm важен для клиента, который выбирает GPU AMD?
@@ -32,15 +32,15 @@ OS: Es la pila de software de AMD y decide si los modelos funcionarán | Es el s
 ES: ROCm es la pila abierta de software de AMD para GPU: driver, compiladores, bibliotecas y soporte para PyTorch, vLLM y otros frameworks. El hardware Instinct es potente, pero el cliente debe comprobar que sus modelos y herramientas funcionan con la versión correcta de ROCm. Muchos modelos populares ya están soportados.
 
 @2.4
-Q: Модель в FP16 весит 140 ГБ. Поместится ли она в одну H100 80GB?
-O: Нет: нужны 2+ GPU или квантизация | Да: GPU сжимает веса на лету, и 140 ГБ занимают в HBM около 70 ГБ | Да, если включить MIG и разделить GPU на семь частей | Да, лишнее уйдёт в NVMe без потери скорости
-R: Веса должны лежать в памяти GPU, плюс нужно место под KV-кэш и активации. 140 ГБ не помещаются в 80 ГБ. Варианты: разделить модель на 2–4 GPU по NVLink (tensor parallel), взять GPU с большей памятью (H200 141 ГБ — впритык, B200/B300 — с запасом) или квантизовать в FP8/INT4.
-QE: A model is 140 GB in FP16. Will it fit on one H100 80GB?
-OE: No: it needs 2+ GPUs or quantization | Yes: the GPU compresses weights on the fly, so 140 GB takes about 70 GB of HBM | Yes, if MIG is on and the GPU is split into seven parts | Yes, the rest spills to NVMe with no loss of speed
-E: Weights must sit in GPU memory, plus room for the KV cache and activations. 140 GB does not fit in 80 GB. Options: split the model across 2–4 GPUs over NVLink (tensor parallel), take a GPU with more memory (H200 141 GB is too tight, B200/B300 have room), or quantize to FP8/INT4.
-QS: Un modelo pesa 140 GB en FP16. ¿Cabe en una H100 de 80 GB?
-OS: No: hacen falta 2+ GPU o cuantización | Sí: la GPU comprime los pesos al vuelo y 140 GB ocupan unos 70 GB de HBM | Sí, si se activa MIG y se divide la GPU en siete partes | Sí, el resto pasa a NVMe sin perder velocidad
-ES: Los pesos deben estar en la memoria de la GPU, más espacio para la caché KV y las activaciones. 140 GB no caben en 80 GB. Opciones: dividir el modelo en 2–4 GPU por NVLink (tensor parallel), usar una GPU con más memoria (H200 de 141 GB queda justa, B200/B300 sobran) o cuantizar a FP8/INT4.
+Q: Что такое KV-кэш при инференсе?
+O: Память GPU под контекст запросов, растёт с числом пользователей | Копия модели на диске, которую загружают при каждой перезагрузке сервера | Сжатая версия весов, которая заменяет FP16 при нехватке памяти | Счёт за токены
+R: Пока модель отвечает, она хранит промежуточные данные о контексте каждого запроса — это KV-кэш. Чем длиннее контекст и чем больше пользователей одновременно, тем больше памяти он занимает. Поэтому память GPU считают с запасом сверх самих весов.
+QE: What is the KV cache in inference?
+OE: GPU memory for request context; it grows with the number of users | A copy of the model on disk, loaded at every server restart | A compressed version of the weights that replaces FP16 when memory is short | The token bill
+E: While a model answers, it keeps intermediate data about each request's context: that is the KV cache. The longer the context and the more simultaneous users, the more memory it takes. So GPU memory is sized with headroom beyond the weights themselves.
+QS: ¿Qué es la caché KV en la inferencia?
+OS: Memoria de la GPU para el contexto de las solicitudes; crece con los usuarios | Una copia del modelo en disco que se carga en cada reinicio del servidor | Una versión comprimida de los pesos que reemplaza a FP16 si falta memoria | La factura de tokens
+ES: Mientras un modelo responde, guarda datos intermedios del contexto de cada solicitud: esa es la caché KV. Cuanto más largo el contexto y más usuarios a la vez, más memoria ocupa. Por eso la memoria de la GPU se calcula con margen sobre los pesos.
 
 @2.4
 Q: Сколько памяти примерно занимают веса модели на 70 млрд параметров в FP8?
@@ -54,15 +54,15 @@ OS: Unos 70 GB | Unos 140 GB, porque cada parámetro en FP8 ocupa dos bytes | Un
 ES: La regla: memoria de pesos = parámetros × bytes por parámetro. FP32 son 4 bytes, FP16/BF16 2, FP8 1, FP4 0,5. 70 mil millones × 1 byte ≈ 70 GB. Hay que sumar la caché KV y las activaciones, así que el margen real debe ser mayor.
 
 @5.2
-Q: IT-нагрузка 2 МВт, PUE 1,3. Сколько всего берёт площадка из сети?
-O: 2,6 МВт | 1,54 МВт, потому что PUE делит IT-нагрузку на коэффициент эффективности | 3,3 МВт: к IT прибавляют 1,3 МВт на охлаждение и потери | 2,0 МВт
-R: PUE = вся мощность площадки / мощность IT. Значит, вся мощность = IT × PUE = 2 × 1,3 = 2,6 МВт. Разница 0,6 МВт уходит на охлаждение, потери в ИБП и трансформаторах, свет и прочее.
-QE: IT load is 2 MW, PUE is 1.3. How much does the site draw from the grid in total?
-OE: 2.6 MW | 1.54 MW, since PUE divides the IT load by the efficiency factor | 3.3 MW: you add 1.3 MW for cooling and losses on top of IT | 2.0 MW
-E: PUE = total facility power / IT power. So total power = IT × PUE = 2 × 1.3 = 2.6 MW. The 0.6 MW difference goes to cooling, UPS and transformer losses, lighting and the rest.
-QS: La carga de TI es de 2 MW y el PUE de 1,3. ¿Cuánto toma el sitio de la red en total?
-OS: 2,6 MW | 1,54 MW, porque el PUE divide la carga de TI por el factor de eficiencia | 3,3 MW: a la TI se suman 1,3 MW de frío y pérdidas | 2,0 MW
-ES: PUE = potencia total del sitio / potencia de TI. Así que la potencia total = TI × PUE = 2 × 1,3 = 2,6 MW. Los 0,6 MW de diferencia van a refrigeración, pérdidas de UPS y transformadores, iluminación y demás.
+Q: Почему у новых AI-залов с жидкостным охлаждением PUE ниже, чем у старых?
+O: Тёплая вода охлаждает без чиллеров, на охлаждение уходит меньше энергии | В новых залах IT-оборудование не считают в PUE, поэтому число меньше | Жидкость сама вырабатывает электричество и возвращает его в сеть | Так решил Uptime Institute
+R: PUE = вся энергия / энергия IT. Чем меньше уходит на охлаждение, тем ближе PUE к 1,0. Жидкость с тёплой водой 30–45 °C можно охлаждать наружным воздухом в сухих охладителях, без мощных чиллеров. Поэтому новые AI-залы выходят на 1,1–1,2, а старые воздушные — 1,5 и выше.
+QE: Why do new liquid-cooled AI halls have a lower PUE than old ones?
+OE: Warm water cools without chillers, so less energy goes to cooling | New halls leave IT equipment out of PUE, so the number is smaller | The liquid generates electricity itself and returns it to the grid | Uptime Institute decided so
+E: PUE = total energy / IT energy. The less goes to cooling, the closer PUE is to 1.0. Liquid with warm 30–45 °C water can be cooled by outdoor air in dry coolers, without big chillers. That is why new AI halls reach 1.1–1.2, while old air-cooled ones are 1.5 and above.
+QS: ¿Por qué las salas de IA nuevas con líquido tienen un PUE menor que las viejas?
+OS: El agua templada enfría sin enfriadoras y se gasta menos en refrigeración | Las salas nuevas no cuentan la TI en el PUE, así que el número es menor | El líquido genera electricidad y la devuelve a la red | Lo decidió Uptime Institute
+ES: PUE = energía total / energía de TI. Cuanto menos se gasta en frío, más cerca está el PUE de 1,0. El líquido con agua templada de 30–45 °C se enfría con aire exterior en aerorrefrigeradores, sin grandes enfriadoras. Por eso las salas de IA nuevas logran 1,1–1,2 y las viejas con aire, 1,5 o más.
 
 @6.1
 Q: Узел из 8 GPU потребляет 12 кВт, электричество стоит $0,10 за кВт·ч. Сколько стоит электричество на один GPU-час (без PUE)?
