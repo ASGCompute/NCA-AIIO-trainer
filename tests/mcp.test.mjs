@@ -229,6 +229,7 @@ test('anonymous progress survives restarts and follows the personal link', async
     assert.ok(!(await call('start_learning', { course: 'NCA-AIIO' }, {}, u2)).structuredContent.examNotice, 'only once');
     assert.ok(!(await call('get_progress', { course: 'dcb' }, {}, u2)).structuredContent.examNotice, 'not for courses taught in the learner language');
     assert.ok(!(await call('start_learning', { course: 'rocm', lang: 'en' }, {}, u2)).structuredContent.examNotice, 'not for English');
+    assert.ok(!(await call('start_learning', { course: 'amad', lang: 'es' }, {}, u2)).structuredContent.examNotice, 'not for Spanish');
     assert.equal(sl2.personal, true); assert.doesNotMatch(JSON.stringify(sl2), /sign in/i);
   } finally { p.kill(); }
 });

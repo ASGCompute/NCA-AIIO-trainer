@@ -105,10 +105,10 @@ function courseArg(a, st) {
   if (!COURSES[c]) throw new ToolError(`Unknown course "${c}". Available: ${courseIds().join(', ')}.`);
   return c;
 }
-// Russian and Spanish learners study NVIDIA/AMD courses in their language; tell them once per course that the real exam is in English.
+// Russian learners study NVIDIA/AMD courses in Russian; tell them once per course that the real exam is in English (Aidar: Russian only).
 function examNotice(st, c, lang) {
   const v = COURSES[c] && (COURSES[c].vendor === undefined ? 'NVIDIA' : COURSES[c].vendor);
-  if (!v || lang === 'en') return false;
+  if (!v || lang !== 'ru') return false;
   st.examNotice = st.examNotice || {}; if (st.examNotice[c]) return false;
   st.examNotice[c] = Date.now(); return true;
 }
@@ -148,7 +148,7 @@ async function callTool(name, a, ctx) {
       const fresh = !r.answered;
       const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Questions stay in English like the real exam; talk in the learner's language.`;
       if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
-      const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in ${({ ru: 'Russian', es: 'Spanish' })[lang]} and each question has the English original folded under it (the card shows this notice once).` : '';
+      const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in Russian and each question has the English original folded under it (the card shows this notice once).` : '';
       return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
     }
     case 'list_courses': {
@@ -297,7 +297,7 @@ function readResource(uri) {
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian- or Spanish-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
+const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
