@@ -1519,7 +1519,7 @@ const trackBadge = (id, name) => {
   if (!VENDOR_LOGOS && (id === 'amd' || id === 'nvidia')) return `<span class="vbadge vb-${esc(id)}">${tr(name)}</span>`;
   if (id === 'amd') return `<span class="vbadge vl vl-amd">${TRACK_LOGO.amd}</span>`;
   if (id === 'nvidia') return `<span class="vbadge vl vl-nvidia">${TRACK_LOGO.nvidia}<b>NVIDIA</b></span>`;
-  return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${tr(name)}</b></span>`; // our own tracks carry the ASG mark
+  return `<span class="vbadge vl vl-asg">${ASG_MARK}<b>${id === 'asg' ? 'Compute' : tr(name)}</b></span>`; // our own tracks carry the ASG mark
 };
 const trackOf = c => c.track || (c.vendor === null ? 'dc' : (c.vendor || 'NVIDIA').toLowerCase());
 const VENDOR_C = { nvidia: '#76b900', amd: '#ff4b52' };
