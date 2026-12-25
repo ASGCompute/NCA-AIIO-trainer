@@ -19,6 +19,9 @@ const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
 document.documentElement.dataset.vendor = VENDOR ? VENDOR.toLowerCase() : 'asg';
 const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
 const ENG_ONLY = CM.qlang !== 'all';
+// Vendor exams are written in English. Russian and Spanish learners see the questions translated (qru/*.js and the
+// Spanish tables) with an EN button for the original wording; English learners see the original.
+const XL = LANG !== 'en' && ENG_ONLY;
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия — товарные знаки Advanced Micro Devices, Inc.' };
 const legalLine = () => VENDOR ? tr('Неофициальный тренажёр по открытой программе экзамена {0} {1}. Не связан с {0}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов — товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
 const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
@@ -738,7 +741,7 @@ function renderGloss() {
   view = 'gloss';
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Словарь для новичка')}</h2></div>
     <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${tr('Эти слова встречаются в вопросах с первого урока. Прочитай один раз, дальше будет проще.')}</div></div>
-    <div class="theory gloss">${BASICS.map(([term, def]) => `<div class="t"><b lang="en">${esc(term)}</b><span>${esc(def)}</span></div>`).join('')}</div>`);
+    <div class="theory gloss">${BASICS.map(([term, def]) => { const t = tr(term); return `<div class="t"><b${/[А-Яа-яЁё]/.test(t) ? '' : ' lang="en"'}>${esc(t)}</b><span>${esc(def)}</span></div>`; }).join('')}</div>`);
 }
 
 // ── streak screen ──
@@ -935,9 +938,9 @@ function renderLesson() {
   const mark = (ok, label) => `<span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span><span class="sr">${label}</span>`;
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
-    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && LANG === 'es' && ENG_ONLY;
-    const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
-    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${LANG === 'es' && ENG_ONLY ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
+    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
+    const qlang = orig ? ' lang="en"' : '';
+    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
         let cls = '', mk = '';
@@ -966,7 +969,7 @@ function renderLesson() {
   if (L.fb) {
     const ok = L.fb.ok;
     let ex = '';
-    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && LANG === 'es' && ENG_ONLY; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
+    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && XL; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
     else if (it.type === 'tf') { const g = GBY[it.g]; ex = `<div class="ex"><b>${esc(g.term)}</b>: ${esc(g.def)}</div>`; }
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
@@ -1347,13 +1350,13 @@ function tick() {
 function renderExam() {
   view = 'examrun';
   const it = exam.items[exam.i], q = QBY[it.id];
-  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && LANG === 'es' && ENG_ONLY;
-  const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
+  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && XL;
+  const qlang = orig ? ' lang="en"' : '';
   const grid = exam.items.map((x, k) => `<button class="cell ${x.a !== null ? 'ans' : ''} ${x.f ? 'flag' : ''} ${k === exam.i ? 'cur' : ''}" data-cell="${k}" aria-label="${tr('Вопрос {0}', k + 1)}${x.a !== null ? ', ' + tr('есть ответ') : ''}${x.f ? ', ' + tr('отмечен') : ''}">${k + 1}</button>`).join('');
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Выйти, таймер идёт')}">${I.x}</button><div class="bar"><i style="width:${nAns / exam.items.length * 100}%"></i></div><span class="timer" id="timer" role="timer" aria-label="${tr('Осталось времени')}">--:--</span></div>
     <div class="lesson-body" style="padding-bottom:150px">
       <p class="xwarn" id="xwarn" role="status" hidden></p>
-      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${LANG === 'es' && ENG_ONLY ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
+      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${XL ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => `<button class="choice ${it.a === k ? 'sel' : ''}" data-xa="${k}" aria-pressed="${it.a === k}"><span class="n">${String.fromCharCode(65 + k)}</span><span>${esc(orig ? q.okeys[oi] : q.opts[oi])}</span></button>`).join('')}</div>
       <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/' + exam.items.length}</button>
@@ -1391,7 +1394,7 @@ function finishExam(timedOut) {
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
-      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
+      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${XL ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
   if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: часть A сдана. Осталась часть B: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
@@ -1531,7 +1534,7 @@ function renderOnboarding() {
   // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
   if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
@@ -1838,7 +1841,7 @@ $app.addEventListener('click', e => {
   if ('resetYes' in d) { S = fresh(); clearExam(); clearLesson(); resetAsk = false; save(); toast(tr('Прогресс сброшен')); onb.step = 0; return renderOnboarding(); }
   if (d.ogoal) { S.goal = +d.ogoal; return renderOnboarding(); }
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
-  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
+  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; setTimeout(enExamNote, 300); if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
 });
 // The part B case answer saves as it is typed; the rubric unlocks once it is long enough.
 $app.addEventListener('input', e => {
@@ -1902,6 +1905,22 @@ function recovery(err) {
   document.getElementById('rcopy').onclick = () => { const t = document.getElementById('rawdata'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) {} };
   document.getElementById('rreset').onclick = () => { try { localStorage.setItem(LS + '-broken', raw || ''); localStorage.removeItem(LS); localStorage.removeItem(LS_EXAM); localStorage.removeItem(LS_LES); } catch (e) {} location.reload(); };
 }
+// With Russian selected, a vendor course (NVIDIA, AMD) is fully in Russian here, but the real exam is English only:
+// say so once per course, the first time the learner opens it. English and Spanish learners don't get this notice.
+function enExamNote() {
+  if (LANG !== 'ru' || !ENG_ONLY) return;
+  const k = 'aiio-ennote-' + COURSE;
+  try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+  const box = document.createElement('div');
+  box.innerHTML = `<button class="backdrop" data-ennote aria-label="Закрыть"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="ennoteh"><div class="sheet-in">
+    <h3 id="ennoteh">Экзамен ${esc(VENDOR || '')} ${esc(CM.code)} идёт на английском</h3>
+    <p class="muted">Здесь весь курс на русском: вопросы, ответы и пояснения. Настоящий экзамен ${esc(VENDOR || '')} сдают только на английском, поэтому под вопросом есть кнопка EN с оригиналом. Перед экзаменом прорешай часть вопросов в оригинале, чтобы привыкнуть к английским формулировкам.</p>
+    <button class="btn" data-ennote>Понятно</button></div></div>`;
+  const close = () => { try { localStorage.setItem(k, '1'); } catch (e) {} box.remove(); };
+  box.querySelectorAll('[data-ennote]').forEach(b => b.addEventListener('click', close));
+  document.body.appendChild(box);
+  setTimeout(() => { const b = box.querySelector('.btn'); if (b) b.focus(); }, 50);
+}
 // A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
 window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
@@ -1910,6 +1929,7 @@ try {
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
+  if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }
