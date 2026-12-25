@@ -5,3 +5,4 @@ figs-src/out-*
 # Generated in the Pages workflow by tools/agent-pack.mjs
 /ai/packs/
 /llms.txt
+__pycache__/
