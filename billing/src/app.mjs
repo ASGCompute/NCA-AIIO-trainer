@@ -1,4 +1,4 @@
-// HTTP handler for AIIO Path billing. No database: Stripe customers carry the license state
+// HTTP handler for ASG Academy billing. No database: Stripe customers carry the license state
 // (metadata aiio_plan / aiio_until / aiio_revoked) and the app keeps a signed license token.
 import { PLANS, FREE_FEATURES, FEATURES, isPlan } from './plans.mjs';
 import { issueToken, readToken } from './token.mjs';
@@ -134,7 +134,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       if (!s || s.status !== 'complete' || !['paid', 'no_payment_required'].includes(s.payment_status)) throw httpError(402, 'not_paid', 'Payment is not complete yet');
       const plan = s.metadata && s.metadata.plan;
       const customer = typeof s.customer === 'string' ? s.customer : s.customer && s.customer.id;
-      if (!isPlan(plan) || !customer) throw httpError(409, 'bad_session', 'This checkout was not made by AIIO Path');
+      if (!isPlan(plan) || !customer) throw httpError(409, 'bad_session', 'This checkout was not made by ASG Academy');
       const until = PLANS[plan].days ? s.created + PLANS[plan].days * 86400 : undefined;
       const role = plan === 'team' ? 'admin' : undefined;
       const token = issueToken(secret, { customer, plan, session: s.id, until, role });
