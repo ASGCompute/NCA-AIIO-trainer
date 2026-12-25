@@ -956,3 +956,58 @@ html.calm .lesson-top .bar.shine::after { display: none; }
 .fp.more .fp-d i { background: none; }
 .fac-promo { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--green-soft); border: 1px solid var(--green); }
 .fac-promo b { display: block; font-size: 1.125rem; }
+
+/* Path: one coach card instead of a stack of blocks. */
+.coach { display: grid; gap: 12px; padding: 14px; margin-bottom: 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line-2); }
+.coach-top { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; }
+.coach-top .bubble { font-size: .9375rem; line-height: 1.4; }
+.coach-top .x { align-self: start; width: 32px; height: 32px; }
+.coach > .btn { width: 100%; }
+.coach-f { display: flex; gap: 8px; flex-wrap: wrap; }
+.cf-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--muted); font: 700 .8125rem var(--f); }
+.cf-chip svg { width: 16px; height: 16px; }
+.cf-chip b { font-weight: 800; }
+.cf-chip .qd { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.cf-chip .qd.half { background: var(--gold); }
+.cf-chip .qd.on { background: var(--ok, var(--green)); }
+/* Notes: the unit strip scrolls on its own, the page never slides sideways. */
+html, body { overflow-x: clip; }
+.ntabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.ntabs::-webkit-scrollbar { display: none; }
+.ntabs button { flex: 0 0 auto; width: 48px; height: 52px; border-radius: 14px; display: grid; place-items: center; gap: 0; padding: 6px 0; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--ink); scroll-snap-align: center; }
+.ntabs button b { font: 800 1.125rem var(--f-display, inherit); }
+.ntabs button i { width: 28px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ok, var(--green)) var(--m), var(--line-2) var(--m)); }
+.ntabs button.on { background: var(--green); border-color: var(--green); color: var(--on-green, #fff); }
+.n-head { display: grid; gap: 6px; margin-bottom: 14px; }
+.n-head .k { font: 800 .6875rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.n-head h2 { margin: 0; }
+.n-m { display: flex; align-items: center; gap: 10px; }
+.n-m .meter { flex: 1; }
+.n-topics { display: grid; gap: 8px; margin-bottom: 18px; }
+.n-t { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); }
+.n-t.weak { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,200,0,.12); }
+.n-t.locked { opacity: .55; }
+.n-tt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.n-tt b { flex: 1 1 60%; min-width: 0; }
+.n-weak { font: 800 .625rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
+.n-tb { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.n-cta { position: sticky; bottom: 0; padding: 14px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--bg) 40%); }
+.n-cta .btn { width: 100%; }
+.n-tt .lvl-dots { width: 54px; gap: 4px; } .n-tt .lvl-dots i { height: 5px; }
+
+/* Minimal path (Aidar, after Duolingo/Apple): the unit banner carries only its number and name; mastery is a quiet bar on its lower edge. */
+.unit { padding: 16px 14px 18px 18px; }
+.unit .notes-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 14px; border: 2px solid currentColor; opacity: .9; }
+.unit .notes-btn svg { width: 20px; height: 20px; }
+.unit .k { opacity: .75; }
+.u-prog { position: absolute; left: 0; bottom: 0; height: 4px; background: currentColor; opacity: .55; border-radius: 0 2px 2px 0; }
+.path { padding-top: 64px; }
+.coach { gap: 10px; padding: 12px; }
+.coach-top { grid-template-columns: 56px 1fr auto; }
+.coach-top .bubble { font-size: .9375rem; }
+.xinfo summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.xinfo summary::-webkit-details-marker { display: none; }
+.xinfo summary::after { content: "+"; font: 800 1.25rem var(--f); color: var(--muted); }
+.xinfo[open] summary::after { content: "−"; }
+.xinfo summary h3 { margin: 0; }
+.xinfo[open] summary { margin-bottom: 10px; }
