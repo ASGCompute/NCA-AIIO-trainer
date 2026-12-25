@@ -3,6 +3,8 @@
 //   PRO.open(feature)       -> show the plans screen
 //   PRO.profileCard()       -> HTML for the Profile screen ('' until billing is configured)
 // The billing service is in billing/ (see billing/README.md). Nothing here changes the app until API is set.
+// Sends pending A/B counters before the page leaves for Stripe (ab.js loads after this file).
+const AB_FLUSH = () => (typeof AB !== 'undefined' ? Promise.race([AB.flush(), new Promise(r => setTimeout(r, 800))]) : Promise.resolve());
 const PRO = (() => {
   const BRAND = 'ASG Academy';
   const SERVER = 'https://asg-aiio-billing.fly.dev';
@@ -47,6 +49,10 @@ const PRO = (() => {
     active: { en: 'Pro is active', ru: 'Pro активен', es: 'Pro activo' },
     until: { en: 'until', ru: 'до', es: 'hasta' },
     forever: { en: 'forever', ru: 'навсегда', es: 'para siempre' },
+    agree: { en: 'By paying you agree to the', ru: 'Оплачивая, вы соглашаетесь с', es: 'Al pagar aceptas los' },
+    terms: { en: 'Terms', ru: 'условиями', es: 'Términos' },
+    privacy: { en: 'Privacy', ru: 'Конфиденциальность', es: 'Privacidad' },
+    refunds: { en: 'Refunds', ru: 'Возвраты', es: 'Reembolsos' },
     manage: { en: 'Manage subscription', ru: 'Управлять подпиской', es: 'Gestionar suscripción' },
     copy: { en: 'Copy license key', ru: 'Скопировать ключ', es: 'Copiar clave' },
     copied: { en: 'Key copied. Keep it to restore Pro on another device.', ru: 'Ключ скопирован. Сохрани его, чтобы включить Pro на другом устройстве.', es: 'Clave copiada. Guárdala para activar Pro en otro dispositivo.' },
@@ -67,19 +73,58 @@ const PRO = (() => {
     revoke: { en: 'Revoke', ru: 'Отозвать', es: 'Revocar' },
     member_key: { en: 'Send this key to {0}. They paste it under “I have a license key”.', ru: 'Отправь этот ключ: {0}. Сотрудник вставит его в «У меня есть ключ».', es: 'Envía esta clave a {0}. La pegará en «Tengo una clave».' },
     full: { en: 'All seats are in use. Add seats in “Manage subscription” or revoke a key.', ru: 'Все места заняты. Добавь места в «Управлять подпиской» или отзови ключ.', es: 'Todas las plazas están en uso. Añade plazas o revoca una clave.' },
+    ctx_mock_exam: { en: 'Rehearse the real exam', ru: 'Отрепетируй настоящий экзамен', es: 'Ensaya el examen real' },
+    ctx_mock_exam_s: { en: 'A timed mock exam with a score by domain shows exactly what to review before exam day.', ru: 'Пробный экзамен на время с оценкой по разделам покажет, что повторить до дня экзамена.', es: 'Un examen de prueba cronometrado con nota por dominio te muestra qué repasar antes del día del examen.' },
+    ctx_hearts: { en: 'Keep going, no waiting', ru: 'Учись дальше без ожидания', es: 'Sigue sin esperar' },
+    ctx_hearts_s: { en: 'With Pro, hearts never run out, so one mistake never ends a good study session.', ru: 'С Pro сердца не кончаются, и одна ошибка не прерывает хорошее занятие.', es: 'Con Pro los corazones no se acaban, así que un error nunca corta una buena sesión.' },
+    ctx_lesson: { en: '{0} lessons done. Nice pace!', ru: 'Уже {0} уроков. Отличный темп!', es: '{0} lecciones hechas. ¡Buen ritmo!' },
+    ctx_lesson_s: { en: 'Ready to see where you stand? Pro adds full mock exams and every course.', ru: 'Хочешь проверить, где ты сейчас? В Pro есть полные пробные экзамены и все курсы.', es: '¿Quieres ver dónde estás? Pro añade exámenes de prueba completos y todos los cursos.' },
+    ctx_exam_fail: { en: 'So close. Let’s close the gap', ru: 'Почти! Давай закроем пробелы', es: 'Casi. Cerremos la brecha' },
+    ctx_exam_fail_s: { en: 'Unlimited mock exams and review of your weak domains, until you pass with room to spare.', ru: 'Безлимитные пробные экзамены и разбор слабых разделов, пока не сдашь с запасом.', es: 'Exámenes de prueba ilimitados y repaso de tus dominios débiles, hasta aprobar con margen.' },
+    ctx_exam_pass: { en: 'You passed the mock exam!', ru: 'Пробный экзамен сдан!', es: '¡Aprobaste el examen de prueba!' },
+    ctx_exam_pass_s: { en: 'Keep it sharp until exam day: unlimited mocks with the Exam Pass.', ru: 'Держи форму до дня экзамена: безлимитные пробники с Exam Pass.', es: 'Mantén el nivel hasta el examen: simulacros ilimitados con Exam Pass.' },
+    trial_badge: { en: '{0} days free', ru: '{0} дней бесплатно', es: '{0} días gratis' },
+    start_trial: { en: 'Start {0}-day free trial', ru: 'Начать {0} дней бесплатно', es: 'Empezar {0} días gratis' },
+    trial_terms: { en: 'Free until {0}, then {1} a month. We email you before the first charge. Cancel any time in two taps.', ru: 'Бесплатно до {0}, потом {1} в месяц. Напомним письмом до первого списания. Отменить можно в два касания.', es: 'Gratis hasta el {0}, luego {1} al mes. Te avisamos por correo antes del primer cobro. Cancela cuando quieras en dos toques.' },
+    per_day: { en: 'about {0} a day', ru: 'около {0} в день', es: 'unos {0} al día' },
+    life_note: { en: 'Pay once, every course and update included', ru: 'Один платёж, все курсы и обновления', es: 'Un pago, todos los cursos y novedades' },
+    guarantee: { en: '14-day money-back guarantee, no questions asked.', ru: 'Гарантия возврата денег 14 дней, без вопросов.', es: 'Garantía de devolución de 14 días, sin preguntas.' },
+    trial_on: { en: 'Free trial until {0}', ru: 'Пробный период до {0}', es: 'Prueba gratis hasta el {0}' },
+    trial_cancel: { en: 'Cancel before {0} and you won’t be charged.', ru: 'Отмени до {0}, и деньги не спишутся.', es: 'Cancela antes del {0} y no se te cobrará.' },
+    see_pro: { en: 'See Pro', ru: 'Посмотреть Pro', es: 'Ver Pro' },
+    inline_hearts: { en: 'Unlimited hearts with Pro', ru: 'Безлимитные сердца с Pro', es: 'Corazones ilimitados con Pro' },
+    welcome: { en: 'Welcome to Pro!', ru: 'Добро пожаловать в Pro!', es: '¡Bienvenido a Pro!' },
+    welcome_trial: { en: 'Your free trial has started. We’ll email you before it ends.', ru: 'Пробный период начался. Напомним письмом до его окончания.', es: 'Tu prueba gratis empezó. Te avisaremos por correo antes de que termine.' },
+    welcome_s: { en: 'Everything is unlocked:', ru: 'Всё открыто:', es: 'Todo está desbloqueado:' },
+    go: { en: 'Let’s go', ru: 'Поехали', es: 'Vamos' },
     teams: { en: 'Training a team? Write to us for seats and invoices.', ru: 'Обучаешь команду? Напиши нам: места и оплата по счёту.', es: '¿Formas a un equipo? Escríbenos: licencias y factura.' },
   };
   const CSS = `#pro-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;align-items:end;justify-items:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #pro-sheet .pro-card{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--surface,#121212);border:1px solid var(--line-2,#3d3d3d);border-radius:20px;padding:20px;display:grid;gap:12px}
+.pro-legal a{color:inherit;text-decoration:underline}
 #pro-sheet h2{margin:0}#pro-sheet p{margin:0}.pro-lock{color:var(--gold,#ffc800);font-weight:700}
-.pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#76b900);font-weight:800}
+.pro-feats{margin:0;padding:0;list-style:none;display:grid;gap:6px}.pro-feats li::before{content:"✓ ";color:var(--green,#FF6A13);font-weight:800}
 .pro-plans{display:grid;gap:8px}.pro-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;background:var(--surface-2,#1b1b1b);color:inherit;border:2px solid var(--line,#2c2c2c);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
-.pro-plan.on{border-color:var(--green,#76b900)}.pro-price{grid-row:1/3;grid-column:2;font-weight:800;text-align:right}.pro-price small{display:block;font-weight:500;color:var(--muted,#9a9a9a)}
+.pro-plan.on{border-color:var(--green,#FF6A13)}.pro-price{grid-row:1/4;grid-column:2;font-weight:800;text-align:right}.pro-price small{display:block;font-weight:500;color:var(--muted,#9a9a9a)}
 .pro-seats{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.pro-seats input,.pro-row2 input{width:96px;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}
-.pro-team{display:grid;gap:8px;border-top:1px solid var(--line,#2c2c2c);padding-top:12px}.pro-team h3{margin:0}.pro-row2{display:flex;gap:8px}.pro-row2 input{flex:1;width:auto}.pro-newkey textarea{width:100%;box-sizing:border-box;border-radius:10px;background:var(--bg,#050505);color:inherit;border:1px solid var(--green,#76b900);font:12px ui-monospace,monospace;padding:8px}
+.pro-team{display:grid;gap:8px;border-top:1px solid var(--line,#2c2c2c);padding-top:12px}.pro-team h3{margin:0}.pro-row2{display:flex;gap:8px}.pro-row2 input{flex:1;width:auto}.pro-newkey textarea{width:100%;box-sizing:border-box;border-radius:10px;background:var(--bg,#050505);color:inherit;border:1px solid var(--green,#FF6A13);font:12px ui-monospace,monospace;padding:8px}
 .pro-members{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pro-members li{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pro-best{font-size:.75rem;color:var(--green,#76b900);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key-in,.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
-  (function () { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); })();
+.pro-best{font-size:.75rem;color:var(--green,#FF6A13);font-weight:700}.pro-key summary{cursor:pointer;color:var(--muted,#9a9a9a)}.pro-key-in,.pro-key input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line-2,#3d3d3d);background:var(--bg,#050505);color:inherit;font:inherit}`;
+  const MOTION = `@keyframes pro-in{from{opacity:0}to{opacity:1}}@keyframes pro-up{from{transform:translateY(28px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes pro-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes pro-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,106,19,.0)}50%{box-shadow:0 0 0 6px rgba(255,106,19,.18)}}
+#pro-sheet{animation:pro-in .2s ease-out}#pro-sheet .pro-card{animation:pro-up .32s cubic-bezier(.2,.9,.25,1.15)}
+.pro-feats li{animation:pro-up .35s ease-out both}.pro-feats li:nth-child(2){animation-delay:.05s}.pro-feats li:nth-child(3){animation-delay:.1s}.pro-feats li:nth-child(4){animation-delay:.15s}
+.pro-plan{transition:border-color .15s,transform .15s,background .15s}.pro-plan:active{transform:scale(.98)}.pro-plan.on{background:var(--surface-3,#221a14)}
+.pro-pill{justify-self:start;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--green,#FF6A13);color:#000}
+[data-pro-buy]:not(:disabled){animation:pro-glow 2.4s ease-in-out 1s 2}
+#pro-sheet [data-pro-buy]{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 18px var(--surface,#121212)}
+.pro-terms{font-size:.85rem;color:var(--muted,#9a9a9a);text-align:center}.pro-guar{font-size:.85rem;text-align:center}.pro-guar::before{content:"🛡 "}
+.pro-ctx{font-size:1.35rem;margin:0}
+#pro-nudge{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;margin:0 auto;max-width:460px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--surface,#121212);border:1px solid var(--green,#FF6A13);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pro-up .35s cubic-bezier(.2,.9,.25,1.15)}
+#pro-nudge .ic{grid-row:1/3;font-size:1.6rem;color:var(--green,#FF6A13);animation:pro-pop .5s .2s both}#pro-nudge b{display:block}#pro-nudge p{margin:0;font-size:.9rem;color:var(--muted,#9a9a9a)}#pro-nudge .row{grid-column:1/3;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.pro-star{font-size:3.5rem;text-align:center;animation:pro-pop .6s cubic-bezier(.2,.9,.25,1.3) both}
+@media (prefers-reduced-motion:reduce){#pro-sheet,#pro-sheet *,#pro-nudge,#pro-nudge *{animation:none!important;transition:none!important}}`;
+  (function () { const s = document.createElement('style'); s.textContent = CSS + MOTION; document.head.appendChild(s); })();
   const t = k => (T[k] && (T[k][L] || T[k].en)) || k;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -99,7 +144,7 @@ const PRO = (() => {
   }
   async function check(token) {
     const j = await api(`/entitlement?feature=mock_exam&course=${encodeURIComponent(localStorage.getItem('aiio-course') || 'aiio')}`, { headers: { authorization: 'Bearer ' + token } });
-    st = Object.assign({}, st.token === token ? st : {}, { token, pro: !!j.ok, plan: j.ok ? j.plan : 'free', role: j.role || null, until: j.until || null, checked: Date.now(), reason: j.reason || null });
+    st = Object.assign({}, st.token === token ? st : {}, { token, pro: !!j.ok, plan: j.ok ? j.plan : 'free', role: j.role || null, until: j.until || null, trial: !!j.trial, checked: Date.now(), reason: j.reason || null });
     store(st);
     return st.pro;
   }
@@ -118,35 +163,58 @@ const PRO = (() => {
   }
   const note = msg => { const n = document.querySelector('#pro-sheet .pro-note'); if (n) n.textContent = msg; else if (host.toast) host.toast(msg); };
 
-  async function open(feature) {
+  const goal = g => { try { if (typeof AB !== 'undefined') AB.goal(g); } catch (e) {} };
+  const fmt = (s, ...a) => String(s).replace(/\{(\d+)\}/g, (m, i) => a[i]);
+  const day = sec => new Date(sec).toLocaleDateString(typeof LOCALE === 'string' ? LOCALE : undefined, { day: 'numeric', month: 'long' });
+  const variant = (e, fallback) => { try { return typeof AB !== 'undefined' ? AB.v(e) : fallback; } catch (err) { return fallback; } };
+  // Why the sheet opened: a locked feature, an empty heart bar or a learning milestone. Each gets its own honest headline.
+  const CTX = new Set(['mock_exam', 'hearts', 'lesson', 'exam_fail', 'exam_pass']);
+
+  async function open(feature, n) {
     if (!API) return;
     if (active()) return openActive();
     if (NATIVE) return openKeyOnly();
-    const o = sheet(`<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>
+    goal('paywall');
+    const ctx = CTX.has(feature) ? feature : null;
+    const head = ctx ? `<h2 class="pro-ctx">${esc(fmt(t('ctx_' + ctx), n || ''))}</h2><p class="muted">${t('ctx_' + ctx + '_s')}</p>`
+      : `<h2>${t('title')}</h2>${feature && !FREE.has(feature) ? `<p class="pro-lock">${t('locked')}</p>` : ''}<p class="muted">${t('sub')}</p>`;
+    const o = sheet(`${head}
       <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
       <div class="pro-plans" role="radiogroup">${t('wait')}</div>
       <button class="btn" data-pro-buy disabled>${t('buy')}</button>
+      <p class="pro-terms" aria-live="polite"></p>
+      <p class="pro-guar">${t('guarantee')}</p>
       <p class="pro-note muted small" aria-live="polite"></p>
       <details class="pro-key"><summary>${t('have_key')}</summary><input id="pro-key-in" autocomplete="off" spellcheck="false" placeholder="${t('key_ph')}"><button class="btn sm dark" data-pro-key>${t('apply')}</button></details>
       <p class="muted small">${t('secure')} ${t('teams')}</p>
+      <p class="muted small pro-legal">${t('agree')} <a href="./legal/terms.html#${L}" target="_blank" rel="noopener">${t('terms')}</a>. <a href="./legal/privacy.html#${L}" target="_blank" rel="noopener">${t('privacy')}</a> · <a href="./legal/refunds.html#${L}" target="_blank" rel="noopener">${t('refunds')}</a></p>
       <button class="btn dark" data-pro-close>${t('later')}</button>`);
     try {
       if (!plans) plans = (await api('/plans')).plans;
-      let pick = plans.some(p => p.id === 'pass90') ? 'pass90' : plans[0] && plans[0].id;
+      const monthly = plans.find(p => p.id === 'monthly');
+      // A/B: which plan is preselected, the one-off Exam Pass (control) or the monthly plan with its free trial.
+      const wantTrial = monthly && monthly.trial && variant('pw_default', 'pass90') === 'trial';
+      let pick = wantTrial ? 'monthly' : plans.some(p => p.id === 'pass90') ? 'pass90' : plans[0] && plans[0].id;
       let seats = 5;
-      const box = o.querySelector('.pro-plans');
+      const box = o.querySelector('.pro-plans'), buy = o.querySelector('[data-pro-buy]'), terms = o.querySelector('.pro-terms');
+      const sub = p => p.id === 'pass90' && p.days ? fmt(t('per_day'), money(Math.round(p.amount / p.days), p.currency))
+        : p.id === 'lifetime' ? t('life_note') : p.id === 'team' ? t('team_note') : '';
       const draw = () => {
-        box.innerHTML = plans.map(p => `<button role="radio" aria-checked="${p.id === pick}" class="pro-plan${p.id === pick ? ' on' : ''}" data-plan="${p.id}"><b>${t(p.id)}</b>${p.id === 'pass90' ? `<span class="pro-best">${t('best')}</span>` : p.id === 'team' ? `<span class="pro-best">${t('team_note')}</span>` : ''}<span class="pro-price">${money(p.amount, p.currency)} <small>${p.interval === 'year' ? t('per_seat') : p.interval ? t('per_month') : t('once')}</small></span></button>`).join('')
+        box.innerHTML = plans.map(p => `<button role="radio" aria-checked="${p.id === pick}" class="pro-plan${p.id === pick ? ' on' : ''}" data-plan="${p.id}"><b>${t(p.id)}</b>${p.trial ? `<span class="pro-pill">${esc(fmt(t('trial_badge'), p.trial))}</span>` : p.id === 'pass90' ? `<span class="pro-best">${t('best')}</span>` : ''}${sub(p) ? `<span class="muted small">${esc(sub(p))}</span>` : ''}<span class="pro-price">${money(p.amount, p.currency)} <small>${p.interval === 'year' ? t('per_seat') : p.interval ? t('per_month') : t('once')}</small></span></button>`).join('')
           + (pick === 'team' ? `<label class="pro-seats">${t('seats')} <input id="pro-seats" type="number" inputmode="numeric" min="2" max="500" value="${seats}"></label>` : '');
         const si = box.querySelector('#pro-seats'); if (si) si.addEventListener('input', () => { seats = Math.min(500, Math.max(2, Math.floor(+si.value) || 2)); });
+        const p = plans.find(x => x.id === pick);
+        // The button and the line under it always say exactly what happens and when money is taken.
+        buy.textContent = p && p.trial ? fmt(t('start_trial'), p.trial) : t('buy');
+        terms.textContent = p && p.trial ? fmt(t('trial_terms'), day(Date.now() + p.trial * 864e5), money(p.amount, p.currency)) : '';
+        terms.hidden = !terms.textContent;
       };
       draw();
-      box.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { pick = b.dataset.plan; draw(); } });
-      const buy = o.querySelector('[data-pro-buy]');
+      box.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && b.dataset.plan !== pick) { pick = b.dataset.plan; draw(); if (host.sfx) host.sfx('tap'); } });
       buy.disabled = !pick;
       buy.addEventListener('click', async () => {
         buy.disabled = true; note(t('wait'));
-        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio' }) }); location.href = j.url; }
+        try { const j = await api('/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: pick, seats, lang: L, course: localStorage.getItem('aiio-course') || 'aiio', trial: true }) }); goal('checkout'); await AB_FLUSH(); location.href = j.url; }
         catch (e) { buy.disabled = false; note(t('fail')); }
       });
     } catch (e) { o.querySelector('.pro-plans').textContent = t('fail'); }
@@ -156,6 +224,41 @@ const PRO = (() => {
       try { if (await check(k)) { close(); done(t('thanks')); } else note(t('bad_key')); } catch (e) { note(t('fail')); }
     });
   }
+
+  // Gentle offers at good moments, never in the middle of a question. At most one every 3 days, none on the first day,
+  // a week of quiet after "Not now". Whether learners see them at all is an A/B test (pw_nudge).
+  const NKEY = 'aiio-pro-nudge';
+  const nload = () => { try { return JSON.parse(localStorage.getItem(NKEY)) || {}; } catch (e) { return {}; } };
+  const nsave = v => { try { localStorage.setItem(NKEY, JSON.stringify(v)); } catch (e) {} };
+  function moment(kind, data) {
+    if (!API || NATIVE || active() || document.getElementById('pro-sheet') || document.getElementById('pro-nudge')) return false;
+    const ctx = kind === 'lesson' && [5, 15, 30, 60].includes(data) ? 'lesson' : kind === 'exam' && data ? (data.pass ? 'exam_pass' : 'exam_fail') : null;
+    if (!ctx) return false;
+    const ns = nload(), now = Date.now();
+    let first = ns.first; try { if (typeof AB !== 'undefined' && AB.state.first) first = Math.min(first || Infinity, AB.state.first); } catch (e) {}
+    if (!first) { ns.first = first = now; nsave(ns); }
+    if (now - first < 864e5 || now < (ns.snooze || 0) || now - (ns.last || 0) < 3 * 864e5) return false;
+    if (variant('pw_nudge', 'off') !== 'on') return false;
+    ns.last = now; nsave(ns);
+    setTimeout(() => nudge(ctx, typeof data === 'number' ? data : ''), 1400);
+    return true;
+  }
+  function nudge(ctx, n) {
+    if (document.getElementById('pro-sheet')) return;
+    goal('nudge');
+    const d = document.createElement('div');
+    d.id = 'pro-nudge'; d.setAttribute('role', 'status');
+    d.innerHTML = `<span class="ic" aria-hidden="true">${ctx === 'exam_pass' ? '🏆' : '★'}</span><b>${esc(fmt(t('ctx_' + ctx), n))}</b><p>${t('ctx_' + ctx + '_s')}</p><div class="row"><button class="btn sm dark" data-nudge-no>${t('later')}</button><button class="btn sm" data-nudge-yes>${t('see_pro')}</button></div>`;
+    const gone = () => { clearTimeout(timer); d.remove(); };
+    const timer = setTimeout(gone, 15000);
+    d.addEventListener('click', e => {
+      if (e.target.closest('[data-nudge-yes]')) { gone(); open(ctx, n); }
+      else if (e.target.closest('[data-nudge-no]')) { gone(); const ns = nload(); ns.snooze = Date.now() + 7 * 864e5; nsave(ns); }
+    });
+    document.body.appendChild(d);
+  }
+  // A quiet Pro option inside screens where it truly helps (the empty heart bar).
+  const inline = kind => (API && !NATIVE && !active() && kind === 'hearts' ? `<button class="btn" data-pro-open="hearts">★ ${t('inline_hearts')}</button>` : '');
 
   function openKeyOnly() {
     const o = sheet(`<h2>${t('title')}</h2><p class="muted">${t('have_key')}</p>
@@ -170,7 +273,8 @@ const PRO = (() => {
 
   function openActive() {
     const until = st.until ? new Date(st.until * 1000).toLocaleDateString(typeof LOCALE === 'string' ? LOCALE : undefined) : null;
-    const o = sheet(`<h2>${t('active')}</h2><p class="muted">${esc(t(st.plan))} · ${until ? t('until') + ' ' + esc(until) : t('forever')}</p>
+    const o = sheet(`<h2>${t('active')}</h2><p class="muted">${esc(t(st.plan))} · ${st.trial && st.until ? esc(fmt(t('trial_on'), day(st.until * 1000))) : until ? t('until') + ' ' + esc(until) : t('forever')}</p>
+      ${st.trial && st.until ? `<p class="small">${esc(fmt(t('trial_cancel'), day(st.until * 1000)))}</p>` : ''}
       ${st.role === 'admin' ? `<div class="pro-team"><h3>${t('team_admin')}</h3><p class="muted small pro-used"></p><div class="pro-row2"><input id="pro-name" maxlength="40" placeholder="${t('name_ph')}"><button class="btn sm" data-pro-issue>${t('issue')}</button></div><div class="pro-newkey" hidden></div><ul class="pro-members"></ul></div>` : ''}
       ${!NATIVE && (st.plan === 'monthly' || st.plan === 'team') ? `<button class="btn" data-pro-portal>${t('manage')}</button>` : ''}
       <button class="btn dark" data-pro-copy>${t('copy')}</button><p class="pro-note muted small" aria-live="polite"></p>
@@ -184,7 +288,6 @@ const PRO = (() => {
   // Team admin: seats in use, create a key for an employee, revoke one. Names live only on this device.
   function team(o) {
     const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ token: st.token }, body)) });
-    const fmt = (s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => a[i]);
     const draw = v => {
       o.querySelector('.pro-used').textContent = fmt(t('used'), v.used, v.seats);
       const off = new Set(v.revoked);
@@ -208,17 +311,27 @@ const PRO = (() => {
     });
   }
 
-  function done(msg) { if (host.toast) host.toast(msg); if (host.refresh) host.refresh(); }
+  function done(msg) {
+    if (host.refresh) host.refresh();
+    if (msg !== t('thanks')) { if (host.toast) host.toast(msg); return; }
+    goal('pro');
+    if (host.sfx) host.sfx('done');
+    if (host.confetti) host.confetti();
+    sheet(`<div class="pro-star" aria-hidden="true">★</div><h2 style="text-align:center">${t('welcome')}</h2>
+      ${st.trial ? `<p class="muted" style="text-align:center">${t('welcome_trial')}</p>` : ''}<p class="muted">${t('welcome_s')}</p>
+      <ul class="pro-feats">${['f1', 'f2', 'f3', 'f4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>
+      <button class="btn" data-pro-close>${t('go')}</button>`);
+  }
 
   function profileCard() {
     if (!API) return '';
     const on = active();
-    return `<button class="prac pro-row" data-pro-open style="margin-bottom:12px;width:100%"><span class="ic" style="background:var(--green)">★</span><span><h3>${on ? t('active') : t('title')}</h3><span class="muted small">${on ? esc(t(st.plan)) : t('sub')}</span></span><span></span></button>`;
+    return `<button class="prac pro-row" data-pro-open style="margin-bottom:12px;width:100%"><span class="ic" style="background:var(--green)">★</span><span><h3>${on ? t('active') : t('title')}</h3><span class="muted small">${on ? (st.trial && st.until ? esc(fmt(t('trial_on'), day(st.until * 1000))) : esc(t(st.plan))) : t('sub')}</span></span><span></span></button>`;
   }
 
   // Back from Stripe Checkout (?pro_session=cs_...), or a #pro link (from the MCP server's upgradeUrl).
   async function boot() {
-    document.addEventListener('click', e => { if (e.target.closest('[data-pro-open]')) { e.preventDefault(); open(); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-pro-open]'); if (b) { e.preventDefault(); open(b.dataset.proOpen || undefined); } });
     if (!API) return;
     const q = new URLSearchParams(location.search);
     const sid = q.get('pro_session');
@@ -227,7 +340,8 @@ const PRO = (() => {
       for (let i = 0; i < 5; i++) {
         try {
           const j = await api('/claim?session_id=' + encodeURIComponent(sid));
-          st = { token: j.token, pro: j.pro, plan: j.plan, role: j.role, until: j.until, checked: Date.now() }; store(st);
+          st = { token: j.token, pro: j.pro, plan: j.plan, role: j.role, until: j.until, trial: !!j.trial, checked: Date.now() }; store(st);
+          if (j.trial) goal('trial');
           return done(t('thanks'));
         } catch (e) { if (e.status !== 402) break; await new Promise(r => setTimeout(r, 1500)); }
       }
@@ -238,5 +352,5 @@ const PRO = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  return { native: NATIVE, attach: h => { host = h || {}; }, has, open, profileCard, active, get state() { return Object.assign({}, st); }, get enabled() { return !!API; } };
+  return { native: NATIVE, attach: h => { host = h || {}; }, has, open, moment, inline, profileCard, active, get state() { return Object.assign({}, st); }, get enabled() { return !!API; } };
 })();

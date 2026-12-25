@@ -7,13 +7,15 @@ const LANGS = new Set(['en', 'ru', 'es']);
 const COURSES = /^[a-z0-9-]{2,24}$/;
 const CACHE_MS = 5 * 60 * 1000;
 
-export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [], now = () => Date.now(), log = console }) {
+export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [], now = () => Date.now(), log = console, ab = null, trialDays }) {
   if (!stripe) throw new Error('stripe client required');
   if (!secret || secret.length < 32) throw new Error('LICENSE_SECRET must be at least 32 characters');
   const allowed = new Set([new URL(appUrl).origin, ...origins]);
   const cache = new Map(); // customer id -> Map(plan:until -> { at, pro, plan, until, reason })
   const priceCache = new Map(); // lookup key -> price
   const upgradeUrl = appUrl.replace(/#.*$/, '') + '#pro';
+  const TRIAL = Math.max(0, Math.min(30, Math.floor(trialDays ?? PLANS.monthly.trialDays ?? 0) || 0));
+  const trialOf = id => (id === 'monthly' ? TRIAL : 0);
 
   async function price(plan) {
     const key = PLANS[plan].lookupKey;
@@ -54,7 +56,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
     else if (cust.metadata && cust.metadata.aiio_revoked === '1') out = { pro: false, reason: 'refunded' };
     else if (lic.p === 'monthly') {
       const live = await liveSub(lic.c);
-      out = live ? { pro: true, until: periodEnd(live), renews: !live.cancel_at_period_end }
+      out = live ? { pro: true, until: live.status === 'trialing' && live.trial_end ? live.trial_end : periodEnd(live), renews: !live.cancel_at_period_end, trial: live.status === 'trialing' || undefined }
         : { pro: false, reason: 'subscription_ended' };
     } else if (lic.p === 'team') {
       const sub = await liveSub(lic.c);
@@ -79,7 +81,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       for (const id of Object.keys(PLANS)) {
         try {
           const p = await price(id);
-          plans.push({ id, amount: p.unit_amount, currency: p.currency, interval: p.recurring ? p.recurring.interval : null, days: PLANS[id].days || null });
+          plans.push({ id, amount: p.unit_amount, currency: p.currency, interval: p.recurring ? p.recurring.interval : null, days: PLANS[id].days || null, trial: trialOf(id) || null });
         } catch (e) { if (e.status !== 503) throw e; }
       }
       return { plans, free: [...FREE_FEATURES], features: FEATURES };
@@ -110,6 +112,15 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
         params.payment_intent_data = { metadata: { plan, app: 'aiio-path' } };
       } else {
         params.subscription_data = { metadata: { plan, app: 'aiio-path' } };
+        // Free trial: the card is taken now and charged when the trial ends, unless the learner cancels first.
+        // Without a saved card the subscription is cancelled, never left unpaid.
+        const trial = body.trial === false ? 0 : trialOf(plan);
+        if (trial) {
+          params.subscription_data.trial_period_days = trial;
+          params.subscription_data.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
+          params.payment_method_collection = 'always';
+          params.metadata.trial = String(trial);
+        }
       }
       const s = await stripe.checkout.sessions.create(params);
       return { url: s.url, id: s.id };
@@ -129,7 +140,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       const token = issueToken(secret, { customer, plan, session: s.id, until, role });
       cache.delete(customer);
       const st = await status({ c: customer, p: plan, u: until, r: role });
-      return { token, plan, role: role || null, pro: st.pro, until: st.until || null, seats: st.seats || null, email: s.customer_details ? s.customer_details.email : null };
+      return { token, plan, role: role || null, pro: st.pro, until: st.until || null, trial: !!st.trial, renews: st.renews ?? null, seats: st.seats || null, email: s.customer_details ? s.customer_details.email : null };
     },
 
     // The single access rule, shared by the app, the MCP server (NCA_ENTITLEMENT_URL) and progress sync.
@@ -146,7 +157,7 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       const lic = readToken(secret, token);
       if (!lic) return { ok: false, plan: 'free', reason: 'invalid_token', feature, course, upgradeUrl };
       const st = await status(lic);
-      return st.pro ? { ok: true, plan: st.plan, role: st.role, until: st.until || null, renews: st.renews, feature, course }
+      return st.pro ? { ok: true, plan: st.plan, role: st.role, until: st.until || null, renews: st.renews, trial: !!st.trial, feature, course }
         : { ok: false, plan: 'free', reason: st.reason, until: st.until || null, feature, course, upgradeUrl };
     },
 
@@ -217,7 +228,8 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       res.writeHead(204, { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' });
       return res.end();
     }
-    const route = routes[`${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`];
+    const path = `${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`;
+    const route = routes[path] || (ab && ab.routes[path]);
     const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors }); res.end(JSON.stringify(obj)); };
     if (!route) return send(404, { error: 'not_found' });
     try {
@@ -226,7 +238,9 @@ export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [],
       if (raw.length && url.pathname !== '/webhook') {
         try { body = JSON.parse(raw.toString('utf8')) || {}; } catch { return send(400, { error: 'bad_json' }); }
       }
-      send(200, await route({ query: url.searchParams, headers: req.headers, body, raw }));
+      const out = await route({ query: url.searchParams, headers: req.headers, body, raw });
+      if (out && out.__html) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); return res.end(out.__html); }
+      send(200, out);
     } catch (e) {
       if (e.status && e.code) return send(e.status, { error: e.code, message: e.message });
       if (e.type && String(e.type).startsWith('Stripe')) { log.error && log.error('stripe', e.message); return send(502, { error: 'stripe_error' }); }

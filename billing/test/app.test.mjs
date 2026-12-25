@@ -33,7 +33,7 @@ function fakeStripe() {
 async function boot(opts = {}) {
   const stripe = fakeStripe();
   let t = opts.now || Date.now();
-  const handle = createApp({ stripe, secret: SECRET, webhookSecret: WHSEC, appUrl: APP, now: () => t, log: {} });
+  const handle = createApp({ stripe, secret: SECRET, webhookSecret: WHSEC, appUrl: APP, now: () => t, log: {}, trialDays: opts.trialDays });
   const srv = createServer(handle);
   await new Promise(r => srv.listen(0, r));
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -79,6 +79,33 @@ test('checkout builds the right Stripe session', async () => {
   const q = s.stripe.db.created[1];
   assert.equal(q.mode, 'payment'); assert.equal(q.customer_creation, 'always'); assert.equal(q.locale, 'auto');
   s.close();
+});
+
+test('free trial: monthly checkout gets a card-required trial; entitlement reports it', async () => {
+  const s = await boot();
+  const plans = (await s.call('GET', '/plans')).json.plans;
+  assert.equal(plans.find(p => p.id === 'monthly').trial, 7);
+  assert.equal(plans.find(p => p.id === 'pass90').trial, null);
+  await s.call('POST', '/checkout', { plan: 'monthly' });
+  const p = s.stripe.db.created[0];
+  assert.equal(p.subscription_data.trial_period_days, 7);
+  assert.equal(p.subscription_data.trial_settings.end_behavior.missing_payment_method, 'cancel');
+  assert.equal(p.payment_method_collection, 'always');
+  await s.call('POST', '/checkout', { plan: 'monthly', trial: false });
+  assert.equal(s.stripe.db.created[1].subscription_data.trial_period_days, undefined);
+  await s.call('POST', '/checkout', { plan: 'team', seats: 3 });
+  assert.equal(s.stripe.db.created[2].subscription_data.trial_period_days, undefined);
+  s.stripe.db.customers.cus_trial = { id: 'cus_trial', metadata: {} };
+  s.stripe.db.subs.cus_trial = [{ status: 'trialing', trial_end: 1.9e9, current_period_end: 1.9e9, cancel_at_period_end: false }];
+  const tok = issueToken(SECRET, { customer: 'cus_trial', plan: 'monthly', session: 'cs_test_t' });
+  const e = (await s.call('GET', '/entitlement?feature=mock_exam', undefined, { authorization: 'Bearer ' + tok })).json;
+  assert.equal(e.ok, true); assert.equal(e.trial, true); assert.equal(e.until, 1.9e9);
+  s.close();
+  const off = await boot({ trialDays: 0 });
+  assert.equal((await off.call('GET', '/plans')).json.plans.find(p => p.id === 'monthly').trial, null);
+  await off.call('POST', '/checkout', { plan: 'monthly' });
+  assert.equal(off.stripe.db.created[0].subscription_data.trial_period_days, undefined);
+  off.close();
 });
 
 test('claim: unpaid refused, paid returns a working token', async () => {

@@ -80,7 +80,9 @@ function open() {
   close();
   const legal = './';
   const m = document.createElement('div'); m.id = 'acct-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  const g = health && health.login && health.login.google, e = health && health.login && health.login.email;
+  // iOS app v1: email code only (Apple 4.8 would otherwise require Sign in with Apple; the web redirect also can't return into the app).
+  const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const g = !native && health && health.login && health.login.google, e = health && health.login && health.login.email;
   m.innerHTML = `<div class="acct-sheet"><button class="acct-x" data-acct="close" aria-label="${t('Закрыть')}">×</button><h2>${t('Войти')}</h2><p class="muted small">${t('Войди, чтобы прогресс сохранялся на всех устройствах и в ИИ-ассистентах.')}</p>
     ${g ? `<a class="btn acct-g" href="${API}/auth/google/start?app=1&lang=${L}&return=${encodeURIComponent(location.href.split('#')[0])}">${t('Войти через Google')}</a>${e ? `<div class="acct-or"><span>${t('или')}</span></div>` : ''}` : ''}
     ${e ? `<form data-acct-f1><label class="small muted">${t('Почта')}<input class="acct-in" type="email" autocomplete="email" required data-acct-email></label><button class="btn">${t('Получить код')}</button></form>
