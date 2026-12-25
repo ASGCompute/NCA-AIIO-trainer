@@ -36,6 +36,7 @@ TOPICS = {
   '4.1': b('кВт, МВт и плотность стоек', 'kW, MW and rack density', 'kW, MW y densidad de racks'),
   '4.2': b('Цепочка питания', 'The power chain', 'La cadena eléctrica'),
   '4.3': b('Резерв: N+1, 2N, Tier', 'Redundancy: N+1, 2N, Tier', 'Redundancia: N+1, 2N, Tier'),
+  '4.4': b('От колокации к своему ЦОД', 'From colocation to your own data center', 'De la colocation a un centro propio'),
   '5.1': b('Воздух и жидкость', 'Air and liquid', 'Aire y líquido'),
   '5.2': b('Расчёт PUE', 'Calculating PUE', 'Calcular el PUE'),
   '5.3': b('Зал под новые GPU', 'A hall for new GPUs', 'Una sala para GPU nuevas'),
@@ -98,6 +99,11 @@ NOTES = {
     b('Цепочка: сеть → трансформатор → ИБП и генераторы → шинопровод/PDU → стойка', 'The chain: grid → transformer → UPS and gensets → busway/PDU → rack', 'La cadena: red → transformador → UPS y generadores → barras/PDU → rack'),
     b('N+1 — один запасной элемент, 2N — два независимых пути', 'N+1 adds one spare unit, 2N gives two independent paths', 'N+1 suma una unidad de reserva; 2N da dos rutas independientes'),
     b('Tier III/IV — только по сертификату Uptime Institute', 'Tier III/IV only with an Uptime Institute certificate', 'Tier III/IV solo con certificado de Uptime Institute'),
+  ]),
+  (b('Рост', 'Growth', 'Crecimiento'), [
+    b('Колокация: свои серверы в чужом ЦОД, платят за киловатты в месяц', 'Colocation: your servers in someone else\'s data center, paid per kilowatt per month', 'Colocation: tus servidores en un centro ajeno, pagados por kilovatio al mes'),
+    b('Путь рынка: кВт в колокации → МВт в своём зале → кампус на сотни МВт → гигаватт', 'The market path: kW in colocation → MW in your own hall → a campus of hundreds of MW → a gigawatt', 'El camino del mercado: kW en colocation → MW en sala propia → campus de cientos de MW → un gigavatio'),
+    b('Долгий контракт с якорным клиентом (offtake) открывает финансирование следующей ступени', 'A long contract with an anchor client (offtake) unlocks financing for the next step', 'Un contrato largo con un cliente ancla (offtake) abre la financiación del siguiente escalón'),
   ]),
  ],
  'd5': [
@@ -192,6 +198,7 @@ OBJ = {
   '4.1': ('gauge', b('Счётчик мощности', 'Power meter', 'Medidor de potencia'), 'kW · MW · kWh', 3, b('кВт — мощность, кВт·ч — энергия.', 'kW is power, kWh is energy.', 'kW es potencia, kWh es energía.')),
   '4.2': ('switchgear', b('Распредустройство', 'Switchgear', 'Celdas de media tensión'), 'UPS · ATS · Busway', 4, b('Сеть → трансформатор → ИБП → шинопровод → стойка.', 'Grid → transformer → UPS → busway → rack.', 'Red → transformador → UPS → barras → rack.')),
   '4.3': ('genset', b('Дизель-генераторы', 'Gensets', 'Grupos electrógenos'), 'N+1 · 2N', 4, b('Резерв на случай отключения сети.', 'Backup for when the grid goes down.', 'Respaldo para cuando cae la red.')),
+  '4.4': ('gate', b('Вход в колокацию', 'Colocation entrance', 'Entrada a la colocation'), 'kW → MW → GW', 4, b('Сначала стойки в чужом ЦОД, потом свой зал и кампус.', 'First racks in someone else\'s data center, then your own hall and campus.', 'Primero racks en un centro ajeno, luego sala propia y campus.')),
   '5.1': ('cdu', b('CDU', 'CDU', 'CDU'), 'DLC · 45 °C', 4, b('Жидкость снимает тепло с чипов.', 'Liquid takes the heat off the chips.', 'El líquido saca el calor de los chips.')),
   '5.2': ('drycooler', b('Сухие охладители', 'Dry coolers', 'Aerorrefrigeradores'), 'PUE 1.1–1.3', 4, b('Мощность от сети = IT × PUE.', 'Grid power = IT × PUE.', 'Potencia de red = TI × PUE.')),
   '5.3': ('aisle', b('Ряд машинного зала', 'Data hall row', 'Fila de la sala'), '1.4 t · Hot aisle', 4, b('Вес, коридоры и трубы над рядами.', 'Weight, aisles and pipes over the rows.', 'Peso, pasillos y tuberías sobre las filas.')),
@@ -213,7 +220,7 @@ LEVELS = [(0, b('Новичок', 'Newcomer', 'Principiante')), (120, b('Зна�
   (3500, b('Готов к экзамену', 'Exam ready', 'Listo para el examen')), (4600, b('Эксперт ASG Compute', 'ASG Compute expert', 'Experto en ASG Compute'))]
 RANKS = [(0, b('Пустой участок', 'Empty plot', 'Parcela vacía')), (1, b('Первый объект', 'First building', 'Primer edificio')), (6, b('Склад серверов', 'Server store', 'Almacén de servidores')),
   (12, b('Сеть проложена', 'Network laid', 'Red tendida')), (18, b('Зал под нагрузкой', 'Hall under load', 'Sala con carga')), (24, b('Офис открыт', 'Office open', 'Oficina abierta')),
-  (29, b('AI-фабрика сдана', 'AI factory handed over', 'Fábrica de IA entregada'))]
+  (30, b('AI-фабрика сдана', 'AI factory handed over', 'Fábrica de IA entregada'))]
 TIPS = [
   b('Память весов ≈ <b>параметры × байты</b>: 70B в FP8 ≈ 70 ГБ.', 'Weight memory ≈ <b>parameters × bytes</b>: 70B in FP8 ≈ 70 GB.', 'Memoria de pesos ≈ <b>parámetros × bytes</b>: 70B en FP8 ≈ 70 GB.'),
   b('Мощность от сети = <b>IT × PUE</b>.', 'Grid power = <b>IT × PUE</b>.', 'Potencia de red = <b>TI × PUE</b>.'),
@@ -229,7 +236,7 @@ VQ = {
   '2.3': 'AMD Instinct MI355X ROCm explained', '2.4': 'HBM memory NVLink explained', '2.5': 'nvidia-smi output explained',
   '3.1': 'scale up vs scale out GPU cluster networking', '3.2': 'InfiniBand vs RoCE AI cluster rail optimized', '3.3': 'AI training storage checkpoints parallel file system',
   '3.4': 'Slurm vs Kubernetes GPU cluster', '4.1': 'data center power kW per rack AI', '4.2': 'data center power distribution UPS ATS busway explained',
-  '4.3': 'data center redundancy N+1 2N Tier explained', '5.1': 'direct liquid cooling CDU explained', '5.2': 'PUE power usage effectiveness explained',
+  '4.3': 'data center redundancy N+1 2N Tier explained', '4.4': 'data center colocation vs build your own wholesale retail', '5.1': 'direct liquid cooling CDU explained', '5.2': 'PUE power usage effectiveness explained',
   '5.3': 'AI data center liquid cooled rack weight hot aisle', '6.1': 'GPU cloud economics cost per GPU hour', '6.2': 'GPU rental vs buying take or pay contract',
   '6.3': 'GPU cluster TCO depreciation', '7.1': 'AI infrastructure company explained', '7.2': 'MCP server AI agents pay per call HTTP 402',
   '7.3': 'B2B sales honest claims technology', '7.4': 'B2B discovery call questions', '8.1': 'how to size a GPU cluster for LLM',
