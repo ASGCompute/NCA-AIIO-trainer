@@ -269,16 +269,21 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   // 11 · storage racks (short row at the back)
   if (has(11)) for (let i = 0; i < 4; i++) { const x = 8.2 + i * 0.85; let f = ''; for (let k = 0; k < 5; k++) { const p = fp(x + 0.15 + (k % 2) * 0.35, 5.1, 0.6 + k * 0.32); f += `<rect class="led" style="animation-delay:-${(i + k) / 3}s" x="${p[0] - 1.4}" y="${p[1] - 0.5}" width="2.8" height="1" fill="${FCOL.ivory}"/>`; } items.push([11, x + 4.4 + 0.5, fbox(x, 4.4, 0.32, 0.72, 0.7, 1.9, '#2e2b27', f)]); }
   // 12–13 · floating software stack over the hall; 15 · beam when online
+  const tags = [], MONO = 'font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700"';
+  const tag = (x, y, label, col, anchor, st) => { const w = label.length * 5.1 + 10, x0 = anchor === 'end' ? x - w + 5 : x - 5;
+    return `<g${st >= n ? ' opacity=".4"' : ''}><rect x="${x0}" y="${y - 9}" width="${w}" height="12" rx="3" fill="#080808" fill-opacity=".82"/><text x="${x}" y="${y}" class="ftag" ${MONO} font-size="8" ${anchor ? `text-anchor="${anchor}"` : ''} fill="${col}">${label}</text></g>`; };
   const plate = (z, label, i, col) => {
     const P = [[5.6, 6.2, z], [10.6, 6.2, z], [10.6, 10.2, z], [5.6, 10.2, z]], lp = fp(10.6, 10.2, z);
-    return `<g class="plate" style="animation-delay:-${i * 0.7}s"><polygon points="${fpts(P)}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-width="1"/><text x="${lp[0] + 5}" y="${lp[1] + 3}" class="ftag" fill="${col}">${label}</text></g>`;
+    // Labels go on a top layer with a dark backing, so plates, the beam and hall B never cross them.
+    tags.push(tag(lp[0] + 6, lp[1] + 3, label, col, '', i < 2 ? 12 : 13));
+    return `<g class="plate" style="animation-delay:-${i * 0.7}s"><polygon points="${fpts(P)}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-width="1"/></g>`;
   };
-  if (has(12)) items.push([12, 60, plate(6.0, V === 'AMD' ? 'amdgpu · ROCm' : V === 'NVIDIA' ? 'Driver · CUDA' : 'Driver · CUDA / ROCm', 0, FCOL.orange) + plate(7.3, V === 'AMD' ? 'HIP · RCCL · PyTorch' : V === 'NVIDIA' ? 'CUDA-X · NCCL · PyTorch' : 'NCCL / RCCL · PyTorch', 1, FCOL.stone)]);
+  if (has(12)) items.push([12, 60, plate(5.8, V === 'AMD' ? 'amdgpu · ROCm' : V === 'NVIDIA' ? 'Driver · CUDA' : 'Driver · CUDA / ROCm', 0, FCOL.orange) + plate(7.5, V === 'AMD' ? 'HIP · RCCL · PyTorch' : V === 'NVIDIA' ? 'CUDA-X · NCCL · PyTorch' : 'NCCL / RCCL · PyTorch', 1, FCOL.stone)]);
   if (has(13)) {
-    let jobs = ''; for (let i = 0; i < 4; i++) { const p = fp(6.2 + i * 1.1, 8.2, 8.6); jobs += `<rect class="job" style="animation-delay:-${i * 0.6}s" x="${p[0] - 4}" y="${p[1] - 2}" width="8" height="4" rx="1" fill="${FCOL.orange}"/>`; }
-    items.push([13, 61, plate(8.6, 'Slurm · Kubernetes', 2, FCOL.ivory) + jobs]);
+    let jobs = ''; for (let i = 0; i < 4; i++) { const p = fp(6.2 + i * 1.1, 8.2, 9.2); jobs += `<rect class="job" style="animation-delay:-${i * 0.6}s" x="${p[0] - 4}" y="${p[1] - 2}" width="8" height="4" rx="1" fill="${FCOL.orange}"/>`; }
+    items.push([13, 61, plate(9.2, 'Slurm · Kubernetes', 2, FCOL.ivory) + jobs]);
   }
-  if (has(15)) { const a = fp(8, 8, 3.4), b = fp(8, 8, 9.2); items.push([15, 59, `<line class="beam" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.orange}" stroke-width="3"/>` + [0, 1, 2, 3, 4].map(i => `<circle class="spark" style="animation-delay:-${i * 0.5}s" cx="${a[0]}" cy="${a[1]}" r="1.5" fill="${FCOL.ivory}"/>`).join('')]); }
+  if (has(15)) { const a = fp(8, 8, 3.4), b = fp(8, 8, 10.2); items.push([15, 59, `<line class="beam" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.orange}" stroke-width="3"/>` + [0, 1, 2, 3, 4].map(i => `<circle class="spark" style="animation-delay:-${i * 0.5}s" cx="${a[0]}" cy="${a[1]}" r="1.5" fill="${FCOL.ivory}"/>`).join('')]); }
   // 14 · operations center in front, screens glowing
   if (has(14)) {
     let scr = ''; for (let i = 0; i < 4; i++) { const a = [3.6 + i * 0.85, 15, 0.5], b = [4.2 + i * 0.85, 15, 1.0]; scr += `<polygon points="${fpts([a, [b[0], 15, 0.5], b, [a[0], 15, 1.0]])}" fill="${i % 2 ? FCOL.orange : '#3DD68C'}" class="led" style="animation-delay:-${i / 2}s"/>`; }
@@ -298,7 +303,7 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   if (has(19)) {
     const s = fp(13, 8, 0.2), e = fp(30, 8, 0.2), e2 = fp(30, 12, 0.2);
     let t = `<path d="M${s[0]} ${s[1]} L${e[0]} ${e[1]}" stroke="${FCOL.orange}" stroke-width="1.2" class="token" fill="none"/><path d="M${fp(23.2, 12, 0.2).join(' ')} L${e2[0]} ${e2[1]}" stroke="${FCOL.orange}" stroke-width="1.2" class="token" fill="none"/>`;
-    t += `<text x="${e[0] - 4}" y="${e[1] - 6}" class="ftag" text-anchor="end" fill="${FCOL.orange}">${tr('клиенты')} →</text>`;
+    tags.push(tag(e[0] - 4, e[1] - 6, tr('клиенты') + ' →', FCOL.orange, 'end', 19));
     items.push([19, 70, t]);
   }
   // Tower crane while the building and plant go up
@@ -310,7 +315,7 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   // Trees around the plot and a sign on the empty site, so the scene never looks dead.
   const tree = (x, y, h = 1.4) => { const b = fp(x, y, 0), t = fp(x, y, h + 0.6); return `<ellipse cx="${b[0]}" cy="${b[1]}" rx="4" ry="2" fill="#000" opacity=".35"/><path d="M${b[0] - 4} ${b[1] - 2} L${t[0]} ${t[1]} L${b[0] + 4} ${b[1] - 2} Z" fill="#2f3b2a"/><path d="M${t[0]} ${t[1]} L${b[0] + 4} ${b[1] - 2} L${b[0]} ${b[1]} Z" fill="#24301f"/>`; };
   [[-1.2, 2], [-1.4, 6], [-1, 10.5], [-1.3, 14], [3, -1.2], [8, -1.4], [12.5, -1.1], [25.2, 5], [25.4, 9.5], [25, 13.5]].forEach(([x, y], i) => items.push([-1, x + y, tree(x, y, 1.1 + (i % 3) * 0.35)]));
-  if (n === 0) { const a = fp(11, 14.6, 0), b = fp(11, 14.6, 1.6); items.push([-1, 26, `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.stone}" stroke-width="1.2"/><rect x="${b[0] - 30}" y="${b[1] - 12}" width="60" height="13" rx="2" fill="${FCOL.orange}"/><text x="${b[0]}" y="${b[1] - 3}" text-anchor="middle" class="fsign">AI FACTORY</text>`]); }
+  if (n === 0) { const a = fp(11, 14.6, 0), b = fp(11, 14.6, 1.6); items.push([-1, 26, `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${FCOL.stone}" stroke-width="1.2"/><rect x="${b[0] - 30}" y="${b[1] - 12}" width="60" height="13" rx="2" fill="${FCOL.orange}"/><text x="${b[0]}" y="${b[1] - 3}" text-anchor="middle" class="fsign" ${MONO} font-size="7" fill="#080808">AI FACTORY</text>`]); }
   items.sort((a, b) => a[1] - b[1]);
   const body = items.map(([st, , s]) => {
     if (st < 0) return s;
@@ -322,7 +327,7 @@ function facScene(n, { ghost = true, fresh = -1, hot = false } = {}) {
   for (let i = 2; i < 24; i += 2) grid += fline([i, 0, 0], [i, 16.6, 0], FCOL.grid, 0.5);
   for (let j = 2; j < 16.6; j += 2) grid += fline([0, j, 0], [24, j, 0], FCOL.grid, 0.5);
   const online = n >= 16;
-  return `<svg class="fac-svg ${online ? 'online' : ''}" viewBox="0 0 412 316" role="img" aria-label="${tr('Твоя AI-фабрика')}: ${facRank(n)}">${grid}${body}${online ? `<text x="206" y="18" text-anchor="middle" class="fbig">AI FACTORY · ${tr('онлайн').toUpperCase()}</text>` : ''}</svg>`;
+  return `<svg class="fac-svg ${online ? 'online' : ''}" viewBox="0 0 412 316" role="img" aria-label="${tr('Твоя AI-фабрика')}: ${facRank(n)}">${grid}${body}${tags.join('')}${online ? `<text x="206" y="18" text-anchor="middle" class="fbig" ${MONO} font-size="10" fill="#FF6A13" letter-spacing="2">AI FACTORY · ${tr('онлайн').toUpperCase()}</text>` : ''}</svg>`;
 }
 
 // ── Story: the learner is a newcomer trusted with an empty plot, and grows into an AI Factory architect ──
