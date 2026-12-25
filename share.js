@@ -56,6 +56,11 @@
     mascotImg = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
     return mascotImg;
   }
+  // A picture passed as an SVG string (o.scene, e.g. the built Factory stage) replaces the mascot on the card.
+  function svgImg(svg) {
+    const s = svg.replace(/^<svg ([^>]*)>/, '<svg xmlns="http://www.w3.org/2000/svg" width="824" height="632" $1><style>text{font-family:Arial,Helvetica,sans-serif}</style>');
+    return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+  }
   const fontsReady = () => (document.fonts && document.fonts.load ? Promise.all(['700 80px Inter', '600 40px Inter', '400 30px Inter', '400 30px "DejaVu Sans Mono"'].map(f => document.fonts.load(f).catch(() => {}))) : Promise.resolve());
 
   // Letter-spaced text without ctx.letterSpacing (not in every Safari).
@@ -112,11 +117,16 @@
     const eyFs = Math.round((wide ? 26 : 34) * u), tiFs = Math.round((wide ? 50 : format === 'story' ? 80 : 68) * (bigS ? 1 : 1.35) * u), suFs = Math.round((wide ? 28 : 38) * u);
     ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; const tl = wrap(ctx, o.title, textW, wide ? 2 : 3);
     ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; const sl = o.sub ? wrap(ctx, o.sub, textW, 2) : [];
-    const mh = img && !wide ? Math.round((format === 'story' ? 330 : format === 'post' ? 240 : 170) * (bigS ? 1 : 1.5) * u) : 0;
+    const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1;
+    if (scene && !wide) bigFs = Math.round(bigFs * (format === 'story' ? 0.8 : 0.62));
+    let mh = img && !wide && scene ? Math.round(Math.min((W - 2 * p) / ar, (bottom - top) * (format === 'story' ? 0.56 : format === 'post' ? 0.46 : 0.38))) : img && !wide ? Math.round((format === 'story' ? 330 : format === 'post' ? 240 : 170) * (bigS ? 1 : 1.5) * u) : 0;
     const gap = 0.45;
-    const blockH = (mh ? mh + 40 * u : 0) + eyFs * 1.8 + (bigS ? bigFs * 0.95 : 0) + tl.length * tiFs * 1.15 + tiFs * gap + sl.length * suFs * 1.35 + (sl.length ? suFs * 0.6 : 0);
+    let blockH = (mh ? mh + 40 * u : 0) + eyFs * 1.8 + (bigS ? bigFs * 0.95 : 0) + tl.length * tiFs * 1.15 + tiFs * gap + sl.length * suFs * 1.35 + (sl.length ? suFs * 0.6 : 0);
+    // A tall picture never pushes the text into the footer: it shrinks to fit the space left.
+    const room = bottom - top - 60 * u;
+    if (mh && blockH > room) { const cut = Math.min(mh * 0.6, blockH - room); mh -= cut; blockH -= cut; }
     let y = wide ? top + (bottom - top - blockH) / 2 + 10 : top + (bottom - top - blockH) * 0.5;
-    if (mh) { ctx.drawImage(img, p - mh * 0.08, y, mh * 120 / 132, mh); y += mh + 40 * u; }
+    if (mh) { ctx.drawImage(img, scene ? p : p - mh * 0.08, y, mh * ar, mh); y += mh + 40 * u; }
     ctx.font = '400 ' + eyFs + 'px "DejaVu Sans Mono", monospace'; ctx.fillStyle = C.orange;
     spaced(ctx, String(o.eyebrow || '').toUpperCase(), p, y + eyFs, eyFs * 0.12); y += eyFs * 1.8;
     if (bigS) {
@@ -129,7 +139,7 @@
     tl.forEach(l => { y += tiFs * 1.15; ctx.fillText(l, p, y); }); y += tiFs * gap;
     ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.stone;
     sl.forEach(l => { y += suFs * 1.35; ctx.fillText(l, p, y); });
-    if (wide && img) { const h2 = Math.round((bottom - top) * 0.92); ctx.drawImage(img, W - p - h2 * 120 / 132, top + (bottom - top - h2) / 2 + 6, h2 * 120 / 132, h2); }
+    if (wide && img) { let h2 = Math.round((bottom - top) * 0.92); if (h2 * ar > W * 0.42) h2 = W * 0.42 / ar; ctx.drawImage(img, W - p - h2 * ar, top + (bottom - top - h2) / 2 + 6, h2 * ar, h2); }
     // one orange stroke on the left edge, the brand's only accent
     ctx.fillStyle = C.orange; ctx.fillRect(0, 0, Math.max(8, Math.round(W * 0.009)), H);
     return cv;
@@ -176,7 +186,7 @@
       w.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.f === fmt)));
       const F = FORMATS[fmt]; cv.style.aspectRatio = F.w + ' / ' + F.h;
       blob = file = null;
-      ready = Promise.all([fontsReady(), mascot()]).then(([, img]) => { draw(cv, o, fmt, img); return toBlob(cv); }).then(b => {
+      ready = Promise.all([fontsReady(), o.scene ? svgImg(o.scene).then(im => im || mascot()) : mascot()]).then(([, img]) => { draw(cv, o, fmt, img); return toBlob(cv); }).then(b => {
         blob = b; try { file = b && typeof File === 'function' ? new File([b], name(), { type: 'image/png' }) : null; } catch (e) { file = null; }
       });
     };

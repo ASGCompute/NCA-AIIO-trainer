@@ -352,7 +352,7 @@ function shareOf(arg) {
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', title: lastDone.name, sub: tr('Точность ответов'), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', title: CM.name, text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
   if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: facRole(k + 1), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
+  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: facRole(k + 1), scene: typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '', text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
