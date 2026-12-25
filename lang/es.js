@@ -2979,4 +2979,8 @@ Object.assign(DICT, {
 "Напиши не меньше {0} знаков, потом проверь себя по критериям.": "Escribe al menos {0} caracteres y luego revísate con los criterios.",
 "Ответ хранится только на этом устройстве. Сертификат с номером и проверкой появится вместе со входом в аккаунт.": "Tu respuesta se guarda solo en este dispositivo. El certificado con número y verificación llegará junto con el inicio de sesión.",
 "Прочитай коротко о теме и пробеги понятия. Потом проверим, что запомнилось.": "Lee una nota breve sobre el tema y repasa los términos. Luego veremos qué recuerdas.",
+"Выбери свой карьерный путь": "Elige tu ruta profesional",
+"Курсы по порядку: от основ до экзамена": "Cursos en orden: de lo básico al examen",
+"Твой маршрут": "Tu ruta",
+"Нажми на роль: покажем, какие курсы пройти и в каком порядке": "Toca un rol para ver qué cursos hacer y en qué orden",
 });

@@ -1517,16 +1517,76 @@ function coursePick() {
   const head = (name, list, id) => `<div class="ctrack">${trackBadge(id, name)}<span class="ccount">${list.length} ${plural(list.length, tr('курс'), tr('курса'), tr('курсов'))}</span></div>`;
   return rolePick() + `<div class="courses" role="group" aria-label="${tr('Курс')}">${groups.map(([name, list, id]) => (flat ? '' : head(name, list, id)) + list.map(([k, c]) => courseBtn(k, c)).join('')).join('')}</div>`;
 }
-// Career paths above the vendor groups: each card shows its courses in order; a tap picks the role and opens its next course.
+// Career paths above the vendor groups: a 2x2 grid (4 in a row when the column is wide) of drawn roles; the picked role shows
+// its course route under the grid. A tap picks the role and opens its next course.
+// Small drawn characters for the career-path cards (flat, ASG palette). viewBox 160x120, transparent background.
+const ROLE_ART = (() => {
+  const SK = '#E8B18A', SKD = '#C98C66', HR = '#2B2320', OR = '#FF6A13', EM = '#B84400', IV = '#F4F0E8', ST = '#B5ADA5', GR = '#5E5850', CB = '#1c1a18', C3 = '#2e2a26';
+  const floor = '<ellipse cx="80" cy="113" rx="58" ry="5" fill="#000" opacity=".4"/>';
+  const face = (x, y, o = {}) => `<rect x="${x - 5}" y="${y + 10}" width="10" height="10" rx="3" fill="${SKD}"/><circle cx="${x - 14.5}" cy="${y + 1}" r="3.2" fill="${SKD}"/><circle cx="${x + 14.5}" cy="${y + 1}" r="3.2" fill="${SKD}"/><circle cx="${x}" cy="${y}" r="14.5" fill="${SK}"/>` +
+    (o.hair === false ? '' : `<path d="M${x - 15} ${y + 1} C${x - 16} ${y - 13} ${x - 8} ${y - 17} ${x + 1} ${y - 17} C${x + 11} ${y - 17} ${x + 16} ${y - 11} ${x + 15} ${y + 1} C${x + 12} ${y - 6} ${x + 6} ${y - 9} ${x - 1} ${y - 9} C${x - 7} ${y - 9} ${x - 12} ${y - 6} ${x - 15} ${y + 1} Z" fill="${o.hc || HR}"/>`) +
+    `<circle cx="${x - 5}" cy="${y + 2}" r="1.7" fill="${CB}"/><circle cx="${x + 5}" cy="${y + 2}" r="1.7" fill="${CB}"/><path d="M${x - 4} ${y + 8} q4 3.2 8 0" stroke="${EM}" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+    (o.glasses ? `<g fill="none" stroke="${CB}" stroke-width="1.5"><circle cx="${x - 5}" cy="${y + 2}" r="4"/><circle cx="${x + 5}" cy="${y + 2}" r="4"/><path d="M${x - 1} ${y + 2}h2"/></g>` : '');
+  return {
+    // Developer at a laptop with a code bubble
+    dev: floor +
+      `<rect x="57" y="48" width="46" height="52" rx="12" fill="${C3}"/>` +
+      `<path d="M50 104 V84 C50 70 63 63 80 63 C97 63 110 70 110 84 V104 Z" fill="${OR}"/><path d="M73 63 L80 74 L87 63" fill="none" stroke="${EM}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      face(80, 44, { glasses: 1 }) +
+      `<rect x="30" y="80" width="10" height="12" rx="2" fill="${IV}"/><path d="M40 83 h3 a3 3 0 0 1 0 6 h-3" fill="none" stroke="${IV}" stroke-width="2"/><path d="M33 76 q-2 -3 0 -6 M37 76 q-2 -3 0 -6" stroke="${ST}" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+      `<rect x="18" y="92" width="124" height="7" rx="3" fill="${GR}"/><rect x="26" y="99" width="5" height="13" fill="${GR}"/><rect x="129" y="99" width="5" height="13" fill="${GR}"/>` +
+      `<rect x="55" y="66" width="50" height="27" rx="3" fill="#cfc8bf"/><rect x="55" y="66" width="50" height="27" rx="3" fill="none" stroke="#9f978e" stroke-width="1"/><circle cx="80" cy="79.5" r="4" fill="${OR}"/><rect x="49" y="91" width="62" height="3.5" rx="1.5" fill="#9f978e"/>` +
+      `<ellipse cx="51" cy="90" rx="6" ry="4" fill="${SK}"/><ellipse cx="109" cy="90" rx="6" ry="4" fill="${SK}"/>` +
+      `<g><rect x="104" y="12" width="44" height="26" rx="9" fill="${CB}" stroke="${OR}" stroke-width="2"/><path d="M112 38 l-4 8 l10 -8" fill="${CB}" stroke="${OR}" stroke-width="2" stroke-linejoin="round"/><rect x="110" y="36" width="10" height="4" fill="${CB}"/>` +
+      `<path d="M117 19 l-6 6 l6 6 M135 19 l6 6 l-6 6 M129 18 l-6 14" fill="none" stroke="${OR}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+    // Data center builder: hard hat, hi-vis vest, holding a blueprint
+    dc: floor +
+      `<rect x="62" y="92" width="11" height="19" fill="#3a3631"/><rect x="77" y="92" width="11" height="19" fill="#3a3631"/><rect x="59" y="107" width="15" height="6" rx="2.5" fill="${CB}"/><rect x="76" y="107" width="15" height="6" rx="2.5" fill="${CB}"/>` +
+      `<path d="M52 96 V80 C52 68 62 61 75 61 C88 61 98 68 98 80 V96 Z" fill="#3e4a57"/>` +
+      `<path d="M56 96 V78 C56 69 62 64 69 63 L75 76 L81 63 C88 64 94 69 94 78 V96 Z" fill="${OR}"/><rect x="56" y="84" width="38" height="4" fill="${IV}"/><rect x="62" y="66" width="4" height="30" fill="${IV}" opacity=".9"/><rect x="84" y="66" width="4" height="30" fill="${IV}" opacity=".9"/>` +
+      `<path d="M52 78 C46 84 46 92 50 98" stroke="#3e4a57" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="51" cy="99" r="4.5" fill="${SK}"/>` +
+      face(75, 42, { hair: false }) +
+      `<path d="M58 38 C58 25 66 19 75 19 C84 19 92 25 92 38 Z" fill="${OR}"/><rect x="54" y="36" width="42" height="5" rx="2.5" fill="${EM}"/><rect x="72" y="19" width="6" height="18" rx="2" fill="#ff8a45"/>` +
+      `<path d="M97 72 L108 70" stroke="#3e4a57" stroke-width="9" stroke-linecap="round"/>` +
+      `<g transform="rotate(-8 124 70)"><rect x="104" y="48" width="44" height="44" rx="2" fill="#1f5f99"/><g stroke="#7fb4e6" stroke-width=".6" opacity=".7"><path d="M104 59h44M104 70h44M104 81h44M115 48v44M126 48v44M137 48v44"/></g>` +
+      `<path d="M111 84 V64 L126 55 L141 64 V84 Z M120 84 V73 H132 V84" fill="none" stroke="${IV}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<rect x="101" y="46" width="6" height="48" rx="3" fill="#cfe3f5"/><rect x="145" y="46" width="6" height="48" rx="3" fill="#cfe3f5"/></g>` +
+      `<circle cx="107" cy="71" r="4.5" fill="${SK}"/>`,
+    // Infrastructure engineer next to a GPU rack, tablet with a live graph
+    infra: floor +
+      `<rect x="100" y="16" width="44" height="96" rx="4" fill="${CB}" stroke="#45403a" stroke-width="1.5"/>` +
+      [0, 1, 2, 3, 4, 5].map(i => `<rect x="104" y="${21 + i * 15}" width="36" height="11" rx="2" fill="#26231f"/><circle cx="109" cy="${26.5 + i * 15}" r="1.8" fill="${i === 3 ? OR : '#3DD68C'}"/><circle cx="114" cy="${26.5 + i * 15}" r="1.8" fill="#3DD68C" opacity="${i % 2 ? 1 : .45}"/><path d="M120 ${24 + i * 15}h16M120 ${27 + i * 15}h16M120 ${30 + i * 15}h16" stroke="#45403a" stroke-width="1"/>`).join('') +
+      `<path d="M104 66 C88 66 92 86 82 86" stroke="${OR}" stroke-width="2" fill="none"/>` +
+      `<rect x="44" y="92" width="11" height="19" fill="#2b2826"/><rect x="59" y="92" width="11" height="19" fill="#2b2826"/><rect x="41" y="107" width="15" height="6" rx="2.5" fill="${CB}"/><rect x="58" y="107" width="15" height="6" rx="2.5" fill="${CB}"/>` +
+      `<path d="M34 96 V80 C34 68 44 61 57 61 C70 61 80 68 80 80 V96 Z" fill="#34404d"/><path d="M50 61 L57 70 L64 61" fill="none" stroke="${OR}" stroke-width="3" stroke-linejoin="round"/>` +
+      face(57, 42, { hc: '#4a3426' }) +
+      `<path d="M42 40 C42 24 72 24 72 40" stroke="${CB}" stroke-width="3" fill="none"/><rect x="39" y="37" width="6" height="10" rx="3" fill="${CB}"/><rect x="69" y="37" width="6" height="10" rx="3" fill="${CB}"/><path d="M42 46 C42 54 48 56 53 55" stroke="${CB}" stroke-width="2" fill="none"/><circle cx="54" cy="55" r="2" fill="${OR}"/>` +
+      `<path d="M38 76 C44 84 52 86 58 84" stroke="#34404d" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M76 76 C76 84 72 86 68 86" stroke="#34404d" stroke-width="9" fill="none" stroke-linecap="round"/>` +
+      `<rect x="54" y="72" width="30" height="22" rx="3" fill="${CB}" stroke="${ST}" stroke-width="1.5"/><path d="M58 88 l5 -5 l4 3 l5 -7 l7 3" fill="none" stroke="${OR}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="58" cy="85" r="4" fill="${SK}"/><circle cx="68" cy="87" r="4" fill="${SK}"/>`,
+    // Partner / intern: waving, ASG badge on a lanyard, folder under the arm
+    partner: floor +
+      `<g opacity=".9"><rect x="114" y="30" width="34" height="82" rx="3" fill="#26231f"/>` + [0, 1, 2, 3, 4].map(i => `<rect x="119" y="${37 + i * 14}" width="9" height="7" rx="1" fill="${i === 1 || i === 3 ? OR : '#45403a'}" opacity="${i === 1 || i === 3 ? .85 : 1}"/><rect x="133" y="${37 + i * 14}" width="9" height="7" rx="1" fill="${i === 2 ? OR : '#45403a'}" opacity=".85"/>`).join('') + `</g>` +
+      `<rect x="62" y="92" width="11" height="19" fill="#2b2826"/><rect x="77" y="92" width="11" height="19" fill="#2b2826"/><rect x="59" y="107" width="15" height="6" rx="2.5" fill="${CB}"/><rect x="76" y="107" width="15" height="6" rx="2.5" fill="${CB}"/>` +
+      `<path d="M52 96 V80 C52 68 62 61 75 61 C88 61 98 68 98 80 V96 Z" fill="#33302c"/><path d="M68 62 L75 96 L82 62 Z" fill="${IV}"/><path d="M68 62 L75 74 L82 62" fill="none" stroke="#33302c" stroke-width="2"/>` +
+      `<path d="M69 64 L75 80 L81 64" fill="none" stroke="${OR}" stroke-width="1.8"/><rect x="68" y="79" width="14" height="11" rx="2" fill="${OR}"/><rect x="71" y="82" width="8" height="2" rx="1" fill="${CB}"/><rect x="71" y="86" width="5" height="1.6" rx=".8" fill="${CB}"/>` +
+      `<path d="M96 72 C104 64 108 52 108 42" stroke="#33302c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="108" cy="38" r="5" fill="${SK}"/><path d="M114 30 q4 4 2 10 M118 27 q6 6 3 15" stroke="${OR}" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+      `<g transform="rotate(-10 52 84)"><rect x="40" y="72" width="16" height="22" rx="2" fill="${OR}"/><rect x="40" y="72" width="16" height="22" rx="2" fill="none" stroke="${EM}" stroke-width="1"/></g><path d="M54 76 C48 82 48 88 52 92" stroke="#33302c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="54" cy="92" r="4.5" fill="${SK}"/>` +
+      face(75, 42, { hc: '#5a3a24' }),
+  };
+})();
 function rolePick() {
   const cur = getRole(), done = doneCourses();
-  const cards = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1).map(([r, list]) => {
-    const chips = list.map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>');
+  const rs = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1);
+  if (!rs.length) return '';
+  const cards = rs.map(([r]) => {
     const on = cur && cur.id === r.id;
-    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><b>${tr(r.name)}</b><span class="muted small">${tr(r.desc)}</span><span class="rchips">${chips}</span></button>`;
-  });
-  if (!cards.length) return '';
-  return `<div class="ctrack"><span class="vbadge vb-role">${tr('Карьерные пути')}</span><span class="ccount">${tr('по роли, от основ к экзамену')}</span></div><div class="roles" role="group" aria-label="${tr('Карьерные пути')}">${cards.join('')}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
+    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><svg class="rart" viewBox="0 0 160 120" aria-hidden="true">${ROLE_ART[r.id] || ''}</svg><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
+  }).join('');
+  const sel = cur && rs.find(([r]) => r.id === cur.id);
+  const route = sel ? `<div class="rroute"><span class="rlabel">${tr('Твой маршрут')}</span><span class="muted small">${tr(sel[0].desc)}</span><span class="rchips">${sel[1].map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>')}</span></div>`
+    : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
+  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3><p class="muted small">${tr('Курсы по порядку: от основ до экзамена')}</p></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
