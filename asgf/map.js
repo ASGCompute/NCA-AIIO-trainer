@@ -19,6 +19,8 @@ const OBJ = {
   "2.3": { k: "gpu", name: tr("Узел AMD Instinct"), hw: "Instinct · ROCm", pf: 4, fact: tr("Много HBM, программный стек ROCm.") },
   "2.4": { k: "nvl72", name: tr("Стойка NVL72"), hw: "HBM · NVLink domain", pf: 5, fact: tr("72 GPU в одном домене NVLink, ~130 кВт.") },
   "2.5": { k: "dcgm", name: tr("Монитор nvidia-smi"), hw: "Util · Mem · Temp · W", pf: 3, fact: tr("Загрузка, память, температура и мощность каждой GPU.") },
+  "2.6": { k: "crane", name: tr("Цепочка поставки"), hw: "Chip → OEM → Reseller", pf: 3, fact: tr("Вендор чипов, OEM или ODM, дистрибьютор, реселлер, клиент.") },
+  "2.7": { k: "gate", name: tr("Пост экспортного контроля"), hw: "BIS · EAR · KYC", pf: 3, fact: tr("Что, куда, кто и для чего: проверка до сделки.") },
   "3.1": { k: "leaf", name: tr("Leaf-коммутаторы"), hw: "Scale-up · Scale-out", pf: 3, fact: tr("NVLink внутри узла, сеть между узлами.") },
   "3.2": { k: "ib", name: tr("Фабрика InfiniBand"), hw: "RDMA · Rail-optimized", pf: 4, fact: tr("RDMA и rail-optimized leaf/spine для обучения.") },
   "3.3": { k: "data", name: tr("Хранилище NVMe"), hw: "Parallel FS · Checkpoints", pf: 3, fact: tr("Быстро читает датасет и пишет чекпоинты.") },
