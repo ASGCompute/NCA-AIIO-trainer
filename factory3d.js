@@ -262,8 +262,12 @@
         break;
       }
       case 16: break; // rows 2–3 switch to servers in the rack stage
-      case 17: { hall(g, B, true); [6.4, 9.6].forEach(z => rackRow(g, B.x0 + 1.5, 14, z, 'gpu', anim)); rackRow(g, B.x0 + 1.5, 14, 12.6, n > 18 ? 'gpu' : 'empty', anim); break; }
-      case 18: { box(g, 2.4, 2.2, 1.8, M.transformer, 21.2, 0, -12); [-9.5].forEach(z => {}); box(g, 6, 0.3, 3, M.concrete, -7, 0, 9); break; }
+      case 17: { hall(g, B, true); [6.6, 9.4].forEach(z => rackRow(g, B.x0 + 1.0, 12, z, 'gpu', anim)); rackRow(g, B.x0 + 1.0, 12, 12.2, n > 18 ? 'gpu' : 'empty', anim); break; }
+      case 18: { // second transformer and a second cooler pad between hall A and the road
+        box(g, 2.4, 2.2, 1.8, M.transformer, 21.2, 0, -12); for (let i = 0; i < 7; i++) box(g, 0.06, 1.7, 0.5, M.transformer, 20.15 + i * 0.35, 0.2, -10.85);
+        box(g, 12, 0.3, 4, M.concrete, -2, 0, 8.5);
+        [-6, -2, 2].forEach(x => { box(g, 3, 1.6, 3, M.chiller, x, 0.3, 8.5); [-0.7, 0.7].forEach(dz => { const f = new (T().Group)(); for (let b = 0; b < 4; b++) { const bl = new (T().Mesh)(new (T().BoxGeometry)(0.9, 0.03, 0.16), M.fan); bl.rotation.y = b * Math.PI / 4; f.add(bl); } f.position.set(x, 1.96, 8.5 + dz); g.add(f); anim.push(t => { f.rotation.y = t * 6 + x; }); }); });
+        break; }
       case 19: { // fibre trench to customers with light pulses
         const m = new (T().MeshBasicMaterial)({ color: '#FF6A13' });
         const dots = []; for (let i = 0; i < 8; i++) { const s = new (T().Mesh)(new (T().SphereGeometry)(0.18, 8, 6), m); g.add(s); dots.push(s); }
@@ -293,9 +297,21 @@
     // "AI FACTORY" sign board on the empty plot
     if (n === 0) { cyl(ground, 0.07, 0.07, 2.4, M.steel, -3, 0, 13, 6); cyl(ground, 0.07, 0.07, 2.4, M.steel, 1, 0, 13, 6); const sm = new THREE.MeshStandardMaterial({ map: labelTex('AI FACTORY · SOON', '#FF6A13'), roughness: 0.6 }); const sb = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.0, 0.1), [M.dark, M.dark, M.dark, M.dark, sm, M.dark]); sb.position.set(-1, 2.3, 13); sb.castShadow = true; ground.add(sb); }
     const groups = [];
-    for (let k = 0; k < n; k++) { const g = new THREE.Group(); buildStage(k, g, { anim, vendor: opts.vendor, n }); scene.add(g); groups[k] = g; }
+    for (let k = 0; k < n; k++) { const g = new THREE.Group(); g.userData.stage = k; buildStage(k, g, { anim, vendor: opts.vendor, n }); scene.add(g); groups[k] = g; }
+    // The next stage stands faintly in place, like a blueprint of what the next lesson pays for.
+    if (opts.ghost !== false && n < 20) {
+      const g = new THREE.Group(); g.userData.stage = n; buildStage(n, g, { anim: [], vendor: opts.vendor, n: n + 1 });
+      const gm = new THREE.MeshBasicMaterial({ color: '#FF6A13', transparent: true, opacity: 0.16, depthWrite: false });
+      const ge = new THREE.LineBasicMaterial({ color: '#FF8A45', transparent: true, opacity: 0.55 });
+      const add = [];
+      g.traverse(o => { if (o.isMesh) { o.material = gm; o.castShadow = false; o.receiveShadow = false; if (o.geometry.type === 'BoxGeometry') add.push([o, new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry), ge)]); } });
+      add.forEach(([o, l]) => o.add(l));
+      anim.push(t => { gm.opacity = 0.12 + 0.07 * Math.sin(t * 2.2); });
+      scene.add(g); groups[n] = g;
+    }
+    if (opts.hot && n > 10) { const hl = new THREE.PointLight('#ff3b2f', 3, 18, 2); hl.position.set(-5, 3.5, -3); scene.add(hl); anim.push(t => { hl.intensity = 2 + 2 * Math.sin(t * 4); }); }
     // Tower crane while the building and plant go up
-    if (n >= 1 && n <= 9) {
+    if (n >= 2 && n <= 9) {
       const g = new THREE.Group(), x = 8, z = -12, H = 18;
       for (let y = 0; y < H; y += 1.5) { [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]].forEach(([a, b]) => beam(g, [x + a, y, z + b], [x + a, y + 1.5, z + b], 0.06, M.orange, 4)); beam(g, [x - 0.6, y, z - 0.6], [x + 0.6, y + 1.5, z + 0.6], 0.03, M.orange, 4); }
       const jib = new THREE.Group(); jib.position.set(x, H, z); g.add(jib);
@@ -331,15 +347,24 @@
       if (!reduce) cur.anim.forEach(f => f(t));
       if (dropG) { const u = Math.min(1, (now - dropT) / 900), e = 1 - Math.pow(1 - u, 3); dropG.position.y = (1 - e) * 14; dropG.scale.setScalar(0.85 + 0.15 * e); if (u >= 1) dropG = null; }
       renderer.render(cur.scene, camera);
-      if (!opts.still && visible) raf = requestAnimationFrame(frame);
+      if (!opts.still && visible && el.isConnected) raf = requestAnimationFrame(frame); else raf = 0;
     }
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !visible) { visible = true; raf = requestAnimationFrame(frame); } visible = v; }) : null;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { const v = es[0].isIntersecting; visible = v; if (v && !raf) raf = requestAnimationFrame(frame); }) : null;
     if (io) io.observe(el);
     const ro = 'ResizeObserver' in window ? new ResizeObserver(size) : null; if (ro) ro.observe(el);
+    // Tap a part of the campus to read about its stage.
+    const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+    renderer.domElement.addEventListener('click', e => {
+      if (!opts.onPick) return; const r = renderer.domElement.getBoundingClientRect();
+      ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
+      const hit = ray.intersectObjects(cur.groups.filter(Boolean), true)[0]; if (!hit) return;
+      let o = hit.object; while (o && o.userData.stage === undefined) o = o.parent; if (o) opts.onPick(o.userData.stage);
+    });
     raf = requestAnimationFrame(frame);
     function dispose() { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); cur.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); renderer.dispose(); renderer.domElement.remove(); }
     return {
-      set(m, fresh) { cur.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); n = m; cur = makeScene(m, opts); aim(); if (fresh >= 0 && cur.groups[fresh]) { dropG = cur.groups[fresh]; dropT = performance.now(); } if (opts.still || !visible) requestAnimationFrame(frame); },
+      resume() { size(); if (!raf) raf = requestAnimationFrame(frame); },
+      set(m, fresh, o2) { if (o2) Object.assign(opts, o2); cur.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); n = m; cur = makeScene(m, opts); aim(); if (fresh >= 0 && cur.groups[fresh]) { dropG = cur.groups[fresh]; dropT = performance.now(); } if (!raf) raf = requestAnimationFrame(frame); },
       dispose, canvas: renderer.domElement,
     };
   }

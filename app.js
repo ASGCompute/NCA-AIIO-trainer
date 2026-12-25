@@ -1693,6 +1693,26 @@ function facBuild() {
   facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
 }
 
+// The 3D campus (factory3d.js + three.js) loads on the first visit to the tab; until then, and without WebGL, the flat drawing shows.
+// One renderer lives for the whole session in a host element that every re-render moves into the new scene slot.
+let fac3d = null, fac3dHost = null, fac3dLoad = null, fac3dKey = '';
+function fac3dAttach(n, fresh, ghost, hot) {
+  const slot = $app.querySelector('.fac-scene'); if (!slot || !hasWebGL()) return;
+  const add = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  fac3dLoad = fac3dLoad || (window.THREE ? Promise.resolve() : add('figs/3d/three.min.js')).then(() => (window.FAC3D ? null : add('factory3d.js'))).catch(e => { fac3dLoad = null; throw e; });
+  fac3dLoad.then(() => {
+    const slot2 = $app.querySelector('.fac-scene'); if (!slot2 || view !== 'map') return;
+    const vendor = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
+    if (!fac3dHost) { fac3dHost = document.createElement('div'); fac3dHost.className = 'fac3d-host'; }
+    slot2.innerHTML = ''; slot2.appendChild(fac3dHost); slot2.classList.add('is3d');
+    const key = [COURSE, n, ghost, hot].join(':');
+    if (!fac3d) { fac3d = FAC3D.mount(fac3dHost, n, { vendor, ghost, hot, onPick: k => { if (view === 'map' && !openObj) { facOpen = k; sfx.tap(); renderMap(); } } }); if (fresh >= 0 && fac3d) fac3d.set(n, fresh); }
+    else if (key !== fac3dKey || fresh >= 0) fac3d.set(n, fresh, { vendor, ghost, hot });
+    else fac3d.resume();
+    fac3dKey = key;
+  }).catch(() => {});
+}
+
 function renderMap() {
   view = 'map';
   const built = TKEYS.filter(t => lvOf(t) >= 1).length, svc = svcList(), n = S.fab || 0, hot = svc.length > 0, ready = Math.round((readiness() || 0) * 100);
@@ -1736,6 +1756,7 @@ function renderMap() {
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
     ${openObj ? objSheet(openObj) : facOpen !== null ? facSheet(facOpen) : ''}`);
+  fac3dAttach(n, facNew, !intro, hot);
 }
 function objSheet(t) {
   const o = OBJ[t], lv = lvOf(t), un = nodeUnlocked(t);
