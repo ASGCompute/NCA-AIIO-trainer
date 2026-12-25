@@ -1012,6 +1012,8 @@ html, body { overflow-x: clip; }
 .xinfo summary h3 { margin: 0; }
 .xinfo[open] summary { margin-bottom: 10px; }
 .coach:not(:has(> .btn)) { background: none; border: 0; padding: 0 2px; }
+.fac3d-host { position: relative; line-height: 0; }
+.fac3d-host canvas { display: block; width: 100%; height: auto; cursor: pointer; }
 
 /* ── sharing an achievement (share.js) ── */
 .share-l, .fx-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; margin: 2px auto 0; background: none; border: 0; color: var(--muted); font: 600 .9375rem/1 var(--f); cursor: pointer; border-radius: 12px; }
