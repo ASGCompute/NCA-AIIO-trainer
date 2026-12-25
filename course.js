@@ -2,30 +2,34 @@
 // Course texts are Russian originals passed through tr(), like the rest of the UI.
 const COURSES = {
   // ASG Compute Foundations: the first ASG course, for partners and interns. Internal two-part final test:
-  // part A = this quiz (75% overall, at least 60% in every module), part B = the Factory built in full plus a short case.
+  // part A = this quiz (75% overall, at least 60% in every module), part B = the shared career reaching the launch of the first model, plus a short case.
   asgf: {
     code: 'ASG-CF', name: 'ASG Compute Foundations', app: 'ASG Academy', ls: '-asgf', vendor: null, track: 'asg', qlang: 'all',
     files: ['asgf/data.js', 'asgf/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'asgf/map.js', 'asgf/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 35, min: 45, pass: 0.75, dmin: 0.6, partB: true, info: 'Внутренний итоговый тест ASG Compute, а не сертификация NVIDIA или AMD. 35 вопросов за 45 минут, нужно 75 % в целом и не меньше 60 % в каждом модуле. Цены и характеристики GPU меняются: свежие цифры для клиента подтверждает команда.' },
   },
   aiio: {
+    qru: 'qru/aiio.js',
     code: 'NCA-AIIO', name: 'AI Infrastructure and Operations', app: 'ASG Academy', ls: '',
     files: ['data.js', 'figs/index.js', 'mapart.js', 'map.js', 'videos.js'],
     exam: { n: 50, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/', course: 'https://www.nvidia.com/en-us/training/academy/course-detail/?id=course%3A15139841' },
   },
   amad: {
+    qru: 'qru/amad.js',
     code: 'NCA-AMAD', name: 'AI Model and Application Development', app: 'ASG Academy', ls: '-amad',
     files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
   // AMD ROCm Certified Associate: free, 5 AI Academy modules, 30-question exam with an 80% pass mark.
   rocm: {
+    qru: 'qru/rocm.js',
     code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ASG Academy', ls: '-rocm', vendor: 'AMD', track: 'amd',
     files: ['rocm/data.js', 'rocm/figs-index.js', 'mapart.js', 'rocm/map.js', 'rocm/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
       info: 'Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.' },
   },
   rocmp: {
+    qru: 'qru/rocmp.js',
     code: 'ROCM-CP', name: 'ROCm Certified Professional (prep)', app: 'ASG Academy', ls: '-rocmp', vendor: 'AMD', track: 'amd', soon: true,
     files: ['rocmp/data.js', 'rocmp/figs-index.js', 'mapart.js', 'rocmp/map.js', 'rocmp/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
@@ -100,4 +104,5 @@ const CM = COURSES[COURSE];
 function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
-(CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
+// qru: Russian translations of a vendor course's English exam questions and options (Russian learners only).
+(CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.qru && LANG === 'ru' ? [CM.qru] : [], CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));

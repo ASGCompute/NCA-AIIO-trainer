@@ -14,7 +14,9 @@ export const LANGS = ['en', 'ru', 'es'];
 const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 // Map art, figures and the map itself only draw pictures: the pack does not need them.
-const SKIP = f => /(^|\/)(figs|mapart|map)[^/]*\.js$/.test(f) || f.startsWith('figs/');
+const SKIP = f => !isFigIndex(f) && (/(^|\/)(figs|mapart|map)[^/]*\.js$/.test(f) || f.startsWith('figs/'));
+// Figure index and its translations (titles, captions, part names) are text, so they are loaded; the drawings are not.
+const isFigIndex = f => /(^|\/)figs-(index|lang-[a-z]+)\.js$/.test(f) || f === 'figs/index.js';
 
 function sandbox(course, lang) {
   const queue = [];
@@ -52,11 +54,14 @@ export function loadCourse(course, lang, { root = ROOT, warn = () => {} } = {}) 
   drain();
   run(ctx, 'course.js', root, warn);
   drain();
+  // The app passes glossary and basics terms through tr() at render time; do the same here.
+  vm.runInContext(`if (typeof tr === 'function') { if (typeof G !== 'undefined') G.forEach(g => { g[1] = tr(g[1]); }); if (typeof BASICS !== 'undefined') BASICS.forEach(b => { b[0] = tr(b[0]); }); }`, ctx);
   const pick = vm.runInContext(`({
     COURSES: typeof COURSES !== 'undefined' ? COURSES : null, COURSE: typeof COURSE !== 'undefined' ? COURSE : null,
     Q: typeof Q !== 'undefined' ? Q : [], G: typeof G !== 'undefined' ? G : [], DOMAINS: typeof DOMAINS !== 'undefined' ? DOMAINS : {},
     TOPICS: typeof TOPICS !== 'undefined' ? TOPICS : {}, NOTES: typeof NOTES !== 'undefined' ? NOTES : {}, BASICS: typeof BASICS !== 'undefined' ? BASICS : [],
     COURSE_UI: typeof COURSE_UI !== 'undefined' ? COURSE_UI : null, VIDEOS: typeof VIDEOS !== 'undefined' ? VIDEOS : null,
+    FIGS: typeof FIGS !== 'undefined' ? FIGS : null,
   })`, ctx);
   return JSON.parse(JSON.stringify(pick));
 }
@@ -74,4 +79,22 @@ export function buildPack(course, lang, opts = {}) {
   const meta = (opts.courses || listCourses(opts))[course];
   if (!meta) throw new Error('unknown course ' + course);
   return packFromRaw(loadCourse(course, lang, opts), meta, course, lang, opts);
+}
+
+// Figures for one course in one language: id → { topic, title, caption, parts }.
+export function loadFigures(course, lang, opts = {}) {
+  const raw = loadCourse(course, lang, opts);
+  const out = {};
+  for (const [id, f] of Object.entries(raw.FIGS || {})) if (f && f.t) out[id] = { id, topic: f.t, title: f.title, caption: f.cap, parts: (f.nodes || []).map(n => ({ id: n[0], name: n[1], desc: n[2] })) };
+  return out;
+}
+// The drawing itself: figs/<id>.js sets window.FIGD[id] = { w, h, svg }.
+export function loadFigureSvg(id, { root = ROOT } = {}) {
+  if (!/^[\w-]+$/.test(id)) return null;
+  const p = join(root, 'figs', id + '.js');
+  if (!existsSync(p)) return null;
+  const ctx = vm.createContext({ window: {} });
+  try { vm.runInContext(readFileSync(p, 'utf8'), ctx); } catch (e) { return null; }
+  const d = ctx.window.FIGD && ctx.window.FIGD[id];
+  return d && d.svg ? { w: d.w, h: d.h, svg: d.svg } : null;
 }

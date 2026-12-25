@@ -13,13 +13,15 @@ const LEVELS = CU.levels || [
   [0, tr('Один GPU')], [120, tr('PCIe-карта')], [300, tr('NVLink-пара')], [550, tr('Узел DGX')], [900, tr('Стойка')],
   [1350, 'Scalable Unit'], [1900, 'BasePOD'], [2600, 'SuperPOD'], [3500, 'AI Factory'], [4600, tr('Архитектор AI Factory')],
 ];
-const PRICES = { freeze: 200, hearts: 150, boost: 150 };
 // Several vendors and course kinds share one shell: a course without vendor (e.g. data center build) is an independent course
 // with a final test instead of a vendor exam. Missing fields keep the original NVIDIA behaviour.
 const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
 document.documentElement.dataset.vendor = VENDOR ? VENDOR.toLowerCase() : 'asg';
 const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
 const ENG_ONLY = CM.qlang !== 'all';
+// Vendor exams are written in English. Russian and Spanish learners see the questions translated (qru/*.js and the
+// Spanish tables) with an EN button for the original wording; English learners see the original.
+const XL = LANG !== 'en' && ENG_ONLY;
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия — товарные знаки Advanced Micro Devices, Inc.' };
 const legalLine = () => VENDOR ? tr('Неофициальный тренажёр по открытой программе экзамена {0} {1}. Не связан с {0}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов — товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
 const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
@@ -112,9 +114,9 @@ const UNITS = Object.keys(DOMAINS);
 const unitTopics = d => TKEYS.filter(t => 'd' + t.split('.')[0] === d);
 
 // ── state ──
-const fresh = () => ({ v: 2, onboarded: false, xp: 0, gems: 50, cards: {}, nodes: {}, units: {}, chests: {}, hearts: MAX_HEARTS, heartsAt: Date.now(), day1: '', goal: 30, streakGoal: 7,
+const fresh = () => ({ v: 2, onboarded: false, xp: 0, cards: {}, nodes: {}, units: {}, day1: '', goal: 30, streakGoal: 7,
   streak: { day: '', count: 0, best: 0 }, freezes: 1, freezeDays: [], activeDays: {}, lostStreak: 0, milestones: [],
-  quests: { day: '', list: [], chest: false }, boostUntil: 0, sound: true, remindAt: '20:00',
+  sound: true, remindAt: '20:00',
   stats: { answered: 0, correct: 0, lessons: 0, bestCombo: 0, flash: 0, perfect: 0, quests: 0 },
   exams: [], badges: [], unlockAll: false, figq: {}, examDate: '', legendSeen: false, introSeen: {}, vids: {}, figs: {}, flashDay: { day: '', n: 0 }, fab: 0 });
 let S = fresh();
@@ -127,20 +129,18 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const DAYRE = /^\d{4}-\d\d-\d\d$/;
 const pick = (o, ok, f) => { const r = {}; if (isObj(o)) Object.keys(o).forEach(k => { if (k !== '__proto__' && ok(k)) { const v = f(o[k]); if (v !== undefined) r[k] = v; } }); return r; };
 const codeSum = json => hash('aiio-path' + CM.ls + ':' + json + ':' + json.length);
-// Older codes have no checksum: keep them working, but cap XP and gems at what the recorded activity could have earned.
+// Older codes have no checksum: keep them working, but cap XP at what the recorded activity could have earned.
 function plausible(o) {
   const st = isObj(o.stats) ? o.stats : {}, n = k => int(st[k], 0, 0, 1e7);
   const cap = 500 + 60 * n('lessons') + 3 * n('answered') + 2 * n('flash') + 150 * arr(o.exams).length + 50 * n('quests');
   if (typeof o.xp === 'number') o.xp = Math.min(o.xp, cap);
-  if (typeof o.gems === 'number') o.gems = Math.min(o.gems, 50 + Math.round(cap / 2));
   return o;
 }
 function normalize(o) {
   const s = fresh(), now = Date.now();
   if (!isObj(o)) return s;
   s.onboarded = !!o.onboarded;
-  s.xp = int(o.xp, 0, 0, 1e7); s.gems = int(o.gems, 50, 0, 1e6);
-  s.hearts = int(o.hearts, MAX_HEARTS, 0, MAX_HEARTS); s.heartsAt = num(o.heartsAt, now, 0, now);
+  s.xp = int(o.xp, 0, 0, 1e7);
   s.day1 = typeof o.day1 === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.day1) ? o.day1 : '';
   s.goal = [10, 20, 30, 50].includes(o.goal) ? o.goal : 30;
   s.streakGoal = [7, 14, 30, 60].includes(o.streakGoal) ? o.streakGoal : 7;
@@ -150,11 +150,6 @@ function normalize(o) {
   s.activeDays = pick(o.activeDays, k => DAYRE.test(k), v => (typeof v === 'number' ? num(v, 0, 0, 1e5) : undefined));
   s.lostStreak = int(o.lostStreak, 0, 0, 1e5);
   s.milestones = arr(o.milestones).filter(m => MILESTONES.includes(m));
-  if (isObj(o.quests) && typeof o.quests.day === 'string' && DAYRE.test(o.quests.day)) {
-    const list = arr(o.quests.list).filter(q => isObj(q) && QUEST_POOL.some(p => p.id === q.id)).map(q => { const target = int(q.target, 1, 1, 1000); return { id: q.id, prog: int(q.prog, 0, 0, target), target, claimed: !!q.claimed }; });
-    if (list.length === 3) s.quests = { day: o.quests.day, list, chest: !!o.quests.chest };
-  }
-  s.boostUntil = num(o.boostUntil, 0, 0, now + 15 * MIN);
   s.sound = o.sound !== false;
   s.remindAt = typeof o.remindAt === 'string' && /^\d\d:\d\d$/.test(o.remindAt) ? o.remindAt : '20:00';
   if (isObj(o.stats)) Object.keys(s.stats).forEach(k => { s.stats[k] = int(o.stats[k], 0, 0, 1e7); });
@@ -171,9 +166,8 @@ function normalize(o) {
   s.examDate = typeof o.examDate === 'string' && DAYRE.test(o.examDate) ? o.examDate : '';
   s.nodes = pick(o.nodes, k => has(TOPICS, k), v => int(v, 0, 0, NODE_LEVELS));
   s.units = pick(o.units, k => has(DOMAINS, k), v => (v ? true : undefined));
-  // Factory stages built: never more than the XP total could have paid for.
+  // Factory stages of the old per-course build (before the shared career): read once to carry them over, never shown.
   s.fab = Math.min(int(o.fab, 0, 0, FAC.length), facMaxFor(s.xp));
-  s.chests = pick(o.chests, k => /^c\d+\.\d+$/.test(k), v => (v ? 1 : undefined));
   // Part B case of a two-part final test (ASG-CF): the learner's own answer and self-check, kept on this device only.
   if (isObj(o.caseB)) s.caseB = { role: o.caseB.role === 'partner' ? 'partner' : 'eng', text: typeof o.caseB.text === 'string' ? o.caseB.text.slice(0, 4000) : '', checks: arr(o.caseB.checks).filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < 5 && a.indexOf(n) === i) };
   return s;
@@ -235,17 +229,7 @@ const streakAlive = () => S.streak.count > 0 && (doneToday() || S.streak.day ===
 const streakNow = () => (streakAlive() ? S.streak.count : 0);
 const atRisk = () => streakAlive() && !doneToday() && new Date().getHours() >= 17;
 
-function regenHearts() {
-  if (typeof PRO !== 'undefined' && PRO.active()) { S.hearts = MAX_HEARTS; S.heartsAt = Date.now(); return; } // Pro: unlimited hearts
-  if (S.hearts >= MAX_HEARTS) { S.hearts = MAX_HEARTS; S.heartsAt = Date.now(); return; }
-  const now = Date.now();
-  if (S.heartsAt > now) S.heartsAt = now;
-  while (S.hearts < MAX_HEARTS && now - S.heartsAt >= HEART_MS) { S.hearts++; S.heartsAt += HEART_MS; }
-  if (S.hearts >= MAX_HEARTS) S.heartsAt = now;
-}
-const nextHeartIn = () => Math.max(0, HEART_MS - (Date.now() - S.heartsAt));
 const todayXP = () => S.activeDays[today()] || 0;
-const boostOn = () => S.boostUntil > Date.now();
 
 const box = id => (S.cards[id] ? S.cards[id].b : 0);
 const domainMastery = d => { const qs = Q.filter(x => x.d === d); return qs.reduce((s, x) => s + box(x.id), 0) / (qs.length * 5); };
@@ -258,11 +242,6 @@ function readiness() {
   if (!ex.length && S.stats.answered < 30) return null;
   const r = srsReadiness();
   return ex.length ? 0.5 * r + 0.5 * ex.reduce((s, e) => s + e.score, 0) / ex.length : r;
-}
-function levelInfo() {
-  let i = 0; while (i + 1 < LEVELS.length && S.xp >= LEVELS[i + 1][0]) i++;
-  const cur = LEVELS[i][0], next = LEVELS[i + 1] ? LEVELS[i + 1][0] : null;
-  return { n: i + 1, name: LEVELS[i][1], next, frac: next ? (S.xp - cur) / (next - cur) : 1 };
 }
 const nodeLevel = t => S.nodes[t] || 0;
 // The first topic of a section opens after the previous section's unit test is passed.
@@ -337,6 +316,9 @@ let momentBusy = false;
 function flushMoments(delay = 0) {
   if (momentBusy || !momentQ.length) return;
   momentBusy = true;
+  // At most one big moment at a time: the most important one shows, the rest stay in the profile (unit > streak > the rest).
+  const rank = o => (o.kind === 'exam' ? 0 : o.kind === 'unit' ? 1 : o.kind === 'streak' ? 2 : 3);
+  momentQ.sort((a, b) => rank(a) - rank(b)); momentQ.length = 1;
   setTimeout(() => { const o = momentQ.shift(); fx.celebrate(Object.assign({ btn: tr('Продолжить') }, o)).then(() => { momentBusy = false; flushMoments(250); }); }, delay);
 }
 
@@ -347,14 +329,13 @@ const facGpu = k => FAC.slice(0, k + 1).reduce((m, x) => Math.max(m, x.gpu || 0)
 function shareOf(arg) {
   const [kind, v] = String(arg).split(':');
   const code = CM.code;
-  if (kind === 'level') { const L = levelInfo(); return { eyebrow: tr('Новый уровень'), big: L.n, unit: tr('уровень'), ring: 1, title: L.name, sub: tr('Знания растут с каждым уроком. Готовлюсь к {0}.', code), text: tr('Уровень {0} в ASG Academy! Готовлюсь к {1}.', L.n, code) }; }
   if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), ring: i / UNITS.length, title: n, sub: tr('Ещё один раздел {0} позади. Иду дальше.', code), text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
   if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг — настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
   if (kind === 'streak') { const n = +v, nx = MILESTONES.find(m => m > n) || n; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), ring: MILESTONES.includes(n) ? 1 : n / nx, title: tr('{0} без пропусков', days(n)), sub: tr('Маленький шаг каждый день, и цель всё ближе.'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
   if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), ring: 1, title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && FAC[+v]) { const k = +v, x = FAC[k], g = facGpu(k); return { eyebrow: tr('Фабрика ИИ · этап {0} из {1}', k + 1, FAC.length), big: g || '', unit: g ? 'GPU' : '', title: facTxt(x, 'n'), sub: tr('Строю свою фабрику ИИ. Должность: {0}.', facRole(k + 1)), scene: typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '', text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', facTxt(x, 'n')) }; }
+  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
@@ -370,7 +351,7 @@ let toastT;
 if (typeof PRO !== 'undefined') PRO.attach({ toast: m => toast(m), refresh: () => { if (view === 'profile') renderProfile(); }, sfx: k => { if (sfx[k]) sfx[k](); }, confetti: () => confetti() });
 const toastQ = [];
 // The result screens stay clear too: their recap card is what the learner should read, so toasts wait for the path.
-const quietView = () => view === 'lesson' || view === 'examrun' || view === 'done' || view === 'built';
+const quietView = () => view === 'lesson' || view === 'examrun' || view === 'done' || view === 'stage';
 function toast(msg) { if (!msg) return; if (quietView()) { toastQ.push(msg); setTimeout(() => { if (!quietView() && toastQ.length && document.getElementById('toast').hidden) toast(toastQ.shift()); }, 80); return; } const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; if (toastQ.length) toast(toastQ.shift()); }, 2600); }
 const flushToasts = () => { if (toastQ.length) setTimeout(() => toast(toastQ.shift()), 600); };
 let confettiRun = 0;
@@ -395,61 +376,22 @@ function confetti() {
   })();
 }
 
-// ── quests ──
-const QUEST_POOL = [
-  { id: 'xp', m: 'xp', n: g => g, txt: n => `${tr('Заработай {0} XP', n)}` },
-  { id: 'les2', m: 'lesson', n: () => 2, txt: n => `${tr('Пройди {0} урока', n)}` },
-  { id: 'les3', m: 'lesson', n: () => 3, txt: n => `${tr('Пройди {0} урока', n)}` },
-  { id: 'combo5', m: 'combo', n: () => 5, txt: n => `${tr('Ответь верно {0} раз подряд', n)}` },
-  { id: 'combo10', m: 'combo', n: () => 10, txt: n => `${tr('Ответь верно {0} раз подряд', n)}` },
-  { id: 'perfect', m: 'perfect', n: () => 1, txt: () => tr('Пройди урок без ошибок') },
-  { id: 'flash', m: 'flash', n: () => 10, txt: n => `${tr('Повтори {0} карточек', n)}` },
-  { id: 'review', m: 'review', n: () => 1, txt: () => tr('Пройди тренировку в «Обучении»') },
-  { id: 'correct', m: 'correct', n: () => 15, txt: n => `${tr('Дай {0} верных ответов', n)}` },
-];
-function ensureQuests() {
-  const t = today();
-  if (S.quests.day === t) return;
-  let seed = parseInt(hash(t), 36);
-  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-  const others = QUEST_POOL.filter(q => q.id !== 'xp').sort(() => rnd() - 0.5);
-  const picked = [QUEST_POOL[0]];
-  for (const q of others) { if (picked.length >= 3) break; if (!picked.some(p => p.m === q.m)) picked.push(q); }
-  S.quests = { day: t, list: picked.map(q => ({ id: q.id, prog: 0, target: q.n(S.goal), claimed: false })), chest: false };
-  save();
-}
-function questEvent(m, val = 1) {
-  ensureQuests();
-  S.quests.list.forEach(q => {
-    const def = QUEST_POOL.find(p => p.id === q.id);
-    if (!def || def.m !== m || q.prog >= q.target) return;
-    q.prog = m === 'combo' ? Math.max(q.prog, val) : q.prog + val;
-    if (q.prog >= q.target) { q.prog = q.target; setTimeout(() => toast(tr('Задание выполнено: ') + def.txt(q.target)), 700); }
-  });
-}
-const questsReady = () => { ensureQuests(); return S.quests.list.filter(q => q.prog >= q.target && !q.claimed).length + (S.quests.list.every(q => q.claimed) && !S.quests.chest ? 1 : 0); };
-
 // ── progress ──
 let pendingStreak = false, goalHit = false;
 function addXP(n) {
   if (n <= 0) return 0;
-  const before = levelInfo().n, t = today();
+  const t = today();
   const wasBelow = todayXP() < S.goal;
-  const couldBuild = facCanBuild();
   S.xp += n; S.activeDays[t] = (S.activeDays[t] || 0) + n;
   if (S.streak.day !== t && !(S.streak.day && parseDay(S.streak.day) > parseDay(t))) {
     S.streak.count = S.streak.day === yesterday() && S.streak.count ? S.streak.count + 1 : 1;
     S.streak.day = t; S.streak.best = Math.max(S.streak.best || 0, S.streak.count);
     pendingStreak = true; S.lostStreak = 0;
     const m = MILESTONES.find(x => x === S.streak.count);
-    if (m && !S.milestones.includes(m)) { S.milestones.push(m); S.gems += m * 5; if (m >= 7 && S.freezes < MAX_FREEZES) S.freezes++;
-      moment(Object.assign({ kind: 'streak', badge: `<div class="lvl-badge">${I.fire}<b>${m}</b></div>`, title: tr('Серия {0}!', days(m)), sub: tr('+{0} кристаллов', m * 5), sound: 'streak' }, shareOpt('streak:' + m))); }
+    if (m && !S.milestones.includes(m)) { S.milestones.push(m); const fz = m >= 7 && S.freezes < MAX_FREEZES; if (fz) S.freezes++;
+      moment(Object.assign({ kind: 'streak', badge: `<div class="lvl-badge">${I.fire}<b>${m}</b></div>`, title: tr('Серия {0}!', days(m)), sub: fz ? tr('+1 заморозка серии') : tr('Маленький шаг каждый день, и цель всё ближе.'), sound: 'streak' }, shareOpt('streak:' + m))); }
   }
-  questEvent('xp', n);
-  const L = levelInfo();
-  if (L.n > before) moment(Object.assign({ kind: 'level', badge: `<div class="lvl-badge">${I.chip}<b>${L.n}</b></div>`, title: tr('Новый уровень {0}', L.n), sub: L.name, sound: 'level' }, shareOpt('level')));
-  else if (wasBelow && todayXP() >= S.goal) goalHit = true;
-  if (!couldBuild && facCanBuild()) setTimeout(() => toast(tr('Хватает бюджета на этап «{0}». Загляни на вкладку ЦОД.', facTxt(FAC[S.fab], 'n'))), 900);
+  if (wasBelow && todayXP() >= S.goal) goalHit = true;
   return n;
 }
 const BADGES = [
@@ -460,7 +402,6 @@ const BADGES = [
   ['s7', tr('Неделя огня'), tr('Серия 7 дней'), () => (S.streak.best || 0) >= 7],
   ['pweek', tr('Идеальная неделя'), tr('7 дней подряд без заморозок'), () => perfectWeek()],
   ['s30', tr('Месяц'), tr('Серия 30 дней'), () => (S.streak.best || 0) >= 30],
-  ['q10', tr('Исполнитель'), tr('Выполни 10 заданий дня'), () => S.stats.quests >= 10],
   ...UNITS.map((d, i) => ['u' + (i + 1), DOMAINS[d].ru, tr('Контрольная раздела {0}', i + 1), () => !!S.units[d]]),
   ['gold', tr('Золотой путь'), tr('Все уроки на максимум'), () => TKEYS.every(t => nodeLevel(t) >= NODE_LEVELS)],
   ['exam1', tr('Первый экзамен'), tr('Пройди пробный экзамен'), () => S.exams.length >= 1],
@@ -468,25 +409,21 @@ const BADGES = [
   ['ace', tr('Отличник'), tr('85% на пробном экзамене'), () => S.exams.some(e => e.score >= 0.85)],
 ];
 function perfectWeek() { let k = today(); if (!S.activeDays[k]) k = yesterday(); for (let i = 0; i < 7; i++) { if (!S.activeDays[k] || S.freezeDays.includes(k)) return false; k = addDays(k, -1); } return true; }
-function checkBadges() { BADGES.forEach(([id, name, , t]) => { if (!S.badges.includes(id) && t()) { S.badges.push(id); S.gems += 20; setTimeout(() => toast(tr('Достижение: ') + name + ' · +20'), 1300); } }); }
+// Achievements are collected quietly in the profile: the result screen already has its one moment.
+function checkBadges() { BADGES.forEach(([id, , , t]) => { if (!S.badges.includes(id) && t()) S.badges.push(id); }); }
 
 // ── chrome ──
 let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, deferredPrompt = null, onb = { step: 0 };
 function statusBar() {
-  regenHearts();
-  const lv = levelInfo(), st = streakNow();
+  const st = streakNow();
   return `<div class="status">
     <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
     <button class="stat fire ${st ? '' : 'off'} ${atRisk() ? 'risk' : ''}" data-streak aria-label="${tr('Серия дней')}">${I.fire}<span>${st}</span></button>
-    <button class="stat gem" data-tab="quests" aria-label="${tr('Кристаллы')} · ${tr('Задания дня')}">${I.gem}<span>${S.gems}</span>${questsReady() > 0 ? '<span class="dot"></span>' : ''}</button>
-    ${boostOn() ? `<span class="stat boost" title="${tr('Двойной XP')}">${I.bolt}<span>×2</span></span>` : `<span class="stat lvl" title="${tr('Уровень')}">${I.chip}<span>${lv.n}</span></span>`}
-    <button class="stat heart" data-tab="quests" aria-label="${tr('Сердца')}">${I.heart}<span>${S.hearts}</span></button>
   </div>`;
 }
 function tabBar() {
-  const qr = questsReady();
   const t = (id, icon, label, dot) => `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" aria-label="${label}" ${tab === id ? 'aria-current="page"' : ''}><span class="ti">${icon}${dot ? '<span class="dot"></span>' : ''}</span><span class="tl">${label}</span></button>`;
-  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), facCanBuild())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
+  return `<nav class="tabs" aria-label="${tr('Разделы')}"><div class="tabs-in">${t('learn', I.home, tr('Путь'))}${t('map', I.dc, tr('ЦОД'), careerReady())}${t('practice', I.book, tr('Обучение'))}${t('exam', I.exam, VENDOR ? tr('Экзамен') : tr('Тест'))}${t('profile', I.user, tr('Профиль'))}</div></nav>`;
 }
 // Screens animate in only when the view (or lesson step) changes, not on every re-render.
 let lastKey = '';
@@ -519,7 +456,7 @@ window.addEventListener('popstate', () => {
   if (view === 'lesson' && L) { storeLesson(); L = null; toast(tr('Урок сохранён. Продолжишь с того же места')); tab = 'learn'; return home(); }
   if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); tab = 'exam'; return home(); }
   if (view === 'onb' && onb.step > 0) { onb.step--; return renderOnboarding(); }
-  if (['learn', 'map', 'practice', 'quests', 'exam', 'profile'].includes(view) && tab !== 'learn') { tab = 'learn'; return home(); }
+  if (['learn', 'map', 'practice', 'exam', 'profile'].includes(view) && tab !== 'learn') { tab = 'learn'; return home(); }
   F = null; if (view === 'lesson') L = null;
   if (view !== 'learn') return home();
 });
@@ -570,7 +507,6 @@ function mascotLine() {
 const OFFS = [0, 46, 72, 46, 0, -46, -72, -46];
 function renderLearn() {
   view = 'learn'; tab = 'learn';
-  ensureQuests();
   const cur = currentNode();
   const [ms, line] = mascotLine();
   let k = 0;
@@ -588,11 +524,6 @@ function renderLearn() {
         <span class="node-label">${t} · ${esc(TOPICS[t])}</span>
       </div>`;
       if (openNode === t) nodes += popNode(t);
-      if ((idx + 1) % 3 === 0 && idx < tps.length - 1) {
-        const off2 = OFFS[k++ % OFFS.length], cid = 'c' + t;
-        const avail = nodeLevel(t) >= 1, used = !!S.chests[cid];
-        nodes += `<div class="node-wrap" style="transform:translateX(${off2}px)"><button class="node chest ${used ? 'used' : avail ? 'open' : ''}" data-chest="${cid}" ${avail && !used ? '' : 'aria-disabled="true"'} aria-label="${tr('Сундук')}">${I.chest}</button></div>`;
-      }
     });
     const tOpen = openNode === 'test-' + d, tUn = unitTestUnlocked(d), passed = !!S.units[d];
     const tCur = pendingTest() === d;
@@ -602,8 +533,7 @@ function renderLearn() {
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
-  const qDone = S.quests.list.filter(q => q.prog >= q.target).length;
-  page(`${coachCard(ms, line, cur, qDone)}${remindAsk()}
+  page(`${coachCard(ms, line, cur)}${remindAsk()}
     ${units}${pathDone()}`);
   if (streakEvent) { streakEvent = null; }
   const curEl = document.querySelector('.node.cur');
@@ -625,8 +555,8 @@ function renderLearn() {
 let learnY = null;
 window.addEventListener('scroll', () => { if (view === 'learn') learnY = window.scrollY; }, { passive: true });
 // One card on top of the path: Tensor names the single next step (running exam > unfinished lesson > due review > next lesson),
-// with today's quests and the exam countdown folded into one footer row. Fewer choices, one obvious tap (100-learner test, Aidar's feedback).
-function coachCard(ms, line, cur, qDone) {
+// and the exam countdown folded into one footer row. Fewer choices, one obvious tap (100-learner test, Aidar's feedback).
+function coachCard(ms, line, cur) {
   const ex = loadExam(), sl = loadLesson(), now = Date.now();
   const due = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length, test = pendingTest();
   const risk = atRisk() ? tr('Серия {0} под угрозой. ', days(S.streak.count)) : '';
@@ -668,9 +598,6 @@ function legendCard() {
   if (!legendOpen || S.legendSeen) return '';
   return `<div class="card legend"><h3>${tr('Что значат значки')}</h3>
     <div class="lg"><span class="stat fire">${I.fire}</span><span>${tr('Серия: сколько дней подряд ты занимаешься')}</span></div>
-    <div class="lg"><span class="stat gem">${I.gem}</span><span>${tr('Кристаллы: награда за уроки, тратятся в магазине')}</span></div>
-    <div class="lg"><span class="stat lvl">${I.chip}</span><span>${tr('Уровень: растёт с опытом (XP)')}</span></div>
-    <div class="lg"><span class="stat heart">${I.heart}</span><span>${tr('Сердца: ошибка в уроке стоит одно сердце, они восстанавливаются сами')}</span></div>
     <button class="btn sm dark" data-legend-ok>${tr('Понятно')}</button></div>`;
 }
 function pathDone() {
@@ -718,33 +645,18 @@ function popNode(t) {
   const un = nodeUnlocked(t), lvl = nodeLevel(t);
   if (!un) { const g = gateUnit(t); return `<div class="popover locked"><h3>${esc(TOPICS[t])}</h3><p class="sub">${g && nodeLevel(TKEYS[TKEYS.indexOf(t) - 1]) >= 1 ? tr('Сначала сдай контрольную раздела {0}: она в конце раздела.', UNITS.indexOf(g) + 1) : tr('Пройди предыдущий урок, чтобы открыть этот. Или открой все уроки в профиле.')}</p></div>`; }
   const done = lvl >= NODE_LEVELS;
-  regenHearts();
   return `<div class="popover"><h3>${esc(TOPICS[t])}</h3>
     <div class="lvl-dots">${Array.from({ length: NODE_LEVELS }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('')}</div>
     <p class="sub">${done ? tr('Пройдено на максимум. Повтор закрепит знания.') : tr('Уровень {0} из {1}', lvl + 1, NODE_LEVELS) + ' · ' + LEVEL_INFO[lvl]()}</p>
-    <button class="btn" data-start="${t}">${!S.hearts ? tr('Нет сердец') : loadLesson() && loadLesson().topic === t ? tr('Продолжить') : done ? tr('Повторить') : tr('Начать')}</button>
+    <button class="btn" data-start="${t}">${loadLesson() && loadLesson().topic === t ? tr('Продолжить') : done ? tr('Повторить') : tr('Начать')}</button>
     <button class="btn dark" data-theory="${t}">${tr('Теория')}</button>
   </div>`;
 }
 function popTest(d, un, passed) {
   if (!un) return `<div class="popover locked"><h3>${tr('Контрольная раздела')}</h3><p class="sub">${tr('Откроется, когда пройдёшь все уроки раздела хотя бы на первый уровень.')}</p></div>`;
   return `<div class="popover"><h3>${tr('Контрольная:')} ${esc(DOMAINS[d].name)}</h3><p class="sub">${tr('12 вопросов по всему разделу. Чтобы сдать, нужно 9 верных с первой попытки.')} ${passed ? tr('Уже сдана, пересдача для тренировки.') : tr('Сдай и получи кубок, 50 кристаллов и доступ к следующему разделу.')}</p>
-    <button class="btn" data-test="${d}">${S.hearts ? tr('Начать') : tr('Нет сердец')}</button></div>`;
+    <button class="btn" data-test="${d}">${tr('Начать')}</button></div>`;
 }
-// Crystals fly from where they were earned into the counter in the top bar, which pops as each one lands.
-function gemsFly(from, n = 4) {
-  const to = $app.querySelector('.status .stat.gem');
-  if (!from || !to) return;
-  fx.burstAt(from, { n: 26, speed: 7, shape: 'star', colors: ['#7FD4FF', '#F4F0E8', '#FF6A13', '#FFC800'] });
-  fx.flyTo(from, to, `<span class="gemt">${I.gem}</span>`, n, () => fx.play('gem'));
-}
-function openChest(cid) {
-  if (S.chests[cid]) return;
-  const t = cid.slice(1); if (nodeLevel(t) < 1) { toast(tr('Пройди урок перед сундуком')); return; }
-  const g = 15 + Math.floor(Math.random() * 26);
-  S.chests[cid] = 1; S.gems += g; save(); fx.play('chest'); fx.haptic('success'); toast(tr('Сундук: +') + g + tr(' кристаллов')); renderLearn(); gemsFly($app.querySelector(`[data-chest="${cid}"]`), 6);
-}
-
 // ── theory / notes ──
 let glossFrom = null;
 
@@ -829,7 +741,7 @@ function renderGloss() {
   view = 'gloss';
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Словарь для новичка')}</h2></div>
     <div class="hero" style="grid-template-columns:72px 1fr">${mascot('think', 72)}<div class="bubble">${tr('Эти слова встречаются в вопросах с первого урока. Прочитай один раз, дальше будет проще.')}</div></div>
-    <div class="theory gloss">${BASICS.map(([term, def]) => `<div class="t"><b lang="en">${esc(term)}</b><span>${esc(def)}</span></div>`).join('')}</div>`);
+    <div class="theory gloss">${BASICS.map(([term, def]) => { const t = tr(term); return `<div class="t"><b${/[А-Яа-яЁё]/.test(t) ? '' : ' lang="en"'}>${esc(t)}</b><span>${esc(def)}</span></div>`; }).join('')}</div>`);
 }
 
 // ── streak screen ──
@@ -862,11 +774,10 @@ function renderStreak(celebrate) {
       </div>
       <div class="card">
         <div class="kv"><span style="display:flex;gap:8px;align-items:center;color:var(--ice)">${I.ice.replace('<svg', '<svg width="22" height="22"')}${tr('Заморозки')}</span><span class="mono">${S.freezes} / ${MAX_FREEZES}</span></div>
-        <p class="muted small">${tr('Если пропустишь день, заморозка сработает сама и серия не сгорит. Новая даётся на вехах 7+ дней, либо купи в магазине.')}</p>
-        <button class="btn ice sm" data-buy="freeze" ${S.freezes >= MAX_FREEZES || S.gems < PRICES.freeze ? 'disabled' : ''}>${tr('Купить за')} ${PRICES.freeze}</button>
+        <p class="muted small">${tr('Если пропустишь день, заморозка сработает сама и серия не сгорит. Новая даётся на вехах серии: 7, 14, 30 дней и дальше.')}</p>
       </div>
       <div class="card"><h3>${tr('Последние 4 недели')}</h3><div class="month">${month}</div></div>
-      <div class="card"><h3>${tr('Вехи · следующая')} ${nextM}</h3><div class="miles">${MILESTONES.map(m => `<div class="mile ${S.milestones.includes(m) || (S.streak.best || 0) >= m ? 'got' : ''}"><b>${m}</b><span>+${m * 5} ${I.gem.replace('<svg', '<svg width="10" height="10"')}</span></div>`).join('')}</div><p class="muted small">${tr('Рекорд:')} ${days(S.streak.best || 0)}</p></div>
+      <div class="card"><h3>${tr('Вехи · следующая')} ${nextM}</h3><div class="miles">${MILESTONES.map(m => `<div class="mile ${S.milestones.includes(m) || (S.streak.best || 0) >= m ? 'got' : ''}"><b>${m}</b>${m >= 7 ? `<span>${I.ice.replace('<svg', '<svg width="10" height="10"')}</span>` : ''}</div>`).join('')}</div><p class="muted small">${tr('Рекорд:')} ${days(S.streak.best || 0)}</p></div>
       <div class="card">
         <h3 style="display:flex;gap:8px;align-items:center">${I.bell.replace('<svg', '<svg width="20" height="20"')}${tr('Напоминание')}</h3>
         <p class="muted small">${tr('Поставь ежедневное напоминание, чтобы не терять серию.')}</p>
@@ -992,10 +903,8 @@ function startTest(d) {
   learnY = null;
   newLesson('test', shuffle(items.concat(rest)).slice(0, 12).map(q => mcqItem(q)), { d });
 }
-// First day: mistakes cost no hearts, so a new learner is never stopped before they get going (100-learner test: 7 of 12 mid-level runs ran dry in lesson 2).
-const graceDay = () => { if (!S.day1 && !S.stats.lessons) S.day1 = today(); return S.day1 === today(); };
-function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], hearts: kind === 'lesson' || kind === 'test', correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
-// Lessons and unit tests survive a reload, the back button, a language switch and running out of hearts.
+function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
+// Lessons and unit tests survive a reload, the back button and a language switch.
 function storeLesson() {
   if (!L || (L.kind !== 'lesson' && L.kind !== 'test')) return;
   const o = { kind: L.kind, topic: L.topic || null, d: L.d, items: L.items, i: L.i + (L.fb ? 1 : 0), missed: L.missed, correct: L.correct, wrong: L.wrong, miss1: L.miss1, paid: L.paid, secs: Math.round((Date.now() - L.t0) / 1000), at: Date.now(), sid: L.sid };
@@ -1012,9 +921,8 @@ function loadLesson() {
 }
 const clearLesson = () => { try { localStorage.removeItem(LS_LES); } catch (e) {} };
 function resumeLesson(o) {
-  L = Object.assign({ hearts: true, combo: 0, sel: null, fb: null }, o, { t0: Date.now() - (o.secs || 0) * 1000 });
+  L = Object.assign({ combo: 0, sel: null, fb: null }, o, { t0: Date.now() - (o.secs || 0) * 1000 });
   L.items.forEach(it => { if (it.type === 'match') Object.assign(it, { done: [], selT: null, selD: null, bad: null, errors: 0, errIds: [] }); });
-  regenHearts(); if (!S.hearts) { const t = L.topic; L = null; return renderNoHearts(t); }
   if (L.i >= L.items.length) return finishLesson();
   renderLesson();
 }
@@ -1025,15 +933,14 @@ function renderLesson() {
   view = 'lesson';
   const it = L.items[L.i];
   const pct = Math.round(L.i / L.items.length * 100);
-  regenHearts();
-  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar ${L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div>${L.hearts ? (graceDay() ? `<span class="stat heart free" title="${tr('Сегодня ошибки не отнимают сердца')}" aria-label="${tr('Сегодня ошибки не отнимают сердца')}">${I.heart}<span>∞</span></span>` : `<span class="stat heart" aria-label="${tr('Сердца')}: ${S.hearts}">${I.heart}<span>${S.hearts}</span></span>`) : ''}</div>`;
+  const top = `<div class="lesson-top"><button class="x" data-quit aria-label="${tr('Выйти, урок сохранится')}">${I.x}</button><div class="bar ${L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${tr('Прогресс урока')}"><i style="width:${pct}%"></i></div></div>`;
   const combo = L.combo >= 3 ? `<span class="combo ${L.combo >= 10 ? 'blaze' : ''}">${I.fire}${tr('Серия ×')}${L.combo}</span>` : '';
   const mark = (ok, label) => `<span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span><span class="sr">${label}</span>`;
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
-    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && LANG === 'es' && ENG_ONLY;
-    const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
-    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${LANG === 'es' && ENG_ONLY ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
+    const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
+    const qlang = orig ? ' lang="en"' : '';
+    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
         let cls = '', mk = '';
@@ -1062,7 +969,7 @@ function renderLesson() {
   if (L.fb) {
     const ok = L.fb.ok;
     let ex = '';
-    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && LANG === 'es' && ENG_ONLY; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
+    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && XL; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
     else if (it.type === 'tf') { const g = GBY[it.g]; ex = `<div class="ex"><b>${esc(g.term)}</b>: ${esc(g.def)}</div>`; }
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
@@ -1090,13 +997,11 @@ function check() {
 function resolve(ok) {
   const it = L.items[L.i];
   S.stats.answered++;
-  if (ok) { L.correct++; L.combo++; S.stats.correct++; S.stats.bestCombo = Math.max(S.stats.bestCombo, L.combo); questEvent('combo', L.combo); questEvent('correct'); sfx.ok(L.combo - 1); vibrate('light'); }
+  if (ok) { L.correct++; L.combo++; S.stats.correct++; S.stats.bestCombo = Math.max(S.stats.bestCombo, L.combo); sfx.ok(L.combo - 1); vibrate('light'); }
   else {
     const hadCombo = L.combo; L.wrong++; L.combo = 0; vibrate('error'); sfx.bad(); if (hadCombo >= 5) L.lostCombo = hadCombo;
     if (!it.again) L.miss1++;
     const mk = it.type === 'mcq' ? it.id : it.type === 'tf' ? it.g : null; if (mk && !L.missed.includes(mk)) L.missed.push(mk);
-    // Only the first try costs a heart; a repeated question is there to learn, not to punish twice.
-    if (L.hearts && !it.again && !graceDay()) { regenHearts(); if (S.hearts === MAX_HEARTS) S.heartsAt = Date.now(); if (S.hearts > 0) L.heartLost = true; S.hearts = Math.max(0, S.hearts - 1); }
     if (!it.again && it.type !== 'match') { const copy = Object.assign({}, it, { again: true }); if (copy.order) copy.order = shuffle([0, 1, 2, 3]); L.items.push(copy); }
   }
   L.fb = { ok }; fbAt = performance.now();
@@ -1106,7 +1011,7 @@ function resolve(ok) {
   answerFx(ok, it);
   const go = document.getElementById('go'); go && go.focus({ preventScroll: true });
 }
-// The moment right after "Check": sparks from the right answer, a shake on a wrong one, a breaking heart,
+// The moment right after "Check": sparks from the right answer, a shake on a wrong one,
 // and a louder, higher chord every time the run of right answers reaches 3, 5, 10, 15...
 const COMBO_MARKS = [3, 5, 10, 15, 20, 30, 50];
 function answerFx(ok, it) {
@@ -1121,11 +1026,6 @@ function answerFx(ok, it) {
     }
   } else {
     fx.shake(wrong || $app.querySelector('.match'));
-    if (L.heartLost) {
-      L.heartLost = false;
-      const h = $app.querySelector('.lesson-top .stat.heart');
-      if (h) { h.classList.add('broke'); setTimeout(() => { fx.play('heart'); fx.float(h, '−1', 'heart-f'); }, 180); }
-    }
     if (L.lostCombo) { const n = L.lostCombo; L.lostCombo = 0; setTimeout(() => toast(tr('Серия ×{0} прервана. Начнём новую!', n)), 0); }
   }
 }
@@ -1133,17 +1033,8 @@ function next() {
   if (!L.fb) return;
   L.fb = null; L.sel = null; L.conf = ''; L.qAt = Date.now(); L.i++;
   storeLesson();
-  if (L.hearts && S.hearts <= 0 && L.i < L.items.length) return pauseNoHearts();
   if (L.i >= L.items.length) return finishLesson();
   renderLesson();
-}
-// Out of hearts: the lesson pauses instead of being lost, and the correct answers so far already count for today.
-function pauseNoHearts() {
-  const part = L.correct - L.paid;
-  if (part > 0) { addXP(part); L.paid = L.correct; save(); }
-  storeLesson();
-  const t = L.topic || null; L = null;
-  renderNoHearts(t, true);
 }
 function matchTap(kind, id) {
   const it = L.items[L.i];
@@ -1169,41 +1060,32 @@ function finishLesson() {
   const k = L.kind, perfect = L.wrong === 0, n1 = L.items.filter(x => !x.again).length;
   const secs = Math.round((Date.now() - L.t0) / 1000);
   const acc = Math.round(L.correct / Math.max(1, L.correct + L.wrong) * 100), acc1 = (n1 - L.miss1) / Math.max(1, n1);
-  let xp = 0, gems = 0, title = tr('Урок пройден!'), note = '', failed = false, back = false;
+  let xp = 0, title = tr('Урок пройден!'), note = '', failed = false;
   if (k === 'lesson') {
     const lvl = nodeLevel(L.topic);
     xp = lvl >= NODE_LEVELS ? 5 : 10 + Math.min(L.correct, 8) - Math.min(L.wrong, 3) + (perfect ? 5 : 0);
     xp = Math.max(1, xp - L.paid);
-    gems = lvl >= NODE_LEVELS ? 0 : perfect ? 15 : 8;
     S.nodes[L.topic] = Math.min(NODE_LEVELS, lvl + 1);
-    if (lvl < NODE_LEVELS && OBJ[L.topic]) pendingBuild = { t: L.topic, lv: lvl + 1 };
-    S.stats.lessons++; questEvent('lesson'); if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (typeof PRO !== 'undefined') PRO.moment('lesson', S.stats.lessons); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
+    S.stats.lessons++; if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (typeof PRO !== 'undefined') PRO.moment('lesson', S.stats.lessons); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
     if (lvl + 1 === NODE_LEVELS) note = tr('Тема пройдена на максимум!');
   } else if (k === 'test') {
     const had = !!S.units[L.d], last = UNITS.indexOf(L.d) === UNITS.length - 1;
-    if (!had) questEvent('lesson');
     if (L.miss1 <= 3) {
-      xp = had ? 10 : 30 + (perfect ? 10 : 0); gems = had ? 0 : 50; S.units[L.d] = true;
+      xp = had ? 10 : 30 + (perfect ? 10 : 0); S.units[L.d] = true;
       title = had ? tr('Контрольная пересдана') : tr('Контрольная сдана!');
       if (!had && !last) note = tr('Открыт следующий раздел');
     } else {
       failed = true; xp = Math.max(1, Math.round(L.correct / 2)); title = tr('Контрольная не сдана');
       note = tr('С первой попытки верно {0} из {1}, нужно 9. Повтори темы раздела и попробуй снова.', n1 - L.miss1, n1);
     }
-  } else if (k === 'refill') {
-    xp = L.correct; regenHearts();
-    if (n1 - L.miss1 >= 2) { if (S.hearts < MAX_HEARTS) S.hearts++; title = tr('Сердце возвращено'); back = !!loadLesson(); note = back ? tr('Можно вернуться к уроку с того же места') : ''; }
-    else { failed = true; title = tr('Сердце не вернулось'); note = tr('Нужно 2 верных ответа из 3 с первой попытки. Перечитай объяснения и попробуй ещё раз.'); }
   } else {
-    xp = L.correct ? 5 + L.correct : 0; gems = acc1 >= 0.6 ? 5 : 0;
+    xp = L.correct ? 5 + L.correct : 0;
     title = k === 'service' ? tr('ЦОД обслужен') : tr('Тренировка завершена');
-    if (L.correct) questEvent('review');
-    regenHearts();
-    if (S.hearts < MAX_HEARTS) { if (acc1 >= 0.5) { S.hearts++; note = tr('+1 сердце за тренировку'); } else note = tr('Сердце даётся, если верно хотя бы половина с первой попытки'); }
   }
-  if (boostOn() && xp) { xp *= 2; note = (note ? note + ' · ' : '') + tr('Двойной XP!'); }
   const xpBefore = todayXP();
-  addXP(xp); S.gems += gems; checkBadges();
+  addXP(xp); checkBadges();
+  // A new career stage is the one big moment of this result: unit and streak moments then wait quietly in the profile.
+  if (careerReady()) { momentQ.length = 0; pendingStreak = false; }
   if (k === 'test' && title === tr('Контрольная сдана!')) moment(Object.assign({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' }, shareOpt('unit:' + L.d)));
   const shareable = !failed && (k === 'lesson' || (k === 'test' && title === tr('Контрольная сдана!')));
   if (shareable) lastDone = { test: k === 'test', acc, name: k === 'test' ? DOMAINS[L.d].name : TOPICS[L.topic] };
@@ -1217,25 +1099,23 @@ function finishLesson() {
     <div class="done-stats">
       <div class="ds" style="--c:var(--gold)"><div class="h">${tr('Опыт')}</div><div class="v">${I.bolt}<span data-count="${xp}">0</span></div></div>
       <div class="ds" style="--c:var(--green)"><div class="h">${tr('Точность')}</div><div class="v"><span data-count="${acc}" data-suffix="%">0</span></div></div>
-      <div class="ds" style="--c:var(--ice)"><div class="h">${tr('Кристаллы')}</div><div class="v">${I.gem}${gems}</div></div>
     </div>
     ${recap(L.missed)}
     <div class="card" style="width:100%;text-align:left"><div class="kv"><span>${tr('Цель дня')}</span><span class="mono">${Math.min(todayXP(), S.goal)} / ${S.goal} XP</span></div><div class="meter goal-m"><i style="width:${Math.min(1, todayXP() / S.goal) * 100}%;background:var(--orange)"></i></div><div class="kv"><span class="muted">${tr('Время')}</span><span class="mono">${Math.floor(secs / 60)}:${pad(secs % 60)}</span></div></div>
   </div>
-  ${back ? `<div class="row2"><button class="btn dark" data-after>${tr('Позже')}</button><button class="btn" data-resume>${tr('Вернуться к уроку')}</button></div>` : `<button class="btn" data-after>${tr('Продолжить')}</button>`}
+  <button class="btn" data-after>${tr('Продолжить')}</button>
   ${shareable ? shareLink('lesson') : ''}`);
   if (failed) sfx.bad(); else { sfx.done(); confetti(); }
-  doneFx(xpBefore, gems, failed);
+  doneFx(xpBefore, failed);
   L = null; fbAt = performance.now(); flushToasts();
 }
-// Result screen: XP tokens fly into the day goal bar, the bar fills from where it was, crystals into the counter,
+// Result screen: XP tokens fly into the day goal bar, the bar fills from where it was,
 // and reaching the day goal gets its own sound and sparks. Then any queued big moment (level up, unit passed) shows.
-function doneFx(xpBefore, gems, failed) {
+function doneFx(xpBefore, failed) {
   const m = $app.querySelector('.goal-m'), fill = m && m.querySelector('i'), xpEl = $app.querySelector('.ds .v');
   const from = Math.min(1, xpBefore / S.goal), to = Math.min(1, todayXP() / S.goal);
   if (fill) fx.meter(fill, from, to, 1000);
   if (!failed && xpEl && m && to > from) fx.flyTo(xpEl, m, I.bolt, 5, () => fx.play('tick'));
-  if (gems) { const g = $app.querySelectorAll('.ds .v')[2]; setTimeout(() => { fx.pop(g); fx.play('gem'); }, 650); }
   const hit = goalHit;
   if (hit) {
     goalHit = false;
@@ -1247,17 +1127,6 @@ function recap(ids) {
   if (!ids || !ids.length) return '';
   const rows = ids.slice(0, 4).map(id => QBY[id] ? `<div class="rc"><span class="rq">${esc(QBY[id].text)}</span><b>${esc(QBY[id].opts[0])}</b></div>` : GBY[id] ? `<div class="rc"><b>${esc(GBY[id].term)}</b><span class="rq">${esc(GBY[id].def)}</span></div>` : '').join('');
   return `<div class="recap"><div class="eyebrow" style="color:var(--orange)">${tr('Запомни перед следующим уроком')}</div>${rows}<p class="muted sm">${tr('Эти вопросы вернутся в повторении через 10 минут, а потом по графику твоей памяти.')}</p></div>`;
-}
-function renderNoHearts(topic, paused) {
-  view = 'nohearts';
-  const m = Math.ceil(nextHeartIn() / MIN);
-  full(`<div class="done-screen">
-    ${mascot('sad', 120)}
-    <h1 style="color:var(--red)">${tr('Сердца закончились')}</h1>
-    <p class="muted">${paused || loadLesson() ? tr('Урок сохранён, продолжишь с того же места.') + ' ' : ''}${tr('Новое сердце через {0} мин. Или верни его сразу: ответь на 3 вопроса повторения, сердца на них не тратятся.', m)}</p>
-  </div>
-  <div style="display:grid;gap:12px">${typeof PRO !== 'undefined' ? PRO.inline('hearts') : ''}<button class="btn" data-refill>${tr('Вернуть сердце: 3 вопроса')}</button>${topic ? `<button class="btn dark" data-theory="${topic}">${tr('Перечитать теорию')}</button>` : ''}<button class="btn ice" data-buy="hearts" ${S.gems < PRICES.hearts ? 'disabled' : ''}>${tr('Все сердца за')} ${PRICES.hearts} ${I.gem.replace('<svg', '<svg width="16" height="16"')}</button><button class="btn dark" data-home>${tr('Не сейчас')}</button></div>`);
-  L = null;
 }
 
 function pickReview(n) {
@@ -1286,12 +1155,11 @@ function renderPractice() {
   const item = (act, color, icon, title, sub, badge, dis) => `<button class="prac" data-${act} ${dis ? 'disabled' : ''}><span class="ic" style="background:${color}">${icon}</span><span><h3>${title}</h3><span class="muted small">${sub}</span></span>${badge ? `<span class="badge">${badge}</span>` : '<span></span>'}</button>`;
   const nV = vidTotal(), seen = Object.keys(S.vids || {}).filter(k => VIDS_ALL.includes(k)).length;
   const seg = `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>`;
-  const train = `<p class="muted small" style="margin:-2px 2px 14px">${tr('Тренировки не тратят сердца. Если верно хотя бы половина, вернётся <b>одно</b> сердце.')}</p>
-    <h2 class="sub-h">${tr('Закрепить')}</h2>
-    <div class="list">
-      ${item('review', 'var(--green)', I.target, tr('Повторение'), due ? tr('{0} {1} пора повторить', due, plural(due, tr('вопрос'), tr('вопроса'), tr('вопросов'))) : tr('Слабые и новые вопросы'), due || '', false)}
-      ${item('weak', 'var(--red)', I.x, tr('Работа над ошибками'), weak ? tr('{0} {1} с ошибками', weak, plural(weak, tr('вопрос'), tr('вопроса'), tr('вопросов'))) : tr('Ошибок пока нет'), weak || '', !weak)}
-    </div>
+  // One obvious action on top (review what is due now), mistakes next to it, then the materials. Progress per section
+  // lives on the Exam tab as readiness, so it is not repeated here.
+  const train = `<button class="btn review-main" data-review>${due ? tr('Повторить сейчас') + ' · ' + due : tr('Повторить сейчас')}</button>
+    <p class="muted small" style="margin:8px 2px 14px">${due ? tr('{0} {1} пора повторить', due, plural(due, tr('вопрос'), tr('вопроса'), tr('вопросов'))) : tr('Слабые и новые вопросы')}</p>
+    ${weak ? `<div class="list">${item('weak', 'var(--red)', I.x, tr('Работа над ошибками'), tr('{0} {1} с ошибками', weak, plural(weak, tr('вопрос'), tr('вопроса'), tr('вопросов'))), weak, false)}</div>` : ''}
     <h2 class="sub-h">${tr('Материалы')}</h2>
     <div class="list">
       ${item('flash', 'var(--ice)', I.cards, tr('Карточки'), G.length + tr(' терминов и цифр') + (gDue ? ' · ' + gDue + tr(' к повторению') : ''), gDue || '', false)}
@@ -1300,8 +1168,7 @@ function renderPractice() {
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
       ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
     </div>
-    <h2 class="sub-h">${tr('Освоение разделов')}</h2>
-    <div class="card">${UNITS.map(d => `<div style="display:grid;gap:6px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono">${Math.round(domainMastery(d) * 100)}%</span></div><div class="meter"><i style="width:${domainMastery(d) * 100}%"></i></div></div>`).join('')}</div>`;
+`;
   page(`<h1 class="section-title">${tr('Обучение')}</h1>${seg}${learnSeg === 'video' ? renderVideos() : train}`);
 }
 const VIDS_ALL = [...VIDEOS.courses.map(c => c.id), ...VIDEOS.prep.map(c => c.id), ...Object.values(VIDEOS.domain).flat().map(x => x[0]), ...Object.values(VIDEOS.topic).flatMap(x => (x.v || []).map(v => v[0]))];
@@ -1342,12 +1209,11 @@ function renderFlash() {
   if (F.i >= F.items.length) {
     // Rewards follow what was actually remembered: nothing for a run of "don't remember".
     if (S.flashDay.day !== today()) S.flashDay = { day: today(), n: 0 };
-    const paid = S.flashDay.n++ < 3;
-    const n = F.items.length, good = F.ok >= Math.ceil(n / 2), xp = boostOn() ? F.ok * 2 : F.ok, gems = good && paid ? 5 : 0;
-    regenHearts(); const heart = good && paid && S.hearts < MAX_HEARTS; if (heart) S.hearts++;
-    addXP(xp); S.gems += gems; checkBadges(); save();
-    const parts = [tr('Помню: {0} из {1}', F.ok, n), '+' + xp + ' XP'].concat(gems ? [tr('+{0} кристаллов', gems)] : []).concat(heart ? [tr('+1 сердце')] : []);
-    full(`<div class="done-screen">${mascot(good ? 'cheer' : 'think', 120)}<h1>${tr('Карточки пройдены')}</h1><p class="muted">${parts.join(' · ')}</p>${good ? '' : `<p class="muted small">${tr('Кристаллы и сердце даются, если помнишь хотя бы половину. Забытые карточки вернутся завтра.')}</p>`}</div><button class="btn" data-after>${tr('Продолжить')}</button>`);
+    S.flashDay.n++;
+    const n = F.items.length, good = F.ok >= Math.ceil(n / 2), xp = F.ok;
+    addXP(xp); checkBadges(); save();
+    const parts = [tr('Помню: {0} из {1}', F.ok, n), '+' + xp + ' XP'];
+    full(`<div class="done-screen">${mascot(good ? 'cheer' : 'think', 120)}<h1>${tr('Карточки пройдены')}</h1><p class="muted">${parts.join(' · ')}</p>${good ? '' : `<p class="muted small">${tr('Забытые карточки вернутся завтра.')}</p>`}</div><button class="btn" data-after>${tr('Продолжить')}</button>`);
     sfx.done(); F = null; return;
   }
   const g = GBY[F.items[F.i]];
@@ -1362,33 +1228,6 @@ function renderFlash() {
     <div class="sheet"><div class="sheet-in">${F.flip ? `<div class="row3">${[['0', 'red', tr('Не помню'), false, 1], ['2', 'gold', tr('С трудом'), true, 2], ['1', '', tr('Помню'), true, 3]].map(([v, cls, lbl, ok, r]) => `<button class="btn ${cls} fl" data-fl="${v}"><span>${lbl}</span><small>${fmtIn(previewDue(g.id, ok, r))}</small></button>`).join('')}</div>` : `<button class="btn dark" data-flip>${tr('Показать ответ')}</button>`}</div></div>`);
 }
 
-// ── QUESTS + SHOP ──
-function renderQuests() {
-  view = 'quests'; tab = 'quests';
-  ensureQuests(); regenHearts();
-  const all = S.quests.list.every(q => q.claimed);
-  page(`<h1 class="section-title">${tr('Задания дня')}</h1>
-    <div class="card">
-      ${S.quests.list.map((q, i) => { const def = QUEST_POOL.find(p => p.id === q.id); const done = q.prog >= q.target; return `<div class="quest ${done ? 'done' : ''}"><span class="qi">${done ? I.check : I.target}</span><div style="display:grid;gap:6px"><span class="t">${esc(def.txt(q.target))}</span><div class="meter"><i style="width:${q.prog / q.target * 100}%;background:${done ? 'var(--green)' : 'var(--gold)'}"></i></div><span class="p">${q.prog} / ${q.target}</span></div>${done && !q.claimed ? `<button class="btn sm gold" data-claim="${i}">+10</button>` : q.claimed ? tr('<span class="muted small">Получено</span>') : '<span></span>'}</div>`; }).join('')}
-      <div class="chest-big ${all && !S.quests.chest ? 'ready' : ''}">${I.chest}<span class="muted small">${S.quests.chest ? tr('Сундук дня открыт. Новые задания завтра.') : all ? tr('Все задания выполнены!') : tr('Выполни все 3 задания, чтобы открыть сундук дня')}</span>${all && !S.quests.chest ? tr('<button class="btn gold sm" data-qchest>Открыть сундук</button>') : ''}</div>
-    </div>
-    <h2 style="margin:22px 0 10px;display:flex;gap:8px;align-items:center">${tr('Магазин')} <span class="stat gem" style="font-size:0.9375rem">${I.gem}${S.gems}</span></h2>
-    <div class="card">
-      <div class="shop-item"><span class="si" style="background:var(--ice-soft);color:var(--ice)">${I.ice}</span><div>${tr('<b>Заморозка серии</b>')}<p class="muted small">${tr('Спасёт серию в пропущенный день. Есть {0} из {1}.', S.freezes, MAX_FREEZES)}</p></div><button class="btn sm ice" data-buy="freeze" aria-label="${tr('Купить заморозку серии за {0} кристаллов', PRICES.freeze)}" ${S.freezes >= MAX_FREEZES || S.gems < PRICES.freeze ? 'disabled' : ''}><span class="price">${I.gem}${PRICES.freeze}</span></button></div>
-      <div class="shop-item"><span class="si" style="background:var(--red-soft);color:var(--heart)">${I.heart}</span><div>${tr('<b>Все сердца</b>')}<p class="muted small">${tr('Сейчас {0} из {1}.', S.hearts, MAX_HEARTS)}</p></div><button class="btn sm red" data-buy="hearts" aria-label="${tr('Купить все сердца за {0} кристаллов', PRICES.hearts)}" ${S.hearts >= MAX_HEARTS || S.gems < PRICES.hearts ? 'disabled' : ''}><span class="price">${I.gem}${PRICES.hearts}</span></button></div>
-      <div class="shop-item"><span class="si" style="background:#241a38;color:var(--violet)">${I.bolt}</span><div>${tr('<b>Двойной XP, 15 минут</b>')}<p class="muted small">${boostOn() ? tr('Активен ещё ') + Math.ceil((S.boostUntil - Date.now()) / MIN) + tr(' мин.') : tr('Удваивает опыт за уроки и практику.')}</p></div><button class="btn sm" data-buy="boost" aria-label="${tr('Купить двойной XP за {0} кристаллов', PRICES.boost)}" ${boostOn() || S.gems < PRICES.boost ? 'disabled' : ''}><span class="price">${I.gem}${PRICES.boost}</span></button></div>
-    </div>
-    <p class="muted small" style="margin-top:10px">${tr('Кристаллы дают за уроки, сундуки на пути, задания, вехи серии и достижения.')}</p>`);
-}
-function buy(item) {
-  const p = PRICES[item]; if (S.gems < p) return toast(tr('Не хватает кристаллов'));
-  if (item === 'freeze') { if (S.freezes >= MAX_FREEZES) return; S.freezes++; toast(tr('Заморозка куплена')); }
-  if (item === 'hearts') { S.hearts = MAX_HEARTS; S.heartsAt = Date.now(); toast(tr('Сердца восстановлены')); }
-  if (item === 'boost') { S.boostUntil = Date.now() + 15 * MIN; toast(tr('Двойной XP на 15 минут')); }
-  S.gems -= p; save(); sfx.coin();
-}
-
-// ── EXAM ──
 function loadExam() {
   try {
     const e = JSON.parse(localStorage.getItem(LS_EXAM) || 'null');
@@ -1421,7 +1260,8 @@ const CASE_MIN = 250;
 function partB() {
   const best = S.exams.filter(e => !domFail(e.by).length).reduce((m, e) => Math.max(m, e.score), 0);
   const c = S.caseB || { role: 'eng', text: '', checks: [] }, long = c.text.trim().length >= CASE_MIN;
-  const fab = Math.min(1, (S.fab || 0) / FAC.length), cs = long ? c.checks.length / 5 : 0, b = (fab + cs) / 2;
+  // The practical part counts once the shared career reaches the launch of the first model (end of the build chapter).
+  const fab = Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)), cs = long ? c.checks.length / 5 : 0, b = (fab + cs) / 2;
   const total = 0.6 * best + 0.4 * b;
   return { a: best, aOk: best >= PASS, fab, cs, b, total, done: best >= PASS && fab >= 1 && long && total >= PASS, c, long };
 }
@@ -1432,11 +1272,11 @@ function partBCard() {
   return `<div class="card partb" style="margin-top:12px">
       <h3>${tr('Итог курса: часть A и часть B')}</h3>
       ${row(p.aOk, tr('Часть A · тест (60%)'), p.a ? pc(p.a) : '—')}
-      ${row(p.fab >= 1, tr('Часть B · фабрика построена'), (S.fab || 0) + '/' + FAC.length)}
+      ${row(p.fab >= 1, tr('Часть B · фабрика запущена'), Math.round(Math.min(1, careerBuilt() / (CAREER_LAUNCH + 1)) * 100) + '%')}
       ${row(p.long && p.c.checks.length === 5, tr('Часть B · кейс по критериям'), p.long ? p.c.checks.length + '/5' : '—')}
       <div class="meter"><i style="width:${p.total * 100}%${p.total < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
       <div class="kv"><b>${p.done ? tr('Курс сдан') : tr('Итог')}</b><span class="mono" style="font-weight:800;color:var(--${p.done ? 'green' : 'muted'})">${pc(p.total)}</span></div>
-      <p class="muted small">${tr('Итог = 60% лучшего теста + 40% части B. Нужно {0}%, сданный тест и фабрика целиком.', PASS_PCT)}</p>
+      <p class="muted small">${tr('Итог = 60% лучшего теста + 40% части B. Нужно {0}%, сданный тест и запущенная фабрика.', PASS_PCT)}</p>
       ${p.fab < 1 ? `<button class="btn sm dark" data-tab="map">${tr('Строить фабрику')}</button>` : ''}
     </div>
     <details class="card xinfo" style="margin-top:12px" ${c.text ? 'open' : ''}><summary><h3>${tr('Кейс части B')}</h3></summary>
@@ -1510,13 +1350,13 @@ function tick() {
 function renderExam() {
   view = 'examrun';
   const it = exam.items[exam.i], q = QBY[it.id];
-  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && LANG === 'es' && ENG_ONLY;
-  const qlang = (LANG === 'ru' && ENG_ONLY) || orig ? ' lang="en"' : '';
+  const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && XL;
+  const qlang = orig ? ' lang="en"' : '';
   const grid = exam.items.map((x, k) => `<button class="cell ${x.a !== null ? 'ans' : ''} ${x.f ? 'flag' : ''} ${k === exam.i ? 'cur' : ''}" data-cell="${k}" aria-label="${tr('Вопрос {0}', k + 1)}${x.a !== null ? ', ' + tr('есть ответ') : ''}${x.f ? ', ' + tr('отмечен') : ''}">${k + 1}</button>`).join('');
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Выйти, таймер идёт')}">${I.x}</button><div class="bar"><i style="width:${nAns / exam.items.length * 100}%"></i></div><span class="timer" id="timer" role="timer" aria-label="${tr('Осталось времени')}">--:--</span></div>
     <div class="lesson-body" style="padding-bottom:150px">
       <p class="xwarn" id="xwarn" role="status" hidden></p>
-      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${LANG === 'es' && ENG_ONLY ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
+      <div class="kv"><span class="qtype">${tr('Вопрос {0} из', exam.i + 1)} ${exam.items.length}${XL ? ` <button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</span><button class="btn sm dark" style="flex:none" data-flag aria-pressed="${it.f}">${it.f ? tr('★ Отмечен') : tr('☆ Отметить')}</button></div>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => `<button class="choice ${it.a === k ? 'sel' : ''}" data-xa="${k}" aria-pressed="${it.a === k}"><span class="n">${String.fromCharCode(65 + k)}</span><span>${esc(orig ? q.okeys[oi] : q.opts[oi])}</span></button>`).join('')}</div>
       <button class="btn sm dark" style="justify-self:start" data-grid aria-expanded="${!!exam.grid}">${exam.grid ? tr('Скрыть карту') : tr('Карта вопросов · ') + nAns + '/' + exam.items.length}</button>
@@ -1535,7 +1375,6 @@ function finishExam(timedOut) {
   const by = {}; UNITS.forEach(d => { by[d] = [0, 0]; });
   // Only questions the learner actually answered feed spaced repetition and the accuracy stats.
   res.forEach(r => { const d = QBY[r.id].d; by[d][1]++; if (r.ok) by[d][0]++; if (r.x.a !== null) grade(r.id, r.ok); });
-  const best = S.exams.reduce((m, e) => Math.max(m, e.score), 0), firstPass = !S.exams.some(e => e.score >= PASS && !domFail(e.by).length);
   // An exam with almost no answers is not a real attempt: it does not enter the history, forecast or badges.
   const counts = answered.length >= 10, today = new Date().toDateString(), again = S.exams.some(e => new Date(e.at).toDateString() === today);
   if (counts) S.exams.push({ at: Date.now(), score, by });
@@ -1543,21 +1382,19 @@ function finishExam(timedOut) {
   const dfail = domFail(by), pass = score >= PASS && !dfail.length;
   if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
   if (counts && typeof PRO !== 'undefined') PRO.moment('exam', { pass, score });
-  // Gems reward progress, not repetition: the first pass, then only a new personal best.
-  const gems = counts && pass && firstPass ? 100 : counts && pass && score > best ? 20 : 0;
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.
   const xp = !answered.length ? 0 : again ? Math.round(correct / 5) : correct + (pass ? 20 : 0);
-  addXP(xp); S.gems += gems; if (counts) checkBadges(); save(); clearExam(); exam = null;
+  addXP(xp); if (counts) checkBadges(); save(); clearExam(); exam = null;
   view = 'examres';
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Результат')}</h2></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}${gems ? tr(' · +{0} кристаллов', gems) : ''}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
-      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${LANG === 'es' && ENG_ONLY ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
+      ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${XL ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
   if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: часть A сдана. Осталась часть B: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
@@ -1567,19 +1404,16 @@ function finishExam(timedOut) {
 // ── PROFILE ──
 function renderProfile() {
   view = 'profile'; tab = 'profile';
-  const lv = levelInfo();
+  const b = careerBuilt();
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   page(`<h1 class="section-title">${tr('Профиль')}</h1>
     ${typeof PRO !== 'undefined' ? PRO.profileCard() : ''}
-    <button class="prac" data-tab="quests" style="margin-bottom:12px"><span class="ic" style="background:var(--gold)">${I.quest}</span><span><h3>${tr('Задания и магазин')}</h3><span class="muted small">${tr('Задания дня, сундук и магазин за кристаллы')}</span></span>${questsReady() > 0 ? `<span class="badge">${questsReady()}</span>` : '<span></span>'}</button>
-    <div class="card">
-      <div class="kv"><span class="muted">${tr('Уровень {0} из', lv.n)} ${LEVELS.length}</span><span class="mono">${S.xp} XP</span></div>
-      <h2>${esc(lv.name)}</h2>
-      <div class="meter"><i style="width:${lv.frac * 100}%;background:var(--gold)"></i></div>
-      <p class="muted small">${lv.next ? tr('До следующего уровня ') + (lv.next - S.xp) + ' XP' : tr('Максимальный уровень')}</p>
-    </div>
+    <button class="card career-card" data-tab="map">
+      <div class="kv"><span class="muted">${tr('Твоя карьера')}</span><span class="mono">${careerXP()} XP</span></div>
+      <h2>${careerRole(b)}</h2>
+    </button>
     <div class="stats-grid" style="margin-top:12px">
       <button class="stat-box" data-streak style="text-align:left"><b style="color:var(--orange)">${I.fire}${streakNow()}</b><span>${tr('Серия · рекорд')} ${S.streak.best || 0}</span></button>
       <div class="stat-box"><b style="color:var(--gold)">${I.bolt}${todayXP()}</b><span>${tr('XP сегодня из')} ${S.goal}</span></div>
@@ -1590,7 +1424,7 @@ function renderProfile() {
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span>${canShare() ? `<button class="share-i" type="button" data-share="badge:${id}" aria-label="${tr('Поделиться')}: ${esc(n)}">${SHARE.icon}</button>` : ''}</div>`).join('')}</div>` : ''}
     <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
-    <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс, серия и кристаллы. Переключайся когда угодно, ничего не потеряется.')}</p>
+    <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс и серия, а карьера и фабрика общие: XP из любого курса двигает одну стройку.')}</p>
     <button class="prac" data-settings style="margin-top:18px"><span class="ic" style="background:var(--surface-3);color:var(--ink)">${I.gear}</span><span><h3>${tr('Настройки')}</h3><span class="muted small">${tr('Язык, дата экзамена, цель дня, звук, ИИ-репетитор, перенос прогресса')}</span></span><span></span></button>
     <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()}</p>`);
 }
@@ -1621,6 +1455,7 @@ function renderSettings() {
       <button class="set-row" data-calm role="switch" aria-checked="${fx.prefs.motion === 'calm'}"><span>${tr('Спокойная анимация')}<small class="muted">${tr('Без искр, полётов и вспышек. Включается сама, если в системе уменьшено движение')}</small></span><i class="sw"></i></button>
       <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
     </div>
+    ${typeof accountPanel === 'function' ? accountPanel() : ''}
     ${ab ? `<h2 class="set-h">${tr('Конфиденциальность')}</h2>${ab.panel()}` : ''}
     ${typeof agentPanel === 'function' ? `<h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}` : ''}
     <h2 class="set-h">${tr('Перенос прогресса')}</h2>
@@ -1650,7 +1485,8 @@ function courseInfo(k) {
   return null;
 }
 const courseMeta = k => { const i = courseInfo(k); return i && (i.xp || i.lessons) ? tr('{0} XP · уроков: {1}', i.xp, i.lessons) : i && i.seen ? tr('Начат · вопросов: {0}', i.seen) : tr('Ещё не начат'); };
-const TRACKS = [['asg', 'ASG Compute'], ['nvidia', 'NVIDIA'], ['amd', 'AMD'], ['dc', 'Строительство ЦОД']];
+// Catalog order follows the career: the ASG base first, then building the data center, then filling it (NVIDIA, AMD).
+const TRACKS = [['asg', 'ASG Compute'], ['dc', 'Строительство ЦОД'], ['nvidia', 'NVIDIA'], ['amd', 'AMD']];
 // Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
 // They are always off in the native iOS/Android build, which must ship without third-party logos.
 const VENDOR_LOGOS = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1698,7 +1534,7 @@ function renderOnboarding() {
   // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
   if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}${LANG !== 'en' && ENG_ONLY ? `<p class="onb-note">${tr('Настоящий экзамен идёт только на английском. Вопросы здесь на английском, как на экзамене, а пояснения на русском.')}</p>` : ''}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
@@ -1710,73 +1546,110 @@ const ASG_MARK = '<svg class="asg" viewBox="0 0 1047.84 265" role="img" aria-lab
 // ── tycoon map ──
 const DUCK = '<svg viewBox="0 0 512 512" class="duck" aria-hidden="true"><g fill="#76b900">' + [0, 1, 2, 3, 4].map(i => `<rect x="${150 + i * 48}" y="80" width="20" height="44" rx="6"/><rect x="${150 + i * 48}" y="388" width="20" height="44" rx="6"/><rect x="80" y="${150 + i * 48}" width="44" height="20" rx="6"/><rect x="388" y="${150 + i * 48}" width="44" height="20" rx="6"/>`).join('') + '</g><rect x="116" y="116" width="280" height="280" rx="44" fill="#141414" stroke="#76b900" stroke-width="12"/><path d="M168 300 L156 256 L206 286 Z" fill="#f2b705"/><ellipse cx="250" cy="318" rx="94" ry="52" fill="#ffc800"/><circle cx="292" cy="230" r="50" fill="#ffc800"/><path d="M334 222 q38 -6 46 12 q-12 18 -46 14 z" fill="#ff8a00"/><path d="M212 312 q40 -26 80 2 q-36 34 -80 -2 z" fill="#e0a800"/><circle cx="304" cy="220" r="9" fill="#050505"/><circle cx="307" cy="217" r="3" fill="#fff"/></svg>';
 const lvOf = t => Math.min(3, nodeLevel(t));
-const pfOf = t => OBJ[t].pf * lvOf(t);
-const pfTotal = () => TKEYS.reduce((s, t) => s + pfOf(t), 0);
-// An object needs service when its topic has overdue reviews (learned cards or past mistakes); it then runs at half power.
+// A topic needs service when it has overdue reviews (learned cards or past mistakes); the GPU racks then run at half power.
 const svcDue = t => { const now = Date.now(); return Q.filter(x => x.t === t && S.cards[x.id] && S.cards[x.id].due <= now && (S.cards[x.id].b >= 2 || S.cards[x.id].w > 0)).length; };
-const pfOnline = () => TKEYS.reduce((s, t) => s + pfOf(t) * (lvOf(t) && svcDue(t) ? 0.5 : 1), 0);
-const hotTxt = n => n + ' ' + plural(n, tr('объект ЦОД перегрелся'), tr('объекта ЦОД перегрелись'), tr('объектов ЦОД перегрелись'));
+const hotTxt = n => n + ' ' + plural(n, tr('тема ждёт повтора'), tr('темы ждут повтора'), tr('тем ждут повтора'));
 const svcList = () => TKEYS.filter(t => lvOf(t) && svcDue(t));
-const pfMax = () => TKEYS.reduce((s, t) => s + OBJ[t].pf * 3, 0);
-const DC_RANKS = CU.ranks || [[0, tr('Пустой ангар')], [1, tr('Гаражная стойка')], [5, tr('Серверная стартапа')], [10, tr('Корпоративный кластер')], [16, tr('Региональный ЦОД')], [22, 'AI Factory']];
-const dcRank = n => DC_RANKS.filter(([k]) => n >= k).pop()[1];
-let openObj = null, pendingBuild = null;
 
-// ── AI Factory (factory.js): XP is the build budget ──
-const facBudget = () => Math.max(0, S.xp - facCost(S.fab || 0));
-const facCanBuild = () => (S.fab || 0) < FAC.length && facBudget() >= FAC[S.fab || 0].c;
-let facOpen = null, facNew = -1, facJust = -1, facT = 0, facStep = 0;
+// ── Career (career.js): one story and one campus for every course; XP opens the stages in order ──
+const careerXP = () => careerOtherXP.xp + S.xp;
+let CAR = { b: 0 };
+function careerInit() {
+  const o = careerRead();
+  if (o) { CAR = { b: Math.min(CAREER_N, Math.max(0, o.b | 0)) }; return; }
+  // First start with the shared career: everything already earned or built stands, with no cascade of screens.
+  const old = Math.max(careerOtherXP.fab, S.fab || 0);
+  CAR = { b: Math.min(CAREER_N, Math.max(careerAvailFor(careerXP()), old ? old + CAREER_PRE_N : 0)) };
+  if (S.onboarded || CAR.b) careerWrite(CAR);
+}
+// Another tab (or course page) may have built further: never go back.
+const careerBuilt = () => { const o = careerRead(); if (o && o.b > CAR.b) CAR = { b: Math.min(CAREER_N, o.b | 0) }; return CAR.b; };
+const careerAvail = () => Math.max(careerBuilt(), careerAvailFor(careerXP()));
+const careerReady = () => careerAvail() > careerBuilt();
+function careerBuild() {
+  const b = careerBuilt();
+  if (b >= careerAvail()) return -1;
+  CAR = { b: b + 1 }; careerWrite(CAR);
+  return b;
+}
+let facOpen = null, facNew = -1, facStep = 0, stageDone = -1;
 const facStatsHTML = (n, hot) => {
   // Only what already exists is shown: power once the substation stands, GPUs and PFLOPS once servers arrive.
   const gpu = facStat(n, 'gpu'), pf = Math.round(gpu * 2 * (hot ? 0.5 : 1)), mw = facStat(n, 'mw');
-  const cells = [mw && [mw, tr('МВт'), ''], gpu && [gpu.toLocaleString(LOCALE), tr('GPU'), ''], gpu && [pf.toLocaleString(LOCALE), tr('PFLOPS'), hot ? 'hot' : '']].filter(Boolean);
+  const pw = mw >= 1000 ? [(mw / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 }), tr('ГВт')] : [mw, tr('МВт')];
+  const cells = [mw && [pw[0], pw[1], ''], gpu && [gpu.toLocaleString(LOCALE), tr('GPU'), ''], gpu && [pf.toLocaleString(LOCALE), tr('PFLOPS'), hot ? 'hot' : '']].filter(Boolean);
   return cells.length ? `<div class="fac-hud" style="grid-template-columns:repeat(${cells.length},1fr)">${cells.map(([v, l, c]) => `<div class="${c}"><b class="mono">${v}</b><span>${l}</span></div>`).join('')}</div>` : '';
 };
-function facNext() {
-  const n = S.fab || 0;
-  if (n >= FAC.length) return `<div class="fac-next done"><b>${tr('Фабрика построена полностью')}</b><span class="muted small">${tr('Все 20 этапов готовы. Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
-  const x = FAC[n], bud = facBudget(), ok = bud >= x.c, short = x.c - bud, les = Math.max(1, Math.ceil(short / 15));
-  const next = TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
-  return `<div class="fac-next ${ok ? 'ready' : ''}">
-    <div class="fn-top"><span class="eyebrow">${tr('Глава {0}', n + 1)} · ${facTxt(x, 'n')}</span></div>
-    <div class="fn-say">${mascot(ok ? 'happy' : 'idle', 44)}<button class="fn-name" data-fstage="${n}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${tr(FAC_STORY[n])}</span></button></div>
-    <div class="fn-cost"><span class="fn-bud mono">${I.bolt}${tr('Есть {0} XP · нужно {1}', bud, x.c)}</span></div>
-    <div class="meter"><i style="width:${Math.min(100, bud / x.c * 100)}%"></i></div>
-    ${ok ? `<button class="btn fn-go" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<div class="fn-row"><span class="muted small">${tr('Не хватает {0} XP', short)} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
+const chTag = i => careerCh(i);
+// The picture of a stage: the flat drawing before there is land, the campus scene from the plot on.
+function stagePic(i, built, fresh) {
+  const k = i - CAREER_PRE_N;
+  if (careerFlat(i)) return careerArt(i);
+  return facScene(built ? k + 1 : k, { ghost: !built, fresh: fresh ? k : -1 });
+}
+function careerNext() {
+  const b = careerBuilt();
+  if (b >= CAREER_N) return `<div class="fac-next done"><b>${tr('Карьера пройдена: фабрика построена и растёт.')}</b><span class="muted small">${tr('Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
+  const ready = careerReady(), xp = careerXP(), need = CAREER_T[b], prev = b ? CAREER_T[b - 1] : 0;
+  const les = Math.max(1, Math.ceil((need - xp) / 18)), next = currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
+  return `<div class="fac-next ${ready ? 'ready' : ''}">
+    <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${chTag(b)}</span></div>
+    <div class="fn-say">${mascot(ready ? 'happy' : 'idle', 44)}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${careerSay(b)}</span></button></div>
+    ${ready ? `<button class="btn fn-go" data-sbuild>${careerGo(b)}</button>` : `<div class="meter"><i style="width:${Math.max(0, Math.min(100, (xp - prev) / Math.max(1, need - prev) * 100))}%"></i></div>
+    <div class="fn-row"><span class="muted small">${careerTxt(b, 'n')} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
   </div>`;
 }
-function facPlan() {
-  const n = S.fab || 0;
-  // Only phases already reached are named; the rest stay a mystery, counted in one line.
-  const seen = FAC_PH.map((ph, i) => [ph, i, FAC.map((x, k) => [x, k]).filter(([x]) => x.ph === i)]).filter(([, , ids]) => ids.some(([, k]) => k <= n));
-  const left = FAC_PH.length - seen.length;
-  if (n < 2) return '';
-  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${seen.map(([ph, , ids]) => {
-    const got = ids.filter(([, k]) => k < n).length, cur = ids.some(([, k]) => k === n);
-    return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(ph)}</span><span class="fp-d">${ids.map(([, k]) => `<i class="${k < n ? 'f' : k === n ? 'c' : ''}"></i>`).join('')}</span></div>`;
-  }).join('')}${left ? `<div class="fp more" role="listitem"><span class="fp-n">${tr('Впереди ещё {0}', left + ' ' + plural(left, tr('глава'), tr('главы'), tr('глав')))}</span><span class="fp-d"><i></i></span></div>` : ''}</div>`;
+function careerPlan() {
+  const b = careerBuilt();
+  if (b < 2) return '';
+  // Only chapters already reached are named; the rest stay a mystery, counted in one line.
+  const chs = CAREER_CH.map(([from, nm], j) => { const to = j + 1 < CAREER_CH.length ? CAREER_CH[j + 1][0] : CAREER_N; return [nm, Array.from({ length: to - from }, (_, q) => from + q)]; });
+  const seen = chs.filter(([, ids]) => ids[0] <= b), left = chs.length - seen.length;
+  return `<div class="fac-plan" role="list" aria-label="${tr('План стройки')}">${seen.map(([nm, ids]) => {
+    const got = ids.filter(k => k < b).length, cur = ids.includes(b);
+    return `<div class="fp ${got === ids.length ? 'full' : ''} ${cur ? 'cur' : ''}" role="listitem"><span class="fp-n">${tr(nm)}</span><span class="fp-d">${ids.map(k => `<i class="${k < b ? 'f' : k === b ? 'c' : ''}"></i>`).join('')}</span></div>`;
+  }).join('')}${left ? `<div class="fp more" role="listitem"><span class="fp-n">${tr('Дальше: новые роли')}</span><span class="fp-d"><i></i></span></div>` : ''}</div>`;
 }
-function facSheet(k) {
-  const x = FAC[k], n = S.fab || 0, built = k < n, justNow = k === facJust, nx = FAC[n];
+function careerSheet(i) {
+  const b = careerBuilt(), built = i < b;
   return `<button class="backdrop" data-fclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="fach"><div class="sheet-in">
-    <div class="eyebrow">${justNow ? tr('Построено!') : tr('Глава {0}', k + 1)} · ${tr(FAC_PH[x.ph])}</div><h3 id="fach">${facTxt(x, 'n')}</h3><div class="muted sm">${facTxt(x, 's')}</div>
-    ${justNow && facRole(k + 1) !== facRole(k) ? `<div class="fac-promo">${mascot('cheer', 52)}<div><span class="eyebrow">${tr('Новая роль: {0}', '')}</span><b>${facRole(k + 1)}</b></div></div>` : ''}
-    <div class="fact"><b>${tr('Что это и зачем')}.</b> ${facTxt(x, 'f')}</div>
-    ${justNow && nx ? `<div class="kv"><span>${tr('Глава {0}', n + 1)}</span><span>${facTxt(nx, 'n')} · ${nx.c} XP</span></div>` : ''}
-    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>${shareLink('fac:' + k)}` : k === n ? (facBudget() >= x.c ? `<button class="btn" data-fbuild>${tr('Построить · {0} XP', x.c)}</button>` : `<button class="btn" disabled>${tr('Не хватает {0} XP', x.c - facBudget())}</button>`) : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', facTxt(FAC[n], 'n'))}</button>`}
+    <div class="eyebrow">${chTag(i)}</div><h3 id="fach">${careerTxt(i, 'n')}</h3><div class="muted sm">${careerTxt(i, 's')}</div>
+    ${built || i === b ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${careerTxt(i, 'f')}</div>` : ''}
+    ${built ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>${shareLink('fac:' + i)}` : i === b && careerReady() ? `<button class="btn" data-sbuild>${careerGo(i)}</button>` : i === b ? `<button class="btn dark" data-fclose>${tr('Закрыть')}</button>` : `<button class="btn" disabled>${I.lock} ${tr('Сначала построй этап «{0}»', careerTxt(b, 'n'))}</button>`}
   </div></div>`;
 }
-function facBuild() {
-  const n = S.fab || 0;
-  if (n >= FAC.length || facBudget() < FAC[n].c) return;
-  S.fab = n + 1; facNew = n; facJust = n; facOpen = null; save();
-  if (typeof FX !== 'undefined' && FX.play) { FX.play('build'); if (FX.haptic) FX.haptic('success'); } else sfx.coin();
+// The one big moment after a lesson that opened a stage: Tensor tells what comes next, one tap builds it,
+// then the same screen shows what was built, why it matters and, at the end of a chapter, the new role.
+function renderStage() {
+  view = 'stage';
+  const done = stageDone >= 0, i = done ? stageDone : careerBuilt();
+  if (i >= CAREER_N) return home();
+  const promo = done && careerRole(i + 1) !== careerRole(i);
+  full(`<div class="done-screen stage-screen">
+    <div class="eyebrow">${chTag(i)}</div>
+    <div class="stage-pic ${done ? 'built' : 'ghost'} ${careerFlat(i) ? 'art' : ''}">${stagePic(i, done, done)}</div>
+    <h1>${careerTxt(i, 'n')}</h1>
+    ${done ? (promo ? `<div class="fac-promo">${mascot('cheer', 52)}<div><span class="eyebrow">${tr('Новая роль')}</span><b>${careerRole(i + 1)}</b></div></div>` : '') + `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${careerTxt(i, 'f')}</div>`
+      : `<div class="fn-say">${mascot('happy', 52)}<div class="bubble"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${careerSay(i)}</span></div></div>`}
+  </div>
+  ${done ? `<button class="btn" data-stagedone>${tr('Дальше')}</button>${shareLink('fac:' + i)}` : `<button class="btn fn-go" data-sbuild>${careerGo(i)}</button>`}`);
+  if (done) {
+    fx.play('build'); fx.haptic('heavy'); confetti();
+    setTimeout(() => { const pic = $app.querySelector('.stage-pic'); fx.burstAt(pic, { n: 36, speed: 8, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }); if (promo) fx.play('level'); }, 500);
+  }
+}
+function stageBuild() {
+  const k = careerBuild();
+  if (k < 0) return view === 'stage' ? home() : renderMap();
+  if (view === 'stage') { stageDone = k; return renderStage(); }
+  // On the Factory tab the new part drops into the campus, then its card opens with what was built and why.
+  facNew = k - CAREER_PRE_N; facOpen = null;
+  fx.play('build'); fx.haptic('success');
   renderMap(); confetti();
   const sc = $app.querySelector('.fac-scene'); if (sc) sc.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  if (sc && typeof FX !== 'undefined' && FX.burstAt) setTimeout(() => FX.burstAt(sc, { n: 28, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 650);
-  // The new part drops into the scene first; the card with what was built and why follows once it has landed.
-  facNew = -1; clearTimeout(facT);
-  facT = setTimeout(() => { if (view === 'map' && facOpen === null && !openObj) { facOpen = n; renderMap(); } }, 1300);
+  if (sc) setTimeout(() => fx.burstAt(sc, { n: 28, shape: 'spark', colors: ['#FF6A13', '#F4F0E8', '#ffc800'] }), 650);
+  facNew = -1;
+  setTimeout(() => { if (view === 'map' && facOpen === null) { facOpen = k; renderMap(); } }, 1300);
 }
 
 // The 3D campus (factory3d.js + three.js) loads on the first visit to the tab; until then, and without WebGL, the flat drawing shows.
@@ -1792,7 +1665,7 @@ function fac3dAttach(n, fresh, ghost, hot) {
     if (!fac3dHost) { fac3dHost = document.createElement('div'); fac3dHost.className = 'fac3d-host'; }
     slot2.innerHTML = ''; slot2.appendChild(fac3dHost); slot2.classList.add('is3d');
     const key = [COURSE, n, ghost, hot].join(':');
-    if (!fac3d) { fac3d = FAC3D.mount(fac3dHost, n, { vendor, ghost, hot, onPick: k => { if (view === 'map' && !openObj) { facOpen = k; sfx.tap(); renderMap(); } } }); if (fresh >= 0 && fac3d) fac3d.set(n, fresh); }
+    if (!fac3d) { fac3d = FAC3D.mount(fac3dHost, n, { vendor, ghost, hot, onPick: k => { if (view === 'map') { facOpen = k + CAREER_PRE_N; sfx.tap(); renderMap(); } } }); if (fresh >= 0 && fac3d) fac3d.set(n, fresh); }
     else if (key !== fac3dKey || fresh >= 0) fac3d.set(n, fresh, { vendor, ghost, hot });
     else fac3d.resume();
     fac3dKey = key;
@@ -1801,19 +1674,7 @@ function fac3dAttach(n, fresh, ghost, hot) {
 
 function renderMap() {
   view = 'map';
-  const built = TKEYS.filter(t => lvOf(t) >= 1).length, svc = svcList(), n = S.fab || 0, hot = svc.length > 0, ready = Math.round((readiness() || 0) * 100);
-  const rooms = ROOMS.filter(r => unitTopics(r.d).some(t => lvOf(t) >= 1)).map(r => {
-    const ts = unitTopics(r.d), lit = true, cert = !!S.units[r.d];
-    const tiles = ts.map(t => {
-      const lv = lvOf(t), sv = lv ? svcDue(t) : 0;
-      return `<button class="tile tilt ${lv ? 'on' : ''} ${lv === 3 ? 'max' : ''} ${sv ? 'warn' : ''}" data-obj="${t}" aria-label="${esc(OBJ[t].name)}">${sv ? `<span class="svc">${sv}</span>` : ''}<span class="stage">${objSVG(OBJ[t].k, lv, OBJ[t].lb)}${lv ? '' : `<span class="lock">${I.lock}</span>`}</span><span class="hw mono">${esc(OBJ[t].hw)}</span><span class="tn">${esc(OBJ[t].name)}</span><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'f' : ''}"></i>`).join('')}</span></button>`;
-    }).join('');
-    return `<section class="room ${lit ? 'lit' : 'dark'} ${cert ? 'cert' : ''}">
-      <div class="room-h"><div><div class="room-n">${r.name}</div><div class="room-s">${r.sub} ${VENDOR ? tr('· {0}% экзамена', DOMAINS[r.d].w) : tr('· {0}% курса', DOMAINS[r.d].w)}</div></div>${cert ? `<span class="neon">${I.trophy}${tr('Сертифицирована')}</span>` : `<span class="room-c mono">${ts.filter(t => lvOf(t)).length}/${ts.length}</span>`}</div>
-      ${lit ? '' : `<div class="room-off">${tr('Свет выключен. Пройди первый урок темы «{0}», чтобы запустить комнату.', esc(TOPICS[ts[0]]))}</div>`}
-      <div class="tiles">${tiles}</div>
-    </section>`;
-  }).join('');
+  const b = careerBuilt(), n = careerFab(b), svc = svcList(), gpuOn = facStat(n, 'gpu') > 0, hot = gpuOn && svc.length > 0, ready = Math.round((readiness() || 0) * 100);
   const zones = CERTS.filter(z => (z.vendor === undefined ? 'NVIDIA' : z.vendor) === VENDOR && VENDOR);
   const certs = zones.map(z => `<div class="zone"><div class="zone-h">${z.zone}</div><div class="certs">${z.items.map(c => {
     const active = c.code === CM.code, other = !active && courseOf(c.code);
@@ -1822,62 +1683,38 @@ function renderMap() {
       ${active ? `<div class="meter"><i style="width:${ready}%"></i></div>` : ''}`;
     return other ? `<button class="cert avail" data-tab="profile" aria-label="${tr('Сменить курс можно в профиле')}">${inner}</button>` : `<div class="cert ${active ? 'active' : 'locked'}">${inner}</div>`;
   }).join('')}</div></div>`).join('');
-  const intro = n === 0 && !facStorySeen(), lit = ROOMS.filter(r => unitTopics(r.d).some(t => lvOf(t) >= 1)), darkN = ROOMS.length - lit.length;
-  const story = `<div class="fac-story">${mascot(facStep === 2 ? 'happy' : 'idle', 64)}<div class="fs-txt"><span class="fn-who">${tr('Тензор, прораб')}</span><p>${tr(FAC_INTRO[facStep])}</p><span class="fs-dots">${FAC_INTRO.map((_, i) => `<i class="${i <= facStep ? 'f' : ''}"></i>`).join('')}</span></div></div>
-    <div class="row2">${facStep < FAC_INTRO.length - 1 ? `<button class="btn dark" data-fskip>${tr('Пропустить')}</button><button class="btn" data-fstory>${tr('Дальше')}</button>` : `<button class="btn fn-go" data-fstory style="grid-column:1/-1">${tr('Начать стройку')}</button>`}</div>`;
+  const intro = b === 0 && !facStorySeen();
+  const story = `<div class="fac-story">${mascot(facStep === 2 ? 'happy' : 'idle', 64)}<div class="fs-txt"><span class="fn-who">${tr('Тензор, прораб')}</span><p>${tr(CAREER_INTRO[facStep])}</p><span class="fs-dots">${CAREER_INTRO.map((_, i) => `<i class="${i <= facStep ? 'f' : ''}"></i>`).join('')}</span></div></div>
+    <div class="row2">${facStep < CAREER_INTRO.length - 1 ? `<button class="btn dark" data-fskip>${tr('Пропустить')}</button><button class="btn" data-fstory>${tr('Дальше')}</button>` : `<button class="btn fn-go" data-fstory style="grid-column:1/-1">${tr('Начать карьеру')}</button>`}</div>`;
+  // Before the land is ours the hero shows the drawing of the latest step; from the purchase on, the campus itself.
+  const landAt = CAREER_PRE_N - 2, campus = b > landAt, last = Math.max(0, b - 1);
+  const flatNow = !campus;
+  const scene = flatNow ? `<div class="car-scene ${b ? '' : 'ghost'}">${careerArt(b ? last : 0)}</div>` : facScene(n, { fresh: facNew, hot, ghost: !intro && b < CAREER_POST_AT });
+  // Counters follow the market: kilowatts in colocation, megawatts on our own site, a gigawatt at the end.
+  const colo = !campus && careerColo(b);
+  const hud = colo ? `<div class="fac-hud" style="grid-template-columns:repeat(2,1fr)"><div><b class="mono">${colo.kw}</b><span>${tr('кВт')}</span></div><div><b class="mono">${colo.gpu}</b><span>GPU</span></div></div>`
+    : b > CAREER_POST_AT ? facStatsHTML(n, hot).replace(/<b class="mono">[\d.,\s]+<\/b><span>[^<]*<\/span>/, `<b class="mono">1</b><span>${tr('ГВт')}</span>`) : campus ? facStatsHTML(n, hot) : '';
   page(`<div class="fac-hero ${intro ? 'intro' : ''}">
-      <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя AI-фабрика') : tr('Твоя роль') + ' · ' + CM.code}</div><h1 class="dc-rank">${intro ? facRank(0) : facRole(n)}</h1></div>${n ? `<span class="fac-stage mono">${tr('Глава {0}', Math.min(n + 1, FAC.length))}</span>` : ''}</div>
-      <div class="fac-scene">${facScene(n, { fresh: facNew, hot, ghost: !intro })}</div>
-      ${intro ? story : `${facStatsHTML(n, hot)}
+      <div class="fac-top"><div><div class="eyebrow">${intro ? tr('Твоя карьера') : tr('Твоя роль')}</div><h1 class="dc-rank">${careerRole(b)}</h1></div></div>
+      <div class="fac-scene ${flatNow ? 'flat' : ''}">${scene}</div>
+      ${intro ? story : `${hud}
       ${hot ? `<div class="svc-bar"><div><b>${tr('Перегрев: мощность −50%')}</b><span>${hotTxt(svc.length)}. ${tr('Пора повторить темы, иначе работают на 50% мощности.')}</span></div><button class="btn sm gold" data-service>${tr('Обслужить')}</button></div>` : ''}
-      ${facNext()}
-      ${facPlan()}`}
+      ${careerNext()}
+      ${careerPlan()}`}
     </div>
-    ${intro || n < 3 || !lit.length ? '' : `<h2 class="sec-h">${tr('Оборудование по темам')} <span class="room-c mono">${built}/${TKEYS.length}</span></h2>
-    <p class="muted sm">${tr('Уроки по темам ставят и прокачивают оборудование в залах. Повторяй темы вовремя, иначе оборудование перегревается.')}</p>
-    ${rooms}${darkN ? `<p class="muted small">${tr('Ещё {0} откроются по мере уроков.', darkN + ' ' + plural(darkN, tr('зал'), tr('зала'), tr('залов')))}</p>` : ''}`}
     ${zones.length && n >= 9 ? (VENDOR === 'NVIDIA' ? `<h2 class="sec-h">${tr('Кампус NVIDIA')}</h2>
     <p class="muted sm">${tr('Здания с курсом в приложении можно открыть сразу: нажми, чтобы переключиться. Остальные сертификации NVIDIA появятся позже.')}</p>
     ${certs}
     <p class="muted small">${tr('Цены и форматы экзаменов указаны на октябрь 2026 года. Актуальные смотри на сайте NVIDIA.')}</p>
     <a class="link-sm" href="https://www.nvidia.com/en-us/learn/certification/" target="_blank" rel="noopener">${tr('Все сертификации на nvidia.com ↗')}</a>` : `<h2 class="sec-h">${tr('Кампус {0}', VENDOR)}</h2>${certs}`) : ''}
-    ${openObj ? objSheet(openObj) : facOpen !== null ? facSheet(facOpen) : ''}`);
-  fac3dAttach(n, facNew, !intro, hot);
-}
-function objSheet(t) {
-  const o = OBJ[t], lv = lvOf(t), un = nodeUnlocked(t);
-  const r = ROOMS.find(x => x.d === 'd' + t.split('.')[0]);
-  const prev = TKEYS[TKEYS.indexOf(t) - 1];
-  return `<button class="backdrop" data-objclose aria-label="${tr('Закрыть')}"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="objh"><div class="sheet-in">
-    <div class="os-pic">${objSVG(o.k, Math.max(1, lv), o.lb)}</div><div><div class="eyebrow">${r.name} ${tr('· тема {0} ·', t)} ${esc(o.hw)}</div><h3 id="objh">${esc(o.name)}</h3><div class="muted sm">${esc(TOPICS[t])}${lv ? '' : tr(' · так он будет выглядеть после первого урока')}</div></div>
-    <div class="fact">${o.fact}</div>
-    ${figBtn(figFor(t), '', tr('Схема'))}
-    <div class="kv"><span>${tr('Уровень')}</span><span class="mono">${lv}${tr('/3 · +{0} PFLOPS за уровень', o.pf)}</span></div>
-    ${lv && svcDue(t) ? `<div class="kv" style="color:var(--orange)"><span>${tr('Перегрев')}</span><span class="mono">${svcDue(t)} ${tr('вопр. к повтору')}</span></div><button class="btn gold" data-service>${tr('Обслужить повтором')}</button>` : ''}
-    ${lv >= 3 ? `<button class="btn dark" data-objclose>${tr('Объект на максимуме')}</button>` : un ? `<button class="btn" data-start="${t}">${lv ? tr('Прокачать уроком') : tr('Построить уроком')}</button>` : `<button class="btn" disabled>${I.lock} ${tr('Сначала тема «{0}»', esc(TOPICS[prev]))}</button>`}
-  </div></div>`;
-}
-function renderBuilt() {
-  const { t, lv } = pendingBuild; pendingBuild = null;
-  const o = OBJ[t], r = ROOMS.find(x => x.d === 'd' + t.split('.')[0]);
-  view = 'built';
-  full(`<div class="done-screen built">
-    <div class="eyebrow">${lv === 1 ? tr('Новый объект в ЦОД') : lv === 3 ? tr('Объект на максимуме') : tr('Апгрейд объекта')}</div>
-    <div class="reveal"><div class="rays"></div>${objSVG(o.k, lv, o.lb)}</div>
-    <h1>${esc(o.name)}</h1>
-    <p class="muted">${r.name} ${tr('· уровень {0}/3', lv)}</p>
-    <div class="fact">${o.fact}</div>
-    <div class="done-stats"><div class="ds" style="--c:var(--green)"><div class="h">${tr('Мощность')}</div><div class="v">+${o.pf} PF</div></div><div class="ds" style="--c:var(--ice)"><div class="h">${tr('Всего')}</div><div class="v">${pfTotal()} PF</div></div></div>
-  </div>
-  ${figBtn(figFor(t), '', tr('Схема'))}
-  <div class="row2"><button class="btn dark" data-gomap>${tr('Смотреть ЦОД')}</button><button class="btn" data-after>${tr('Дальше')}</button></div>`);
-  fx.play('build'); fx.haptic('heavy'); confetti(); setTimeout(() => { const rv = $app.querySelector('.reveal'); fx.burstAt(rv, { n: 36, speed: 8, shape: 'spark' }); fx.play('unlock'); }, 500);
+    ${facOpen !== null ? careerSheet(facOpen) : ''}`);
+  if (!flatNow) fac3dAttach(n, facNew, !intro && b < CAREER_POST_AT, hot);
 }
 
 // ── router ──
-const TABS = () => ({ learn: renderLearn, map: renderMap, practice: renderPractice, quests: renderQuests, exam: renderExamTab, profile: renderProfile });
+const TABS = () => ({ learn: renderLearn, map: renderMap, practice: renderPractice, exam: renderExamTab, profile: renderProfile });
 let updateReady = false;
-function home() { if (updateReady) { location.reload(); return; } openNode = null; openObj = null; if (tab === 'learn') navRoot(); TABS()[tab](); if (tab !== 'learn') window.scrollTo(0, 0);  flushToasts(); }
+function home() { if (updateReady) { location.reload(); return; } openNode = null; if (tab === 'learn') navRoot(); TABS()[tab](); if (tab !== 'learn') window.scrollTo(0, 0);  flushToasts(); }
 // Re-render the current tab in place (another tab saved, or the app came back to the foreground) without losing scroll or open popovers.
 function refresh() { const y = window.scrollY; TABS()[tab](); window.scrollTo(0, y); }
 
@@ -1887,7 +1724,7 @@ $app.addEventListener('click', e => {
   const a = e.target.closest('a[data-vid]');
   if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
   const fst = e.target.closest('svg [data-fstage]');
-  if (fst && view === 'map') { facOpen = +fst.dataset.fstage; sfx.tap(); return renderMap(); }
+  if (fst && view === 'map') { facOpen = +fst.dataset.fstage + CAREER_PRE_N; sfx.tap(); return renderMap(); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   // A fast double tap must not skip the answer sheet or pick something on the screen that just appeared.
@@ -1908,20 +1745,17 @@ $app.addEventListener('click', e => {
   if (d.course) { if (d.course !== COURSE) { if (L) storeLesson(); setCourse(d.course); } return; }
   if (d.seg) { learnSeg = d.seg; sfx.tap(); renderPractice(); window.scrollTo(0, 0); return; }
   if ('streak' in d) return renderStreak(false);
-  if (d.chest) return openChest(d.chest);
   if (d.node) { openNode = openNode === d.node ? null : d.node; sfx.tap(); return renderLearn(); }
   if (d.start) {
-    regenHearts(); if (!S.hearts) return renderNoHearts(d.start);
     if (!S.introSeen[d.start] && !d.skipintro && G.some(g => g.t === d.start)) { S.introSeen[d.start] = 1; save(); return renderTheory(d.start, true); }
     S.introSeen[d.start] = 1; save(); return startLesson(d.start);
   }
   if (d.theory) return renderTheory(d.theory, false);
   if (d.thide !== undefined) { theoryHide = d.thide === '1'; const [t, s0] = glossFrom; return renderTheory(t, s0); }
   if ('tcard' in d) { const o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!o)); sfx.tap(); return; }
-  if (d.test) { regenHearts(); if (!S.hearts) return renderNoHearts(null); return startTest(d.test); }
+  if (d.test) return startTest(d.test);
   if ('resume' in d) { const sl = loadLesson(); if (!sl) { toast(tr('Урок не найден, начни заново')); return home(); } return resumeLesson(sl); }
   if ('dropless' in d) { clearLesson(); return renderLearn(); }
-  if ('refill' in d) return startReview('refill');
   if ('gloss' in d) { if (view !== 'theory') glossFrom = null; return renderGloss(); }
   if ('legendOpen' in d) { legendOpen = !legendOpen; return renderLearn(); }
   if ('legendOk' in d) { S.legendSeen = true; save(); return renderLearn(); }
@@ -1930,15 +1764,13 @@ $app.addEventListener('click', e => {
   if ('onbimport' in d) { onb.imp = !onb.imp; renderOnboarding(); const ta = document.getElementById('xfer'); if (ta) ta.focus(); return; }
   if (d.notes !== undefined) return renderNotes(d.notes || notesD);
   if ('figs' in d) return renderFigs();
-  if (d.obj) { openObj = d.obj; sfx.tap(); renderMap(); return; }
-  if ('objclose' in d) { openObj = null; return renderMap(); }
-  if (d.fstage !== undefined) { facOpen = +d.fstage; sfx.tap(); return renderMap(); }
-  if ('fbuild' in d) return facBuild();
-  if ('fstory' in d) { if (facStep < FAC_INTRO.length - 1) { facStep++; sfx.tap(); return renderMap(); } facStoryDone(); facStep = 0; if (typeof FX !== 'undefined' && FX.play) FX.play('whoosh'); return renderMap(); }
-  if ('fskip' in d) { facStep = FAC_INTRO.length - 1; return renderMap(); }
-  if ('fclose' in d) { facOpen = null; facJust = -1; return renderMap(); }
-  if ('gomap' in d) { tab = 'map'; if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
-  if ('after' in d) { if (pendingBuild) return renderBuilt(); if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
+  if (d.cstage !== undefined) { facOpen = +d.cstage; sfx.tap(); return renderMap(); }
+  if ('sbuild' in d) return stageBuild();
+  if ('stagedone' in d) { stageDone = -1; return home(); }
+  if ('fstory' in d) { if (facStep < CAREER_INTRO.length - 1) { facStep++; sfx.tap(); return renderMap(); } facStoryDone(); facStep = 0; if (typeof FX !== 'undefined' && FX.play) FX.play('whoosh'); return renderMap(); }
+  if ('fskip' in d) { facStep = CAREER_INTRO.length - 1; return renderMap(); }
+  if ('fclose' in d) { facOpen = null; return renderMap(); }
+  if ('after' in d) { if (careerReady()) { stageDone = -1; return renderStage(); } if (pendingStreak) { pendingStreak = false; return renderStreak(true); } return home(); }
   // The glossary opened from a theory page closes back to that page.
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
   if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
@@ -1954,10 +1786,7 @@ $app.addEventListener('click', e => {
   if ('service' in d) return startReview('service');
   if ('flash' in d) return startFlash();
   if ('flip' in d) { F.flip = !F.flip; return renderFlash(); }
-  if (d.fl !== undefined) { const id = F.items[F.i], ok = d.fl !== '0'; grade(id, ok, d.fl === '2' ? 2 : 3); S.stats.flash++; questEvent('flash'); if (ok) F.ok++; F.i++; F.flip = false; save(); return renderFlash(); }
-  if (d.claim !== undefined) { const q = S.quests.list[+d.claim]; if (q && q.prog >= q.target && !q.claimed) { q.claimed = true; S.gems += 10; S.stats.quests++; checkBadges(); save(); sfx.coin(); renderQuests(); return gemsFly($app.querySelector(`[data-claim="${d.claim}"]`), 3); } return renderQuests(); }
-  if ('qchest' in d) { if (!S.quests.chest && S.quests.list.every(q => q.claimed)) { const g = 30 + Math.floor(Math.random() * 31); S.quests.chest = true; S.gems += g; save(); fx.play('chest'); fx.haptic('success'); toast(tr('Сундук дня: +') + g + tr(' кристаллов')); renderQuests(); return gemsFly($app.querySelector('[data-qchest]') || $app.querySelector('.status .stat.gem'), 6); } return renderQuests(); }
-  if (d.buy) { buy(d.buy); save(); if (view === 'streak') return renderStreak(false); if (view === 'nohearts') { const sl = loadLesson(); return S.hearts ? (sl ? resumeLesson(sl) : home()) : renderNoHearts(sl && sl.topic); } return renderQuests(); }
+  if (d.fl !== undefined) { const id = F.items[F.i], ok = d.fl !== '0'; grade(id, ok, d.fl === '2' ? 2 : 3); S.stats.flash++; if (ok) F.ok++; F.i++; F.flip = false; save(); return renderFlash(); }
   if (d.sgoal) { S.streakGoal = +d.sgoal; save(); return renderStreak(false); }
   if ('ics' in d) return downloadICS();
   if (d.caserole) { S.caseB = Object.assign({ text: '', checks: [] }, S.caseB, { role: d.caserole === 'partner' ? 'partner' : 'eng', checks: [] }); save(); return renderExamTab(); }
@@ -2012,7 +1841,7 @@ $app.addEventListener('click', e => {
   if ('resetYes' in d) { S = fresh(); clearExam(); clearLesson(); resetAsk = false; save(); toast(tr('Прогресс сброшен')); onb.step = 0; return renderOnboarding(); }
   if (d.ogoal) { S.goal = +d.ogoal; return renderOnboarding(); }
   if (d.osgoal) { S.streakGoal = +d.osgoal; return renderOnboarding(); }
-  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
+  if (d.onb) { const n = +d.onb; if (n < 3) { onb.step = n; return renderOnboarding(); } S.onboarded = true; save(); S.introSeen[TKEYS[0]] = 1; setTimeout(enExamNote, 300); if (ab) ab.goal('onb_done'); if (ab && ab.v('first_step') === 'quiz') return startLesson(TKEYS[0]); return renderTheory(TKEYS[0], true); }
 });
 // The part B case answer saves as it is typed; the rubric unlocks once it is long enough.
 $app.addEventListener('input', e => {
@@ -2031,8 +1860,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const ls = $app.querySelector('details.lsel[open]'); if (ls) { ls.open = false; ls.querySelector('summary').focus(); return; }
     if (view === 'learn' && openNode) { const t = openNode; openNode = null; renderLearn(); const b = $app.querySelector(`[data-node="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
-    if (view === 'map' && facOpen !== null) { facOpen = null; facJust = -1; return renderMap(); }
-    if (view === 'map' && openObj) { const t = openObj; openObj = null; renderMap(); const b = $app.querySelector(`[data-obj="${t}"]`); if (b) b.focus({ preventScroll: true }); return; }
+    if (view === 'map' && facOpen !== null) { facOpen = null; return renderMap(); }
     if (view === 'examrun' && exam && exam.confirm) { exam.confirm = false; renderExam(); const b = $app.querySelector('[data-fin]'); if (b) b.focus(); return; }
   }
   if (e.metaKey || e.ctrlKey || e.altKey || /textarea|input|select/i.test(e.target.tagName)) return;
@@ -2054,7 +1882,7 @@ document.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (view === 'profile') renderProfile(); });
-const ROOT = () => ['learn', 'map', 'practice', 'quests', 'exam', 'profile'].includes(view);
+const ROOT = () => ['learn', 'map', 'practice', 'exam', 'profile'].includes(view);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return remindSoon(); sync(); if (ROOT()) { settleStreak(); refresh(); } });
 window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) refresh(); });
 // The service worker serves everything from cache, so a new version shows up as a new worker taking over.
@@ -2077,14 +1905,31 @@ function recovery(err) {
   document.getElementById('rcopy').onclick = () => { const t = document.getElementById('rawdata'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) {} };
   document.getElementById('rreset').onclick = () => { try { localStorage.setItem(LS + '-broken', raw || ''); localStorage.removeItem(LS); localStorage.removeItem(LS_EXAM); localStorage.removeItem(LS_LES); } catch (e) {} location.reload(); };
 }
+// With Russian selected, a vendor course (NVIDIA, AMD) is fully in Russian here, but the real exam is English only:
+// say so once per course, the first time the learner opens it. English and Spanish learners don't get this notice.
+function enExamNote() {
+  if (LANG !== 'ru' || !ENG_ONLY) return;
+  const k = 'aiio-ennote-' + COURSE;
+  try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+  const box = document.createElement('div');
+  box.innerHTML = `<button class="backdrop" data-ennote aria-label="Закрыть"></button><div class="sheet objsheet" role="dialog" aria-modal="true" aria-labelledby="ennoteh"><div class="sheet-in">
+    <h3 id="ennoteh">Экзамен ${esc(VENDOR || '')} ${esc(CM.code)} идёт на английском</h3>
+    <p class="muted">Здесь весь курс на русском: вопросы, ответы и пояснения. Настоящий экзамен ${esc(VENDOR || '')} сдают только на английском, поэтому под вопросом есть кнопка EN с оригиналом. Перед экзаменом прорешай часть вопросов в оригинале, чтобы привыкнуть к английским формулировкам.</p>
+    <button class="btn" data-ennote>Понятно</button></div></div>`;
+  const close = () => { try { localStorage.setItem(k, '1'); } catch (e) {} box.remove(); };
+  box.querySelectorAll('[data-ennote]').forEach(b => b.addEventListener('click', close));
+  document.body.appendChild(box);
+  setTimeout(() => { const b = box.querySelector('.btn'); if (b) b.focus(); }, 50);
+}
 // A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
-window.APP = { page, full, esc, toast, I, save, home, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
+window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
   S = loadState();
-  settleStreak(); regenHearts(); ensureQuests(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
+  settleStreak(); careerInit(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
+  if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }
