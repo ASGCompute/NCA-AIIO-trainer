@@ -366,6 +366,9 @@ function http(port) {
 
   async function route(req, res, url) {
     const q = url.searchParams, p = url.pathname, M = req.method;
+    // Until a sign-in method is set up, don't advertise OAuth: clients then connect anonymously instead of opening a sign-in page with no way to sign in.
+    const loginOn = AUTH !== 'off' && (acc.mailOn() || acc.googleOn());
+    if (!loginOn && (p.startsWith('/.well-known/oauth-') || p === '/.well-known/openid-configuration')) return send(res, 404, { error: 'not_found' });
     if (p === '/.well-known/oauth-protected-resource' || p === '/.well-known/oauth-protected-resource/mcp') return send(res, 200, acc.metaPR());
     if (p === '/.well-known/oauth-authorization-server' || p === '/.well-known/openid-configuration' || p === '/.well-known/oauth-authorization-server/mcp') return send(res, 200, acc.metaAS());
     if (p === '/oauth/register' && M === 'POST') { const r = acc.register(JSON.parse(await readBody(req, 2e4) || '{}')); return send(res, r.status, r.body); }

@@ -1,6 +1,13 @@
-// Courses: NCA-AIIO stays the default; each course loads its own question bank, map and videos, and keeps its own progress.
+// Courses: ASG Compute Foundations comes first and is the default for new learners (NCA-AIIO for those who already study it); each course loads its own question bank, map and videos, and keeps its own progress.
 // Course texts are Russian originals passed through tr(), like the rest of the UI.
 const COURSES = {
+  // ASG Compute Foundations: the first ASG course, for partners and interns. Internal two-part final test:
+  // part A = this quiz (75% overall, at least 60% in every module), part B = the Factory built in full plus a short case.
+  asgf: {
+    code: 'ASG-CF', name: 'ASG Compute Foundations', app: 'ASG Academy', ls: '-asgf', vendor: null, track: 'asg', qlang: 'all',
+    files: ['asgf/data.js', 'asgf/figs-index.js', 'mapart.js', 'dc/mapart-dc.js', 'asgf/map.js', 'asgf/videos.js'], lang: ['lang', 'figs-lang'],
+    exam: { n: 35, min: 45, pass: 0.75, dmin: 0.6, partB: true, info: 'Внутренний итоговый тест ASG Compute, а не сертификация NVIDIA или AMD. 35 вопросов за 45 минут, нужно 75 % в целом и не меньше 60 % в каждом модуле. Цены и характеристики GPU меняются: свежие цифры для клиента подтверждает команда.' },
+  },
   aiio: {
     code: 'NCA-AIIO', name: 'AI Infrastructure and Operations', app: 'ASG Academy', ls: '',
     files: ['data.js', 'figs/index.js', 'mapart.js', 'map.js', 'videos.js'],
@@ -39,9 +46,10 @@ const COURSES = {
 // Career paths by role: an ordered list of courses across vendors, so a learner (or a team admin) follows one route
 // from basics to exam instead of picking courses one by one. Keys missing from COURSES are skipped.
 const ROLES = [
-  { id: 'infra', name: 'Инженер ИИ-инфраструктуры', desc: 'Серверы GPU, сеть, хранение и эксплуатация кластеров', courses: ['aiio', 'rocm', 'rocmp'] },
-  { id: 'dev', name: 'Разработчик ИИ-приложений', desc: 'Модели, инференс, агенты и перенос кода на GPU', courses: ['amad', 'rocm', 'rocmp'] },
-  { id: 'dc', name: 'Строитель и оператор ЦОД', desc: 'Проект, питание, охлаждение и запуск фабрики ИИ', courses: ['dcb', 'dcai', 'aiio'] },
+  { id: 'partner', name: 'Партнёр и стажёр ASG Compute', desc: 'Основы AI-вычислений, ЦОД и как работает ASG Compute', courses: ['asgf', 'dcai', 'aiio'] },
+  { id: 'infra', name: 'Инженер ИИ-инфраструктуры', desc: 'Серверы GPU, сеть, хранение и эксплуатация кластеров', courses: ['asgf', 'aiio', 'rocm', 'rocmp'] },
+  { id: 'dev', name: 'Разработчик ИИ-приложений', desc: 'Модели, инференс, агенты и перенос кода на GPU', courses: ['asgf', 'amad', 'rocm', 'rocmp'] },
+  { id: 'dc', name: 'Строитель и оператор ЦОД', desc: 'Проект, питание, охлаждение и запуск фабрики ИИ', courses: ['asgf', 'dcb', 'dcai', 'aiio'] },
 ];
 const roleCourses = r => r.courses.filter(k => Object.prototype.hasOwnProperty.call(COURSES, k));
 const getRole = () => { try { const r = localStorage.getItem('aiio-role'); return ROLES.find(x => x.id === r) || null; } catch (e) { return null; } };
@@ -84,7 +92,9 @@ const CERTS = [
 ];
 const COURSE = (() => {
   try { const c = localStorage.getItem('aiio-course'); if (c && Object.prototype.hasOwnProperty.call(COURSES, c)) return c; } catch (e) {}
-  return 'aiio';
+  // Someone who already studies NCA-AIIO on this device keeps it; everyone new starts with ASG Compute Foundations.
+  try { if (localStorage.getItem('aiio-path-v2') || localStorage.getItem('aiio-path-v1')) return 'aiio'; } catch (e) {}
+  return 'asgf';
 })();
 const CM = COURSES[COURSE];
 function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
