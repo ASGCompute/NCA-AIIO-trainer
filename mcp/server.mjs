@@ -41,7 +41,7 @@ const courseIds = () => Object.keys(COURSES);
 const S = (props, required = []) => ({ type: 'object', properties: props, required, additionalProperties: false });
 const P = {
   course: { type: 'string', description: 'Course id, e.g. "aiio" (NCA-AIIO, default) or "amad" (NCA-AMAD). See list_courses.' },
-  lang: { type: 'string', enum: LANGS, description: 'Language of explanations and notes: en, ru or es. Questions stay in English like the real exam.' },
+  lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru or es (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
   topic: { type: 'string', description: 'Topic id from get_syllabus, e.g. "2.3".' },
   domain: { type: 'string', description: 'Domain id from get_syllabus, e.g. "d2".' },
 };
@@ -105,6 +105,13 @@ function courseArg(a, st) {
   if (!COURSES[c]) throw new ToolError(`Unknown course "${c}". Available: ${courseIds().join(', ')}.`);
   return c;
 }
+// Russian and Spanish learners study NVIDIA/AMD courses in their language; tell them once per course that the real exam is in English.
+function examNotice(st, c, lang) {
+  const v = COURSES[c] && (COURSES[c].vendor === undefined ? 'NVIDIA' : COURSES[c].vendor);
+  if (!v || lang === 'en') return false;
+  st.examNotice = st.examNotice || {}; if (st.examNotice[c]) return false;
+  st.examNotice[c] = Date.now(); return true;
+}
 function langArg(a, st) { const l = a.lang || st.lang || DEFAULT_LANG; return LANGS.includes(l) ? l : 'en'; }
 const qText = q => `**${q.id}** · ${q.topic} ${q.topicTitle || ''}\n${q.question}\n${q.options.map(o => `${o.letter}. ${o.text}`).join('\n')}`;
 
@@ -126,6 +133,10 @@ async function callTool(name, a, ctx) {
   }
   switch (name) {
     case 'start_learning': {
+      if (!a.lang && !st.lang) {
+        const list = courseIds().map(id => { const p = pack(id, 'en'); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: 0, answered: 0, dueNow: 0 }; });
+        return { structured: { kind: 'courses', askLang: true, lang: 'en', courses: list }, text: 'The learner\'s language is unknown. If their message shows it, call start_learning again with lang (en, ru or es). Otherwise ask, in one short line, which language they want to study in: English, Русский or Español (the card shows these buttons).' };
+      }
       const miss = a.course && !findCourse(a.course);
       const picked = miss ? null : findCourse(a.course) || st.lastCourse || null;
       if (!picked) {
@@ -133,10 +144,12 @@ async function callTool(name, a, ctx) {
         return { structured: { kind: 'courses', lang, courses: list, ...(miss ? { notFound: String(a.course) } : {}) }, text: `${miss ? `No course matches "${a.course}". ` : ''}Welcome the learner to ASG Academy in their language and ask which exam they are preparing for (the card shows the courses):\n${list.map(c => `- ${c.code}: ${c.name}`).join('\n')}\nThen call start_learning with that course.` };
       }
       const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
+      if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
       const fresh = !r.answered;
       const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Questions stay in English like the real exam; talk in the learner's language.`;
       if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
-      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}\n${playbook}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
+      const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in ${({ ru: 'Russian', es: 'Spanish' })[lang]} and each question has the English original folded under it (the card shows this notice once).` : '';
+      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
     }
     case 'list_courses': {
       const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow, domains: p.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight })) }; });
@@ -176,7 +189,7 @@ async function callTool(name, a, ctx) {
       if (a.topic && !p.questions.some(q => q.topic === a.topic)) throw new ToolError(`No questions for topic "${a.topic}". Use get_syllabus.`);
       const qs = T.pickQuiz(p, T.courseState(st, c), { topic: a.topic, domain: a.domain, count: a.count, mode: a.mode });
       if (!qs.length) return { structured: { kind: 'quiz', course: c, questions: [], empty: true }, text: a.mode === 'review' ? 'Nothing is due for review right now. Offer new questions (mode=new) or a mock exam.' : 'No questions match.' };
-      return { structured: { kind: 'quiz', course: c, code: p.course.code, mode: a.mode || 'auto', questions: qs }, text: `${qs.length} question(s). Ask them one at a time, in English, with options on separate lines; ask for the letter only; then call check_answer. Do not reveal or guess answers.\n\n` + qs.map(qText).join('\n\n') };
+      return { structured: { kind: 'quiz', course: c, code: p.course.code, mode: a.mode || 'auto', questions: qs }, text: `${qs.length} question(s). Ask them one at a time, exactly as given (in the learner's language), with options on separate lines; ask for the letter only; then call check_answer. Do not reveal or guess answers.\n\n` + qs.map(qText).join('\n\n') };
     }
     case 'check_answer': {
       const ids = a.course ? [courseArg(a, st)] : [st.lastCourse, ...courseIds()].filter(Boolean);
@@ -218,6 +231,7 @@ async function callTool(name, a, ctx) {
     }
     case 'get_progress': {
       const c = courseArg(a, st), p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
+      if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
       return { structured: r, text: `${r.code}: readiness ${r.readiness}%, answered ${r.answered} (accuracy ${pct(r.accuracy)}), due now ${r.dueNow}, seen ${r.seenQuestions}/${r.totalQuestions}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}\n` + r.domains.map(d => `- ${d.id} ${d.name} (${d.weight}%): ${d.mastery}%`).join('\n') + (r.weakTopics.length ? `\nWeakest: ${r.weakTopics.map(t => `${t.id} ${t.title} ${t.mastery}%`).join('; ')}` : '') + `\nNext: ${r.next.action}${r.next.topic ? ' ' + r.next.topic : ''} (${r.next.why}).` };
     }
     case 'get_study_plan': {
@@ -259,7 +273,7 @@ function getPrompt(name, args = {}) {
   const say = { en: 'Speak English.', ru: 'Говори по-русски.', es: 'Habla en español.' }[lang];
   let text;
   if (name === 'tutor_session') text = `${p.tutor.instructions}\n\nMethod:\n${p.tutor.method.map(m => `- ${m.name}: ${m.how}`).join('\n')}\n\nSession plan:\n${p.tutor.sessionPlan.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n${p.tutor.answerFormat}\n\nTools: call get_progress for course "${course}" first${args.topic ? `, then get_lesson topic=${args.topic}` : ''}; use get_quiz and check_answer for every question; finish with get_progress. ${say}`;
-  else if (name === 'mock_exam') text = `Run a mock exam for ${p.course.code}. Call start_mock_exam course="${course}". Ask every question in English, one at a time, without feedback, and keep the time. Then call submit_mock_exam with all answers, show the score by domain, and debrief the mistakes, weakest domain first, asking the learner to explain each corrected answer back. ${say}`;
+  else if (name === 'mock_exam') text = `Run a mock exam for ${p.course.code}. Call start_mock_exam course="${course}". Ask every question as given, one at a time, without feedback, and keep the time. Then call submit_mock_exam with all answers, show the score by domain, and debrief the mistakes, weakest domain first, asking the learner to explain each corrected answer back. ${say}`;
   else if (name === 'explain_simply') text = `Explain "${args.concept || ''}" to a beginner in 3-5 short sentences with one everyday analogy. Use search_course to ground the explanation in the course material. Then ask one multiple-choice question about it (from get_quiz if one matches, via check_answer) and correct gently. ${say}`;
   else throw Object.assign(new Error('Unknown prompt'), { code: -32602 });
   return { description: PROMPTS.find(x => x.name === name).description, messages: [{ role: 'user', content: { type: 'text', text } }] };
@@ -283,7 +297,7 @@ function readResource(uri) {
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, keep exam questions in English, explain in the learner's language (lang en/ru/es). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
+const INSTRUCTIONS = `ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian- or Spanish-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
@@ -303,7 +317,7 @@ async function handle(msg, ctx) {
           const r = await callTool(params.name, params.arguments || {}, ctx);
           if (r.content) return ok(r);
           const sc = r.structured, cid = sc && typeof sc.course === 'string' && COURSES[sc.course] ? sc.course : null;
-          const al = String((params.arguments || {}).lang || '').slice(0, 2); if (sc && !sc.lang && ['en', 'ru', 'es'].includes(al)) sc.lang = al;
+          if (sc && !sc.lang) sc.lang = langArg(params.arguments || {}, ctx.state);
           if (cid && !('vendor' in sc)) sc.vendor = COURSES[cid].vendor === undefined ? 'nvidia' : (COURSES[cid].vendor || '').toLowerCase() || null;
           return ok({ content: [{ type: 'text', text: r.text }], structuredContent: sc });
         } catch (e) {

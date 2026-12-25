@@ -221,6 +221,14 @@ test('anonymous progress survives restarts and follows the personal link', async
     const page = await (await fetch(`http://127.0.0.1:${port}` + new URL(ex.link).pathname)).text();
     assert.match(page, /Скопировать код/); assert.match(page, /<textarea[^>]*>[^<]{200,}<\/textarea>/);
     assert.equal((await fetch(`http://127.0.0.1:${port}/c/000000000000`)).status, 404);
+    const u2 = '?u=language-check-123456';
+    assert.equal((await call('start_learning', {}, {}, u2)).structuredContent.askLang, true, 'unknown language: ask first');
+    const ru1 = (await call('start_learning', { course: 'NCA-AIIO', lang: 'ru' }, {}, u2)).structuredContent;
+    assert.equal(ru1.examNotice, true, 'Russian learner on an NVIDIA course hears once that the exam is in English');
+    assert.equal(ru1.lang, 'ru');
+    assert.ok(!(await call('start_learning', { course: 'NCA-AIIO' }, {}, u2)).structuredContent.examNotice, 'only once');
+    assert.ok(!(await call('get_progress', { course: 'dcb' }, {}, u2)).structuredContent.examNotice, 'not for courses taught in the learner language');
+    assert.ok(!(await call('start_learning', { course: 'rocm', lang: 'en' }, {}, u2)).structuredContent.examNotice, 'not for English');
     assert.equal(sl2.personal, true); assert.doesNotMatch(JSON.stringify(sl2), /sign in/i);
   } finally { p.kill(); }
 });
