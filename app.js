@@ -61,6 +61,7 @@ I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 I.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>';
 
 // ── mascot "Тензор" ──
+// Concept 7 front view (0 degrees, symmetrical) body: transparent WebP of the anodized cube (icons/tensor-body.webp); the screen faces and the antenna ball are live SVG on top.
 // One drawing, many faces: CSS shows the face of the state. Friendly by default; it gets stern only when the learner
 // skips days or the data center sits idle or overheats (overdue reviews). lv 0-3 = how warm the friendly face is,
 // it grows with progress (blush, then sparkles, then a glowing screen). 'sad' is kept as an alias of 'support'.
@@ -70,20 +71,14 @@ function mascot(state = 'idle', size = 96, lv = 0) {
   if (!MASCOT_STATES.includes(state)) state = 'idle';
   const E = '#FFA067', star = (x, y, r = 7.5) => { const q = r * .27; return `M${x} ${y - r} L${x + q} ${y - q} L${x + r} ${y} L${x + q} ${y + q} L${x} ${y + r} L${x - q} ${y + q} L${x - r} ${y} L${x - q} ${y - q}Z`; };
   return `<svg class="mascot ${state} lv${Math.max(0, Math.min(3, lv | 0))}" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 120 132" aria-hidden="true">
-    <ellipse class="shadow" cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".7"/>
+    <ellipse class="shadow" cx="60" cy="126" rx="34" ry="4.5" fill="#000" opacity=".45"/>
     <g class="body-g">
+      <image class="body" href="icons/tensor-body.webp" x="5.89" y="3" width="108.23" height="126" preserveAspectRatio="xMidYMid meet"/>
       <g class="steam" fill="#c9c9c9"><circle cx="15" cy="24" r="5"/><circle cx="9" cy="15" r="3.5"/><circle cx="105" cy="24" r="5"/><circle cx="111" cy="15" r="3.5"/></g>
-      <line x1="60" y1="24" x2="60" y2="11" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
-      <circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>
-      <circle cx="60" cy="9" r="11" fill="#FF6A13" opacity=".18" class="ant"/>
-      <g fill="#FF6A13" opacity=".75">
-        <rect x="14" y="40" width="8" height="5" rx="1.5"/><rect x="14" y="52" width="8" height="5" rx="1.5"/><rect x="14" y="64" width="8" height="5" rx="1.5"/>
-        <rect x="98" y="40" width="8" height="5" rx="1.5"/><rect x="98" y="52" width="8" height="5" rx="1.5"/><rect x="98" y="64" width="8" height="5" rx="1.5"/>
-      </g>
-      <path class="arm-l" d="M22 74 C 10 78, 8 88, 12 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path class="arm-r" d="M98 74 C 110 78, 112 88, 108 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <rect x="22" y="24" width="76" height="78" rx="18" fill="#1f1c19" stroke="#FF6A13" stroke-width="3"/>
-      <rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="#080808" stroke="#2f2f2f" stroke-width="2"/>
+      <circle class="ant halo" cx="60" cy="9.68" r="9.4" fill="#FF6A13" opacity=".22"/>
+      <circle class="ant ball" cx="60" cy="9.68" r="5.5" fill="#FF6A13"/>
+      <ellipse class="ball-hi" cx="58.1" cy="7.78" rx="1.9" ry="1.35" fill="#fff" opacity=".42" transform="rotate(-30 58.1 7.78)"/>
+      <g class="face-g" transform="translate(-1.55 3.01) scale(1.024)"><rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="none" stroke="none" stroke-width="2.4"/>
       <rect class="tint" x="31" y="33" width="58" height="40" rx="10" fill="#ff2d2d" opacity="0"/>
       <g class="blush" fill="#ff6f8a"><ellipse cx="37" cy="64" rx="4.5" ry="2.4"/><ellipse cx="83" cy="64" rx="4.5" ry="2.4"/></g>
       <g class="f f-idle"><ellipse class="eye" cx="46" cy="52" rx="6" ry="7.5" fill="${E}"/><ellipse class="eye" cx="74" cy="52" rx="6" ry="7.5" fill="${E}"/><circle cx="48.2" cy="49" r="2" fill="#fff"/><circle cx="76.2" cy="49" r="2" fill="#fff"/><path d="M50 63 q10 8 20 0" stroke="${E}" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
@@ -95,9 +90,7 @@ function mascot(state = 'idle', size = 96, lv = 0) {
       <g class="f f-worried"><ellipse cx="46" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><ellipse cx="74" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><circle cx="47.6" cy="51" r="1.6" fill="#fff"/><circle cx="75.6" cy="51" r="1.6" fill="#fff"/><path d="M39 45 L51 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M81 45 L69 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M50 67 q2.5 -3 5 0 q2.5 3 5 0 q2.5 -3 5 0 q2.5 3 5 0" stroke="#FFC14D" stroke-width="2.8" fill="none" stroke-linecap="round"/><path class="drop" d="M93 27 q4.5 6.5 0 9.5 q-4.5 -3 0 -9.5z" fill="#5ec8ff"/></g>
       <g class="f f-angry"><path d="M41 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M69 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M38 41 L52 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M82 41 L68 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M51 68 q9 -6 18 0" stroke="#ff7a5a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
       <g class="f f-sleep"><path d="M40 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M69 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M55 66 q5 3 10 0" stroke="#8a4a20" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-      <rect x="36" y="82" width="48" height="10" rx="3" fill="#121212"/>
-      <rect class="led" x="40" y="85" width="9" height="4" rx="1" fill="#FF6A13"/><rect class="led" x="52" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".6"/><rect class="led" x="64" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".3"/>
-      <rect x="38" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/><rect x="68" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/>
+      </g>
       <g class="spark" fill="#FFD166"><path d="${star(9, 36, 5)}"/><path d="${star(112, 46, 4)}"/><path d="${star(100, 10, 3.5)}"/></g>
       <text class="zzz" x="94" y="22" fill="#9a9a9a" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14">z z</text>
     </g>
@@ -348,7 +341,7 @@ function shareOf(arg) {
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
   if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), ring: 1, title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
+  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), art: factoryShareArt(i), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
@@ -1634,18 +1627,20 @@ const ROLE_ART = (() => {
       face(75, 42, { hc: '#5a3a24' }),
   };
 })();
+// Approved 3D role cards (4:3). Keys are the ROLES ids, which stay unchanged.
+const ROLE_CARD = { partner: '01-partner-intern.png', infra: '02-ai-infra-engineer.png', dev: '03-ai-app-developer.png', dc: '04-dc-builder-operator.png' };
 function rolePick() {
-  const cur = getRole(), done = doneCourses();
+  const cur = getRole();
   const rs = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1);
   if (!rs.length) return '';
   const cards = rs.map(([r]) => {
     const on = cur && cur.id === r.id;
-    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><svg class="rart" viewBox="0 0 160 120" aria-hidden="true">${ROLE_ART[r.id] || ''}</svg><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
+    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><img class="rart" src="./assets/role-cards/${ROLE_CARD[r.id] || ''}" alt="" aria-hidden="true" width="1152" height="864" decoding="async"><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
   }).join('');
-  const sel = cur && rs.find(([r]) => r.id === cur.id);
-  const route = sel ? `<div class="rroute"><span class="rlabel">${tr('Твой маршрут')}</span><span class="muted small">${tr(sel[0].desc)}</span><span class="rchips">${sel[1].map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>')}</span></div>`
-    : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
-  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3><p class="muted small">${tr('Курсы по порядку: от основ до экзамена')}</p></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
+  const picked = !!(cur && rs.some(([r]) => r.id === cur.id));
+  // No "Your route" block and no "Or pick a single course" line: the learner is already picking a course (Aidar, 2026-12-25).
+  const route = picked ? '' : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
+  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
@@ -1657,7 +1652,7 @@ function renderOnboarding() {
   // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
   if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb"><div class="onb-hero">${mascot('happy', 118)}<div class="bubble onb-bubble"><h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p></div></div>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
@@ -1723,6 +1718,9 @@ const chTag = i => careerCh(i);
 function stagePic(i, built, fresh) {
   const k = i - CAREER_PRE_N;
   if (careerFlat(i)) return careerArt(i);
+  // A construction stage with its own 3D illustration shows it here; the campus on the Factory tab keeps its progression.
+  const illu = factoryIllu(i);
+  if (illu) return illuImg(illu, careerTxt(i, 'n'));
   return facScene(built ? k + 1 : k, { ghost: !built, fresh: fresh ? k : -1 });
 }
 // Tensor as the foreman in Factory: stern when the site stands idle or racks overheat, cheerful when a stage can be built.
@@ -1910,7 +1908,7 @@ function renderCampus() {
   if (fac3d) { fac3d.dispose(); fac3d = null; fac3dKey = ''; }
   page(`${facSegHTML()}<div class="fac-hero">
       <div class="fac-top"><div><div class="eyebrow">${tr('Курс Agentic')}</div><h1 class="dc-rank">${tr('Agentic-кампус')}</h1></div></div>
-      <div class="fac-scene campus ${gl ? '' : 'flat'}">${gl ? '<div class="fac3d-wait"></div>' : campusArt(b)}</div>
+      <div class="fac-scene campus ${gl ? '' : 'flat'}">${gl ? '<div class="fac3d-wait"></div>' : '<img class="fac-illu" src="assets/factory/overview-agentic-campus.png" alt="" decoding="async">'}</div>
       ${campusNext()}
       ${campusPlan()}
     </div>
@@ -1924,7 +1922,7 @@ function renderCampusStage() {
   if (i >= CAMPUS_N) { stageKind = 'dc'; return home(); }
   full(`<div class="done-screen stage-screen">
     <div class="eyebrow">${tr('Agentic-кампус')}</div>
-    <div class="stage-pic ${done ? 'built' : 'ghost'} art">${campusArt(done ? i + 1 : i)}</div>
+    <div class="stage-pic ${done ? 'built' : 'ghost'} art"><img class="fac-illu" src="assets/factory/overview-agentic-campus.png" alt="" decoding="async"></div>
     <h1>${campusTxt(i, 'n')}</h1>
     ${done ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${campusTxt(i, 'f')}</div>`
       : `<div class="fn-say">${mascot('happy', 52)}<div class="bubble"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${campusTxt(i, 'say')}</span></div></div>`}
