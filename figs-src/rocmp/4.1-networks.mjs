@@ -1,5 +1,6 @@
 // 4.1 · Scale-up inside a node (Infinity Fabric) and scale-out between nodes (a NIC per GPU, leaf and spine switches).
 import { L, s, chip, srv, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "p4-1", width: 640, height: 440, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "4.1",

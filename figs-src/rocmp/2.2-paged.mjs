@@ -1,5 +1,6 @@
 // 2.2 · PagedAttention: the KV cache in fixed-size blocks in HBM, a block table per request, a shared prefix block and free blocks.
 import { L, s, docs, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "p2-2", width: 620, height: 420, azimuth: 34, elevation: 36 };
 export const meta = {
   id: spec.id, topic: "2.2",
