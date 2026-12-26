@@ -260,6 +260,12 @@ EXTRA = [
 # Card terms written in Russian: G rows add only their definitions to the tables, so the terms themselves go here.
 EXTRA = EXTRA + [
   ('Токен', 'Token', 'Token'),
+  ('Узел (сервер)', 'Node (server)', 'Nodo (servidor)'),
+  ('Колокация', 'Colocation', 'Colocation'),
+  ('AI-инфраструктура', 'AI infrastructure', 'Infraestructura de IA'),
+  ('Короткий звонок', 'Short call', 'Llamada corta'),
+  ('Передача запроса', 'Request handoff', 'Traspaso de la solicitud'),
+  ('Письменное предложение', 'Written proposal', 'Propuesta por escrito'),
   ('Дистрибьютор', 'Distributor', 'Distribuidor'),
   ('Реселлер', 'Reseller', 'Revendedor'),
   ('VAR / интегратор', 'VAR / integrator', 'VAR / integrador'),
