@@ -1,5 +1,6 @@
 // 4.2 · RAG: indexing (documents → chunks → embeddings → vector DB) and the query path (question → retrieve → rerank → LLM).
 import { L, s, srv, db, docs, chip, gate, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a4-2", width: 620, height: 440, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "4.2",
