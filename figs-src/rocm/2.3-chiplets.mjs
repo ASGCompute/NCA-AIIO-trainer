@@ -1,5 +1,6 @@
 // 2.3 · MI300X as chiplets: 4 I/O dies with Infinity Cache, 8 compute dies (XCD) on top, 8 HBM3 stacks around, on an OAM module.
 import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r2-3", width: 620, height: 420, azimuth: 34, elevation: 34 };
 export const meta = {
   id: spec.id, topic: "2.3",

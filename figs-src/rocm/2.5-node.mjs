@@ -1,5 +1,6 @@
 // 2.5 · An 8× MI300X node: eight OAMs on a UBB, Infinity Fabric links from one GPU to all seven others, a NIC per GPU, EPYC hosts.
 import { L, s, chip, srv, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r2-5", width: 640, height: 440, azimuth: 34, elevation: 34 };
 export const meta = {
   id: spec.id, topic: "2.5",
