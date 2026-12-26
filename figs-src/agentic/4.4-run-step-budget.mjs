@@ -1,0 +1,23 @@
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "agentic-4-4", topic: "4.4",
+  title: L("Run, Step, бюджет, microusd", "Run, Step, budget, microusd", "Run, Step, presupuesto, microusd"),
+  cap: L("Run — контейнер работы с общим бюджетом и временем жизни, внутри — Step со своими бюджетами и чеками. Суммы в microusd, комиссии сети платит платформа, каждый чек можно проверить.",
+    "A Run is a container of work with a shared budget and time to live; inside are Steps with their own budgets and receipts. Amounts are in microusd, the platform pays network fees, and every receipt can be checked.",
+    "Un Run es un contenedor de trabajo con presupuesto y tiempo de vida comunes; dentro hay Steps con sus propios presupuestos y recibos. Las cantidades van en microusd, la plataforma paga las comisiones de red y cada recibo se puede verificar."),
+  nodes: [
+    n("run", "Run|container|контейнер|contenedor|TTL", L("Run", "Run", "Run"), L("Контейнер связанной работы: общий бюджет и время жизни", "A container of related work: a shared budget and time to live", "Un contenedor de trabajo relacionado: presupuesto y tiempo de vida comunes")),
+    n("step", "Step|шаг|paso|call|вызов|llamada", L("Step", "Step", "Step"), L("Отдельный вызов инструмента со своим бюджетом и чеком", "One tool call with its own budget and receipt", "Una llamada a herramienta con su propio presupuesto y recibo")),
+    n("exceeded", "BUDGET_EXCEEDED|exceed|превыш|excede", L("BUDGET_EXCEEDED", "BUDGET_EXCEEDED", "BUDGET_EXCEEDED"), L("Превысил бюджет — ошибка вместо лишних трат", "Over budget: an error instead of extra spending", "Si se excede el presupuesto: error en vez de gasto extra")),
+    n("micro", "microusd|micro", L("microusd", "microusd", "microusd"), L("1 $ = 1 000 000 microusd, 1 цент = 10 000", "$1 = 1,000,000 microusd, 1 cent = 10,000", "1 $ = 1.000.000 microusd, 1 centavo = 10.000")),
+    n("verify", "gasless|verify|провер|verific|blockchain|блокчейн|transaction|транзакц|transacción", L("Gasless и проверка чека", "Gasless and receipt check", "Gasless y verificación del recibo"), L("Агенту нужен только USDC; чек проверяют инструментом и по транзакции в блокчейне", "The agent needs only USDC; a receipt is checked with a tool and by its blockchain transaction", "El agente solo necesita USDC; el recibo se verifica con una herramienta y por su transacción en blockchain")),
+  ],
+  steps: [
+    s("run", [], "Работа агента в Agent Cloud складывается в Run — контейнер для связанной работы с общим бюджетом и временем жизни.", "An agent's work in Agent Cloud adds up into a Run: a container of related work with a shared budget and time to live.", "El trabajo del agente en Agent Cloud se agrupa en un Run: un contenedor de trabajo relacionado con presupuesto y tiempo de vida comunes."),
+    s("step", ["steps"], "Внутри Run идут Step — отдельные вызовы инструментов, у каждого свой бюджет и свой чек. Ключ идемпотентности защищает от двойной оплаты при повторе.", "Inside a Run are Steps: separate tool calls, each with its own budget and receipt. An idempotency key protects against paying twice on a retry.", "Dentro de un Run hay Steps: llamadas separadas, cada una con su presupuesto y recibo. La clave de idempotencia evita pagar dos veces al reintentar."),
+    s("exceeded", [], "Превысил бюджет — получил ошибку BUDGET_EXCEEDED вместо лишних трат.", "Over budget: you get a BUDGET_EXCEEDED error instead of extra spending.", "Si se excede el presupuesto: error BUDGET_EXCEEDED en vez de gasto extra."),
+    s("micro", [], "Суммы считаются в microusd — миллионных долях доллара: 1 доллар = 1 000 000 microusd, один цент = 10 000. Так можно точно оплачивать даже очень дешёвые вызовы.", "Amounts are counted in microusd, millionths of a dollar: $1 = 1,000,000 microusd, one cent = 10,000. That lets even very cheap calls be paid exactly.", "Las cantidades van en microusd, millonésimas de dólar: 1 $ = 1.000.000 microusd, un centavo = 10.000. Así se pagan con exactitud incluso llamadas muy baratas."),
+    s("verify", ["chk"], "Gasless: агенту нужен только USDC, сетевую комиссию платит платформа. Каждый чек можно проверить: инструментом получения чека и по самой транзакции в блокчейне.", "Gasless: the agent needs only USDC; the platform pays the network fee. Every receipt can be checked: with the get-receipt tool and by the transaction itself on the blockchain.", "Gasless: el agente solo necesita USDC; la plataforma paga la comisión de red. Cada recibo se puede verificar: con la herramienta de recibos y por la propia transacción en blockchain."),
+  ],
+};
