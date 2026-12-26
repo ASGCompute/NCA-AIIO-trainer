@@ -55,7 +55,7 @@ FIG3D.def('asgf-7-4', (K) => {
   S.forEach(([x, z], i) => K.pin(ids[i], [x, P + pinY[i], z]));
   K.pin('pressure', [QX, P + 0.62, QZ]);
   K.cam('home', [0.0, 2.6, 4.0], [0.0, 0.3, 0.2], { k: 1.0 });
-  K.cam('poster', [0.3, 2.5, 3.9], [0.0, 0.3, 0.2], { k: 1.0 });
+  K.cam('poster', [0.3, 3.6, 3.0], [0.0, 0.3, 0.2], { k: 0.98 });
   S.forEach(([x, z], i) => K.cam(ids[i], [x * 0.6 + 0.1, 1.1, z + 1.5], [x, 0.3, z], { k: 2.0 }));
   K.cam('pressure', [0.4, 1.0, 2.3], [QX, 0.3, QZ], { k: 1.6 });
   K.light({ r: 3, c: [0, 0.4, 0] });

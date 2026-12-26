@@ -52,7 +52,7 @@ FIG3D.def('asgf-8-1', (K) => {
   S.forEach(([x, z], i) => K.pin(ids[i], [x, P + pinY[i], z]));
   K.pin('replicas', [RX - 0.3, P + 0.4, RZ]);
   K.cam('home', [0.0, 2.6, 4.2], [0.0, 0.25, 0.25], { k: 1.0 });
-  K.cam('poster', [0.4, 2.4, 4.0], [0.0, 0.25, 0.25], { k: 1.0 });
+  K.cam('poster', [0.3, 3.6, 3.0], [0.0, 0.25, 0.25], { k: 0.98 });
   S.forEach(([x, z], i) => K.cam(ids[i], [x * 0.6, 1.0, z + 1.5], [x, 0.25, z], { k: 2.0 }));
   K.cam('replicas', [0.3, 1.1, 2.4], [RX, 0.2, RZ], { k: 1.5 });
   K.light({ r: 3, c: [0, 0.4, 0] });

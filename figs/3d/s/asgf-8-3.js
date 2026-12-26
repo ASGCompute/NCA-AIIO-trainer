@@ -37,7 +37,7 @@ FIG3D.def('asgf-8-3', (K) => {
   K.pin('hourly', [HX - 0.5, P + 0.2, HZ + 0.1]); K.pin('longterm', [TX + 0.6, P + 0.35, TZ]);
   K.pin('month', [CX - 0.5, P + 0.18, CZ + 0.15]); K.pin('summary', [CX + 0.55, P + 0.15, CZ + 0.1]);
   K.cam('home', [0.0, 2.4, 3.9], [0.0, 0.3, 0.15], { k: 1.0 });
-  K.cam('poster', [0.4, 2.3, 3.8], [0.0, 0.3, 0.15], { k: 1.0 });
+  K.cam('poster', [0.3, 3.6, 3.0], [0.0, 0.3, 0.15], { k: 0.98 });
   K.cam('hourly', [HX + 0.3, 1.0, HZ + 1.5], [HX, 0.25, HZ], { k: 1.6 });
   K.cam('longterm', [TX - 0.3, 1.1, TZ + 1.6], [TX, 0.35, TZ], { k: 1.4 });
   K.cam('month', [CX - 0.2, 1.0, CZ + 1.4], [CX - 0.1, 0.3, CZ], { k: 1.6 });

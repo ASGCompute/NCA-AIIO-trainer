@@ -40,7 +40,7 @@ FIG3D.def('asgf-8-2', (K) => {
   K.pin('it', [AX - 0.5, P + 0.3, AZ + 0.2]); K.pin('grid', [GX - 0.1, P + 0.62, GZ]); K.pin('netsto', [NX - 0.3, P + 0.6, NZ]);
   K.pin('rack', [RX, P + 1.0, RZ]); K.pin('nvl', [VX, P + 1.15, VZ]);
   K.cam('home', [0.0, 2.6, 4.2], [0.0, 0.3, 0.05], { k: 1.0 });
-  K.cam('poster', [0.4, 2.4, 4.0], [0.0, 0.3, 0.05], { k: 1.0 });
+  K.cam('poster', [0.3, 3.6, 3.0], [0.0, 0.3, 0.05], { k: 0.98 });
   K.cam('it', [AX + 0.2, 1.1, AZ + 1.6], [AX, 0.25, AZ], { k: 1.5 });
   K.cam('grid', [GX - 0.6, 1.0, GZ + 1.5], [(AX + GX) / 2, 0.3, (AZ + GZ) / 2], { k: 1.4 });
   K.cam('netsto', [NX + 0.2, 1.0, NZ + 1.4], [NX, 0.25, NZ], { k: 2.0 });
