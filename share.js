@@ -52,7 +52,7 @@
     if (typeof host.mascot !== 'function') return Promise.resolve(null);
     let s = host.mascot('cheer', 240);
     s = s.replace(/<g class="(f f-(?!cheer)[a-z]+|steam)"[\s\S]*?<\/g>/g, '').replace(/<text class="zzz"[\s\S]*?<\/text>/, '')
-      .replace('<circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#FF6A13"/>', '<circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#2BE07A"/>').replace('<circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#FF6A13" opacity=".22"/>', '<circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#2BE07A" opacity=".3"/>')
+      .replace('<circle class="ant ball" cx="60" cy="9.68" r="5.5" fill="#FF6A13"/>', '<circle class="ant ball" cx="60" cy="9.68" r="5.5" fill="#2BE07A"/>').replace('<circle class="ant halo" cx="60" cy="9.68" r="9.4" fill="#FF6A13" opacity=".22"/>', '<circle class="ant halo" cx="60" cy="9.68" r="9.4" fill="#2BE07A" opacity=".3"/>')
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
     // An SVG drawn as an image cannot load the external body file, so the body is inlined as a data: URL first.
     const load = svg => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });

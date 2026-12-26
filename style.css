@@ -854,7 +854,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .role { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: left; padding: 8px 8px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-2); color: var(--ink); transition: transform .18s var(--ease-out, ease), border-color .18s; }
 .role:active { transform: scale(.97); }
 .rart { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: radial-gradient(ellipse at 50% 85%, #221a14 0%, var(--surface-2) 70%); }
-.role b { font-size: .875rem; line-height: 1.25; padding: 0 4px; overflow-wrap: anywhere; hyphens: auto; }
+.role b { font-size: .875rem; line-height: 1.25; padding: 0 4px; overflow-wrap: break-word; hyphens: manual; }
 .role.on { border: 2px solid var(--green); padding: 7px 7px 11px; background: var(--green-soft); }
 .role.on .rart { background: radial-gradient(ellipse at 50% 85%, #3a1d0b 0%, #1d130c 70%); }
 .rok { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: var(--on-green); display: grid; place-items: center; }
@@ -870,6 +870,14 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .rchip svg { width: 11px; height: 11px; }
 .rarrow { color: var(--muted); font-size: .75rem; }
 .onb .roles { margin: 4px 0 2px; }
+/* Onboarding header: Tensor on the left, his greeting in a speech bubble on the right. */
+.onb-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.onb-hero .mascot { width: 118px; height: auto; }
+.onb-bubble { padding: 12px 14px; }
+.onb-bubble h1 { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+.onb-bubble p { margin: 6px 0 0; font-size: .875rem; line-height: 1.4; font-weight: 500; }
+.onb .rhead { margin: 2px 2px 6px; }
+@media (max-width: 360px) { .onb-hero { gap: 10px; } .onb-hero .mascot { width: 100px; } .onb-bubble h1 { font-size: 1.3rem; } }
 
 /* ── AI Factory (factory.js) ── */
 .fac-hero > * { min-width: 0; }

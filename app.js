@@ -61,7 +61,7 @@ I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 I.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>';
 
 // ── mascot "Тензор" ──
-// Concept 7 body: transparent WebP of the anodized cube (icons/tensor-body.webp); the screen faces and the antenna ball are live SVG on top.
+// Concept 7 front view (0 degrees, symmetrical) body: transparent WebP of the anodized cube (icons/tensor-body.webp); the screen faces and the antenna ball are live SVG on top.
 // One drawing, many faces: CSS shows the face of the state. Friendly by default; it gets stern only when the learner
 // skips days or the data center sits idle or overheats (overdue reviews). lv 0-3 = how warm the friendly face is,
 // it grows with progress (blush, then sparkles, then a glowing screen). 'sad' is kept as an alias of 'support'.
@@ -73,12 +73,12 @@ function mascot(state = 'idle', size = 96, lv = 0) {
   return `<svg class="mascot ${state} lv${Math.max(0, Math.min(3, lv | 0))}" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 120 132" aria-hidden="true">
     <ellipse class="shadow" cx="60" cy="126" rx="34" ry="4.5" fill="#000" opacity=".45"/>
     <g class="body-g">
-      <image class="body" href="icons/tensor-body.webp" x="7.8" y="3" width="104.4" height="126" preserveAspectRatio="xMidYMid meet"/>
+      <image class="body" href="icons/tensor-body.webp" x="5.89" y="3" width="108.23" height="126" preserveAspectRatio="xMidYMid meet"/>
       <g class="steam" fill="#c9c9c9"><circle cx="15" cy="24" r="5"/><circle cx="9" cy="15" r="3.5"/><circle cx="105" cy="24" r="5"/><circle cx="111" cy="15" r="3.5"/></g>
-      <circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#FF6A13" opacity=".22"/>
-      <circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#FF6A13"/>
-      <ellipse class="ball-hi" cx="59.5" cy="7.8" rx="1.9" ry="1.35" fill="#fff" opacity=".42" transform="rotate(-30 59.5 7.8)"/>
-      <g class="face-g" transform="translate(-2.74 6.50) scale(.946)"><rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="none" stroke="none" stroke-width="2.4"/>
+      <circle class="ant halo" cx="60" cy="9.68" r="9.4" fill="#FF6A13" opacity=".22"/>
+      <circle class="ant ball" cx="60" cy="9.68" r="5.5" fill="#FF6A13"/>
+      <ellipse class="ball-hi" cx="58.1" cy="7.78" rx="1.9" ry="1.35" fill="#fff" opacity=".42" transform="rotate(-30 58.1 7.78)"/>
+      <g class="face-g" transform="translate(-1.55 3.01) scale(1.024)"><rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="none" stroke="none" stroke-width="2.4"/>
       <rect class="tint" x="31" y="33" width="58" height="40" rx="10" fill="#ff2d2d" opacity="0"/>
       <g class="blush" fill="#ff6f8a"><ellipse cx="37" cy="64" rx="4.5" ry="2.4"/><ellipse cx="83" cy="64" rx="4.5" ry="2.4"/></g>
       <g class="f f-idle"><ellipse class="eye" cx="46" cy="52" rx="6" ry="7.5" fill="${E}"/><ellipse class="eye" cx="74" cy="52" rx="6" ry="7.5" fill="${E}"/><circle cx="48.2" cy="49" r="2" fill="#fff"/><circle cx="76.2" cy="49" r="2" fill="#fff"/><path d="M50 63 q10 8 20 0" stroke="${E}" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
@@ -1640,7 +1640,7 @@ function rolePick() {
   const sel = cur && rs.find(([r]) => r.id === cur.id);
   const route = sel ? `<div class="rroute"><span class="rlabel">${tr('Твой маршрут')}</span><span class="muted small">${tr(sel[0].desc)}</span><span class="rchips">${sel[1].map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>')}</span></div>`
     : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
-  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3><p class="muted small">${tr('Курсы по порядку: от основ до экзамена')}</p></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
+  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
@@ -1652,7 +1652,7 @@ function renderOnboarding() {
   // A brand-new learner enters the new-user experiments once (ab.js); the goal test only changes the preselected goal.
   if (ab && !onb.ab) { onb.ab = 1; ab.enroll(); if (ab.v('onb_goal') === 'g10') S.goal = 10; }
   const steps = [
-    () => `<div class="onbtop">${langMenu()}</div><div class="onb">${mascot('happy', 140)}<h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p><p class="onb-q">${tr('Что изучаем?')}</p>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
+    () => `<div class="onbtop">${langMenu()}</div><div class="onb"><div class="onb-hero">${mascot('happy', 118)}<div class="bubble onb-bubble"><h1>${tr('Привет! Я <span class="green">Тензор</span>.')}</h1><p class="muted">${VENDOR === 'NVIDIA' ? tr('Помогу подготовиться к экзамену NVIDIA {0} Associate. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', CM.name) : VENDOR ? tr('Помогу подготовиться к экзамену {0} {1}. По 5–10 минут в день: короткие уроки, повторение в нужный момент и пробный экзамен как настоящий.', VENDOR, CM.name) : tr('Помогу освоить курс «{0}». По 5–10 минут в день: короткие уроки, повторение в нужный момент и итоговый тест.', CM.name)}</p></div></div>${coursePick()}<div class="onb-cta"><button class="btn" data-onb="1">${tr('Поехали')}</button></div><button class="link-btn" data-onbimport>${tr('У меня уже есть код прогресса')}</button>${onb.imp ? `<textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Вставь код прогресса с другого устройства')}"></textarea><button class="btn sm" data-import-go id="importGo">${tr('Загрузить прогресс')}</button>` : ''}<p class="onb-legal">${legalLine()}</p></div>`,
     () => `<div class="onb">${mascot('think', 100)}<h1>${tr('Сколько заниматься в день?')}</h1><div class="choices">${[[10, tr('Легко'), tr('~5 мин')], [20, tr('Нормально'), tr('~8 мин')], [30, tr('Серьёзно'), tr('~12 мин')], [50, tr('Интенсив'), tr('~20 мин')]].map(([g, a, b]) => `<button class="choice ${S.goal === g ? 'sel' : ''}" data-ogoal="${g}" aria-pressed="${S.goal === g}"><span>${a} · ${g} XP</span><span class="muted">${b}</span></button>`).join('')}</div><button class="btn" data-onb="2">${tr('Дальше')}</button></div>`,
     () => `<div class="onb">${mascot('idle', 100)}<h1>${tr('Какую серию берём в цель?')}</h1><p class="muted">${tr('Те, кто ставит цель серии, занимаются заметно регулярнее. Огонь горит, пока ты учишься каждый день, а заморозка спасёт в пропущенный.')}</p><div class="choices">${[[7, tr('Неделя')], [14, tr('Две недели')], [30, tr('Месяц')], [60, tr('Два месяца')]].map(([g, a]) => `<button class="choice ${S.streakGoal === g ? 'sel' : ''}" data-osgoal="${g}" aria-pressed="${S.streakGoal === g}"><span>${a}</span><span class="muted">${days(g)}</span></button>`).join('')}</div><button class="btn" data-onb="3">${tr('Начать первый урок')}</button></div>`,
   ];
