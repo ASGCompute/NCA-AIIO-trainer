@@ -19,7 +19,7 @@ export function verifyInitData(initData, botToken, { now = Date.now(), maxAgeSec
   let user = null;
   try { user = JSON.parse(params.get('user') || 'null'); } catch (e) { user = null; }
   if (!user || typeof user.id !== 'number') return { ok: false, error: 'no_user' };
-  return { ok: true, user, authDate, queryId: params.get('query_id') || '' };
+  return { ok: true, user, authDate, queryId: params.get('query_id') || '', startParam: params.get('start_param') || '' };
 }
 
 export function signInitData(fields, botToken) {

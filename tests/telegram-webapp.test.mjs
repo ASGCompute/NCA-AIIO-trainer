@@ -147,7 +147,7 @@ test('index.html loads the Telegram script and the Mini App module', () => {
 });
 
 test('service worker caches the Mini App module and bumps the shell version', () => {
-  assert.match(sw, /aiio-path-v115/);
+  assert.match(sw, /aiio-path-v116/);
   assert.match(sw, /\.\/telegram-webapp\.js/);
 });
 

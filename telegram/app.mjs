@@ -1,11 +1,13 @@
-// HTTP app for the Telegram bot: webhook, Mini App auth/sync, reminder cron.
+// HTTP app for the Telegram bot: webhook, Mini App auth/sync, reminder cron, funnel events.
 import { verifyInitData } from './auth.mjs';
 import { academyButton, copy, createTelegram, langOf, reminderButtons, reminderDue, reminderText } from './bot.mjs';
-import { clampTime } from './store.mjs';
+import { clampTime, CLIENT_EVENTS } from './store.mjs';
+import { computeStats, statsToCsv } from './analytics.mjs';
 
 const APP_ORIGINS = new Set(['https://learn.asgcompute.com', 'http://localhost:8080', 'http://127.0.0.1:8080']);
 
-export function createApp({ store, botToken, webhookSecret = '', cronSecret = '', telegram, now = () => Date.now(), log = () => {}, extraOrigins = [] }) {
+export function createApp({ store, botToken, webhookSecret = '', cronSecret = '', adminStatsSecret = '', telegram, now = () => Date.now(), log = () => {}, extraOrigins = [] }) {
+  const statsSecret = adminStatsSecret || cronSecret;
   extraOrigins.forEach(o => APP_ORIGINS.add(o));
   const tg = telegram || createTelegram({ token: botToken, log });
 
@@ -53,8 +55,11 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
     const c = copy(lang);
     const text = msg.text.trim();
     const cmd = text.split(/\s+/)[0].replace(/@\w+$/, '').toLowerCase();
-    const arg = text.split(/\s+/).slice(1).join(' ').trim().toLowerCase();
+    const payload = text.split(/\s+/).slice(1).join(' ').trim();
+    const arg = payload.toLowerCase();
     if (cmd === '/start') {
+      if (payload) store.setSource(u, payload);
+      store.logEvent(u.id, 'bot_start', { source: u.source || '' });
       await tg.send(u.chatId, c.welcome(u.firstName) + '\n\n' + c.help, { reply_markup: academyButton(lang) });
       return;
     }
@@ -113,6 +118,16 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
           if (!cronSecret || got !== cronSecret) return send(401, { ok: false, error: 'cron_secret' });
           return send(200, await sendReminders());
         }
+        if (url.pathname === '/api/admin/stats' && req.method === 'GET') {
+          const got = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+          if (!statsSecret || got !== statsSecret) return send(401, { ok: false, error: 'admin_secret' });
+          const stats = computeStats(store, now());
+          if (url.searchParams.get('format') === 'csv') {
+            res.writeHead(200, { ...headers, 'Content-Type': 'text/csv; charset=utf-8' });
+            return res.end(statsToCsv(stats));
+          }
+          return send(200, stats);
+        }
         if (url.pathname === '/api/telegram/auth' && req.method === 'POST') {
           let body;
           try { body = JSON.parse(await readBody(req, 2e4) || '{}'); }
@@ -120,6 +135,7 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
           const v = verifyInitData(body.initData, botToken, { now: now() });
           if (!v.ok) return send(401, { ok: false, error: v.error });
           const u = store.upsertFromTelegram(v.user, { id: v.user.id });
+          store.setSource(u, v.startParam || body.startParam || '');
           if (body.tz) store.setReminders(u, { tz: body.tz });
           const token = store.issueToken(u.id);
           return send(200, { ok: true, token, user: store.publicUser(u) });
@@ -139,6 +155,17 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
         if (url.pathname === '/api/telegram/me' && req.method === 'GET') {
           if (!user) return send(401, { ok: false, error: 'signed_out' });
           return send(200, { ok: true, user: store.publicUser(user) });
+        }
+        if (url.pathname === '/api/events' && req.method === 'POST') {
+          if (!user) return send(401, { ok: false, error: 'signed_out' });
+          let body;
+          try { body = JSON.parse(await readBody(req, 4e3) || '{}'); }
+          catch (e) { return send(400, { ok: false, error: 'bad_json' }); }
+          const name = String(body.name || '');
+          if (!CLIENT_EVENTS.has(name)) return send(400, { ok: false, error: 'bad_event' });
+          if (body.source) store.setSource(user, body.source);
+          store.logEvent(user.id, name, { source: user.source || body.source || '' });
+          return send(200, { ok: true });
         }
         return send(404, { error: 'not_found' });
       } catch (e) {

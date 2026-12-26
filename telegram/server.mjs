@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Telegram bot for ASG Academy. Env: TELEGRAM_BOT_TOKEN (required), TELEGRAM_WEBHOOK_SECRET, CRON_SECRET,
-// TELEGRAM_DATA_DIR (default /data on Fly), PORT, PUBLIC_URL, EXTRA_ORIGINS.
+// ADMIN_STATS_SECRET, TELEGRAM_DATA_DIR (default /data on Fly), PORT, PUBLIC_URL, EXTRA_ORIGINS.
 import { createServer } from 'node:http';
 import { createStore } from './store.mjs';
 import { createApp } from './app.mjs';
@@ -16,6 +16,7 @@ const app = createApp({
   store, botToken: token, telegram,
   webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET || '',
   cronSecret: process.env.CRON_SECRET || '',
+  adminStatsSecret: process.env.ADMIN_STATS_SECRET || process.env.CRON_SECRET || '',
   extraOrigins: (process.env.EXTRA_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
   log,
 });
