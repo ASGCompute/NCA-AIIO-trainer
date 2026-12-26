@@ -61,10 +61,18 @@ I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 I.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>';
 
 // ── mascot "Тензор" ──
-function mascot(state = 'idle', size = 96) {
-  return `<svg class="mascot ${state}" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 120 132" aria-hidden="true">
+// One drawing, many faces: CSS shows the face of the state. Friendly by default; it gets stern only when the learner
+// skips days or the data center sits idle or overheats (overdue reviews). lv 0-3 = how warm the friendly face is,
+// it grows with progress (blush, then sparkles, then a glowing screen). 'sad' is kept as an alias of 'support'.
+const MASCOT_STATES = ['idle', 'happy', 'cheer', 'proud', 'think', 'support', 'worried', 'angry', 'sleep'];
+function mascot(state = 'idle', size = 96, lv = 0) {
+  if (state === 'sad') state = 'support';
+  if (!MASCOT_STATES.includes(state)) state = 'idle';
+  const E = '#FFA067', star = (x, y, r = 7.5) => { const q = r * .27; return `M${x} ${y - r} L${x + q} ${y - q} L${x + r} ${y} L${x + q} ${y + q} L${x} ${y + r} L${x - q} ${y + q} L${x - r} ${y} L${x - q} ${y - q}Z`; };
+  return `<svg class="mascot ${state} lv${Math.max(0, Math.min(3, lv | 0))}" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 120 132" aria-hidden="true">
     <ellipse class="shadow" cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".7"/>
     <g class="body-g">
+      <g class="steam" fill="#c9c9c9"><circle cx="15" cy="24" r="5"/><circle cx="9" cy="15" r="3.5"/><circle cx="105" cy="24" r="5"/><circle cx="111" cy="15" r="3.5"/></g>
       <line x1="60" y1="24" x2="60" y2="11" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
       <circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>
       <circle cx="60" cy="9" r="11" fill="#FF6A13" opacity=".18" class="ant"/>
@@ -75,17 +83,22 @@ function mascot(state = 'idle', size = 96) {
       <path class="arm-l" d="M22 74 C 10 78, 8 88, 12 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
       <path class="arm-r" d="M98 74 C 110 78, 112 88, 108 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
       <rect x="22" y="24" width="76" height="78" rx="18" fill="#1f1c19" stroke="#FF6A13" stroke-width="3"/>
-      <rect x="30" y="32" width="60" height="42" rx="11" fill="#080808" stroke="#2f2f2f" stroke-width="2"/>
-      <g class="e-normal" fill="#FFA067"><rect class="eye" x="41" y="45" width="10" height="14" rx="5"/><rect class="eye" x="69" y="45" width="10" height="14" rx="5"/></g>
-      <g class="e-happy" fill="none" stroke="#FFA067" stroke-width="4" stroke-linecap="round"><path d="M40 55 q6 -9 12 0"/><path d="M68 55 q6 -9 12 0"/></g>
-      <g class="e-sad" fill="none" stroke="#5ec8ff" stroke-width="4" stroke-linecap="round"><path d="M40 49 l11 5"/><path d="M80 49 l-11 5"/><circle cx="46" cy="60" r="2.5" fill="#5ec8ff" stroke="none"/></g>
-      <g class="e-sleep" fill="none" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"><path d="M40 53 h11"/><path d="M69 53 h11"/></g>
-      <path class="m-normal" d="M54 66 q6 4 12 0" stroke="#FFA067" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path class="m-happy" d="M50 63 q10 10 20 0 z" fill="#FFA067"/>
-      <path class="m-sad" d="M53 69 q7 -5 14 0" stroke="#5ec8ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="#080808" stroke="#2f2f2f" stroke-width="2"/>
+      <rect class="tint" x="31" y="33" width="58" height="40" rx="10" fill="#ff2d2d" opacity="0"/>
+      <g class="blush" fill="#ff6f8a"><ellipse cx="37" cy="64" rx="4.5" ry="2.4"/><ellipse cx="83" cy="64" rx="4.5" ry="2.4"/></g>
+      <g class="f f-idle"><ellipse class="eye" cx="46" cy="52" rx="6" ry="7.5" fill="${E}"/><ellipse class="eye" cx="74" cy="52" rx="6" ry="7.5" fill="${E}"/><circle cx="48.2" cy="49" r="2" fill="#fff"/><circle cx="76.2" cy="49" r="2" fill="#fff"/><path d="M50 63 q10 8 20 0" stroke="${E}" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+      <g class="f f-happy"><path d="M40 55 q6 -9 12 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M68 55 q6 -9 12 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M49 61 h22 q-1 11 -11 11 q-10 0 -11 -11z" fill="${E}"/><ellipse cx="60" cy="69" rx="5" ry="2.4" fill="#ff6f8a"/></g>
+      <g class="f f-cheer"><path d="${star(46, 52)}" fill="#FFD166"/><path d="${star(74, 52)}" fill="#FFD166"/><path d="M48 61 h24 q-1 12 -12 12 q-11 0 -12 -12z" fill="${E}"/><ellipse cx="60" cy="70" rx="5.5" ry="2.6" fill="#ff6f8a"/></g>
+      <g class="f f-proud"><path d="M40 54 q6 -8 12 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M68 54 q6 -8 12 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M47 62 q13 10 26 0" stroke="${E}" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
+      <g class="f f-think"><ellipse cx="47" cy="51" rx="5" ry="6.5" fill="${E}"/><ellipse cx="75" cy="51" rx="5" ry="6.5" fill="${E}"/><circle cx="49" cy="47.5" r="1.8" fill="#fff"/><circle cx="77" cy="47.5" r="1.8" fill="#fff"/><path d="M69 41 q6 -4 12 -1" stroke="${E}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="66" r="2.8" stroke="${E}" stroke-width="2.6" fill="none"/></g>
+      <g class="f f-support"><ellipse class="eye" cx="46" cy="53" rx="5.5" ry="6.5" fill="${E}"/><ellipse class="eye" cx="74" cy="53" rx="5.5" ry="6.5" fill="${E}"/><circle cx="48" cy="50.5" r="1.8" fill="#fff"/><circle cx="76" cy="50.5" r="1.8" fill="#fff"/><path d="M40 44 q5 -3.2 11 -2.6" stroke="${E}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M80 44 q-5 -3.2 -11 -2.6" stroke="${E}" stroke-width="3" stroke-linecap="round"/><path d="M52 64 q8 6 16 0" stroke="${E}" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+      <g class="f f-worried"><ellipse cx="46" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><ellipse cx="74" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><circle cx="47.6" cy="51" r="1.6" fill="#fff"/><circle cx="75.6" cy="51" r="1.6" fill="#fff"/><path d="M39 45 L51 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M81 45 L69 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M50 67 q2.5 -3 5 0 q2.5 3 5 0 q2.5 -3 5 0 q2.5 3 5 0" stroke="#FFC14D" stroke-width="2.8" fill="none" stroke-linecap="round"/><path class="drop" d="M93 27 q4.5 6.5 0 9.5 q-4.5 -3 0 -9.5z" fill="#5ec8ff"/></g>
+      <g class="f f-angry"><path d="M41 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M69 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M38 41 L52 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M82 41 L68 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M51 68 q9 -6 18 0" stroke="#ff7a5a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+      <g class="f f-sleep"><path d="M40 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M69 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M55 66 q5 3 10 0" stroke="#8a4a20" stroke-width="3" fill="none" stroke-linecap="round"/></g>
       <rect x="36" y="82" width="48" height="10" rx="3" fill="#121212"/>
-      <rect x="40" y="85" width="9" height="4" rx="1" fill="#FF6A13"/><rect x="52" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".6"/><rect x="64" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".3"/>
+      <rect class="led" x="40" y="85" width="9" height="4" rx="1" fill="#FF6A13"/><rect class="led" x="52" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".6"/><rect class="led" x="64" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".3"/>
       <rect x="38" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/><rect x="68" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/>
+      <g class="spark" fill="#FFD166"><path d="${star(9, 36, 5)}"/><path d="${star(112, 46, 4)}"/><path d="${star(100, 10, 3.5)}"/></g>
       <text class="zzz" x="94" y="22" fill="#9a9a9a" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14">z z</text>
     </g>
   </svg>`;
@@ -503,17 +516,34 @@ const TIPS = CU.tips || [
   tr('sbatch — отправить задачу в Slurm, squeue — посмотреть очередь.'),
   tr('Обучение: forward + backward. Инференс: только forward.'),
 ];
+// Tensor's mood on the home screen. Friendly by default and warmer the further the learner gets; worried when the streak
+// or a few reviews are at risk; stern only when days are skipped or the data center stands idle or overheats.
+function daysAway() {
+  const ks = Object.keys(S.activeDays).filter(k => S.activeDays[k]);
+  if (!ks.length) return 0;
+  const last = ks.sort().pop(), d = Math.round((parseDay(today()) - parseDay(last)) / 864e5);
+  return Math.max(0, d);
+}
+function mascotLevel() {
+  const st = streakNow(), b = careerBuilt(), n = S.stats.lessons || 0;
+  return st >= 14 || b >= 20 || n >= 60 ? 3 : st >= 5 || b >= 8 || n >= 20 ? 2 : n >= 3 || st >= 2 ? 1 : 0;
+}
+const HOT_ANGRY = 4; // this many overheated topics and Tensor stops being polite
 function mascotLine() {
-  if (streakEvent && streakEvent.type === 'freeze') return ['idle', `${tr('Заморозка спасла твою серию: пропущено {0}. Сегодня не пропускай!', days(streakEvent.n))}`];
-  if (S.lostStreak) return ['sad', `${tr('Серия в {0} сгорела. Начнём новую прямо сейчас, это займёт 5 минут.', days(S.lostStreak))}`];
-  const hot = svcList().length;
-  if (hot) return ['sad', `${hotTxt(hot)}. ${tr('Нажми «Повтор дня», и мощность вернётся.')}`];
-  if (atRisk()) return ['sad', `${tr('Серия в {0} под угрозой! Один урок, и огонь горит дальше.', days(S.streak.count))}`];
-  if (!S.stats.lessons) return ['idle', VENDOR ? tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.', CM.code) : tr('Привет, я <b>Тензор</b>! Пройдём курс {0} вместе. Жми на первый урок.', CM.code)];
-  if (doneToday() && todayXP() >= S.goal) return ['happy', `${tr('Цель дня выполнена, серия <b>{0}</b>. Ещё урок для закрепления?', days(S.streak.count))}`];
+  const away = S.stats.lessons ? daysAway() : 0, hot = svcList().length, lv = mascotLevel();
+  if (S.lostStreak) return ['angry', `${tr('Серия в {0} сгорела, а ЦОД простаивает. Хватит отдыхать: один урок за 5 минут, и запускаем всё заново.', days(S.lostStreak))}`, 0];
+  if (away >= 2) return ['angry', `${tr('Тебя не было {0}. GPU простаивают, клиенты ждут. Возвращайся: один урок, и ЦОД снова в работе.', days(away))}`, 0];
+  if (streakEvent && streakEvent.type === 'freeze') return ['worried', `${tr('Заморозка спасла твою серию: пропущено {0}. Сегодня не пропускай!', days(streakEvent.n))}`, 0];
+  if (hot >= HOT_ANGRY) return ['angry', `${tr('Авария! {0}, стойки работают на половине мощности. Срочно в «Повтор дня».', hotTxt(hot))}`, 0];
+  if (hot) return ['worried', `${hotTxt(hot)}. ${tr('Нажми «Повтор дня», и мощность вернётся.')}`, 0];
+  if (atRisk()) return ['worried', `${tr('Серия в {0} под угрозой! Один урок, и огонь горит дальше.', days(S.streak.count))}`, 0];
+  if (!S.stats.lessons) return ['happy', VENDOR ? tr('Привет, я <b>Тензор</b>! Пройдём путь к сертификату {0} вместе. Жми на первый урок.', CM.code) : tr('Привет, я <b>Тензор</b>! Пройдём курс {0} вместе. Жми на первый урок.', CM.code), 0];
+  if (doneToday() && todayXP() >= S.goal) return [lv >= 2 ? 'cheer' : 'proud', lv >= 3 ? tr('Цель дня выполнена, серия <b>{0}</b>. Ты работаешь как настоящий инженер ЦОД, я тобой горжусь!', days(S.streak.count)) : tr('Цель дня выполнена, серия <b>{0}</b>. Ещё урок для закрепления?', days(S.streak.count)), lv];
+  if (doneToday()) return ['happy', tr('Хорошее начало дня! До цели осталось {0} XP, давай добьём.', Math.max(0, S.goal - todayXP())), lv];
   const h = new Date().getHours();
   const tip = TIPS[(new Date().getDate() + h) % TIPS.length];
-  return ['idle', (h >= 5 && h < 12 ? tr('Доброе утро! ') : h >= 18 ? tr('Добрый вечер! ') : '') + tr('Факт дня: ') + tip];
+  const cheer = lv >= 3 ? tr('Ты уже далеко зашёл, так держать! ') : lv >= 2 ? tr('Отличный темп! ') : '';
+  return ['idle', cheer + (h >= 5 && h < 12 ? tr('Доброе утро! ') : h >= 18 ? tr('Добрый вечер! ') : '') + tr('Факт дня: ') + tip, lv];
 }
 
 // ── LEARN ──
@@ -521,7 +551,7 @@ const OFFS = [0, 46, 72, 46, 0, -46, -72, -46];
 function renderLearn() {
   view = 'learn'; tab = 'learn';
   const cur = currentNode();
-  const [ms, line] = mascotLine();
+  const [ms, line, mlv] = mascotLine();
   let k = 0;
   const units = UNITS.map((d, ui) => {
     const D = DOMAINS[d];
@@ -546,7 +576,7 @@ function renderLearn() {
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
-  page(`${coachCard(ms, line, cur)}${remindAsk()}
+  page(`${coachCard(ms, line, cur, mlv)}${remindAsk()}
     ${units}${pathDone()}`);
   if (streakEvent) { streakEvent = null; }
   const curEl = document.querySelector('.node.cur');
@@ -569,7 +599,7 @@ let learnY = null;
 window.addEventListener('scroll', () => { if (view === 'learn') learnY = window.scrollY; }, { passive: true });
 // One card on top of the path: Tensor names the single next step (running exam > unfinished lesson > due review > next lesson),
 // and the exam countdown folded into one footer row. Fewer choices, one obvious tap (100-learner test, Aidar's feedback).
-function coachCard(ms, line, cur) {
+function coachCard(ms, line, cur, mlv = 0) {
   const ex = loadExam(), sl = loadLesson(), now = Date.now();
   const due = Q.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length, test = pendingTest();
   const risk = atRisk() ? tr('Серия {0} под угрозой. ', days(S.streak.count)) : '';
@@ -595,7 +625,7 @@ function coachCard(ms, line, cur) {
     btn = `<button class="btn" data-start="${cur}">${tr('Начать урок')}</button>`;
   } else { say = line; btn = ''; } // nothing special: Tensor just talks, the glowing START node is the one thing to tap
   return `<section class="coach">
-    <div class="coach-top">${mascot(ms, 56)}<div class="bubble">${say}</div>${extra}</div>
+    <div class="coach-top">${mascot(ms, 56, mlv)}<div class="bubble">${say}</div>${extra}</div>
     ${btn}
   </section>`;
 }
@@ -816,7 +846,7 @@ const lastDay = () => Object.keys(S.activeDays).sort().pop() || '';
 function remindSoon() {
   if (!window.NOTIFY) return;
   clearTimeout(remindT);
-  remindT = setTimeout(() => NOTIFY.sync({ at: S.remindAt || '20:00', day: today(), done: doneToday(), lastDay: lastDay(), streak: streakNow(), due: dueCount(), examDays: examDaysLeft() }), 400);
+  remindT = setTimeout(() => { const cur = currentNode(); NOTIFY.sync({ at: S.remindAt || '20:00', day: today(), done: doneToday(), lastDay: lastDay(), streak: streakNow(), dues: Object.values(S.cards).map(c => c && c.due).filter(Boolean), examDays: examDaysLeft(), topic: cur ? TOPICS[cur] : '', code: CM.code }); }, 400);
 }
 async function remindToggle(on) {
   const N = window.NOTIFY;
@@ -836,7 +866,7 @@ function remindBlock() {
   const st = window.NOTIFY ? NOTIFY.status() : 'unsupported';
   const time = `<input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}">`;
   if (st === 'native' || st === 'unsupported') return `<div class="row">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
-  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Если урок уже пройден, напоминания в этот день не будет.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
+  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
   return `<div class="row">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
 }
 // Asked in the app first, after the first finished lesson, never on the first screen; "not now" asks again 3 lessons later.
@@ -997,7 +1027,7 @@ function renderLesson() {
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
     sheet = `<div class="sheet ${ok ? 'ok' : 'bad'}"><div class="sheet-in">
-      <div class="verdict">${mascot(ok ? 'happy' : 'sad', 56)}<h3><span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span>${words[Math.floor(Math.random() * words.length)]}</h3></div>
+      <div class="verdict">${mascot(ok ? (L.combo >= 5 ? 'cheer' : 'happy') : 'support', 56)}<h3><span class="mk ${ok ? 'ok' : 'no'}" aria-hidden="true">${ok ? I.check : I.x}</span>${words[Math.floor(Math.random() * words.length)]}</h3></div>
       ${L.conf === 'sure' ? `<div class="conf sure">${tr('Уверенная ошибка. Именно такие ошибки лучше всего исправляются, если сейчас вчитаться в объяснение.')}</div>` : L.conf === 'guess' ? `<div class="conf guess">${tr('Угадано. Вопрос вернётся раньше, чтобы знание закрепилось.')}</div>` : ''}
       ${ex}
       ${!ok && it.type === 'mcq' ? (fid => figBtn(fid, figNodeFor(fid, QBY[it.id].okeys[0], QBY[it.id].orig)))(figFor(QBY[it.id].t)) : ''}${!ok && it.type === 'tf' ? (fid => figBtn(fid, figNodeFor(fid, GBY[it.g].term)))(figFor(GBY[it.g].t)) : ''}
@@ -1116,7 +1146,7 @@ function finishLesson() {
   save();
   view = 'done';
   full(`<div class="done-screen">
-    ${mascot(failed ? 'sad' : 'cheer', 130)}
+    ${mascot(failed ? 'support' : 'cheer', 130)}
     <h1>${title}</h1>
     ${note ? `<p class="muted">${note}</p>` : ''}
     <div class="done-stats">
@@ -1414,7 +1444,7 @@ function finishExam(timedOut) {
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'sad', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
@@ -1690,14 +1720,22 @@ function stagePic(i, built, fresh) {
   if (careerFlat(i)) return careerArt(i);
   return facScene(built ? k + 1 : k, { ghost: !built, fresh: fresh ? k : -1 });
 }
+// Tensor as the foreman in Factory: stern when the site stands idle or racks overheat, cheerful when a stage can be built.
+function foremanMood(ready) {
+  const hot = svcList().length, away = S.stats.lessons ? daysAway() : 0;
+  if (hot >= HOT_ANGRY) return ['angry', tr('Стойки перегреты, мощность упала вдвое. Сначала повтор, потом стройка!') + ' '];
+  if (away >= 2) return ['angry', tr('Стройка стоит уже {0}. Рабочие ждут, техника простаивает.', days(away)) + ' '];
+  if (hot) return ['worried', tr('Часть стоек греется, не забудь про повтор.') + ' '];
+  return [ready ? 'cheer' : 'idle', ''];
+}
 function careerNext() {
   const b = careerBuilt();
   if (b >= CAREER_N) return `<div class="fac-next done"><b>${tr('Карьера пройдена: фабрика построена и растёт.')}</b><span class="muted small">${tr('Держи мощность: повторяй темы, иначе стойки перегреваются.')}</span></div>`;
   const ready = careerReady(), xp = dcXP(), need = CAREER_T[b], prev = b ? CAREER_T[b - 1] : 0;
-  const les = Math.max(1, Math.ceil((need - xp) / 18)), next = currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
+  const fm = foremanMood(ready), les = Math.max(1, Math.ceil((need - xp) / 18)), next = currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS);
   return `<div class="fac-next ${ready ? 'ready' : ''}">
     <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${chTag(b)}</span></div>
-    <div class="fn-say">${mascot(ready ? 'happy' : 'idle', 44)}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${careerSay(b)}</span></button></div>
+    <div class="fn-say">${mascot(fm[0], 44, mascotLevel())}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${fm[1]}${careerSay(b)}</span></button></div>
     ${ready ? `<button class="btn fn-go" data-sbuild>${careerGo(b)}</button>` : `<div class="meter"><i style="width:${Math.max(0, Math.min(100, (xp - prev) / Math.max(1, need - prev) * 100))}%"></i></div>
     <div class="fn-row"><span class="muted small">${careerTxt(b, 'n')} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : `<button class="btn sm" data-tab="practice">${tr('Заработать уроком')}</button>`}</div>`}
   </div>`;
@@ -1840,10 +1878,10 @@ function campusNext() {
   const b = campusBuilt();
   if (b >= CAMPUS_N) return `<div class="fac-next done"><b>${tr('Кампус запущен: команды на местах, агенты работают.')}</b></div>`;
   const ready = campusReady(), xp = campusXP(), need = CAMPUS_T[b], prev = b ? CAMPUS_T[b - 1] : 0;
-  const les = Math.max(1, Math.ceil((need - xp) / 18)), here = COURSE === CAMPUS_COURSE, next = here && (currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS));
+  const fm = foremanMood(ready), les = Math.max(1, Math.ceil((need - xp) / 18)), here = COURSE === CAMPUS_COURSE, next = here && (currentNode() || TKEYS.find(t => nodeUnlocked(t) && nodeLevel(t) < NODE_LEVELS));
   return `<div class="fac-next ${ready ? 'ready' : ''}">
     <div class="fn-top"><span class="eyebrow">${tr('Следующий этап')} · ${tr('Agentic-кампус')}</span></div>
-    <div class="fn-say">${mascot(ready ? 'happy' : 'idle', 44)}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${campusTxt(b, 'say')}</span></button></div>
+    <div class="fn-say">${mascot(fm[0], 44, mascotLevel())}<button class="fn-name" data-cstage="${b}"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${fm[1]}${campusTxt(b, 'say')}</span></button></div>
     ${ready ? `<button class="btn fn-go" data-sbuild>${campusTxt(b, 'go')}</button>` : `<div class="meter"><i style="width:${Math.max(0, Math.min(100, (xp - prev) / Math.max(1, need - prev) * 100))}%"></i></div>
     <div class="fn-row"><span class="muted small">${campusTxt(b, 'n')} · ${plural(les, tr('≈ {0} урок', les), tr('≈ {0} урока', les), tr('≈ {0} уроков', les))}</span>${next ? `<button class="btn sm" data-start="${next}">${tr('Заработать уроком')}</button>` : ''}</div>`}
   </div>`;
@@ -2141,6 +2179,17 @@ function enExamNote() {
   document.body.appendChild(box);
   setTimeout(() => { const b = box.querySelector('.btn'); if (b) b.focus(); }, 50);
 }
+// A tap on a reminder: ?go=review opens a review session (when something is due), ?go=lesson the path at the next lesson.
+function goFromReminder(go) {
+  if (!go) return;
+  try { const u = new URL(location.href); u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  if (!S.onboarded || view === 'lesson' || view === 'examrun') return;
+  if (go === 'review' && dueCount() > 0) return startReview('review');
+  tab = 'learn'; openNode = currentNode(); learnY = null; renderLearn();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'aiio-go') goFromReminder(e.data.go); });
+// The iOS app (native.js) fires the same thing when a local notification is tapped: dispatchEvent(new CustomEvent('aiio-go', { detail: 'review' })).
+window.addEventListener('aiio-go', e => goFromReminder(e.detail));
 // A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
 window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
@@ -2151,6 +2200,7 @@ try {
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
   if (S.onboarded && !reopen) setTimeout(() => streakPop('remind'), 600);
   if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
+  goFromReminder(new URLSearchParams(location.search).get('go'));
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }

@@ -75,6 +75,35 @@ window.FIG3D_LIB = function (K) {
     for (const sx of [-1, 1]) K.rbox(part, 0.016, h * 0.7, 0.02, 0.006, { color: 0x6b7178, metalness: 0.8, roughness: 0.3 }, sx * (w / 2 - 0.012), h / 2, d / 2 + 0.008, G);
     return G;
   };
+  // an 8-GPU server with its lid off, seen from above: chassis tray, fan wall at the front (+z), baseboard,
+  // 8 GPU heatsinks (2 rows of 4) and 4 low NVSwitch heatsinks between them. Returns positions for pins and flows.
+  // o.gpuPart(i) / o.gpuTop(i) let a scene give one GPU its own part or top colour (jobs, MIG, a hot GPU).
+  L.finSink = (part, w, h, d, x, y, z, parent, o = {}) => {
+    const G = K.group(x, y, z, parent), nf = o.fins || Math.max(12, Math.round(w / 0.0024));
+    K.rbox(part, w, 0.006, d, 0.0012, o.base || { color: 0xc2764a, metalness: 1, roughness: 0.26 }, 0, 0.003, 0, G);
+    const fins = []; for (let i = 0; i < nf; i++) fins.push([-w / 2 + 0.0008 + i * ((w - 0.0016) / (nf - 1)), 0.006 + h / 2, 0]);
+    K.inst(part, 0.00045, h, d - 0.003, o.fin || { color: 0xc6cacf, metalness: 0.95, roughness: 0.34 }, fins, G);
+    if (o.top) K.rbox(part, w * 0.98, 0.0016, d * 0.98, 0.0008, o.top, 0, 0.0068 + h, 0, G);
+    return G;
+  };
+  L.gpuServerOpen = (part, x, y, z, o = {}, parent) => {
+    const w = o.w || 0.44, h = o.h || 0.12, d = o.d || 0.8, G = K.group(x, y, z, parent);
+    const steel = { color: 0x8e949b, metalness: 0.85, roughness: 0.38 };
+    K.rbox(part, w, 0.004, d, 0.002, steel, 0, 0.002, 0, G);
+    for (const sx of [-1, 1]) K.rbox(part, 0.003, h, d, 0.001, steel, sx * (w / 2 - 0.0015), h / 2, 0, G);
+    K.rbox(part, w - 0.006, h - 0.01, 0.06, 0.004, [M('frame', part), M('frame', part), M('frame', part), M('frame', part), tm(part, L.tGpuServer(), { metalness: 0.4, roughness: 0.45 }), M('frame', part)], 0, (h - 0.01) / 2 + 0.004, d / 2 - 0.03, G);
+    K.rbox(part, w - 0.03, 0.003, d * 0.62, 0.001, { color: 0x173022, roughness: 0.5 }, 0, 0.0055, -d * 0.16, G);
+    const gpus = [], sws = [], gx = [-0.15, -0.05, 0.05, 0.15], gz = [-d * 0.36, -d * 0.04];
+    gz.forEach((zz, r) => gx.forEach((xx, c) => {
+      const i = r * 4 + c, gp = (o.gpuPart && o.gpuPart(i)) || part;
+      L.finSink(gp, 0.088, o.sinkH || 0.07, 0.13, xx, 0.007, zz, G, { top: o.gpuTop && o.gpuTop(i) });
+      gpus.push([x + xx, y + 0.08, z + zz]);
+    }));
+    for (let k = 0; k < 4; k++) { const sx = -0.15 + k * 0.1, sz = -d * 0.2; L.finSink(o.swPart || part, 0.07, 0.018, 0.05, sx, 0.007, sz, G, { fins: 18 }); sws.push([x + sx, y + 0.03, z + sz]); }
+    // CPU area with DIMM rows between the GPUs and the fans
+    for (const sx of [-1, 1]) { L.finSink(part, 0.08, 0.03, 0.08, sx * 0.1, 0.007, d * 0.2, G, { fins: 22 }); for (let k = 0; k < 6; k++) K.rbox(part, 0.004, 0.03, 0.1, 0.001, { color: 0x1c1e22, metalness: 0.3, roughness: 0.5 }, sx * (0.16 + (k % 3) * 0.008) * (k < 3 ? 1 : 0.38), 0.022, d * 0.2, G); }
+    return { G, gpus, sws };
+  };
   // a rack: rounded frame, side panels, equipment (front textured), optional perforated door, casters. Front faces +z.
   L.rack = (part, x, y, z, o = {}, parent) => {
     const W = o.w || 0.6, H = o.h || 2.0, D = o.d || 1.1, G = K.group(x, y, z, parent);
