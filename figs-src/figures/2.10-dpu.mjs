@@ -1,5 +1,6 @@
 // 2.10 · DPU: a BlueField card in an open server. Its Arm cores and accelerators run networking, storage and
 // security behind a trust boundary, so the host CPU is free for applications.
+export const d3 = true;
 export const spec = { id: "t2-10", width: 600, height: 420, azimuth: 40, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

@@ -1,5 +1,6 @@
 // 2.9 · High-speed networks: a Quantum-2 switch and a Spectrum-X switch, a ConnectX-7 card,
 // and four cables from EDR to XDR, each twice as fast as the last.
+export const d3 = true;
 export const spec = { id: "t2-9", width: 600, height: 420, azimuth: 42, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 const C = [["edr", "EDR", 100, 12.5], ["hdr", "HDR", 200, 25], ["ndr", "NDR", 400, 50], ["xdr", "XDR", 800, 100]];

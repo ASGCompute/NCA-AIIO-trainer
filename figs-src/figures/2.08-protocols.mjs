@@ -1,5 +1,6 @@
 // 2.8 · Lossless fabrics: InfiniBand sends only against credits from the receiver's buffer;
 // RoCE v2 rides UDP/IP and needs PFC pauses and ECN marks to stay lossless.
+export const d3 = true;
 export const spec = { id: "t2-8", width: 620, height: 430, azimuth: 36, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
