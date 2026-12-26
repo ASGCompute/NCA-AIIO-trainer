@@ -282,7 +282,7 @@
     const setFlows = (list) => { flowOn = (list || []).filter((k) => FLOWMESH[k]); Object.entries(FLOWMESH).forEach(([k, arr]) => arr.forEach((o) => (o.visible = flowOn.includes(k)))); dirty = true; };
     const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3();
     function tickFlows(t) {
-      for (const k of flowOn) for (const inst of FLOWMESH[k]) { const { curve, n, speed } = inst.userData, L = curve.getLength(); for (let i = 0; i < n; i++) { const s = ((t * speed) / L + i / n) % 1; curve.getPointAt(s, tmpV); tmpM.makeTranslation(tmpV.x, tmpV.y, tmpV.z); inst.setMatrixAt(i, tmpM); } inst.instanceMatrix.needsUpdate = true; }
+      for (const k of flowOn) for (const inst of FLOWMESH[k]) { const { curve, n, speed } = inst.userData, L = curve.getLength(); for (let i = 0; i < n; i++) { const s = ((t * speed) / L + i / n) % 1; tmpV.copy(curve.getPointAt(s)); tmpM.makeTranslation(tmpV.x, tmpV.y, tmpV.z); inst.setMatrixAt(i, tmpM); } inst.instanceMatrix.needsUpdate = true; }
     }
 
     // ---------- explode ----------
