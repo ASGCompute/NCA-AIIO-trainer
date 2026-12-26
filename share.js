@@ -52,6 +52,7 @@
     if (typeof host.mascot !== 'function') return Promise.resolve(null);
     let s = host.mascot('cheer', 240);
     s = s.replace(/<g class="(f f-(?!cheer)[a-z]+|steam)"[\s\S]*?<\/g>/g, '').replace(/<text class="zzz"[\s\S]*?<\/text>/, '')
+      .replace('<circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>', '<circle class="ant" cx="60" cy="9" r="6" fill="#2BE07A"/>').replace('r="11" fill="#FF6A13" opacity=".18"', 'r="11" fill="#2BE07A" opacity=".3"')
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
     mascotImg = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
     return mascotImg;
