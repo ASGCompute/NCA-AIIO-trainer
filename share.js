@@ -52,9 +52,12 @@
     if (typeof host.mascot !== 'function') return Promise.resolve(null);
     let s = host.mascot('cheer', 240);
     s = s.replace(/<g class="(f f-(?!cheer)[a-z]+|steam)"[\s\S]*?<\/g>/g, '').replace(/<text class="zzz"[\s\S]*?<\/text>/, '')
-      .replace('<circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>', '<circle class="ant" cx="60" cy="9" r="6" fill="#2BE07A"/>').replace('r="11" fill="#FF6A13" opacity=".18"', 'r="11" fill="#2BE07A" opacity=".3"')
+      .replace('<circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#FF6A13"/>', '<circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#2BE07A"/>').replace('<circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#FF6A13" opacity=".22"/>', '<circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#2BE07A" opacity=".3"/>')
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-    mascotImg = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+    // An SVG drawn as an image cannot load the external body file, so the body is inlined as a data: URL first.
+    const load = svg => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    const body = s.match(/href="(icons\/tensor-body\.webp)"/);
+    mascotImg = (body ? fetch(body[1]).then(r => r.ok ? r.blob() : Promise.reject(new Error('body'))).then(b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); })).then(d => s.split(body[1]).join(d)).catch(() => s) : Promise.resolve(s)).then(load);
     return mascotImg;
   }
   // A picture passed as an SVG string (o.scene, e.g. the built Factory stage) replaces the mascot on the card.
