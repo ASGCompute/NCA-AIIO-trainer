@@ -1,5 +1,6 @@
 // 1.1 · Ring all-reduce in data-parallel training: four GPUs, each with its own gradients, pass chunks around the ring until all hold the sum.
 import { L, s, chip, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "p1-1", width: 620, height: 420, azimuth: 34, elevation: 34 };
 export const meta = {
   id: spec.id, topic: "1.1",
