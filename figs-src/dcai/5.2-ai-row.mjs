@@ -1,8 +1,8 @@
 // 5.2 · A row in an AI hall: NVL72 GPU racks in liquid, a CDU at the row end, network racks mid-row, overhead busway and pipes on separate levels, and an air-cooled storage zone.
-import { L, s, cab, itrack, pipe } from "./_kit.mjs";
-export const spec = { id: "dcai-5-2", width: 680, height: 460, azimuth: 34, elevation: 26 };
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const meta = {
-  id: spec.id, topic: "5.2",
+  id: "dcai-5-2", topic: "5.2",
   title: L("Ряд AI-зала", "A row in an AI hall", "Una fila de una sala de IA"),
   cap: L("GPU-стойки NVL72 на жидкости, CDU в торце ряда, сетевые стойки в середине. Над рядом — шинопровод и трубы на разных уровнях. Сзади — воздушная зона хранилища.", "NVL72 GPU racks on liquid, a CDU at the row end, network racks mid-row. Above the row: busway and pipes on separate levels. Behind: an air-cooled storage zone.", "Racks GPU NVL72 con líquido, una CDU al final de la fila, racks de red en medio. Sobre la fila: barra y tuberías a distintos niveles. Detrás: una zona de almacenamiento por aire."),
   nodes: [
@@ -22,26 +22,3 @@ export const meta = {
     s("air", ["air"], "Хранилище и управление остаются воздушными на 10–30 кВт — отдельная зона зала.", "Storage and management stay air-cooled at 10–30 kW in a separate zone of the hall.", "El almacenamiento y la gestión siguen por aire a 10–30 kW en una zona aparte de la sala."),
   ],
 };
-export function build(F) {
-  F.base({ x: -20, y: -104, w: 300, d: 166, r: 8 }, 7);
-  const y = -24, xs = [];
-  let x = 0;
-  const row = [];
-  for (let i = 0; i < 7; i++) {
-    if (i === 3) { row.push(["net", itrack(F, "net", "net", x, y, 18, 30, 66, { name: "net.rack", rows: 12, tone: "hi" })]); x += 20; continue; }
-    row.push(["gpu", itrack(F, "gpu", "gpu", x, y, 22, 30, 70, { name: "gpu.rack", rows: 9 })]); x += 24;
-  }
-  const c = cab(F, "cdu", "cdu", x + 6, y, 28, 30, 62, { bays: 2, vents: 3, name: "cdu" });
-  // pipes: two headers just above the racks, carried on a drip tray that rests on the rack tops
-  F.part("pipe", "pipe", { x: 0, y: y + 4, w: x - 2, d: 22, r: 0.6 }, 70, 2, { steps: 1, bevel: 0, tone: "lo", name: "drip.tray" });
-  pipe(F, "wpipe", "pipe", [[2, y + 10, 74], [c[0] - 6, y + 10, 74], [c[0] - 6, c[1], 74], [c[0] - 6, c[1], c[2]]], { tone: "blue", width: 2 });
-  pipe(F, "wpipe", "pipe", [[2, y + 20, 78], [c[0] + 6, y + 20, 78], [c[0] + 6, c[1], 78], [c[0] + 6, c[1], c[2]]], { tone: "red", width: 2 });
-  for (const [k, r] of row) if (k === "gpu") pipe(F, "wpipe", "pipe", [[r[0], y + 10, 72], [r[0], y + 10, 70]], { tone: "blue", width: 1.2, ends: "none" });
-  // busway on hangers well above the pipes, standing on two posts at the row ends
-  for (const px of [-12, x + 40]) F.part("bus", "bus", { x: px, y: y + 2, w: 4, d: 4, r: 0.4 }, 0, 100, { steps: 1, bevel: 0, tone: "lo", name: "bus.post" });
-  F.part("bus", "bus", { x: -12, y: y + 1, w: x + 56, d: 6, r: 0.8 }, 100, 5, { steps: 2, tone: "hi", crease: "lo", tint: "cu", name: "busway" });
-  for (const [k, r] of row) F.wire("wbus", "bus", [[r[0], y + 4, 100], [r[0], y + 4, r[2]]], { name: "tapoff", tone: "mid", width: 1.1 });
-  // air-cooled storage zone at the back
-  for (let i = 0; i < 4; i++) itrack(F, "air", "air", 30 + i * 22, -92, 20, 26, 48, { name: "storage.rack", rows: 10 });
-  F.unit("air", "air", { x: 140, y: -92, w: 24, d: 30, r: 1.5 }, 0, 44, { face: "x", ports: 0, bays: 0, vents: 4, name: "crah" });
-}
