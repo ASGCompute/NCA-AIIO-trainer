@@ -1,5 +1,6 @@
 // 8.1 · Sizing GPU memory for a 70B model on 80 GB GPUs: FP16 needs two GPUs, FP8 fits on one with a little room for the KV cache.
 import { L, s, chip, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a8-1", width: 620, height: 440, azimuth: 34, elevation: 26 };
 const K = 0.6; // drawing units per GB
 export const meta = {

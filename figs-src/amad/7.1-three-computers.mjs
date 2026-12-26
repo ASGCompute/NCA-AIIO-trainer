@@ -1,5 +1,6 @@
 // 7.1 · Physical AI's three computers: DGX trains, Omniverse + Cosmos simulate, Jetson AGX Thor runs on the robot.
 import { L, s, srv, chip, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a7-1", width: 620, height: 420, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "7.1",
