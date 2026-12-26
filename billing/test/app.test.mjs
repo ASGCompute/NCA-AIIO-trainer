@@ -9,7 +9,7 @@ import { issueToken, readToken } from '../src/token.mjs';
 
 const SECRET = 'x'.repeat(40);
 const WHSEC = 'whsec_test_secret';
-const APP = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
+const APP = 'https://learn.asgcompute.com/';
 const real = new Stripe('sk_test_dummy');
 
 function fakeStripe() {
@@ -38,7 +38,7 @@ async function boot(opts = {}) {
   await new Promise(r => srv.listen(0, r));
   const base = `http://127.0.0.1:${srv.address().port}`;
   const call = async (method, path, body, headers = {}) => {
-    const r = await fetch(base + path, { method, headers: { origin: 'https://asgcompute.github.io', ...(body && typeof body !== 'string' ? { 'content-type': 'application/json' } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+    const r = await fetch(base + path, { method, headers: { origin: 'https://learn.asgcompute.com', ...(body && typeof body !== 'string' ? { 'content-type': 'application/json' } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
     return { status: r.status, json: await r.json().catch(() => null), headers: r.headers };
   };
   return { stripe, call, close: () => { srv.closeAllConnections(); srv.close(); }, tick: ms => { t += ms; } };
@@ -60,7 +60,7 @@ test('plans and CORS', async () => {
   const r = await s.call('GET', '/plans');
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.plans.map(p => [p.id, p.amount]), [['monthly', 999], ['pass90', 2499], ['lifetime', 7900], ['team', 14900]]);
-  assert.equal(r.headers.get('access-control-allow-origin'), 'https://asgcompute.github.io');
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://learn.asgcompute.com');
   const evil = await s.call('GET', '/plans', undefined, { origin: 'https://evil.example' });
   assert.equal(evil.headers.get('access-control-allow-origin'), null);
   s.close();
@@ -74,7 +74,7 @@ test('checkout builds the right Stripe session', async () => {
   assert.match(sub.json.url, /^https:\/\/checkout\.stripe\.com\//);
   const p = s.stripe.db.created[0];
   assert.equal(p.mode, 'subscription'); assert.equal(p.locale, 'ru'); assert.equal(p.metadata.course, 'amad');
-  assert.equal(p.success_url, 'https://asgcompute.github.io/NCA-AIIO-trainer/?pro_session={CHECKOUT_SESSION_ID}#pro');
+  assert.equal(p.success_url, 'https://learn.asgcompute.com/?pro_session={CHECKOUT_SESSION_ID}#pro');
   await s.call('POST', '/checkout', { plan: 'lifetime', lang: 'xx' });
   const q = s.stripe.db.created[1];
   assert.equal(q.mode, 'payment'); assert.equal(q.customer_creation, 'always'); assert.equal(q.locale, 'auto');

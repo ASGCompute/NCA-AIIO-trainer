@@ -19,7 +19,7 @@ export const normEmail = e => String(e || '').trim().toLowerCase();
 
 export function createAccounts(opts = {}) {
   const base = (opts.publicUrl || process.env.PUBLIC_URL || 'http://localhost:8787').replace(/\/$/, '');
-  const appUrl = opts.appUrl || 'https://asgcompute.github.io/NCA-AIIO-trainer/';
+  const appUrl = opts.appUrl || 'https://learn.asgcompute.com/';
   const dir = opts.dir ?? process.env.ACCOUNT_DIR ?? null;
   const file = dir ? join(dir, 'accounts.json') : null;
   const resendKey = opts.resendKey ?? process.env.RESEND_API_KEY ?? '';

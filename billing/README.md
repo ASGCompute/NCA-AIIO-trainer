@@ -37,7 +37,7 @@ fly deploy
 
 Сборка, если Docker внутри не видит npm (как в облачной среде Claude): `npm ci --omit=dev && fly deploy --local-only --dockerfile Dockerfile.prebuilt`.
 
-Переменные: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SECRET` (не короче 32 символов, менять нельзя: старые ключи перестанут работать), `APP_URL` (по умолчанию https://asgcompute.github.io/NCA-AIIO-trainer/), `EXTRA_ORIGINS`, `PORT`.
+Переменные: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LICENSE_SECRET` (не короче 32 символов, менять нельзя: старые ключи перестанут работать), `APP_URL` (по умолчанию https://learn.asgcompute.com/), `EXTRA_ORIGINS`, `PORT`.
 
 Потерянный ключ: найти клиента по почте в Stripe, в метаданных `aiio_session` есть сессия; ключ выдаётся заново через `/claim?session_id=...`.
 

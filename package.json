@@ -12,5 +12,5 @@
     "test": "node --test tests/*.test.mjs"
   },
   "repository": { "type": "git", "url": "https://github.com/ASGCompute/NCA-AIIO-trainer.git" },
-  "homepage": "https://asgcompute.github.io/NCA-AIIO-trainer/ai/"
+  "homepage": "https://learn.asgcompute.com/ai/"
 }

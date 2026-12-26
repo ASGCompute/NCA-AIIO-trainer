@@ -1,7 +1,7 @@
 # ASG Academy MCP server
 
 Turns any MCP client (Claude Desktop, Claude Code, ChatGPT, Cursor, VS Code, ...) into a tutor for the trainer's courses.
-No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: https://asgcompute.github.io/NCA-AIIO-trainer/ai/
+No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: https://learn.asgcompute.com/ai/
 
 ## Run
 
