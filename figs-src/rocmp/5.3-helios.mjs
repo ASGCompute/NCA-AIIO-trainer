@@ -1,5 +1,6 @@
 // 5.3 · A Helios-style rack: compute trays with MI450-series GPUs, scale-up switch trays, a CDU with liquid loops, NICs to the scale-out network.
 import { L, s, srv, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "p5-3", width: 620, height: 460, azimuth: 34, elevation: 26 };
 export const meta = {
   id: spec.id, topic: "5.3",

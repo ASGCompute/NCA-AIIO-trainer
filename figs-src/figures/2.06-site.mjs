@@ -1,5 +1,6 @@
 // 2.6 · Site requirements: a heavy rack on a raised floor, A and B power paths (2N) through two UPS units
 // to a generator, and an overhead tray for fibre.
+export const d3 = true;
 export const spec = { id: "t2-6", width: 620, height: 440, azimuth: 40, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

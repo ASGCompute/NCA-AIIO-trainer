@@ -1,0 +1,25 @@
+// 6.2 · Blueprints and the AI factory: a factory stack (infrastructure, the AI software platform with Kubernetes, NIM and NeMo, applications) turning data into tokens, and blueprints assembled from swappable NIM blocks: RAG over PDFs and video search and summarization.
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
+const n = (id, kw, name, read) => ({ id, kw, name, read });
+export const meta = {
+  id: "a6-2", topic: "6.2",
+  title: L("Blueprints и AI-фабрика", "Blueprints and the AI factory", "Blueprints y la fábrica de IA"),
+  cap: L("AI-фабрика превращает данные в интеллект, измеряемый токенами. Между железом и приложениями — программная платформа. Blueprints собирают готовые решения из сменных блоков NIM.", "An AI factory turns data into intelligence, measured in tokens. A software platform sits between the hardware and the apps. Blueprints build ready solutions from swappable NIM blocks.", "Una fábrica de IA convierte datos en inteligencia medida en tokens. Entre el hardware y las apps hay una plataforma de software. Los blueprints arman soluciones con bloques NIM intercambiables."),
+  nodes: [
+    n("factory", "AI factory|tokens|intelligence|фабрик", L("AI-фабрика", "AI factory", "Fábrica de IA"), L("Данные на входе, токены на выходе", "Data in, tokens out", "Datos dentro, tokens fuera")),
+    n("platform", "software platform|Kubernetes|NIM|NeMo|layer|платформ", L("Программная платформа", "Software platform", "Plataforma de software"), L("Kubernetes, NIM, NeMo между железом и приложениями", "Kubernetes, NIM, NeMo between hardware and apps", "Kubernetes, NIM, NeMo entre el hardware y las apps")),
+    n("bp", "Blueprint|reference workflow|swappable|блупринт", L("Blueprint", "Blueprint", "Blueprint"), L("Настраиваемый эталонный процесс из блоков NIM", "A customizable reference workflow built from NIM blocks", "Un flujo de referencia personalizable hecho con bloques NIM")),
+    n("rag", "RAG blueprint|PDF|tables and charts|NeMo Retriever|research assistant", L("Blueprint для RAG", "RAG blueprint", "Blueprint de RAG"), L("Ответы по тысячам PDF с таблицами и графиками", "Answers over thousands of PDFs with tables and charts", "Respuestas sobre miles de PDF con tablas y gráficos")),
+    n("vss", "Video Search|VSS|footage|summar|видео", L("Поиск по видео", "Video search", "Búsqueda de vídeo"), L("Вопросы к часам записи и краткие сводки", "Questions over hours of footage and summaries", "Preguntas sobre horas de grabación y resúmenes")),
+    n("prof", "workload profile|training|batch|real-time|SLA|профиль", L("Профиль нагрузки", "Workload profile", "Perfil de carga"), L("Смесь обучения, пакетного и онлайн-инференса и SLA", "The mix of training, batch and real-time inference, and SLAs", "La mezcla de entrenamiento, inferencia por lotes y en tiempo real, y SLA")),
+  ],
+  steps: [
+    s("factory", ["tok"], "AI-фабрика превращает данные в интеллект, и её выход измеряют в токенах.", "An AI factory turns data into intelligence, and its output is measured in tokens.", "Una fábrica de IA convierte datos en inteligencia, y su producción se mide en tokens."),
+    s("platform", [], "Между ускоренной инфраструктурой и приложениями лежит программная платформа: Kubernetes, NIM, NeMo.", "Between the accelerated infrastructure and the apps sits the AI software platform: Kubernetes, NIM, NeMo.", "Entre la infraestructura acelerada y las apps está la plataforma de software de IA: Kubernetes, NIM, NeMo."),
+    s("bp", [], "Blueprint — настраиваемый эталонный процесс из микросервисов NIM. Каждая модель — сменный сервис со стандартным API.", "A blueprint is a customizable reference workflow built from NIM microservices. Each model is a swappable service with a standard API.", "Un blueprint es un flujo de referencia personalizable hecho con microservicios NIM. Cada modelo es un servicio intercambiable con una API estándar."),
+    s("rag", ["rag"], "Ассистент по тысячам PDF с таблицами и графиками — AI Blueprint для RAG на NeMo Retriever и NIM.", "An assistant over thousands of PDFs with tables and charts is the AI Blueprint for RAG, built on NeMo Retriever and NIM.", "Un asistente sobre miles de PDF con tablas y gráficos es el AI Blueprint para RAG, sobre NeMo Retriever y NIM."),
+    s("vss", ["vid"], "Поиск по часам записей дорожных камер вопросами на обычном языке со сводками — blueprint Video Search and Summarization (VSS).", "Searching hours of traffic camera footage with plain-language questions and getting summaries is the Video Search and Summarization (VSS) blueprint.", "Buscar en horas de vídeo de cámaras de tráfico con preguntas en lenguaje natural y obtener resúmenes es el blueprint Video Search and Summarization (VSS)."),
+    s("prof", [], "При планировании фабрики описывают профиль нагрузки: обучение, пакетный или онлайн-инференс и их SLA.", "When planning a factory, describe the workload profile: training, batch or real-time inference, and their SLAs.", "Al planificar una fábrica se describe el perfil de carga: entrenamiento, inferencia por lotes o en tiempo real, y sus SLA."),
+  ],
+};

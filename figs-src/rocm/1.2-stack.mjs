@@ -1,5 +1,6 @@
 // 1.2 · The ROCm stack bottom up: GPU, amdgpu driver, ROCr runtime, HIP, libraries, frameworks.
 import { L, s, chip, srv } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r1-2", width: 620, height: 440, azimuth: 34, elevation: 30 };
 export const meta = {
   id: spec.id, topic: "1.2",

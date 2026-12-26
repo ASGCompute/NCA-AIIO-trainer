@@ -1,4 +1,5 @@
 // 1.5 · Use cases: one object per NVIDIA platform on its own pedestal.
+export const d3 = true;
 export const spec = { id: "t1-5", width: 620, height: 420, azimuth: 38, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 const N = [

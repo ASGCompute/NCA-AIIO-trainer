@@ -1,5 +1,6 @@
 // 6.1 · NIM: a container with the model, an optimized engine and a standard API; weights come from NGC; it picks a profile for the GPU.
 import { L, s, srv, db, chip, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a6-1", width: 620, height: 420, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "6.1",

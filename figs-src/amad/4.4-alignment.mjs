@@ -1,0 +1,25 @@
+// 4.4 · Alignment and risks: SFT, a reward model trained on human preferences and an RL loop (RLHF), DPO and KTO without a reward model, GRPO scoring groups of answers, plus two risks: catastrophic forgetting and overfitting.
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
+const n = (id, kw, name, read) => ({ id, kw, name, read });
+export const meta = {
+  id: "a4-4", topic: "4.4",
+  title: L("Выравнивание и риски", "Alignment and risks", "Alineación y riesgos"),
+  cap: L("RLHF — это SFT, модель награды и RL. DPO и KTO обходятся без модели награды, GRPO сравнивает ответы в группе. Следите за забыванием и переобучением.", "RLHF is SFT, a reward model and RL. DPO and KTO skip the reward model, and GRPO compares answers within a group. Watch for forgetting and overfitting.", "RLHF es SFT, un modelo de recompensa y RL. DPO y KTO prescinden del modelo de recompensa y GRPO compara respuestas en grupo. Vigila el olvido y el sobreajuste."),
+  nodes: [
+    n("sft", "SFT|supervised fine|instruction", L("SFT", "SFT", "SFT"), L("Дообучение на примерах «вопрос → хороший ответ»", "Fine-tuning on question → good answer examples", "Ajuste con ejemplos pregunta → buena respuesta")),
+    n("rm", "reward model|RLHF|PPO|human preference|награ", L("Модель награды и RL", "Reward model and RL", "Modelo de recompensa y RL"), L("Люди сравнивают ответы → модель награды → PPO", "People compare answers → a reward model → PPO", "Las personas comparan respuestas → modelo de recompensa → PPO")),
+    n("dpo", "DPO|KTO|preference pair|good or bad", L("DPO и KTO", "DPO and KTO", "DPO y KTO"), L("Без модели награды и RL · KTO хватает меток «хорошо/плохо»", "No reward model or RL loop · KTO needs only good/bad labels", "Sin modelo de recompensa ni RL · a KTO le bastan etiquetas bueno/malo")),
+    n("grpo", "GRPO|group-relative|reasoning model", L("GRPO", "GRPO", "GRPO"), L("Ответы оценивают относительно своей группы, без value-модели", "Answers are scored against their group, with no value model", "Las respuestas se puntúan frente a su grupo, sin modelo de valor")),
+    n("forget", "catastrophic forget|forgetting|забыв", L("Катастрофическое забывание", "Catastrophic forgetting", "Olvido catastrófico"), L("Узкое дообучение портит общие навыки", "Narrow fine-tuning erodes general skills", "El ajuste estrecho estropea las habilidades generales")),
+    n("overfit", "overfit|validation loss|early stop|regulariz|переобуч", L("Переобучение", "Overfitting", "Sobreajuste"), L("Валидация растёт, а train падает — остановитесь раньше", "Validation loss rises while training loss falls: stop early", "La pérdida de validación sube y la de entrenamiento baja: para antes")),
+  ],
+  steps: [
+    s("sft", ["data"], "Сначала SFT: модель дообучают на примерах хороших ответов.", "First SFT: the model is fine-tuned on examples of good answers.", "Primero SFT: el modelo se ajusta con ejemplos de buenas respuestas."),
+    s("rm", ["pref"], "Классический RLHF: люди сравнивают пары ответов, по этим предпочтениям учат модель награды, а затем модель улучшают через RL (PPO).", "Classic RLHF: people compare pairs of answers, a reward model learns from those preferences, then the model improves with RL (PPO).", "RLHF clásico: las personas comparan pares de respuestas, un modelo de recompensa aprende de esas preferencias y luego el modelo mejora con RL (PPO)."),
+    s("dpo", [], "DPO учится прямо на парах предпочтений — без отдельной модели награды и цикла RL. Если есть только метки «хорошо» или «плохо» без пар, подходит KTO.", "DPO learns straight from preference pairs, with no separate reward model or RL loop. If you only have good or bad labels without pairs, KTO fits.", "DPO aprende directamente de pares de preferencias, sin modelo de recompensa ni bucle de RL. Si solo hay etiquetas bueno o malo sin pares, encaja KTO."),
+    s("grpo", [], "GRPO, которым учат рассуждающие модели, сэмплирует группу ответов и оценивает каждый относительно группы, без value-модели.", "GRPO, used to train reasoning models, samples a group of answers and scores each against the group, with no value model.", "GRPO, usado para entrenar modelos de razonamiento, genera un grupo de respuestas y puntúa cada una frente al grupo, sin modelo de valor."),
+    s("forget", [], "Полное дообучение на узких данных (например, юридических) может испортить общие навыки — это катастрофическое забывание.", "Full fine-tuning on narrow data (legal documents, say) can erode general skills: that is catastrophic forgetting.", "El ajuste completo con datos estrechos (documentos legales, por ejemplo) puede estropear habilidades generales: es el olvido catastrófico."),
+    s("overfit", [], "Train loss падает, а validation loss растёт — модель переобучается. Остановитесь раньше или добавьте регуляризацию.", "Training loss falls while validation loss rises: the model is overfitting. Stop early or regularize.", "La pérdida de entrenamiento baja y la de validación sube: el modelo se sobreajusta. Para antes o regulariza."),
+  ],
+};

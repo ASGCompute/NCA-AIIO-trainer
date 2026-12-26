@@ -1,4 +1,5 @@
 // 2.7 · Rail-optimized fabric: GPU k of every node goes to leaf k. Four of eight rails are drawn.
+export const d3 = true;
 export const spec = { id: "t2-7", width: 620, height: 520, azimuth: 24, elevation: 20 };
 const L = (ru, en, es) => ({ ru, en, es });
 const rail = (k) => ({ id: "r" + k, kw: k === 0 ? "rail|leaf switch N|NIC N" : null, name: L(`Rail ${k}`, `Rail ${k}`, `Riel ${k}`), read: L(`GPU ${k} каждого узла → leaf ${k}: обмен между GPU ${k} разных узлов в один хоп`, `GPU ${k} of every node → leaf ${k}: GPU ${k} to GPU ${k} across nodes is one hop`, `La GPU ${k} de cada nodo → leaf ${k}: entre GPU ${k} de nodos distintos hay un salto`) });

@@ -1,4 +1,5 @@
 // 2.5 · Cluster components: one rack holding every role, and the four networks of a DGX SuperPOD.
+export const d3 = true;
 export const spec = { id: "t2-5", width: 560, height: 560, azimuth: 40, elevation: 26 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

@@ -1,4 +1,5 @@
 // 2.2 · Scale-up vs scale-out: one NVLink domain on an HGX board, then more nodes over InfiniBand.
+export const d3 = true;
 export const spec = { id: "t2-2", width: 620, height: 400, azimuth: 40, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "2.2",

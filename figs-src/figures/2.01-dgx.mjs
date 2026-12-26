@@ -1,4 +1,5 @@
 // 2.1 · DGX H100 in cutaway (lid and near side panel off). Numbers: NVIDIA DGX H100 User Guide.
+export const d3 = true;
 export const spec = {
   id: "t2-1", width: 640, height: 600, azimuth: 52, elevation: 36,
   stagger: ["cpu", "net", "psu", "sinks"],

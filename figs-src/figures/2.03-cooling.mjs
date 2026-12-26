@@ -1,5 +1,6 @@
 // 2.3 · Power and cooling: a contained cold aisle between two rows of AI racks, rear-door coolers,
 // and a CDU feeding direct-to-chip cold plates.
+export const d3 = true;
 export const spec = { id: "t2-3", width: 620, height: 460, azimuth: 18, elevation: 40 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

@@ -1,5 +1,6 @@
 // 4.1 · A kernel launch: a grid of blocks, each block a set of 64-thread wavefronts, one thread with its global index.
 import { L, s, tokens } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r4-1", width: 620, height: 420, azimuth: 34, elevation: 36 };
 export const meta = {
   id: spec.id, topic: "4.1",

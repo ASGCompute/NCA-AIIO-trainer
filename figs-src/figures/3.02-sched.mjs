@@ -1,5 +1,6 @@
 // 3.2 · Schedulers: jobs submitted on a login node wait on the Slurm queue as cards sized by their GPUs,
 // the controller places them on partitions, and Kubernetes hands GPUs to pods through its device plugin.
+export const d3 = true;
 export const spec = { id: "t3-2", width: 620, height: 440, azimuth: 36, elevation: 32 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

@@ -1,5 +1,6 @@
 // 1.4 · Guardrails around an agent: input rails, the LLM, output rails, a sandbox for tools and a human for risky actions.
 import { L, s, srv, chip, gate, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a1-4", width: 620, height: 440, azimuth: 36, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "1.4",

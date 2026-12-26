@@ -1,5 +1,6 @@
 // 1.6 · NVIDIA software solutions as cargo on a GPU server: NIM containers and a NeMo container
 // on an AI Enterprise pallet, with an OpenAI-compatible endpoint cabled to a client laptop.
+export const d3 = true;
 export const spec = { id: "t1-6", width: 600, height: 430, azimuth: 40, elevation: 32 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

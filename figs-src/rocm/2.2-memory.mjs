@@ -1,5 +1,6 @@
 // 2.2 · The memory hierarchy as a staircase: registers, LDS, L2, Infinity Cache, HBM, each larger and slower than the last.
 import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r2-2", width: 620, height: 420, azimuth: 30, elevation: 30 };
 export const meta = {
   id: spec.id, topic: "2.2",

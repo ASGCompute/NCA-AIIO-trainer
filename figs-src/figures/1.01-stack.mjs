@@ -1,6 +1,7 @@
 // 1.1 · The NVIDIA software stack as a cabinet of drawers, hardware at the bottom, serving at the top.
 // Taking it apart slides each drawer out a different distance, so every layer shows.
 const D = ["hw", "driver", "cuda", "cudax", "fw", "infer"];
+export const d3 = true;
 export const spec = { id: "t1-1", width: 600, height: 520, azimuth: 30, elevation: 34, stagger: [...D].reverse(), moves: Object.fromEntries(D.map((d, i) => [d, [96 - i * 15, 0, 0]])) };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
