@@ -1,8 +1,8 @@
 // 3.1 · The power chain of a data center: utility → MV switchgear → transformer → main board with ATS ← generator → UPS with batteries → PDU → racks.
-import { L, s, cab, xfmr, genset, batt, itrack } from "./_kit.mjs";
-export const spec = { id: "dcb-3-1", width: 660, height: 440, azimuth: 34, elevation: 26 };
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const meta = {
-  id: spec.id, topic: "3.1",
+  id: "dcb-3-1", topic: "3.1",
   title: L("Цепочка питания ЦОД", "The data center power chain", "La cadena eléctrica del centro de datos"),
   cap: L("Энергия идёт слева направо: ввод СН, трансформатор, ГРЩ с ATS, ИБП с батареями, PDU и стойки. ДГУ подключается к ГРЩ через ATS.", "Power flows left to right: MV intake, transformer, main board with ATS, UPS with batteries, PDU and racks. The genset joins the main board through the ATS.", "La energía va de izquierda a derecha: acometida de MT, transformador, cuadro general con ATS, SAI con baterías, PDU y racks. El grupo entra al cuadro por el ATS."),
   nodes: [
@@ -27,23 +27,3 @@ export const meta = {
     s("", ["mv", "xf", "ats", "ups", "pdu", "rack"], "Вся цепочка последовательна: каждый элемент — потенциальная точка отказа, поэтому её резервируют.", "The whole chain is in series: each element is a potential point of failure, so it gets redundancy.", "Toda la cadena está en serie: cada elemento es un posible punto de falla, por eso se hace redundante."),
   ],
 };
-export function build(F) {
-  F.base({ x: -16, y: -102, w: 300, d: 156, r: 8 }, 7);
-  const mv = cab(F, "mv", "mv", 0, -84, 26, 34, 34, { bays: 3, name: "mv.switchgear" });
-  const xf = xfmr(F, "xf", "xf", 46, -82, 30, { name: "xfmr" });
-  const sb = cab(F, "ats", "ats", 98, -84, 26, 40, 36, { bays: 4, name: "mainboard" });
-  const g = genset(F, "gen", "gen", 90, 16, 48, 26, 24);
-  const up = cab(F, "ups", "ups", 150, -84, 24, 34, 34, { bays: 2, vents: 3, name: "ups" });
-  const bt = batt(F, "bat", "bat", 150, -40, 24, 26, 28);
-  const pd = cab(F, "pdu", "pdu", 198, -84, 18, 26, 30, { bays: 1, name: "pdu" });
-  const racks = [];
-  for (let i = 0; i < 3; i++) racks.push(itrack(F, "rack", "rack", 236, -90 + i * 22, 22, 18, 46, { name: "rack" }));
-  const W = (sel, pts) => F.wire("w" + sel, sel, pts, { name: sel + ".feed", tone: "mid", width: 1.4 });
-  W("mv", [[mv[0], mv[1], mv[2]], [mv[0], mv[1], 48], [xf[0], mv[1], 48], [xf[0], xf[1], xf[2]]]);
-  W("xf", [[xf[0] + 6, xf[1], xf[2]], [xf[0] + 6, xf[1], 50], [sb[0], xf[1], 50], [sb[0], sb[1], sb[2]]]);
-  W("gen", [[g[0], g[1], g[2]], [g[0], g[1], 44], [g[0], sb[1] + 10, 44], [sb[0] + 4, sb[1] + 10, 44], [sb[0] + 4, sb[1] + 10, sb[2]]]);
-  W("ats", [[sb[0], sb[1] - 6, sb[2]], [sb[0], sb[1] - 6, 52], [up[0], sb[1] - 6, 52], [up[0], up[1], up[2]]]);
-  W("bat", [[bt[0], bt[1], bt[2]], [bt[0], bt[1], 40], [up[0] + 4, bt[1], 40], [up[0] + 4, up[1], up[2]]]);
-  W("ups", [[up[0], up[1] - 6, up[2]], [up[0], up[1] - 6, 50], [pd[0], up[1] - 6, 50], [pd[0], pd[1], pd[2]]]);
-  racks.forEach((r, i) => W("pdu", [[pd[0] + 2, pd[1] - 4 + i * 4, pd[2]], [pd[0] + 2, pd[1] - 4 + i * 4, 56 + i * 2], [r[0], pd[1] - 4 + i * 4, 56 + i * 2], [r[0], r[1], r[2]]]));
-}
