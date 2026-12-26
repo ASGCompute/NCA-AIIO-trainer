@@ -636,7 +636,9 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .lang { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 10px 6px; font-weight: 800; font-size: 0.875rem; color: var(--muted); }
 .lang.on { background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
 
-.flag { width: 22px; height: 15px; border-radius: 3px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+.flag { position: relative; display: block; width: 24px; height: 16px; border-radius: 4px; overflow: hidden; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.flag::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%, rgba(0,0,0,.14)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; }
 .onbtop { display: flex; justify-content: flex-end; padding-top: calc(12px + env(safe-area-inset-top)); margin-bottom: -8px; position: relative; z-index: 6; }
 .lsel { position: relative; }
 .lsel summary { list-style: none; display: flex; align-items: center; gap: 7px; cursor: pointer; padding: 7px 10px 7px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); font-size: 0.8125rem; color: var(--ink); -webkit-tap-highlight-color: transparent; }
@@ -649,9 +651,9 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .lmenu button { display: grid; grid-template-columns: auto 1fr 18px; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 10px; font-weight: 700; font-size: 0.9375rem; color: var(--ink); text-align: left; }
 .lmenu button:hover, .lmenu button:focus-visible { background: var(--surface-3); }
 .lmenu button.on { color: var(--green); }
-.lmenu button svg:not(.flag) { width: 18px; height: 18px; }
+.lmenu button > svg { width: 18px; height: 18px; }
 @keyframes lmIn { from { opacity: 0; transform: translateY(-4px); } }
-@media (max-width: 359px) { .lang { gap: 5px; font-size: 0.8125rem; padding: 10px 2px; } .lang .flag { width: 18px; height: 12px; } }
+@media (max-width: 359px) { .lang { gap: 5px; font-size: 0.8125rem; padding: 10px 2px; } .lang .flag { width: 21px; height: 14px; } }
 
 /* ── v8 audit fixes ── */
 .x { width: 44px; height: 44px; }
@@ -1212,3 +1214,47 @@ html[data-vendor="nvidia"] .u1 .unit .k, html[data-vendor="amd"] .u1 .unit .k { 
 .shr-r-post { width: 17px; height: 21px; }
 .shr-r-square { width: 20px; height: 20px; }
 .shr-r-wide { width: 27px; height: 14px; margin: 4px 0; }
+
+/* Telegram Mini App: applied only when telegram-webapp.js adds .tg-webapp.
+   Regular browser and installed PWA keep the rules above unchanged. */
+html.tg-webapp {
+  --tg-inset-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
+  --tg-inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --tg-inset-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px), var(--tg-content-safe-area-inset-left, 0px));
+  --tg-inset-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px), var(--tg-content-safe-area-inset-right, 0px));
+  background: var(--bg);
+}
+html.tg-webapp,
+html.tg-webapp body {
+  min-height: var(--tg-viewport-stable-height, 100dvh);
+  background: var(--bg);
+}
+html.tg-webapp body::before { height: var(--tg-inset-top); }
+html.tg-webapp .status { padding-top: calc(10px + var(--tg-inset-top)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .lesson-top { padding-top: calc(14px + var(--tg-inset-top)); }
+html.tg-webapp .onbtop { padding-top: calc(12px + var(--tg-inset-top)); }
+html.tg-webapp .screen {
+  padding-left: max(16px, var(--tg-inset-left));
+  padding-right: max(16px, var(--tg-inset-right));
+  padding-bottom: calc(var(--tabh) + 44px + var(--tg-inset-bottom));
+}
+html.tg-webapp .screen.full {
+  min-height: var(--tg-viewport-stable-height, 100dvh);
+  padding-bottom: calc(24px + var(--tg-inset-bottom));
+}
+html.tg-webapp .tabs { padding: 0 12px calc(10px + var(--tg-inset-bottom)); }
+html.tg-webapp .sheet { padding-bottom: calc(16px + var(--tg-inset-bottom)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .toast { bottom: calc(var(--tabh) + 28px + var(--tg-inset-bottom)); }
+html.tg-webapp .onb-cta,
+html.tg-webapp .n-cta { padding-bottom: calc(12px + var(--tg-inset-bottom)); }
+html.tg-webapp .shr-in { padding-bottom: calc(16px + var(--tg-inset-bottom)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .figv-in,
+html.tg-webapp .f3-in,
+html.tg-webapp .n3-in {
+  padding-top: calc(10px + var(--tg-inset-top));
+  padding-bottom: calc(24px + var(--tg-inset-bottom));
+  padding-left: max(14px, var(--tg-inset-left));
+  padding-right: max(14px, var(--tg-inset-right));
+}
+html.tg-webapp .figv-max .figv-card { padding: var(--tg-inset-top) var(--tg-inset-right) var(--tg-inset-bottom) var(--tg-inset-left); }
+html.tg-webapp .figv-max .figv-tools { top: calc(10px + var(--tg-inset-top)); right: calc(10px + var(--tg-inset-right)); }

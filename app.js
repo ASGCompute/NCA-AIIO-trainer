@@ -1532,11 +1532,14 @@ function renderSettings() {
 }
 
 // ── onboarding ──
+// Language flags, one style for all three: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
+const flagSvg = (vb, body, slice) => `<span class="flag" aria-hidden="true"><svg viewBox="${vb}"${slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}>${body}</svg></span>`;
 const FLAG = {
-  en: '<svg viewBox="0 0 60 30" class="flag" aria-hidden="true"><clipPath id="fu"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#fu)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>',
-  ru: '<svg viewBox="0 0 9 6" class="flag" aria-hidden="true"><path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/></svg>',
-  // Neutral badge: the Spanish translation targets Latin America (es-419), so no national flag.
-  es: '<svg viewBox="0 0 30 20" class="flag" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#2F6FDE"/><text x="15" y="14.5" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">ES</text></svg>',
+  // Union Jack drawn at its own 2:1 and cropped to 3:2, so the crosses keep their true proportions.
+  en: flagSvg('0 0 60 30', '<clipPath id="flag-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#flag-uk)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>', true),
+  ru: flagSvg('0 0 9 6', '<path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/>'),
+  // Spain's flag (red, yellow twice as wide, red), the plain version without the coat of arms, which is unreadable at 22 px.
+  es: flagSvg('0 0 3 2', '<path fill="#AA151B" d="M0 0h3v2H0z"/><path fill="#F1BF00" d="M0 .5h3v1H0z"/>'),
 };
 // Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);
