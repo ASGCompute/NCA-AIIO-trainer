@@ -1,5 +1,6 @@
 // 2.5+ · The ladder of scale, chip to AI factory, with the napkin math of a 100k-GPU cluster: power, network, failures.
 // Numbers: GB200 NVL72 / DGX SuperPOD (NVIDIA), fat-tree capacity k³/4, Llama 3 paper (Meta, 2024) for failure rates.
+export const d3 = true;
 export const spec = { id: "t2-5b", width: 640, height: 340, azimuth: 62, elevation: 24 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
