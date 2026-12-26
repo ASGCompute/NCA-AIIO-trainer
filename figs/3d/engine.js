@@ -12,6 +12,8 @@
   const QUIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
   const ROT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 4 0 0 0 15.5 2.8M21 12a9 4 0 0 0-15.5-2.8"/><path d="M18 18l.6-3.3-3.3-.4M6 6l-.6 3.3 3.3.4"/></svg>';
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const ZIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>';
+  const ZOUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>';
   const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   const load = (id) => loading[id] || (loading[id] = new Promise((ok, no) => {
     if (SCENES[id]) return ok();
@@ -48,6 +50,7 @@
         <div class="f3-load" data-f3="load">${tr('Схема загружается…')}</div>
         <div class="f3-tools"><button class="f3-tool" data-f3="quiz" type="button" aria-label="${tr('Проверь себя')}">${QUIZ}<span>${tr('Проверь себя')}</span></button><button class="f3-tool" data-f3="reset" type="button">${tr('Общий вид')}</button></div>
         <div class="f3-ask" data-f3="ask" hidden></div>
+        <div class="f3-zoom" role="group" aria-label="${tr('Масштаб')}"><button type="button" data-f3="zin" aria-label="${tr('Приблизить')}">${ZIN}</button><button type="button" data-f3="zout" aria-label="${tr('Отдалить')}">${ZOUT}</button></div>
         <div class="f3-hint" data-f3="hint">${ROT}<span>${tr('Крутите пальцем, сводите для зума')}</span></div>
       </div>
       <div class="f3-box">
@@ -345,6 +348,15 @@
       tween = { t0: performance.now(), d: reduce ? 1 : d ?? 1150, p0: camera.position.clone(), q0: controls.target.clone(), p1, q1 };
     }
     controls.addEventListener('start', () => { tween = null; $('hint').hidden = true; spin = false; });
+    // zoom buttons: move the camera along its line to the target, within the same limits as the pinch
+    const zoomBy = (k) => { const off = camera.position.clone().sub(controls.target), r = Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * k)); spin = false; $('hint').hidden = true;
+      tween = { t0: performance.now(), d: 320, p0: camera.position.clone(), p1: controls.target.clone().add(off.setLength(r)), q0: controls.target.clone(), q1: controls.target.clone() }; dirty = true; };
+    $('zin').addEventListener('click', () => zoomBy(1 / 1.5)); $('zout').addEventListener('click', () => zoomBy(1.5));
+    // two-finger pinch that starts on a pin or label: those sit above the canvas, so OrbitControls never sees the touches; zoom here instead
+    { const st = $('stage'); let pz = null; const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      st.addEventListener('touchstart', (e) => { if (e.touches.length === 2 && [...e.touches].some((t) => t.target !== cv)) { pz = { d: gap(e), r: camera.position.distanceTo(controls.target) }; tween = null; spin = false; $('hint').hidden = true; } }, { passive: true });
+      st.addEventListener('touchmove', (e) => { if (!pz || e.touches.length !== 2) return; e.preventDefault(); const r = Math.min(controls.maxDistance, Math.max(controls.minDistance, pz.r * pz.d / Math.max(1, gap(e)))); camera.position.sub(controls.target).setLength(r).add(controls.target); dirty = true; }, { passive: false });
+      st.addEventListener('touchend', (e) => { if (e.touches.length < 2) pz = null; }, { passive: true }); st.addEventListener('touchcancel', () => { pz = null; }, { passive: true }); }
     controls.addEventListener('change', () => (dirty = true));
     const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
