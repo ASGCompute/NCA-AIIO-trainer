@@ -1,5 +1,6 @@
 // 3.4 · Three ways to spread a model over GPUs: tensor, pipeline and data parallelism.
 import { L, s, chip, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a3-4", width: 620, height: 420, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "3.4",

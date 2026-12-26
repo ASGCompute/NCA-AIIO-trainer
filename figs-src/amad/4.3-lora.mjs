@@ -1,5 +1,6 @@
 // 4.3 · LoRA: the base weights stay frozen; two small matrices A and B learn the change; many adapters share one base model.
 import { L, s, chip, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a4-3", width: 620, height: 420, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "4.3",

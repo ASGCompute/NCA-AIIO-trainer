@@ -1,5 +1,6 @@
 // 3.1 · One request on a GPU: the prompt is processed at once (prefill), the KV cache fills, then tokens come out one by one (decode).
 import { L, s, chip, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a3-1", width: 620, height: 420, azimuth: 34, elevation: 30 };
 export const meta = {
   id: spec.id, topic: "3.1",

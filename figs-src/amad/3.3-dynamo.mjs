@@ -1,5 +1,6 @@
 // 3.3 · NVIDIA Dynamo: disaggregated serving with separate prefill and decode pools, KV-aware routing, NIXL transfer, KV offload and a planner.
 import { L, s, srv, db, chip, gate, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a3-3", width: 620, height: 440, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "3.3",
