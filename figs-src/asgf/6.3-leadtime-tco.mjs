@@ -1,0 +1,41 @@
+// 6.3 · Lead time and TCO: order → build → ship → install → test → live takes weeks to months; TCO stacks every cost; residual value falls as new generations arrive.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-6-3", topic: "6.3",
+  title: L("Сроки поставки и TCO", "Lead times and TCO", "Plazos de entrega y TCO"),
+  cap: L("Сзади — путь нового кластера от заказа до запуска. Спереди — башня TCO из всех расходов и график, как падает цена часа старых GPU. Схема-объяснение, сроки и доли условные.",
+    "Back: the path of a new cluster from order to launch. Front: a TCO tower of every cost and a chart of how the hourly price of older GPUs falls. An explainer diagram; times and shares are illustrative.",
+    "Atrás, el camino de un clúster nuevo desde el pedido hasta el arranque. Al frente, una torre de TCO con todos los costos y un gráfico de cómo baja el precio por hora de las GPU antiguas. Esquema explicativo; plazos y proporciones ilustrativos."),
+  nodes: [
+    n("order", "order|заказ|pedido|build to order|под заказ|bajo pedido|assembly|сборк|ensamblaje", L("Заказ и сборка", "Order and build", "Pedido y ensamblaje"), L("Новые GPU не лежат на складе: узлы собирают под заказ", "New GPUs don't sit in a warehouse: nodes are built to order", "Las GPU nuevas no están en almacén: los nodos se ensamblan bajo pedido")),
+    n("ship", "ship|доставк|envío|truck|грузовик|camión|delivery|entrega", L("Доставка", "Shipping", "Envío"), L("Доставка до площадки", "Delivery to the site", "Entrega hasta el sitio")),
+    n("install", "install|монтаж|instalación|test|тест|prueba|burn-in|подключ|conex", L("Монтаж и тесты", "Install and test", "Instalación y pruebas"), L("Монтаж, подключение, проверка под нагрузкой", "Mounting, cabling, testing under load", "Montaje, cableado y pruebas bajo carga")),
+    n("lead", "lead time|срок|plazo|weeks|недел|semanas|months|месяц|meses|tomorrow|завтра|mañana", L("Lead time", "Lead time", "Lead time"), L("От заказа до работающей мощности — недели и месяцы", "From order to working capacity: weeks to months", "Del pedido a la capacidad en marcha: semanas o meses")),
+    n("tco", "TCO|total cost|полная стоимость|costo total|staff|персонал|personal|spares|запчаст|repuestos|optics|оптик|óptica|idle|простой", L("TCO", "TCO", "TCO"), L("Полная стоимость владения: железо, электричество, персонал 24/7, запчасти, сеть и оптика, простой до запуска", "Total cost of ownership: hardware, power, 24/7 staff, spares, network and optics, idle time before launch", "Costo total de propiedad: hardware, electricidad, personal 24/7, repuestos, red y óptica, inactividad antes del arranque")),
+    n("residual", "residual|остаточн|residual|resale|3–4 years|3–4 года|3–4 años|generation|поколен|generación", L("Остаточная стоимость", "Residual value", "Valor residual"), L("Через 3–4 года новые поколения в разы быстрее, цена часа старых GPU падает", "After 3–4 years new generations are several times faster and the hourly price of older GPUs falls", "Tras 3–4 años las nuevas generaciones son varias veces más rápidas y baja el precio por hora de las GPU antiguas")),
+  ],
+  steps: [
+    s("order", ["path"], "Новые GPU не лежат на складе. Узлы собирают под заказ.",
+      "New GPUs don't sit in a warehouse. Nodes are built to order.",
+      "Las GPU nuevas no están en un almacén. Los nodos se ensamblan bajo pedido."),
+    s("ship", ["path"], "Затем доставка до площадки.",
+      "Then they are shipped to the site.",
+      "Después se envían al sitio."),
+    s("install", ["path"], "На месте — монтаж, подключение и тесты под нагрузкой.",
+      "On site: mounting, cabling and testing under load.",
+      "En el sitio: montaje, cableado y pruebas bajo carga."),
+    s("lead", ["path"], "От заказа до работающей мощности (lead time) проходят недели и месяцы. Поэтому клиент не получит новый кластер «завтра», даже если готов платить.",
+      "From order to working capacity (lead time) takes weeks to months. So a client can't get a new cluster \"tomorrow\", even if ready to pay.",
+      "Del pedido a la capacidad en marcha (lead time) pasan semanas o meses. Por eso un cliente no recibe un clúster nuevo «mañana», aunque esté dispuesto a pagar."),
+    s("tco", [], "Честный расчёт своего кластера — TCO, полная стоимость владения за весь срок: не только железо и электричество, но и персонал 24/7, запчасти, сеть и оптика, простой до запуска.",
+      "An honest calculation of your own cluster is the TCO, the total cost of ownership over its life: not just hardware and power, but also 24/7 staff, spares, network and optics, and idle time before launch.",
+      "El cálculo honesto de un clúster propio es el TCO, el costo total de propiedad durante su vida: no solo hardware y electricidad, también personal 24/7, repuestos, red y óptica, e inactividad antes del arranque."),
+    s("residual", [], "В конце срока железо ещё чего-то стоит — это остаточная стоимость, но заметно меньше: через 3–4 года новые поколения в разы быстрее, и цена часа старых GPU падает.",
+      "At the end of its life the hardware is still worth something, its residual value, but much less: after 3–4 years new generations are several times faster and the hourly price of older GPUs falls.",
+      "Al final de su vida el hardware aún vale algo, su valor residual, pero mucho menos: tras 3–4 años las nuevas generaciones son varias veces más rápidas y baja el precio por hora de las GPU antiguas."),
+    s("", ["path"], "Итог: закладывайте сроки поставки в план и считайте полную стоимость владения, а не только цену железа.",
+      "In short: build lead times into the plan and count the total cost of ownership, not just the hardware price.",
+      "En resumen: incluya los plazos de entrega en el plan y calcule el costo total de propiedad, no solo el precio del hardware."),
+  ],
+};

@@ -216,5 +216,24 @@ window.FIG3D_LIB = function (K) {
     for (const y of [h * 0.74, h * 0.92]) { const half = y > h * 0.8 ? h * 0.16 : h * 0.22; K.tube(part, [[-half, y, 0], [half, y, 0]], r * 1.1, m, G, { straight: true, seg: 2, radial: 6 }); for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) K.cyl(part, h * 0.012, h * 0.008, por, sx * half * 0.92, y - h * 0.02 - k * h * 0.012, 0, G, null, null, 10); }
     return G;
   };
+  // a dark label card with centred lines of text: lines = [[text, px, colour], ...]
+  L.card = (part, lines, w, h, x, y, z, parent, o = {}) => {
+    const t = K.tex((c, W, H) => {
+      L.rr(c, 3, 3, W - 6, H - 6, 18, o.bg || '#101418'); c.strokeStyle = o.edge || '#3a414b'; c.lineWidth = 4; c.stroke();
+      lines.forEach(([txt, sz, col], i) => { c.fillStyle = col || '#e8edf2'; c.font = `800 ${sz}px Inter, Arial, sans-serif`; c.textAlign = 'center'; c.fillText(txt, W / 2, (H / (lines.length + 1)) * (i + 1) + sz * 0.35); });
+    }, 512, Math.round(512 * h / w));
+    const m = K.mat({ color: 0xffffff, roughness: 0.45, emissive: 0xffffff, emissiveIntensity: 0.25, emissiveMap: t }, part, { map: t });
+    const G = K.group(x, y, z, parent); if (o.ry) G.rotation.y = o.ry; if (o.rx) G.rotation.x = o.rx;
+    const b = K.mat({ color: 0x1b1d20, metalness: 0.5, roughness: 0.4 }, part);
+    K.box(part, w, h, 0.012, [b, b, b, b, m, b], 0, 0, 0, G); return G;
+  };
+  // a round dark plinth with a glowing coloured ring, for diagrams of ideas and processes
+  L.plinth = (x, z, r, h = 0.05, col = 0xff6a13) => {
+    K.cyl(null, r, h, K.mat({ color: 0x14202d, metalness: 0.1, roughness: 0.85, envMapIntensity: 0.25 }), x, h / 2, z, null, null, r - 0.02, 64);
+    const m = K.mat({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.4 }); m.userData.keep = true;
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.005, 0.007, 8, 72), m); t.rotation.x = Math.PI / 2; t.position.set(x, h, z); K.scene.add(t); return h;
+  };
+  // a stack of coins (value bar), height ~ n coins
+  L.coins = (part, n, x, y, z, parent, col = 0xd9a520) => { const m = K.mat({ color: col, metalness: 0.85, roughness: 0.3 }, part); for (let i = 0; i < n; i++) K.cyl(part, 0.05, 0.014, m, x + (i % 2) * 0.002, y + 0.007 + i * 0.015, z, parent, null, null, 28); };
   return L;
 };
