@@ -1,5 +1,6 @@
 // 3.4 · Sharing a GPU: MIG walls one H100 into seven isolated slices; time-slicing takes turns on one GPU;
 // vGPU puts VMs on a hypervisor; passthrough hands one whole GPU to one VM.
+export const d3 = true;
 export const spec = { id: "t3-4", width: 620, height: 440, azimuth: 36, elevation: 36 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
