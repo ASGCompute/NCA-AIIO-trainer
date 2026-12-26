@@ -1212,3 +1212,47 @@ html[data-vendor="nvidia"] .u1 .unit .k, html[data-vendor="amd"] .u1 .unit .k { 
 .shr-r-post { width: 17px; height: 21px; }
 .shr-r-square { width: 20px; height: 20px; }
 .shr-r-wide { width: 27px; height: 14px; margin: 4px 0; }
+
+/* Telegram Mini App: applied only when telegram-webapp.js adds .tg-webapp.
+   Regular browser and installed PWA keep the rules above unchanged. */
+html.tg-webapp {
+  --tg-inset-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
+  --tg-inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --tg-inset-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px), var(--tg-content-safe-area-inset-left, 0px));
+  --tg-inset-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px), var(--tg-content-safe-area-inset-right, 0px));
+  background: var(--bg);
+}
+html.tg-webapp,
+html.tg-webapp body {
+  min-height: var(--tg-viewport-stable-height, 100dvh);
+  background: var(--bg);
+}
+html.tg-webapp body::before { height: var(--tg-inset-top); }
+html.tg-webapp .status { padding-top: calc(10px + var(--tg-inset-top)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .lesson-top { padding-top: calc(14px + var(--tg-inset-top)); }
+html.tg-webapp .onbtop { padding-top: calc(12px + var(--tg-inset-top)); }
+html.tg-webapp .screen {
+  padding-left: max(16px, var(--tg-inset-left));
+  padding-right: max(16px, var(--tg-inset-right));
+  padding-bottom: calc(var(--tabh) + 44px + var(--tg-inset-bottom));
+}
+html.tg-webapp .screen.full {
+  min-height: var(--tg-viewport-stable-height, 100dvh);
+  padding-bottom: calc(24px + var(--tg-inset-bottom));
+}
+html.tg-webapp .tabs { padding: 0 12px calc(10px + var(--tg-inset-bottom)); }
+html.tg-webapp .sheet { padding-bottom: calc(16px + var(--tg-inset-bottom)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .toast { bottom: calc(var(--tabh) + 28px + var(--tg-inset-bottom)); }
+html.tg-webapp .onb-cta,
+html.tg-webapp .n-cta { padding-bottom: calc(12px + var(--tg-inset-bottom)); }
+html.tg-webapp .shr-in { padding-bottom: calc(16px + var(--tg-inset-bottom)); padding-left: max(16px, var(--tg-inset-left)); padding-right: max(16px, var(--tg-inset-right)); }
+html.tg-webapp .figv-in,
+html.tg-webapp .f3-in,
+html.tg-webapp .n3-in {
+  padding-top: calc(10px + var(--tg-inset-top));
+  padding-bottom: calc(24px + var(--tg-inset-bottom));
+  padding-left: max(14px, var(--tg-inset-left));
+  padding-right: max(14px, var(--tg-inset-right));
+}
+html.tg-webapp .figv-max .figv-card { padding: var(--tg-inset-top) var(--tg-inset-right) var(--tg-inset-bottom) var(--tg-inset-left); }
+html.tg-webapp .figv-max .figv-tools { top: calc(10px + var(--tg-inset-top)); right: calc(10px + var(--tg-inset-right)); }
