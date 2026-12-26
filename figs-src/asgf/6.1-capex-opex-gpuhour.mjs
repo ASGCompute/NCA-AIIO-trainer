@@ -1,0 +1,41 @@
+// 6.1 · CapEx vs OpEx, the GPU-hour, and what a GPU-hour costs: amortization dominates, electricity is small; market medians end of 2026.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-6-1", topic: "6.1",
+  title: L("CapEx, OpEx и GPU-час", "CapEx, OpEx and the GPU-hour", "CapEx, OpEx y la hora-GPU"),
+  cap: L("Слева — разовые вложения (CapEx) и текущие расходы (OpEx). В центре — узел из 8 GPU и часы. Справа — из чего складывается цена GPU-часа: столбики монет. Схема-объяснение, цифры примерные.",
+    "Left: one-off investment (CapEx) and running costs (OpEx). Centre: an 8-GPU node and a clock. Right: what makes up the price of a GPU-hour, as stacks of coins. An explainer diagram with approximate numbers.",
+    "A la izquierda, la inversión única (CapEx) y los gastos corrientes (OpEx). En el centro, un nodo de 8 GPU y un reloj. A la derecha, de qué se compone el precio de la hora-GPU, en pilas de monedas. Esquema explicativo con cifras aproximadas."),
+  nodes: [
+    n("capex", "CapEx|капитал|capital|one-off|разов|único|server|сервер|servidor|building|здание|edificio", L("CapEx", "CapEx", "CapEx"), L("Разовые вложения в то, что служит годами: серверы, сеть, здание", "One-off investment in things that last for years: servers, network, building", "Inversión única en lo que dura años: servidores, red, edificio")),
+    n("opex", "OpEx|текущ|corriente|electricity|электрич|electricidad|people|люди|personal|colocation|колокац|support|поддержк", L("OpEx", "OpEx", "OpEx"), L("Текущие расходы: электричество, колокация, люди, поддержка", "Running costs: electricity, colocation, people, support", "Gastos corrientes: electricidad, colocación, personal, soporte")),
+    n("gpuh", "GPU-hour|GPU-час|hora-GPU|hour|час|hora|8 GPU", L("GPU-час", "GPU-hour", "Hora-GPU"), L("Час работы одной GPU · узел из 8 GPU за час = 8 GPU-часов", "One GPU working for one hour · an 8-GPU node for an hour = 8 GPU-hours", "Una GPU trabajando una hora · un nodo de 8 GPU durante una hora = 8 horas-GPU")),
+    n("amort", "amortization|амортизац|amortización|400 000|400,000|4 years|4 года|4 años|1.4|1,4|hardware|железо", L("Амортизация", "Amortization", "Amortización"), L("$400 000 за узел / (4 года ≈ 35 000 ч × 8 GPU) ≈ $1,4 за GPU-час при полной загрузке", "$400,000 per node / (4 years ≈ 35,000 h × 8 GPUs) ≈ $1.4 per GPU-hour at full load", "$400 000 por nodo / (4 años ≈ 35 000 h × 8 GPU) ≈ $1,4 por hora-GPU a plena carga")),
+    n("power", "power|электрич|electricidad|0.23|0,23|14 kW|14 кВт|PUE|0.10|0,10", L("Электричество", "Electricity", "Electricidad"), L("14 кВт × PUE 1,3 × $0,10 ≈ $1,8 в час на узел ≈ $0,23 за GPU-час", "14 kW × PUE 1.3 × $0.10 ≈ $1.8 an hour per node ≈ $0.23 per GPU-hour", "14 kW × PUE 1,3 × $0,10 ≈ $1,8 por hora y nodo ≈ $0,23 por hora-GPU")),
+    n("market", "market|рынок|mercado|on-demand|median|медиан|mediana|H100|H200|B200|price|цен|precio", L("Цены рынка", "Market prices", "Precios de mercado"), L("Медианы on-demand в конце 2026: ~$4 H100, ~$4,5 H200, ~$8,5 B200 за час", "On-demand medians at the end of 2026: ~$4 H100, ~$4.5 H200, ~$8.5 B200 per hour", "Medianas on-demand a fines de 2026: ~$4 H100, ~$4,5 H200, ~$8,5 B200 por hora")),
+  ],
+  steps: [
+    s("capex", [], "Расходы делят на два вида. CapEx — разовые вложения в то, что служит годами: серверы, сеть, здание.",
+      "Costs come in two kinds. CapEx is one-off investment in things that last for years: servers, network, the building.",
+      "Los costos son de dos tipos. CapEx es la inversión única en lo que dura años: servidores, red, el edificio."),
+    s("opex", ["opex"], "OpEx — текущие расходы, которые идут каждый месяц: электричество, колокация, люди, поддержка.",
+      "OpEx is running costs that come every month: electricity, colocation, people, support.",
+      "OpEx son los gastos corrientes de cada mes: electricidad, colocación, personal y soporte."),
+    s("gpuh", ["hour"], "Цену вычислений считают в GPU-часах: час работы одной GPU. Узел из 8 GPU за час — это 8 GPU-часов.",
+      "Compute is priced in GPU-hours: one GPU working for one hour. An 8-GPU node running for an hour is 8 GPU-hours.",
+      "El cómputo se cobra en horas-GPU: una GPU trabajando una hora. Un nodo de 8 GPU durante una hora son 8 horas-GPU."),
+    s("amort", [], "Посчитаем. Узел за $400 000 служит 4 года — около 35 000 часов × 8 GPU = 280 000 GPU-часов. Это ~$1,4 амортизации за GPU-час при полной загрузке.",
+      "Let's count. A $400,000 node lasts 4 years: about 35,000 hours × 8 GPUs = 280,000 GPU-hours. That is ~$1.4 of amortization per GPU-hour at full load.",
+      "Calculemos. Un nodo de $400 000 dura 4 años: unas 35 000 horas × 8 GPU = 280 000 horas-GPU. Son ~$1,4 de amortización por hora-GPU a plena carga."),
+    s("power", [], "Электричество: узел на 14 кВт при PUE 1,3 и $0,10 за кВт·ч — около $1,8 в час, или ~$0,23 за GPU-час. Главная часть цены — железо, а не электричество.",
+      "Electricity: a 14 kW node at PUE 1.3 and $0.10 per kWh costs about $1.8 an hour, or ~$0.23 per GPU-hour. The main part of the price is hardware, not electricity.",
+      "Electricidad: un nodo de 14 kW con PUE 1,3 y $0,10 por kWh cuesta unos $1,8 por hora, o ~$0,23 por hora-GPU. La parte principal del precio es el hardware, no la electricidad."),
+    s("market", [], "Для ориентира: в конце 2026 года медианы on-demand были около $4 за H100, $4,5 за H200 и $8,5 за B200 в час.",
+      "For reference: at the end of 2026 on-demand medians were about $4 for an H100, $4.5 for an H200 and $8.5 for a B200 per hour.",
+      "Como referencia: a fines de 2026 las medianas on-demand eran de unos $4 por H100, $4,5 por H200 y $8,5 por B200 la hora."),
+    s("", ["opex", "hour"], "Итог: CapEx — разово, OpEx — каждый месяц, а цену часа GPU в основном определяет стоимость железа и его загрузка.",
+      "In short: CapEx is paid once, OpEx every month, and the price of a GPU-hour is driven mostly by the cost of hardware and how busy it is.",
+      "En resumen: el CapEx se paga una vez, el OpEx cada mes, y el precio de la hora-GPU depende sobre todo del costo del hardware y de su uso."),
+  ],
+};
