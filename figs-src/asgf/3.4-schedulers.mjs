@@ -1,0 +1,43 @@
+// 3.4 · Sharing GPUs: a scheduler head node hands GPUs of 4 open servers to a Slurm training job and Kubernetes pods, one GPU is split by MIG, DCGM watches a hot GPU.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-3-4", topic: "3.4",
+  title: L("Кто делит GPU: Slurm, Kubernetes, MIG, DCGM", "Who shares the GPUs: Slurm, Kubernetes, MIG, DCGM", "Quién reparte las GPU: Slurm, Kubernetes, MIG, DCGM"),
+  cap: L("Четыре сервера со снятыми крышками, 32 GPU. Цвет на радиаторе — кому отдан GPU: оранжевый — задача Slurm, синий — сервисы Kubernetes, зелёный — GPU, разделённый MIG, красный — горячий GPU под наблюдением DCGM. Упрощённая модель.",
+    "Four servers with their lids off, 32 GPUs. The colour on a heatsink shows who has the GPU: orange is a Slurm job, blue is Kubernetes services, green is a GPU split by MIG, red is a hot GPU watched by DCGM. Simplified model.",
+    "Cuatro servidores sin tapa, 32 GPU. El color del disipador indica de quién es la GPU: naranja, un trabajo de Slurm; azul, servicios de Kubernetes; verde, una GPU dividida con MIG; rojo, una GPU caliente vigilada por DCGM. Modelo simplificado."),
+  nodes: [
+    n("sched", "scheduler|планировщик|planificador|head|queue|очередь|cola", L("Планировщик", "Scheduler", "Planificador"), L("Принимает заявки и решает, какой задаче какие GPU отдать", "Takes requests and decides which job gets which GPUs", "Recibe peticiones y decide qué GPU van a cada trabajo")),
+    n("slurm", "Slurm|job|задач|trabajo|training|обучен|batch", L("Задача Slurm", "Slurm job", "Trabajo de Slurm"), L("Очередь задач, классика для обучения · «дай 16 GPU на 10 часов»", "A job queue, the classic for training · \"give me 16 GPUs for 10 hours\"", "Una cola de trabajos, lo clásico para entrenar · «dame 16 GPU por 10 horas»")),
+    n("k8s", "Kubernetes|K8s|pod|container|контейнер|contenedor|inference|инференс", L("Kubernetes", "Kubernetes", "Kubernetes"), L("Управляет контейнерами и долгоживущими сервисами · чаще для инференса", "Manages containers and long-running services · used more for inference", "Gestiona contenedores y servicios de larga duración · más usado para inferencia")),
+    n("mig", "MIG|split|делит|divide|partition|слайс|slice", L("MIG", "MIG", "MIG"), L("Делит один GPU на части, до 7 изолированных · каждой задаче своя память и вычисления", "Splits one GPU into up to 7 isolated parts · each job gets its own memory and compute", "Divide una GPU en hasta 7 partes aisladas · cada trabajo tiene su memoria y cómputo")),
+    n("dcgm", "DCGM|monitor|мониторинг|temperature|температур|throttl|троттлинг|error|ошибк", L("DCGM", "DCGM", "DCGM"), L("Мониторинг и диагностика GPU от NVIDIA · температура, троттлинг, ошибки памяти, потребление", "NVIDIA's GPU monitoring and diagnostics · temperature, throttling, memory errors, power", "Monitoreo y diagnóstico de GPU de NVIDIA · temperatura, throttling, errores de memoria, consumo")),
+  ],
+  steps: [
+    s("", [], "Четыре сервера — это 32 GPU. Задач всегда больше, чем GPU, поэтому их делят специальные программы.",
+      "Four servers make 32 GPUs. There are always more jobs than GPUs, so special software shares them out.",
+      "Cuatro servidores son 32 GPU. Siempre hay más trabajos que GPU, así que programas especiales las reparten."),
+    s("sched", ["jobs", "pods"], "Планировщик принимает заявки и решает, какой задаче какие GPU отдать.",
+      "The scheduler takes requests and decides which job gets which GPUs.",
+      "El planificador recibe peticiones y decide qué GPU van a cada trabajo."),
+    s("slurm", ["jobs"], "Slurm — очередь задач, классика для обучения: «дай 16 GPU на 10 часов». Здесь одна задача заняла два сервера целиком.",
+      "Slurm is a job queue, the classic for training: \"give me 16 GPUs for 10 hours\". Here one job has taken two whole servers.",
+      "Slurm es una cola de trabajos, lo clásico para entrenar: «dame 16 GPU por 10 horas». Aquí un trabajo ocupa dos servidores enteros."),
+    s("k8s", ["pods"], "Kubernetes запускает контейнеры и долгоживущие сервисы, поэтому чаще его используют для инференса.",
+      "Kubernetes runs containers and long-running services, so it is used more for inference.",
+      "Kubernetes ejecuta contenedores y servicios de larga duración, por eso se usa más para inferencia."),
+    s("mig", [], "Если задаче не нужен целый GPU, MIG делит один GPU на части — до семи изолированных.",
+      "If a job does not need a whole GPU, MIG splits one GPU into parts — up to seven isolated ones.",
+      "Si un trabajo no necesita una GPU entera, MIG divide una GPU en partes, hasta siete aisladas."),
+    s("dcgm", ["metrics"], "DCGM — инструмент NVIDIA для мониторинга и диагностики: температура, троттлинг, ошибки памяти, потребление.",
+      "DCGM is NVIDIA's monitoring and diagnostics tool: temperature, throttling, memory errors, power draw.",
+      "DCGM es la herramienta de NVIDIA de monitoreo y diagnóstico: temperatura, throttling, errores de memoria, consumo."),
+    s("dcgm", ["metrics"], "Если один GPU из восьми работает медленнее и горячее, первым делом смотрят его показатели в DCGM.",
+      "If one GPU out of eight runs slower and hotter, the first step is to look at its readings in DCGM.",
+      "Si una GPU de ocho va más lenta y caliente, lo primero es mirar sus valores en DCGM."),
+    s("", ["jobs", "pods", "metrics"], "Итог: Slurm — для обучения, Kubernetes — для сервисов, MIG — для маленьких задач, DCGM — следит за здоровьем GPU.",
+      "In short: Slurm for training, Kubernetes for services, MIG for small jobs, DCGM watches GPU health.",
+      "En resumen: Slurm para entrenar, Kubernetes para servicios, MIG para trabajos pequeños, DCGM vigila la salud de las GPU."),
+  ],
+};
