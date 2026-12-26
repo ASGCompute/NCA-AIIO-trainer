@@ -816,7 +816,7 @@ const lastDay = () => Object.keys(S.activeDays).sort().pop() || '';
 function remindSoon() {
   if (!window.NOTIFY) return;
   clearTimeout(remindT);
-  remindT = setTimeout(() => NOTIFY.sync({ at: S.remindAt || '20:00', day: today(), done: doneToday(), lastDay: lastDay(), streak: streakNow(), due: dueCount(), examDays: examDaysLeft() }), 400);
+  remindT = setTimeout(() => { const cur = currentNode(); NOTIFY.sync({ at: S.remindAt || '20:00', day: today(), done: doneToday(), lastDay: lastDay(), streak: streakNow(), dues: Object.values(S.cards).map(c => c && c.due).filter(Boolean), examDays: examDaysLeft(), topic: cur ? TOPICS[cur] : '', code: CM.code }); }, 400);
 }
 async function remindToggle(on) {
   const N = window.NOTIFY;
@@ -836,7 +836,7 @@ function remindBlock() {
   const st = window.NOTIFY ? NOTIFY.status() : 'unsupported';
   const time = `<input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}">`;
   if (st === 'native' || st === 'unsupported') return `<div class="row">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
-  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Если урок уже пройден, напоминания в этот день не будет.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
+  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
   return `<div class="row">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
 }
 // Asked in the app first, after the first finished lesson, never on the first screen; "not now" asks again 3 lessons later.
@@ -2141,6 +2141,17 @@ function enExamNote() {
   document.body.appendChild(box);
   setTimeout(() => { const b = box.querySelector('.btn'); if (b) b.focus(); }, 50);
 }
+// A tap on a reminder: ?go=review opens a review session (when something is due), ?go=lesson the path at the next lesson.
+function goFromReminder(go) {
+  if (!go) return;
+  try { const u = new URL(location.href); u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  if (!S.onboarded || view === 'lesson' || view === 'examrun') return;
+  if (go === 'review' && dueCount() > 0) return startReview('review');
+  tab = 'learn'; openNode = currentNode(); learnY = null; renderLearn();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'aiio-go') goFromReminder(e.data.go); });
+// The iOS app (native.js) fires the same thing when a local notification is tapped: dispatchEvent(new CustomEvent('aiio-go', { detail: 'review' })).
+window.addEventListener('aiio-go', e => goFromReminder(e.detail));
 // A small, stable surface for add-ons loaded after this file (agent.js: the AI tutor panel).
 window.APP = { page, full, esc, toast, I, save, home, sync, get S() { return S; }, get view() { return view; }, set view(v) { view = v; }, renderSettings };
 try {
@@ -2151,6 +2162,7 @@ try {
   if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
   if (S.onboarded && !reopen) setTimeout(() => streakPop('remind'), 600);
   if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
+  goFromReminder(new URLSearchParams(location.search).get('go'));
   if (S.newCourse) { delete S.newCourse; toast(tr('Курс {0}: свой прогресс с нуля. Прогресс другого курса сохранён.', CM.code)); }
   if (brokenRaw) toast(tr('Сохранение было повреждено, копия отложена. Начинаем с чистого листа'));
 } catch (err) { recovery(err); }
