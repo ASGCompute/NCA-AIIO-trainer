@@ -1634,13 +1634,15 @@ const ROLE_ART = (() => {
       face(75, 42, { hc: '#5a3a24' }),
   };
 })();
+// Approved 3D role cards (4:3). Keys are the ROLES ids, which stay unchanged.
+const ROLE_CARD = { partner: '01-partner-intern.png', infra: '02-ai-infra-engineer.png', dev: '03-ai-app-developer.png', dc: '04-dc-builder-operator.png' };
 function rolePick() {
   const cur = getRole(), done = doneCourses();
   const rs = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1);
   if (!rs.length) return '';
   const cards = rs.map(([r]) => {
     const on = cur && cur.id === r.id;
-    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><svg class="rart" viewBox="0 0 160 120" aria-hidden="true">${ROLE_ART[r.id] || ''}</svg><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
+    return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><img class="rart" src="./assets/role-cards/${ROLE_CARD[r.id] || ''}" alt="" aria-hidden="true" width="1152" height="864" decoding="async"><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
   }).join('');
   const sel = cur && rs.find(([r]) => r.id === cur.id);
   const route = sel ? `<div class="rroute"><span class="rlabel">${tr('Твой маршрут')}</span><span class="muted small">${tr(sel[0].desc)}</span><span class="rchips">${sel[1].map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>')}</span></div>`
