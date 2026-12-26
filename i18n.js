@@ -2,9 +2,19 @@
 // UI and content strings are keyed by their original (Russian or English) text; a missing key falls back to the original.
 const LANGS = { en: 'English', ru: 'Русский', es: 'Español' };
 // No saved choice: follow the browser language when it is one we have, otherwise English.
+// Inside Telegram, and only until the learner picks a language, use Telegram's language_code.
 const LANG = (() => {
   const has = l => typeof l === 'string' && Object.prototype.hasOwnProperty.call(LANGS, l);
   try { const l = localStorage.getItem('aiio-lang'); if (has(l)) return l; } catch (e) {}
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const inside = tg && ((typeof tg.initData === 'string' && tg.initData.length > 0) || (tg.platform && tg.platform !== 'unknown'));
+    if (inside) {
+      const code = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+      const short = String(code || '').slice(0, 2).toLowerCase();
+      return has(short) ? short : 'en';
+    }
+  } catch (e) {}
   const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
   return has(nav) ? nav : 'en';
 })();
