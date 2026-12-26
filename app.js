@@ -1630,17 +1630,17 @@ const ROLE_ART = (() => {
 // Approved 3D role cards (4:3). Keys are the ROLES ids, which stay unchanged.
 const ROLE_CARD = { partner: '01-partner-intern.png', infra: '02-ai-infra-engineer.png', dev: '03-ai-app-developer.png', dc: '04-dc-builder-operator.png' };
 function rolePick() {
-  const cur = getRole(), done = doneCourses();
+  const cur = getRole();
   const rs = ROLES.map(r => [r, roleCourses(r)]).filter(([, l]) => l.length > 1);
   if (!rs.length) return '';
   const cards = rs.map(([r]) => {
     const on = cur && cur.id === r.id;
     return `<button class="role ${on ? 'on' : ''}" data-role="${r.id}" aria-pressed="${!!on}"><img class="rart" src="./assets/role-cards/${ROLE_CARD[r.id] || ''}" alt="" aria-hidden="true" width="1152" height="864" decoding="async"><b>${tr(r.name)}</b>${on ? `<span class="rok">${I.check}</span>` : ''}</button>`;
   }).join('');
-  const sel = cur && rs.find(([r]) => r.id === cur.id);
-  const route = sel ? `<div class="rroute"><span class="rlabel">${tr('Твой маршрут')}</span><span class="muted small">${tr(sel[0].desc)}</span><span class="rchips">${sel[1].map(k => `<span class="rchip ${done.includes(k) ? 'done' : ''} ${k === COURSE ? 'here' : ''}">${done.includes(k) ? I.check : ''}${COURSES[k].code}</span>`).join('<span class="rarrow" aria-hidden="true">›</span>')}</span></div>`
-    : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
-  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div><div class="ctrack"><span class="ccount">${tr('Или выбери отдельный курс')}</span></div>`;
+  const picked = !!(cur && rs.some(([r]) => r.id === cur.id));
+  // No "Your route" block and no "Or pick a single course" line: the learner is already picking a course (Aidar, 2026-12-25).
+  const route = picked ? '' : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
+  return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div>`;
 }
 // Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
 const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
