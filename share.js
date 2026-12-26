@@ -19,10 +19,10 @@
   const ASG_D = 'M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z';
   const C = { bg: '#080808', ink: '#F4F0E8', stone: '#B5ADA5', graphite: '#5E5850', orange: '#FF6A13', line: '#2e2a26' };
   const FORMATS = {
-    story: { w: 1080, h: 1920, label: 'Сторис', nets: 'Instagram · TikTok · Facebook' },
-    post: { w: 1080, h: 1350, label: 'Пост', nets: 'Instagram · Facebook · LinkedIn' },
-    square: { w: 1080, h: 1080, label: 'Квадрат', nets: 'Telegram · WhatsApp · X' },
-    wide: { w: 1200, h: 630, label: 'Ссылка', nets: 'X · LinkedIn · Facebook' },
+    story: { w: 1080, h: 1920, label: 'Сторис', ratio: '9:16' },
+    post: { w: 1080, h: 1350, label: 'Пост', ratio: '4:5' },
+    square: { w: 1080, h: 1080, label: 'Квадрат', ratio: '1:1' },
+    wide: { w: 1200, h: 630, label: 'Ссылка', ratio: '1.91:1' },
   };
   const T = {
     en: { 'Поделиться': 'Share', 'Поделиться достижением': 'Share your achievement', 'Сторис': 'Story', 'Пост': 'Post', 'Квадрат': 'Square', 'Ссылка': 'Wide',
@@ -61,6 +61,10 @@
     return mascotImg;
   }
   // A picture passed as an SVG string (o.scene, e.g. the built Factory stage) replaces the mascot on the card.
+  // A 3D illustration passed as an image URL (o.art, the Factory stage picture).
+  function pngImg(src) {
+    return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  }
   function svgImg(svg) {
     // Labels inside the scene are for the app; on a card they collide with the building, so they are dropped.
     svg = svg.replace(/<text[\s\S]*?<\/text>/g, '');
@@ -136,25 +140,81 @@
   }
   function centered(ctx, lines, cx, y, lh) { ctx.textAlign = 'center'; lines.forEach(l => { y += lh; ctx.fillText(l, cx, y); }); ctx.textAlign = 'left'; return y; }
 
+  // Chip and footer labels on the card are English, like the Design reference cards.
+  const t2 = k => k;
+  // Dark ASG background: charcoal gradient, an orange glow behind the picture and a faint grid.
+  function cardBackground(ctx, W, H, fac) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#161616'); g.addColorStop(0.55, fac ? '#141414' : '#111317'); g.addColorStop(1, fac ? '#101012' : '#0c0d10');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const wide = W / H > 1.4, gx = wide ? W * 0.8 : W * 0.5, gy = wide ? H * 0.5 : H * 0.4, R = Math.max(W, H) * 0.55;
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+    glow.addColorStop(0, 'rgba(255,106,19,.22)'); glow.addColorStop(1, 'rgba(255,106,19,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    const step = Math.round(48 * (wide ? H / 630 : W / 1080));
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.032)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += step) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += step) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+    ctx.restore();
+    const m = Math.round(22 * (wide ? H / 630 : W / 1080));
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(m, m, W - 2 * m, H - 2 * m, m * 1.2); else ctx.rect(m, m, W - 2 * m, H - 2 * m);
+    ctx.stroke(); ctx.restore();
+    // Orange accent line along the bottom edge.
+    const bl = ctx.createLinearGradient(0, 0, W, 0);
+    bl.addColorStop(0, '#FF6A13'); bl.addColorStop(0.4, '#FF8A3D'); bl.addColorStop(1, 'rgba(255,106,19,0)');
+    ctx.fillStyle = bl; ctx.fillRect(0, H - Math.max(4, Math.round(H * 0.005)), W, Math.max(4, Math.round(H * 0.005)));
+  }
+  function chip(ctx, label, right, cy, fs) {
+    ctx.save(); ctx.font = '600 ' + fs + 'px Inter, Arial, sans-serif';
+    const up = label.toUpperCase(), tw = spacedW(ctx, up, fs * 0.14), padx = fs * 1.1, h = fs * 2.3, dot = fs * 0.28;
+    const w = tw + padx * 2 + dot * 2 + fs * 0.6, x = right - w, y = cy - h / 2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,106,19,.10)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,106,19,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(x + padx + dot, cy, dot, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FF8A3D'; ctx.textBaseline = 'middle';
+    spaced(ctx, up, x + padx + dot * 2 + fs * 0.6, cy, fs * 0.14);
+    ctx.restore(); ctx.textBaseline = 'alphabetic';
+  }
+  // Soft edges for a 3D illustration, so its dark backdrop melts into the card.
+  function faded(img, sw, sh) {
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw)); c.height = Math.max(1, Math.round(sh));
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'destination-in';
+    const g = x.createRadialGradient(c.width * 0.52, c.height * 0.5, 0, c.width * 0.52, c.height * 0.5, Math.max(c.width, c.height) * 0.62);
+    g.addColorStop(0, '#000'); g.addColorStop(0.55, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.save(); x.translate(0, 0); x.scale(1, c.height / c.width * (c.width / c.height)); x.restore();
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
   function draw(cv, o, format, img) {
     const F = FORMATS[format] || FORMATS.story, W = F.w, H = F.h;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     ctx.textBaseline = 'alphabetic';
+    const fac = o.kind === 'fac';
+    cardBackground(ctx, W, H, fac);
     const wide = W / H > 1.4, s = wide ? H / 630 : W / 1080, p = Math.round((wide ? 64 : 80) * s);
-    const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1;
+    const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1 || (o.kind === 'fac' && !!o.art && !!img);
     // Stories and TikTok cover the top and bottom with their own buttons: keep the logo and the link out of those zones.
     const pt = format === 'story' ? Math.round(H * 0.1) : p, pb = format === 'story' ? Math.round(H * 0.11) : p;
     const cx = W / 2;
     // ── logo, large and centred (the brand is on every card) ──
     const lh = Math.round((wide ? 54 : format === 'story' ? 80 : 66) * s);
     if (wide) logo(ctx, p, pt, lh); else logo(ctx, cx - logoW(lh) / 2, pt, lh);
-    // ── footer: only the course, small and quiet (the link travels in the post text, not on the picture) ──
-    const ff = Math.round((wide ? 24 : format === 'story' ? 32 : 28) * s);
-    const course = o.course || '';
-    fit(ctx, course, '400', ff, W - 2 * p, '"DejaVu Sans Mono", monospace'); ctx.fillStyle = C.stone;
-    ctx.textAlign = wide ? 'left' : 'center'; ctx.fillText(course, wide ? p : cx, H - pb); ctx.textAlign = 'left';
+    // Factory cards carry the "AI Factory build" chip at the top right, as on the Design reference card.
+    if (fac && wide) chip(ctx, t2('AI Factory build'), W - p, pt + lh / 2, Math.round(22 * s));
+    // ── footer: learn.asgcompute.com after a short orange dash, on every card (the link also travels in the post text) ──
+    const ff = Math.round((wide ? 25 : format === 'story' ? 32 : 28) * s);
+    const url = 'learn.asgcompute.com', dash = Math.round(ff * 1.35), gap = Math.round(ff * 0.5);
+    ctx.font = '500 ' + ff + 'px Inter, Arial, sans-serif';
+    const uw = ctx.measureText(url).width, ux = wide ? p : cx - (dash + gap + uw) / 2, uy = H - pb;
+    ctx.fillStyle = C.orange; ctx.beginPath();
+    const dh = Math.max(3, Math.round(ff * 0.12));
+    if (ctx.roundRect) ctx.roundRect(ux, uy - ff * 0.32 - dh / 2, dash, dh, dh / 2); else ctx.rect(ux, uy - ff * 0.32 - dh / 2, dash, dh);
+    ctx.fill();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(url, ux + dash + gap, uy);
     const top = pt + lh + (wide ? 20 : 50) * s, bottom = H - pb - ff * (wide ? 2.2 : 3);
     // ── text block sizes ──
     const textW = wide ? W * 0.5 - p : W - 2 * p;
@@ -173,7 +233,7 @@
       let sw = wide ? W * 0.46 : W - 2 * p, sh = sw / ar; if (sh > heroH) { sh = heroH; sw = sh * ar; }
       const sx = wide ? W - p - sw : cx - sw / 2, sy = hy - sh / 2;
       confetti(ctx, sx + sw / 2, hy, Math.min(sw, sh * 1.3) * 0.5, 40, o.kind + o.title, cbox, accentOf(o));
-      ctx.drawImage(img, sx, sy, sw, sh);
+      if (o.art) ctx.drawImage(faded(img, sw, sh), sx, sy, sw, sh); else ctx.drawImage(img, sx, sy, sw, sh);
       if (o.big) { // GPU count badge on the picture
         const bf = Math.round((wide ? 40 : 56) * s), label = o.big + ' ' + (o.unit || ''); ctx.font = '700 ' + bf + 'px Inter, Arial, sans-serif';
         const bw = ctx.measureText(label).width + bf * 1.1, bh = bf * 1.6, bx = sx + sw - bw, by = sy + sh - bh;
@@ -232,7 +292,7 @@
     w.innerHTML = `<div class="shr-in">
       <div class="shr-head"><h3>${t('Поделиться достижением')}</h3><button class="shr-x" type="button" aria-label="${t('Закрыть')}">✕</button></div>
       <div class="shr-pv"><canvas aria-label="${t('Поделиться достижением')}"></canvas></div>
-      <div class="shr-fmt" role="radiogroup" aria-label="${t('Размер для соцсети')}">${Object.keys(FORMATS).map(k => `<button type="button" role="radio" data-f="${k}"><b>${t(FORMATS[k].label)}</b><small>${FORMATS[k].nets}</small></button>`).join('')}</div>
+      <div class="shr-fmt" role="radiogroup" aria-label="${t('Размер для соцсети')}">${Object.keys(FORMATS).map(k => `<button type="button" role="radio" data-f="${k}"><i class="shr-ratio shr-r-${k}" aria-hidden="true"></i><b>${t(FORMATS[k].label)}</b><small>${FORMATS[k].ratio} · ${FORMATS[k].w}×${FORMATS[k].h}</small></button>`).join('')}</div>
       ${canNativeShare || webShare ? `<button class="btn" type="button" data-go>${ICON}${t('Поделиться')}</button>` : `<p class="muted small">${t('Сохрани картинку и добавь её в пост')}</p><div class="shr-nets">${NETS.map(([n]) => `<button type="button" class="btn dark sm" data-net="${n}">${n}</button>`).join('')}</div>`}
       <div class="shr-row"><button class="btn dark sm" type="button" data-save>${t('Сохранить картинку')}</button><button class="btn dark sm" type="button" data-copy>${t('Скопировать ссылку')}</button></div>
     </div>`;
@@ -245,7 +305,7 @@
       w.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.f === fmt)));
       const F = FORMATS[fmt]; cv.style.aspectRatio = F.w + ' / ' + F.h;
       blob = file = null;
-      ready = Promise.all([fontsReady(), o.scene ? svgImg(o.scene).then(im => im || mascot()) : mascot()]).then(([, img]) => { draw(cv, o, fmt, img); return toBlob(cv); }).then(b => {
+      ready = Promise.all([fontsReady(), o.art ? pngImg(o.art).then(im => im || (o.scene ? svgImg(o.scene).then(x => x || mascot()) : mascot())) : o.scene ? svgImg(o.scene).then(im => im || mascot()) : mascot()]).then(([, img]) => { draw(cv, o, fmt, img); return toBlob(cv); }).then(b => {
         blob = b; try { file = b && typeof File === 'function' ? new File([b], name(), { type: 'image/png' }) : null; } catch (e) { file = null; }
       });
     };
