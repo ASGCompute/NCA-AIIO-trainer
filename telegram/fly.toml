@@ -1,7 +1,7 @@
 # Fly.io app for @asg_academy_bot. Deploy from the repo root:
 #   fly launch --no-deploy --copy-config --config telegram/fly.toml
 #   fly volumes create telegram_data -a asg-academy-telegram -r fra -s 1
-#   fly secrets set -a asg-academy-telegram TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... CRON_SECRET=...
+#   fly secrets set -a asg-academy-telegram TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... CRON_SECRET=... ADMIN_STATS_SECRET=...
 #   fly deploy --config telegram/fly.toml --dockerfile telegram/Dockerfile
 app = "asg-academy-telegram"
 primary_region = "fra"

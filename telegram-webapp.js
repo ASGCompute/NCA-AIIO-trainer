@@ -288,17 +288,99 @@ function bindCloud(tg) {
     };
   }
 
-  api('/api/telegram/auth', { method: 'POST', body: JSON.stringify({ initData: tg.initData, tz }) }).then(r => {
+  const startParam = (() => {
+    try {
+      const fromTg = tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (fromTg) return String(fromTg);
+      return new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
+    } catch (e) { return ''; }
+  })();
+
+  const pendingEvents = [];
+  const track = (name, extra) => {
+    const payload = Object.assign({ name }, extra || {});
+    if (startParam && !payload.source) payload.source = startParam;
+    if (!acc.token) { pendingEvents.push(payload); return; }
+    try {
+      fetch(TG_API + '/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + acc.token },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch (e) {}
+  };
+  const flushEvents = () => {
+    const queued = pendingEvents.splice(0, pendingEvents.length);
+    queued.forEach(p => track(p.name, p));
+  };
+
+  let snap = null;
+  const readSnap = () => {
+    const app = window.APP;
+    const S = app && app.S;
+    if (!S || !S.stats) return null;
+    return {
+      lessons: S.stats.lessons || 0,
+      answered: S.stats.answered || 0,
+      exams: (S.exams && S.exams.length) || 0,
+    };
+  };
+  const detectProgress = () => {
+    const now = readSnap();
+    if (!now) return;
+    if (!snap) { snap = now; return; }
+    const cap = (from, to, name) => { for (let i = from, n = 0; i < to && n < 80; i++, n++) track(name); };
+    cap(snap.lessons, now.lessons, 'lesson_complete');
+    cap(snap.answered, now.answered, 'quiz_answer');
+    cap(snap.exams, now.exams, 'mock_exam_complete');
+    snap = now;
+  };
+  const watchProgress = () => {
+    try { snap = readSnap(); } catch (e) { snap = null; }
+    const app = window.APP;
+    if (app && typeof app.save === 'function' && !app.__tgTracked) {
+      app.__tgTracked = true;
+      const save0 = app.save;
+      app.save = function () {
+        const r = save0.apply(this, arguments);
+        try { detectProgress(); } catch (e) {}
+        return r;
+      };
+    }
+    const share = window.SHARE;
+    if (share && typeof share.open === 'function' && !share.__tgTracked) {
+      share.__tgTracked = true;
+      const open0 = share.open;
+      share.open = function () {
+        try { track('share_click'); } catch (e) {}
+        return open0.apply(this, arguments);
+      };
+    }
+  };
+
+  document.addEventListener('click', e => {
+    if (window.SHARE && window.SHARE.__tgTracked) return;
+    const b = e.target && e.target.closest && e.target.closest('[data-share]');
+    if (b) track('share_click');
+  }, true);
+
+  api('/api/telegram/auth', { method: 'POST', body: JSON.stringify({ initData: tg.initData, tz, startParam }) }).then(r => {
     if (!r || !r.ok || !r.token) return;
     acc = { token: r.token, user: r.user, reminders: r.user && r.user.reminders };
     try { localStorage.setItem(TG_KEY, JSON.stringify(acc)); } catch (e) {}
     wrapNotify();
+    watchProgress();
+    track('webapp_open');
+    flushEvents();
     syncProgress();
   });
 
   wrapNotify();
+  watchProgress();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncProgress(); });
-  setInterval(() => { if (document.visibilityState === 'visible') syncProgress(); }, 5 * 60e3);
+  setInterval(() => { if (document.visibilityState === 'visible') { syncProgress(); detectProgress(); } }, 5 * 60e3);
+  setInterval(() => { if (document.visibilityState === 'visible') detectProgress(); }, 4000);
 }
 
 start();

@@ -7,6 +7,9 @@ import { mergeAppState } from '../mcp/tutor.mjs';
 const sha = s => createHash('sha256').update(String(s)).digest('base64url');
 const rnd = (n = 32) => randomBytes(n).toString('base64url');
 const DAY = 864e5;
+const MAX_EVENTS = 200000;
+export const EVENT_NAMES = ['bot_start', 'webapp_open', 'lesson_complete', 'quiz_answer', 'mock_exam_complete', 'share_click'];
+export const CLIENT_EVENTS = new Set(['webapp_open', 'lesson_complete', 'quiz_answer', 'mock_exam_complete', 'share_click']);
 export const COURSE_IDS = ['asgf', 'agentic', 'aiio', 'amad', 'rocm', 'rocmp', 'dcb', 'dcai'];
 export const COURSE_LS = {
   asgf: 'aiio-path-v2-asgf', agentic: 'aiio-path-v2-agentic', aiio: 'aiio-path-v2', amad: 'aiio-path-v2-amad',
@@ -22,16 +25,40 @@ const freshUser = id => ({
   lastName: '',
   language: 'en',
   languageManual: false,
+  source: '',
   created: Date.now(),
   seen: Date.now(),
+  activeDays: {},
+  funnel: { lessons: 0, quizzes: 0, exams: 0, shares: 0 },
   reminders: { on: false, at: '20:00', tz: 'UTC', lastSentDay: '' },
   progress: { courses: {}, career: null, campus: null, role: '', prefs: {} },
 });
 
+export function utcDay(ts = Date.now()) {
+  return new Date(ts).toISOString().slice(0, 10);
+}
+
+export function sanitizeSource(raw) {
+  const s = String(raw || '').trim().slice(0, 64);
+  if (!s || !/^[A-Za-z0-9_-]+$/.test(s)) return '';
+  return s;
+}
+
+function markActive(u, ts = Date.now()) {
+  if (!u) return;
+  u.activeDays = u.activeDays && typeof u.activeDays === 'object' ? u.activeDays : {};
+  u.activeDays[utcDay(ts)] = 1;
+  const keys = Object.keys(u.activeDays).sort();
+  if (keys.length > 40) keys.slice(0, keys.length - 40).forEach(k => { delete u.activeDays[k]; });
+}
+
 export function createStore({ dir = null, log = () => {} } = {}) {
   const file = dir ? join(dir, 'telegram.json') : null;
-  let db = { v: 1, users: {}, tokens: {} };
+  let db = { v: 2, users: {}, tokens: {}, events: [] };
   if (file) try { db = { ...db, ...JSON.parse(readFileSync(file, 'utf8')) }; } catch (e) {}
+  if (!db.users || typeof db.users !== 'object') db.users = {};
+  if (!db.tokens || typeof db.tokens !== 'object') db.tokens = {};
+  if (!Array.isArray(db.events)) db.events = [];
   let timer = null;
   const flush = () => {
     timer = null;
@@ -51,9 +78,43 @@ export function createStore({ dir = null, log = () => {} } = {}) {
     if (from.first_name) u.firstName = String(from.first_name).slice(0, 64);
     if (from.last_name) u.lastName = String(from.last_name).slice(0, 64);
     if (from.language_code && !u.languageManual) u.language = mapLang(from.language_code);
+    if (typeof u.source !== 'string') u.source = '';
+    if (!u.funnel || typeof u.funnel !== 'object') u.funnel = { lessons: 0, quizzes: 0, exams: 0, shares: 0 };
     u.seen = Date.now();
+    markActive(u, u.seen);
     dirty();
     return u;
+  }
+
+  function setSource(u, raw) {
+    if (!u) return '';
+    const source = sanitizeSource(raw);
+    if (!source || u.source) return u.source || '';
+    u.source = source;
+    dirty();
+    return u.source;
+  }
+
+  function logEvent(uid, name, extra = {}) {
+    if (!EVENT_NAMES.includes(name) || !uid) return null;
+    const t = Date.now();
+    const ev = { t, uid, name };
+    const source = sanitizeSource(extra.source);
+    if (source) ev.source = source;
+    db.events.push(ev);
+    if (db.events.length > MAX_EVENTS) db.events.splice(0, db.events.length - MAX_EVENTS);
+    const u = db.users[uid];
+    if (u) {
+      if (!u.funnel || typeof u.funnel !== 'object') u.funnel = { lessons: 0, quizzes: 0, exams: 0, shares: 0 };
+      if (name === 'lesson_complete') u.funnel.lessons = (u.funnel.lessons || 0) + 1;
+      if (name === 'quiz_answer') u.funnel.quizzes = (u.funnel.quizzes || 0) + 1;
+      if (name === 'mock_exam_complete') u.funnel.exams = (u.funnel.exams || 0) + 1;
+      if (name === 'share_click') u.funnel.shares = (u.funnel.shares || 0) + 1;
+      markActive(u, t);
+      u.seen = t;
+    }
+    dirty();
+    return ev;
   }
 
   const userById = id => db.users[id] || null;
@@ -100,6 +161,7 @@ export function createStore({ dir = null, log = () => {} } = {}) {
     }
     if (body.snapshot && typeof body.snapshot === 'object') u.progress.snapshot = sanitizeSnapshot(body.snapshot);
     u.seen = Date.now();
+    markActive(u, u.seen);
     dirty();
     const out = {};
     for (const c of COURSE_IDS) if (u.progress.courses[c]) out[c] = u.progress.courses[c];
@@ -116,15 +178,16 @@ export function createStore({ dir = null, log = () => {} } = {}) {
 
   const publicUser = u => ({
     id: u.id, telegramId: u.telegramId, username: u.username, firstName: u.firstName,
-    language: u.language, languageManual: !!u.languageManual,
+    language: u.language, languageManual: !!u.languageManual, source: u.source || '',
     reminders: publicReminders(u),
   });
   const publicReminders = u => ({ on: !!u.reminders.on, at: u.reminders.at, tz: u.reminders.tz });
 
   return {
     db, flush, dirty, upsertFromTelegram, userById, userByTelegram, issueToken, userByToken,
-    syncProgress, setReminders, publicUser, publicReminders,
+    syncProgress, setReminders, publicUser, publicReminders, setSource, logEvent,
     users: () => Object.values(db.users),
+    events: () => db.events,
   };
 }
 
