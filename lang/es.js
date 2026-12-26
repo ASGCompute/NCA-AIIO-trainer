@@ -3025,4 +3025,6 @@ Object.assign(DICT, {
 "Стойки перегреты, мощность упала вдвое. Сначала повтор, потом стройка!": "Los racks se sobrecalientan, la potencia bajó a la mitad. ¡Primero el repaso, luego la obra!",
 "Стройка стоит уже {0}. Рабочие ждут, техника простаивает.": "La obra lleva {0} parada. El equipo espera y las máquinas están quietas.",
 "Часть стоек греется, не забудь про повтор.": "Algunos racks se calientan, no olvides el repaso.",
+"Повтор дня": "Repaso del día",
+"Продолжить путь": "Seguir el camino",
 });

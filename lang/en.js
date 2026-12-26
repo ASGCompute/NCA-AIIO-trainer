@@ -1986,4 +1986,6 @@ Object.assign(DICT, {
 "Стойки перегреты, мощность упала вдвое. Сначала повтор, потом стройка!": "The racks are overheating, power is down by half. Review first, then we build!",
 "Стройка стоит уже {0}. Рабочие ждут, техника простаивает.": "The site has been stopped for {0}. The crew is waiting and the machines are idle.",
 "Часть стоек греется, не забудь про повтор.": "Some racks are heating up, don't forget your review.",
+"Повтор дня": "Daily review",
+"Продолжить путь": "Continue the path",
 });
