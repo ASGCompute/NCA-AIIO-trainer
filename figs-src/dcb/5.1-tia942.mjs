@@ -1,8 +1,8 @@
 // 5.1 · TIA-942 cabling topology: carriers enter the ER, the MDA holds the core, each row has an HDA, and the EDA racks connect to it; backbone in fiber, horizontal cabling to the racks.
-import { L, s, itrack, cab } from "./_kit.mjs";
-export const spec = { id: "dcb-5-1", width: 640, height: 440, azimuth: 34, elevation: 26 };
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const meta = {
-  id: spec.id, topic: "5.1",
+  id: "dcb-5-1", topic: "5.1",
   title: L("Топология TIA-942: ER → MDA → HDA → EDA", "TIA-942 topology: ER → MDA → HDA → EDA", "Topología TIA-942: ER → MDA → HDA → EDA"),
   cap: L("Операторы входят в ER, ядро и главный кросс стоят в MDA, у каждого ряда своя HDA, а серверные стойки (EDA) подключены к ней горизонтальной кабельной системой.", "Carriers enter the ER, the core and main cross-connect sit in the MDA, each row has its own HDA, and the server racks (EDA) connect to it with horizontal cabling.", "Los operadores entran en la ER, el núcleo y el repartidor principal están en la MDA, cada fila tiene su HDA y los racks de servidores (EDA) se conectan a ella con cableado horizontal."),
   nodes: [
@@ -21,19 +21,3 @@ export const meta = {
     s("", ["er", "bb", "hda"], "Звезда с одним центром упрощает рост и замену: новый ряд — новая HDA и одна магистраль.", "A star with one centre makes growth and changes easy: a new row means a new HDA and one backbone.", "Una estrella con un centro facilita crecer y cambiar: una fila nueva es una HDA nueva y una troncal."),
   ],
 };
-export function build(F) {
-  F.base({ x: -16, y: -100, w: 260, d: 170, r: 8 }, 7);
-  const er = cab(F, "er", "er", -2, -88, 20, 22, 36, { bays: 2, name: "er.rack" });
-  const mda = [];
-  for (let i = 0; i < 2; i++) mda.push(cab(F, "mda", "mda", 36 + i * 22, -88, 20, 22, 48, { bays: 3, ports: 4, name: "mda.rack" }));
-  F.wire("wer", "er", [[-30, er[1], 6], [-10, er[1], 6], [-10, er[1], 44], [er[0], er[1], 44], [er[0], er[1], er[2]]], { name: "carrier", tone: "mid", width: 1.4, ends: "to" });
-  F.wire("wer", "er", [[er[0] + 4, er[1], er[2]], [er[0] + 4, er[1], 54], [mda[0][0], er[1], 54], [mda[0][0], mda[0][1], mda[0][2]]], { name: "er.link", tone: "mid", width: 1.2 });
-  const rows = [-40, 10];
-  rows.forEach((y, ri) => {
-    const hda = cab(F, "hda", "hda", 90, y, 20, 22, 46, { bays: 2, ports: 4, name: "hda.rack" });
-    const eds = [];
-    for (let i = 0; i < 5; i++) eds.push(itrack(F, "eda", "eda", 114 + i * 22, y, 20, 22, 46, { name: "eda.rack", rows: 6 }));
-    F.wire("wbb", "bb", [[mda[1][0], mda[1][1] + ri * 4 - 2, mda[1][2]], [mda[1][0], mda[1][1] + ri * 4 - 2, 64 + ri * 3], [hda[0], mda[1][1] + ri * 4 - 2, 64 + ri * 3], [hda[0], hda[1], 64 + ri * 3], [hda[0], hda[1], hda[2]]], { name: "backbone", tone: "mid", width: 1.8 });
-    eds.forEach((e, i) => F.wire("weda", "eda", [[hda[0] + 4, hda[1] - 4 + i * 2, hda[2]], [hda[0] + 4, hda[1] - 4 + i * 2, 52 + i], [e[0], hda[1] - 4 + i * 2, 52 + i], [e[0], e[1], 52 + i], [e[0], e[1], e[2]]], { name: "horizontal", tone: "faint", width: 0.9 }));
-  });
-}
