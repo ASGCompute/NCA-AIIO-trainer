@@ -1,0 +1,42 @@
+// 8.1 · Sizing a client config: the chain workload → memory → GPUs → nodes → network → storage, don't oversize, replicas.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-8-1", topic: "8.1",
+  title: L("Сайзинг: от задачи к конфигурации", "Sizing: from the job to a config", "Dimensionamiento: de la tarea a la configuración"),
+  cap: L("Цепочка слева направо: задача, память, число GPU, узлы, сеть и хранилище. Справа — реплики модели при росте трафика. Цифры — учебный пример.",
+    "The chain from left to right: the job, memory, GPU count, nodes, network and storage. Right: model replicas as traffic grows. Numbers are a teaching example.",
+    "La cadena de izquierda a derecha: la tarea, la memoria, el número de GPU, los nodos, la red y el almacenamiento. A la derecha, réplicas del modelo cuando crece el tráfico. Cifras de ejemplo didáctico."),
+  nodes: [
+    n("workload", "workload|нагрузк|carga|task|задач|tarea|training|обучен|inference|инференс|users|пользовател|usuarios", L("Задача", "Workload", "Carga de trabajo"), L("Модель, обучение или инференс, сколько пользователей и на какой срок", "Model, training or inference, how many users and for how long", "Modelo, entrenamiento o inferencia, cuántos usuarios y por cuánto tiempo")),
+    n("memory", "memory|памят|memoria|VRAM|HBM|FP8|KV|weights|вес|pesos", L("Память", "Memory", "Memoria"), L("70B в FP8 ≈ 70 ГБ весов плюс KV-кэш", "70B in FP8 ≈ 70 GB of weights plus the KV cache", "70B en FP8 ≈ 70 GB de pesos más la caché KV")),
+    n("gpus", "GPU count|число GPU|número de GPU|141|H100|H200", L("Число GPU", "GPU count", "Número de GPU"), L("Одна GPU на 141+ ГБ или пара H100 по 80 ГБ", "One 141+ GB GPU or a pair of 80 GB H100s", "Una GPU de 141+ GB o un par de H100 de 80 GB")),
+    n("nodes", "node|узел|узл|nodo|HGX|256|32", L("Узлы", "Nodes", "Nodos"), L("256 GPU = 32 узла HGX по 8 GPU", "256 GPUs = 32 HGX nodes of 8 GPUs", "256 GPU = 32 nodos HGX de 8 GPU")),
+    n("network", "network|сеть|сет|red|InfiniBand|RoCE|non-blocking|неблокирующ", L("Сеть", "Network", "Red"), L("Для больших кластеров — неблокирующая InfiniBand или RoCE", "Large clusters need a non-blocking InfiniBand or RoCE fabric", "Los clústeres grandes necesitan una red InfiniBand o RoCE sin bloqueo")),
+    n("storage", "storage|хранилищ|almacenamiento|data|данные|datos|MW|МВт", L("Хранилище и площадка", "Storage and site", "Almacenamiento y sitio"), L("Быстрое хранилище и площадка на мегаватты для 2 000 GPU", "Fast storage and a multi-megawatt site for 2,000 GPUs", "Almacenamiento rápido y un sitio de varios megavatios para 2.000 GPU")),
+    n("replicas", "replica|реплик|réplica|traffic|трафик|tráfico|scale|масштаб|escal", L("Реплики", "Replicas", "Réplicas"), L("Рост трафика — добавляют копии модели на своих GPU", "Traffic grows: add copies of the model on their own GPUs", "Si crece el tráfico, se añaden copias del modelo en sus propias GPU")),
+  ],
+  steps: [
+    s("workload", ["chain"], "Сайзинг всегда начинается с задачи: какая модель, обучение или инференс, сколько пользователей и на какой срок. Не нужно предлагать больше, чем требует задача: модель на 8 млрд с недельным дообучением живёт на одном узле.",
+      "Sizing always starts with the job: which model, training or inference, how many users and for how long. Don't offer more than the job needs: an 8B model with a week of fine-tuning lives on one node.",
+      "El dimensionamiento siempre empieza por la tarea: qué modelo, entrenamiento o inferencia, cuántos usuarios y por cuánto tiempo. No ofrezca más de lo necesario: un modelo de 8B con una semana de ajuste cabe en un nodo."),
+    s("memory", ["chain"], "Дальше память. Модели на 70 млрд параметров в FP8 нужно около 70 ГБ под веса плюс место под KV-кэш.",
+      "Next, memory. A 70B-parameter model in FP8 needs about 70 GB for the weights plus room for the KV cache.",
+      "Después, la memoria. Un modelo de 70B parámetros en FP8 necesita unos 70 GB para los pesos más espacio para la caché KV."),
+    s("gpus", ["chain"], "Из памяти — число GPU: разумный старт — одна GPU на 141+ ГБ или пара H100 по 80 ГБ.",
+      "Memory gives the GPU count: a sensible start is one 141+ GB GPU or a pair of 80 GB H100s.",
+      "La memoria da el número de GPU: un buen inicio es una GPU de 141+ GB o un par de H100 de 80 GB."),
+    s("nodes", ["chain"], "GPU собирают в узлы по 8: 256 GPU — это 32 узла HGX.",
+      "GPUs come in nodes of 8: 256 GPUs is 32 HGX nodes.",
+      "Las GPU vienen en nodos de 8: 256 GPU son 32 nodos HGX."),
+    s("network", ["chain"], "Для обучения на сотнях и тысячах GPU нужна неблокирующая сеть InfiniBand или RoCE между узлами.",
+      "Training on hundreds or thousands of GPUs needs a non-blocking InfiniBand or RoCE network between nodes.",
+      "Entrenar con cientos o miles de GPU requiere una red InfiniBand o RoCE sin bloqueo entre los nodos."),
+    s("storage", ["chain"], "И ещё быстрое хранилище для данных и чекпойнтов, а для 2 000 GPU — площадка на мегаватты.",
+      "Plus fast storage for data and checkpoints, and for 2,000 GPUs a site with megawatts of power.",
+      "Además, almacenamiento rápido para datos y checkpoints y, para 2.000 GPU, un sitio de varios megavatios."),
+    s("replicas", ["rep"], "Когда трафик инференса растёт, добавляют реплики — копии модели, каждая на своих GPU.",
+      "When inference traffic grows, add replicas: copies of the model, each on its own GPUs.",
+      "Cuando crece el tráfico de inferencia, se añaden réplicas: copias del modelo, cada una en sus propias GPU."),
+  ],
+};

@@ -1,0 +1,42 @@
+// 7.1 · Who ASG Compute is: from deployment to operations (understand the job → pick hardware and site → launch → operate), two parts that answer one market growth.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-7-1", topic: "7.1",
+  title: L("ASG Compute: от развёртывания до эксплуатации", "ASG Compute: from deployment to operations", "ASG Compute: del despliegue a la operación"),
+  cap: L("Кольцо из четырёх шагов — путь, который компания проходит вместе с клиентом. Справа — две части компании и рост рынка, на который они отвечают. Схема-объяснение.",
+    "A ring of four steps: the path the company walks with a client. Right: the two parts of the company and the market growth they answer. An explainer diagram.",
+    "Un anillo de cuatro pasos: el camino que la empresa recorre con el cliente. A la derecha, las dos partes de la empresa y el crecimiento del mercado al que responden. Esquema explicativo."),
+  nodes: [
+    n("task", "task|задач|tarea|understand|понять|entender|discovery", L("Понять задачу", "Understand the job", "Entender la tarea"), L("Что клиенту нужно: обучение или инференс, объём, сроки", "What the client needs: training or inference, scale, timing", "Qué necesita el cliente: entrenamiento o inferencia, escala, plazos")),
+    n("pick", "hardware|железо|hardware|site|площадк|sitio|pick|подобрать|elegir", L("Подобрать железо и площадку", "Pick hardware and site", "Elegir hardware y sitio"), L("GPU, сеть, хранилище и место, где всё будет стоять", "GPUs, network, storage and the place where it all will run", "GPU, red, almacenamiento y el lugar donde todo funcionará")),
+    n("launch", "launch|запуск|arranque|deploy|развёрт|despliegue", L("Запустить", "Launch", "Arrancar"), L("Развернуть и запустить мощность", "Deploy and switch on the capacity", "Desplegar y poner en marcha la capacidad")),
+    n("operate", "operate|эксплуат|operación|monitor|следить|vigilar|24/7", L("Эксплуатировать", "Operate", "Operar"), L("Следить, чтобы мощность работала", "Keep the capacity running", "Mantener la capacidad funcionando")),
+    n("infra", "GPU infrastructure|GPU-инфраструктур|infraestructura GPU|AI teams|AI-команд|equipos de IA|GPU owners|владельц", L("GPU-инфраструктура", "GPU infrastructure", "Infraestructura GPU"), L("Для AI-команд, компаний и владельцев GPU", "For AI teams, companies and GPU owners", "Para equipos de IA, empresas y dueños de GPU")),
+    n("agents", "agent|агент|agente|software|софт|buy|покуп|compra|pay|оплач|pagar", L("Софт для агентов", "Software for agents", "Software para agentes"), L("AI-агенты сами находят, покупают и оплачивают вычисления", "AI agents find, buy and pay for compute on their own", "Los agentes de IA encuentran, compran y pagan cómputo por sí mismos")),
+    n("growth", "growth|рост|crecimiento|market|рынок|mercado|models|модел|modelos|more compute|больше вычисл|más cómputo", L("Рост рынка", "Market growth", "Crecimiento del mercado"), L("Моделей и агентов больше — им нужно больше вычислений", "More models and agents need more compute", "Más modelos y agentes necesitan más cómputo")),
+  ],
+  steps: [
+    s("task", ["ring"], "ASG Compute — компания AI-инфраструктуры. Одной фразой: от развёртывания до эксплуатации. Путь начинается с того, чтобы понять задачу клиента.",
+      "ASG Compute is an AI infrastructure company. In one phrase: from deployment to operations. The path starts with understanding the client's job.",
+      "ASG Compute es una empresa de infraestructura de IA. En una frase: del despliegue a la operación. El camino empieza por entender la tarea del cliente."),
+    s("pick", ["ring"], "Дальше — подобрать железо и площадку.",
+      "Next: pick the hardware and the site.",
+      "Después: elegir el hardware y el sitio."),
+    s("launch", ["ring"], "Затем запустить мощность.",
+      "Then launch the capacity.",
+      "Luego poner en marcha la capacidad."),
+    s("operate", ["ring"], "И дальше следить, чтобы она работала. Компания помогает пройти весь этот путь.",
+      "And then keep it running. The company helps walk the whole path.",
+      "Y después mantenerla funcionando. La empresa ayuda a recorrer todo el camino."),
+    s("infra", ["up"], "ASG Compute объединяет две части. Первая — GPU-инфраструктура для AI-команд, компаний и владельцев GPU.",
+      "ASG Compute brings two parts together. The first is GPU infrastructure for AI teams, companies and GPU owners.",
+      "ASG Compute une dos partes. La primera es infraestructura GPU para equipos de IA, empresas y dueños de GPU."),
+    s("agents", ["up"], "Вторая — софт, через который AI-агенты сами находят, покупают и оплачивают вычисления.",
+      "The second is software through which AI agents find, buy and pay for compute on their own.",
+      "La segunda es software con el que los agentes de IA encuentran, compran y pagan cómputo por sí mismos."),
+    s("growth", ["up"], "Обе части отвечают на один рост рынка: моделей и агентов становится больше, и им нужно больше вычислений.",
+      "Both parts answer one market growth: there are more and more models and agents, and they need more compute.",
+      "Ambas partes responden a un mismo crecimiento: cada vez hay más modelos y agentes, y necesitan más cómputo."),
+  ],
+};
