@@ -1,0 +1,24 @@
+// 4.1 · Heat load and ASHRAE: a rack takes 10 kW of power and gives 10 kW of heat; inlet sensors at three heights in the 18–27 °C band;
+// airflow ≈ 300 m³/h per kW at ΔT 10 K.
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
+const n = (id, kw, name, read) => ({ id, kw, name, read });
+export const meta = {
+  id: "dcb-4-1", topic: "4.1",
+  title: L("Тепловая нагрузка и ASHRAE", "Heat load and ASHRAE", "Carga térmica y ASHRAE"),
+  cap: L("Стойка берёт 10 кВт электричества и отдаёт 10 кВт тепла. Холодный воздух входит спереди, датчики на трёх высотах держат его в рекомендуемом диапазоне 18–27 °C; горячий выходит сзади.",
+    "A rack takes 10 kW of power and gives off 10 kW of heat. Cold air enters at the front, sensors at three heights keep it in the recommended 18–27 °C band; hot air leaves at the back.",
+    "Un rack consume 10 kW de electricidad y entrega 10 kW de calor. El aire frío entra por delante, sensores a tres alturas lo mantienen en el rango recomendado de 18–27 °C; el caliente sale por detrás."),
+  nodes: [
+    n("power", "power|kW|кВт|heat|тепл|calor|BTU|ton", L("1 кВт = 1 кВт тепла", "1 kW = 1 kW of heat", "1 kW = 1 kW de calor"), L("Почти вся энергия IT превращается в тепло: 10 кВт ≈ 34 000 BTU/ч", "Almost all IT energy becomes heat: 10 kW ≈ 34,000 BTU/h", "Casi toda la energía de TI se vuelve calor: 10 kW ≈ 34 000 BTU/h")),
+    n("ashrae", "ASHRAE|18|27|A1|A2|H1|recommended|рекомендуем|recomendad", L("Диапазон ASHRAE", "ASHRAE range", "Rango ASHRAE"), L("Рекомендуемо 18–27 °C на входе; допустимо шире; класс H1 — 18–22 °C", "Recommended 18–27 °C at the inlet; allowable wider; class H1 18–22 °C", "Recomendado 18–27 °C en la entrada; permitido más amplio; clase H1 18–22 °C")),
+    n("sensors", "sensor|датчик|inlet|вход|entrada|front|перед|frontal", L("Где мерить", "Where to measure", "Dónde medir"), L("На входе в серверы, на фронте стойки, на трёх высотах", "At the server inlet, on the rack front, at three heights", "En la entrada de los servidores, en el frente del rack, a tres alturas")),
+    n("airflow", "airflow|расход воздуха|caudal|m³|ΔT|delta|300", L("Расход воздуха", "Airflow", "Caudal de aire"), L("≈ 300 м³/ч на кВт при ΔT 10 К: 10 кВт — около 3000 м³/ч", "≈ 300 m³/h per kW at ΔT 10 K: 10 kW needs ~3,000 m³/h", "≈ 300 m³/h por kW con ΔT 10 K: 10 kW necesitan ~3000 m³/h")),
+  ],
+  steps: [
+    s("power", ["in"], "Почти всё электричество, которое потребляет IT, превращается в тепло: 10 кВт мощности — около 10 кВт тепла (≈ 34 000 BTU/ч, ≈ 2,8 тонны холода). Энергия, «ушедшая с данными», ничтожна.", "Almost all electricity consumed by IT becomes heat: 10 kW of power is about 10 kW of heat (≈ 34,000 BTU/h, ≈ 2.8 tons of refrigeration). Energy \"leaving with the data\" is negligible.", "Casi toda la electricidad que consume la TI se convierte en calor: 10 kW de potencia son unos 10 kW de calor (≈ 34 000 BTU/h, ≈ 2,8 toneladas de refrigeración). La energía «que se va con los datos» es despreciable."),
+    s("ashrae", ["cold"], "ASHRAE TC 9.9 рекомендует 18–27 °C на входе для классов A1–A4. Допустимые диапазоны шире (A1 до 32 °C, A2 до 35 °C). Для плотного оборудования есть класс H1 с рекомендованными 18–22 °C. Чем теплее можно, тем больше часов свободного охлаждения.", "ASHRAE TC 9.9 recommends 18–27 °C at the inlet for classes A1–A4. Allowable ranges are wider (A1 up to 32 °C, A2 up to 35 °C). Dense equipment has class H1 with 18–22 °C recommended. The warmer you may run, the more free cooling hours.", "ASHRAE TC 9.9 recomienda 18–27 °C en la entrada para las clases A1–A4. Los rangos permitidos son más amplios (A1 hasta 32 °C, A2 hasta 35 °C). Para equipos densos existe la clase H1 con 18–22 °C recomendados. Cuanto más cálido se permita, más horas de enfriamiento libre."),
+    s("sensors", ["cold"], "Условия ASHRAE относятся к воздуху на входе в серверы. Датчики ставят на фронт стойки, обычно на трёх высотах. Температура в потолке или на возврате показывает работу системы, а не то, что видит IT.", "ASHRAE conditions apply to the air entering servers. Sensors go on the rack front, usually at three heights. Ceiling or return readings show how the system works, not what IT sees.", "Las condiciones ASHRAE se refieren al aire que entra en los servidores. Los sensores van en el frente del rack, normalmente a tres alturas. Las lecturas del techo o del retorno muestran cómo funciona el sistema, no lo que ve la TI."),
+    s("airflow", ["cold", "hot"], "Расход воздуха ≈ 300 м³/ч на кВт при ΔT = 10 К. Для 10 кВт — около 3000 м³/ч. Меньший перепад требует больше воздуха, поэтому горячий и холодный потоки нельзя смешивать.", "Airflow ≈ 300 m³/h per kW at ΔT = 10 K. For 10 kW that is ~3,000 m³/h. A smaller ΔT needs more air, which is why hot and cold streams must not mix.", "Caudal ≈ 300 m³/h por kW con ΔT = 10 K. Para 10 kW son ~3000 m³/h. Un ΔT menor exige más aire; por eso no deben mezclarse las corrientes caliente y fría."),
+  ],
+};

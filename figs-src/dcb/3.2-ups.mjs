@@ -1,8 +1,8 @@
 // 3.2 · Inside a double-conversion UPS: rectifier → DC bus with batteries → inverter → load, with a static bypass and a maintenance bypass.
-import { L, s, cab, batt, itrack } from "./_kit.mjs";
-export const spec = { id: "dcb-3-2", width: 620, height: 420, azimuth: 34, elevation: 26 };
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const meta = {
-  id: spec.id, topic: "3.2",
+  id: "dcb-3-2", topic: "3.2",
   title: L("ИБП с двойным преобразованием", "A double-conversion UPS", "Un SAI de doble conversión"),
   cap: L("Переменный ток выпрямляется в постоянный, к шине подключены батареи, инвертор снова делает переменный. Сверху — статический байпас, сбоку — сервисный.", "AC is rectified to DC, batteries sit on the DC bus, and the inverter makes AC again. Above is the static bypass, at the side the maintenance bypass.", "La CA se rectifica a CC, las baterías están en el bus de CC y el inversor vuelve a crear CA. Arriba el bypass estático, al lado el de mantenimiento."),
   nodes: [
@@ -22,22 +22,3 @@ export const meta = {
     s("load", ["rect", "inv"], "Итог: нагрузка видит чистое напряжение при любых событиях в сети.", "The result: the load sees clean power whatever happens on the grid.", "Resultado: la carga ve energía limpia pase lo que pase en la red."),
   ],
 };
-export function build(F) {
-  F.base({ x: -16, y: -84, w: 250, d: 140, r: 8 }, 7);
-  const r = cab(F, "rect", "rect", 26, -70, 28, 38, 38, { bays: 2, vents: 3, name: "rectifier" });
-  const i = cab(F, "inv", "inv", 100, -70, 28, 38, 38, { bays: 2, vents: 3, name: "inverter" });
-  const b = batt(F, "bat", "bat", 56, -8, 40, 26, 30);
-  const ld = [];
-  for (let k = 0; k < 2; k++) ld.push(itrack(F, "load", "load", 186, -70 + k * 24, 22, 20, 46, { name: "rack" }));
-  const sw = cab(F, "mbp", "mbp", 150, 14, 14, 20, 26, { bays: 1, name: "mbp.panel" });
-  const W = (sel, pts, o = {}) => F.wire("w" + sel, sel, pts, { name: sel + ".bus", tone: "mid", width: o.width || 1.4 });
-  W("rect", [[-8, r[1], 12], [-8, r[1], 50], [r[0], r[1], 50], [r[0], r[1], r[2]]]);
-  W("rect", [[r[0] + 6, r[1], r[2]], [r[0] + 6, r[1], 46], [i[0] - 6, r[1], 46], [i[0] - 6, i[1], i[2]]], { width: 1.8 });
-  W("bat", [[b[0], b[1], b[2]], [b[0], b[1], 46], [b[0], r[1], 46]]);
-  W("inv", [[i[0], i[1], i[2]], [i[0], i[1], 52], [ld[0][0], i[1], 52], [ld[0][0], ld[0][1], ld[0][2]]]);
-  W("inv", [[i[0] + 4, i[1], i[2]], [i[0] + 4, i[1], 54], [i[0] + 4, ld[1][1], 54], [ld[1][0], ld[1][1], 54], [ld[1][0], ld[1][1], ld[1][2]]]);
-  W("byp", [[-8, r[1] - 12, 12], [-8, r[1] - 12, 66], [ld[0][0] + 4, r[1] - 12, 66], [ld[0][0] + 4, ld[0][1], 66], [ld[0][0] + 4, ld[0][1], ld[0][2]]]);
-  W("mbp", [[-8, 24, 12], [-8, 24, 30], [sw[0], 24, 30], [sw[0], sw[1], sw[2]]]);
-  W("mbp", [[sw[0] + 3, sw[1], sw[2]], [sw[0] + 3, sw[1], 58], [ld[1][0] + 4, sw[1], 58], [ld[1][0] + 4, ld[1][1], 58], [ld[1][0] + 4, ld[1][1], ld[1][2]]]);
-  F.part("grid", "rect", { x: -12, y: -60, w: 8, d: 92, r: 1 }, 0, 12, { steps: 2, tone: "lo", name: "grid.feed" });
-}
