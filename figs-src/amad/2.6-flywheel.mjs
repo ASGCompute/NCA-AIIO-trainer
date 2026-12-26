@@ -1,5 +1,6 @@
 // 2.6 · The data flywheel: production logs and feedback are curated, used to customize a smaller model, evaluated and deployed.
 import { L, s, srv, db, docs, chip, gate } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a2-6", width: 620, height: 460, azimuth: 36, elevation: 34 };
 export const meta = {
   id: spec.id, topic: "2.6",

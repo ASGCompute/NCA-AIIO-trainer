@@ -1,5 +1,6 @@
 // 1.1 · An agent at work: the LLM thinks, calls tools, reads what comes back, keeps memory, and the harness runs the loop.
 import { L, s, srv, db, chip, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a1-1", width: 620, height: 440, azimuth: 36, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "1.1",

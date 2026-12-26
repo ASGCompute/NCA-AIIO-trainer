@@ -1,5 +1,6 @@
 // 1.2 · MCP: one host app with an MCP client per server; servers expose tools, resources and prompts over JSON-RPC.
 import { L, s, srv, db, docs, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "a1-2", width: 620, height: 440, azimuth: 36, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "1.2",
