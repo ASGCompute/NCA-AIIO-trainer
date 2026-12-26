@@ -147,7 +147,9 @@ test('index.html loads the Telegram script and the Mini App module', () => {
 });
 
 test('service worker caches the Mini App module and bumps the shell version', () => {
-  assert.match(sw, /aiio-path-v116/);
+  // Any later shell version is fine: every release bumps it, so pinning one number breaks the next deploy.
+  const v = Number((sw.match(/aiio-path-v(\d+)/) || [])[1]);
+  assert.ok(v >= 116, 'shell version ' + v);
   assert.match(sw, /\.\/telegram-webapp\.js/);
 });
 
