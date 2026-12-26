@@ -1,8 +1,8 @@
 // 2.2 · Today's AC chain versus NVIDIA's 800 VDC: the back row has five conversion stages and thick 54 V copper in the rack; the front row converts MV straight to 800 VDC at the perimeter and needs far less copper.
-import { L, s, cab, xfmr, itrack } from "./_kit.mjs";
-export const spec = { id: "dcai-2-2", width: 660, height: 440, azimuth: 34, elevation: 26 };
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
 export const meta = {
-  id: spec.id, topic: "2.2",
+  id: "dcai-2-2", topic: "2.2",
   title: L("AC сегодня и 800 VDC завтра", "AC today and 800 VDC tomorrow", "CA hoy y 800 VCC mañana"),
   cap: L("Дальний ряд — классическая цепочка переменного тока: трансформатор, ИБП, PDU и полки питания в стойке. Ближний — 800 VDC: твердотельный трансформатор на периметре и тонкая шина к стойкам.", "The back row is the classic AC chain: transformer, UPS, PDU and power shelves in the rack. The front row is 800 VDC: a solid-state transformer at the perimeter and a slim busway to the racks.", "La fila del fondo es la cadena clásica de CA: transformador, SAI, PDU y estantes en el rack. La delantera es 800 VCC: un transformador de estado sólido en el perímetro y una barra delgada hasta los racks."),
   nodes: [
@@ -21,29 +21,3 @@ export const meta = {
     s("", ["ac", "dc"], "Цена перехода — новые автоматы, разъёмы и правила работы: дуга постоянного тока гаснет хуже.", "The cost of the switch: new breakers, connectors and work rules, because a DC arc is harder to extinguish.", "El precio del cambio: nuevos interruptores, conectores y reglas de trabajo, porque un arco de CC se apaga peor."),
   ],
 };
-export function build(F) {
-  F.base({ x: -16, y: -100, w: 290, d: 160, r: 8 }, 7);
-  // back row: AC chain
-  const y1 = -86;
-  const m1 = cab(F, "ac", "ac", 0, y1, 22, 28, 32, { bays: 3, name: "mv" });
-  const x1 = xfmr(F, "ac", "ac", 34, y1 + 1, 26, { name: "xfmr" });
-  const u1 = cab(F, "ac", "ac", 74, y1, 22, 28, 34, { bays: 2, vents: 3, name: "ups" });
-  const p1 = cab(F, "ac", "ac", 110, y1 + 2, 16, 24, 30, { bays: 1, name: "pdu" });
-  const r1 = [];
-  for (let i = 0; i < 3; i++) r1.push(itrack(F, "ac", "ac", 196 + i * 24, y1, 22, 26, 56, { name: "rack.ac", rows: 8 }));
-  const W = (sel, pts, w = 1.4) => F.wire("w" + sel, sel, pts, { name: sel + ".feed", tone: "mid", width: w });
-  W("ac", [[m1[0], m1[1], m1[2]], [m1[0], m1[1], 44], [x1[0], m1[1], 44], [x1[0], x1[1], x1[2]]]);
-  W("ac", [[x1[0] + 6, x1[1], x1[2]], [x1[0] + 6, x1[1], 46], [u1[0], x1[1], 46], [u1[0], u1[1], u1[2]]]);
-  W("ac", [[u1[0] + 4, u1[1], u1[2]], [u1[0] + 4, u1[1], 48], [p1[0], u1[1], 48], [p1[0], p1[1], p1[2]]]);
-  // thick 54 V copper: wide bars from the PDU over to the racks (drawn heavy)
-  r1.forEach((r, i) => F.wire("wcu", "cu", [[p1[0], p1[1] - 6 + i * 6, p1[2]], [p1[0], p1[1] - 6 + i * 6, 64 + i * 3], [r[0], p1[1] - 6 + i * 6, 64 + i * 3], [r[0], r[1], 64 + i * 3], [r[0], r[1], r[2]]], { name: "copper", tone: "mid", width: 3.2 }));
-  // front row: 800 VDC
-  const y2 = -4;
-  const m2 = cab(F, "sst", "sst", 0, y2, 22, 28, 32, { bays: 3, name: "mv" });
-  const s2 = cab(F, "sst", "sst", 40, y2, 30, 28, 30, { bays: 4, vents: 4, name: "sst", tint: "cu" });
-  W("sst", [[m2[0], m2[1], m2[2]], [m2[0], m2[1], 42], [s2[0], m2[1], 42], [s2[0], s2[1], s2[2]]]);
-  F.part("dc", "dc", { x: 60, y: y2 + 10, w: 166, d: 6, r: 0.8 }, 66, 5, { steps: 2, tone: "hi", crease: "lo", name: "dc.busway" });
-  F.part("dc", "dc", { x: 62, y: y2 + 11, w: 4, d: 4, r: 0.4 }, 30, 36, { steps: 1, bevel: 0, tone: "mid", name: "dc.riser" });
-  const r2 = [];
-  for (let i = 0; i < 3; i++) r2.push(itrack(F, "rack", "rack", 160 + i * 24, y2, 22, 26, 66, { name: "rack.dc", rows: 9 }));
-}
