@@ -205,6 +205,7 @@ function bindCloud(tg) {
       states,
       career: readJson('asg-career-v1'),
       campus: readJson('asg-campus-v1'),
+      role: (() => { try { return localStorage.getItem('aiio-role') || ''; } catch (e) { return ''; } })(),
       prefs: {
         lang: typeof LANG === 'string' ? LANG : 'en',
         langManual: !!savedLang(),
@@ -236,6 +237,9 @@ function bindCloud(tg) {
     if (r.campus && typeof r.campus.b === 'number') {
       const local = readJson('asg-campus-v1');
       if (!local || (r.campus.b || 0) > (local.b || 0)) { try { localStorage.setItem('asg-campus-v1', JSON.stringify(r.campus)); changed = true; } catch (e) {} }
+    }
+    if (r.role && /^(partner|infra|dev|dc)$/.test(r.role)) {
+      try { if (!localStorage.getItem('aiio-role')) { localStorage.setItem('aiio-role', r.role); changed = true; } } catch (e) {}
     }
     return changed;
   };

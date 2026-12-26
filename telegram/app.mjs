@@ -102,7 +102,9 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
         }
         if (url.pathname === '/telegram/webhook' && req.method === 'POST') {
           if (webhookSecret && req.headers['x-telegram-bot-api-secret-token'] !== webhookSecret) return send(401, { ok: false });
-          const body = JSON.parse(await readBody(req, 1e6) || '{}');
+          let body;
+          try { body = JSON.parse(await readBody(req, 1e6) || '{}'); }
+          catch (e) { return send(400, { ok: false, error: 'bad_json' }); }
           await handleUpdate(body);
           return send(200, { ok: true });
         }
@@ -112,7 +114,9 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
           return send(200, await sendReminders());
         }
         if (url.pathname === '/api/telegram/auth' && req.method === 'POST') {
-          const body = JSON.parse(await readBody(req, 2e4) || '{}');
+          let body;
+          try { body = JSON.parse(await readBody(req, 2e4) || '{}'); }
+          catch (e) { return send(400, { ok: false, error: 'bad_json' }); }
           const v = verifyInitData(body.initData, botToken, { now: now() });
           if (!v.ok) return send(401, { ok: false, error: v.error });
           const u = store.upsertFromTelegram(v.user, { id: v.user.id });

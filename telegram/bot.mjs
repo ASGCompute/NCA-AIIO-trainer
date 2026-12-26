@@ -103,7 +103,8 @@ export function reminderDue(user, now = Date.now()) {
   const last = snap.lastDay || Object.values(courses).map(s => s && s.activeDays && Object.keys(s.activeDays).sort().pop()).filter(Boolean).sort().pop() || '';
   const missed = last ? Math.max(0, daysBetween(last, day) - 1) : 0;
   if (last && !SEND_ON_MISSED.includes(missed)) return { skip: true, day };
-  return { skip: false, day, missed, streak: missed === 0 ? (snap.streak || 0) : 0, due: snap.due || 0, topic: snap.topic || '', code: snap.code || '' };
+  const courseStreak = Math.max(0, ...Object.values(courses).map(s => s && s.streak && s.streak.count || 0));
+  return { skip: false, day, missed, streak: missed === 0 ? (snap.streak || courseStreak || 0) : 0, due: snap.due || 0, topic: snap.topic || '', code: snap.code || '' };
 }
 
 export function reminderText(info, lang = 'en') {

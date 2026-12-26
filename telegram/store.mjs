@@ -25,7 +25,7 @@ const freshUser = id => ({
   created: Date.now(),
   seen: Date.now(),
   reminders: { on: false, at: '20:00', tz: 'UTC', lastSentDay: '' },
-  progress: { courses: {}, career: null, campus: null, prefs: {} },
+  progress: { courses: {}, career: null, campus: null, role: '', prefs: {} },
 });
 
 export function createStore({ dir = null, log = () => {} } = {}) {
@@ -88,6 +88,7 @@ export function createStore({ dir = null, log = () => {} } = {}) {
     }
     if (body.career && typeof body.career === 'object') u.progress.career = mergeCareer(u.progress.career, body.career);
     if (body.campus && typeof body.campus === 'object') u.progress.campus = mergeCareer(u.progress.campus, body.campus);
+    if (typeof body.role === 'string' && /^(partner|infra|dev|dc)$/.test(body.role)) u.progress.role = body.role;
     if (body.prefs && typeof body.prefs === 'object') {
       u.progress.prefs = { ...u.progress.prefs, ...body.prefs };
       if (typeof body.prefs.remindAt === 'string' && /^\d\d:\d\d$/.test(body.prefs.remindAt)) u.reminders.at = clampTime(body.prefs.remindAt);
@@ -102,7 +103,7 @@ export function createStore({ dir = null, log = () => {} } = {}) {
     dirty();
     const out = {};
     for (const c of COURSE_IDS) if (u.progress.courses[c]) out[c] = u.progress.courses[c];
-    return { ok: true, states: out, career: u.progress.career, campus: u.progress.campus, reminders: publicReminders(u) };
+    return { ok: true, states: out, career: u.progress.career, campus: u.progress.campus, role: u.progress.role || '', reminders: publicReminders(u) };
   }
 
   function setReminders(u, patch = {}) {
