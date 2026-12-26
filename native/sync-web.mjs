@@ -24,11 +24,11 @@ if (missing.length) console.warn('listed in sw.js but missing:', missing.join(',
 if (!existsSync(join(www, 'index.html'))) throw new Error('index.html not copied');
 cpSync(join(here, 'native.js'), join(www, 'native.js'));
 
-// Load the native bridge after app.js. It does nothing in a normal browser.
+// Load the native bridge just before app.js, so window.NOTIFY_NATIVE is set before the app's first save. It does nothing in a normal browser.
 const idx = join(www, 'index.html');
 let html = readFileSync(idx, 'utf8');
 if (!html.includes('<script src="app.js"></script>')) throw new Error('index.html: app.js script tag not found');
-html = html.replace('<script src="app.js"></script>', '<script src="app.js"></script>\n<script src="native.js"></script>');
+html = html.replace('<script src="app.js"></script>', '<script src="native.js"></script>\n<script src="app.js"></script>');
 // The app is already installed, so hide the website's "Install on your phone" hint (it checks navigator.standalone).
 html = html.replace('<script src="i18n.js"></script>', '<script>try { Object.defineProperty(navigator, "standalone", { value: true }); } catch (e) {}</script>\n<script src="i18n.js"></script>');
 if (!html.includes('navigator, "standalone"')) throw new Error('index.html: i18n.js script tag not found');
