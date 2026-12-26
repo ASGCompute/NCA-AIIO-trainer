@@ -1,5 +1,6 @@
 // 3.3 · GPU metrics: a GPU on a test bench wired to its instruments — temperature, power, utilization,
 // memory, ECC errors — and a terminal running nvidia-smi.
+export const d3 = true;
 export const spec = { id: "t3-3", width: 620, height: 430, azimuth: 38, elevation: 32 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

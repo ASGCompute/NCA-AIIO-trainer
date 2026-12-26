@@ -1,5 +1,6 @@
 // 3.1 · Management and monitoring: a GPU node with its BMC on the out-of-band network, DCGM metrics flowing
 // to Prometheus and Grafana, and Base Command Manager on the head node.
+export const d3 = true;
 export const spec = { id: "t3-1", width: 620, height: 430, azimuth: 38, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
