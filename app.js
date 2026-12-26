@@ -61,6 +61,7 @@ I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 I.cube = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg>';
 
 // ── mascot "Тензор" ──
+// Concept 7 body: transparent WebP of the anodized cube (icons/tensor-body.webp); the screen faces and the antenna ball are live SVG on top.
 // One drawing, many faces: CSS shows the face of the state. Friendly by default; it gets stern only when the learner
 // skips days or the data center sits idle or overheats (overdue reviews). lv 0-3 = how warm the friendly face is,
 // it grows with progress (blush, then sparkles, then a glowing screen). 'sad' is kept as an alias of 'support'.
@@ -70,20 +71,14 @@ function mascot(state = 'idle', size = 96, lv = 0) {
   if (!MASCOT_STATES.includes(state)) state = 'idle';
   const E = '#FFA067', star = (x, y, r = 7.5) => { const q = r * .27; return `M${x} ${y - r} L${x + q} ${y - q} L${x + r} ${y} L${x + q} ${y + q} L${x} ${y + r} L${x - q} ${y + q} L${x - r} ${y} L${x - q} ${y - q}Z`; };
   return `<svg class="mascot ${state} lv${Math.max(0, Math.min(3, lv | 0))}" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 120 132" aria-hidden="true">
-    <ellipse class="shadow" cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".7"/>
+    <ellipse class="shadow" cx="60" cy="126" rx="34" ry="4.5" fill="#000" opacity=".45"/>
     <g class="body-g">
+      <image class="body" href="icons/tensor-body.webp" x="7.8" y="3" width="104.4" height="126" preserveAspectRatio="xMidYMid meet"/>
       <g class="steam" fill="#c9c9c9"><circle cx="15" cy="24" r="5"/><circle cx="9" cy="15" r="3.5"/><circle cx="105" cy="24" r="5"/><circle cx="111" cy="15" r="3.5"/></g>
-      <line x1="60" y1="24" x2="60" y2="11" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
-      <circle class="ant" cx="60" cy="9" r="6" fill="#FF6A13"/>
-      <circle cx="60" cy="9" r="11" fill="#FF6A13" opacity=".18" class="ant"/>
-      <g fill="#FF6A13" opacity=".75">
-        <rect x="14" y="40" width="8" height="5" rx="1.5"/><rect x="14" y="52" width="8" height="5" rx="1.5"/><rect x="14" y="64" width="8" height="5" rx="1.5"/>
-        <rect x="98" y="40" width="8" height="5" rx="1.5"/><rect x="98" y="52" width="8" height="5" rx="1.5"/><rect x="98" y="64" width="8" height="5" rx="1.5"/>
-      </g>
-      <path class="arm-l" d="M22 74 C 10 78, 8 88, 12 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path class="arm-r" d="M98 74 C 110 78, 112 88, 108 96" stroke="#3a3a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <rect x="22" y="24" width="76" height="78" rx="18" fill="#1f1c19" stroke="#FF6A13" stroke-width="3"/>
-      <rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="#080808" stroke="#2f2f2f" stroke-width="2"/>
+      <circle class="ant halo" cx="61.39" cy="9.7" r="9.4" fill="#FF6A13" opacity=".22"/>
+      <circle class="ant ball" cx="61.39" cy="9.7" r="5.55" fill="#FF6A13"/>
+      <ellipse class="ball-hi" cx="59.5" cy="7.8" rx="1.9" ry="1.35" fill="#fff" opacity=".42" transform="rotate(-30 59.5 7.8)"/>
+      <g class="face-g" transform="translate(-2.74 6.50) scale(.946)"><rect class="screen" x="30" y="32" width="60" height="42" rx="11" fill="none" stroke="none" stroke-width="2.4"/>
       <rect class="tint" x="31" y="33" width="58" height="40" rx="10" fill="#ff2d2d" opacity="0"/>
       <g class="blush" fill="#ff6f8a"><ellipse cx="37" cy="64" rx="4.5" ry="2.4"/><ellipse cx="83" cy="64" rx="4.5" ry="2.4"/></g>
       <g class="f f-idle"><ellipse class="eye" cx="46" cy="52" rx="6" ry="7.5" fill="${E}"/><ellipse class="eye" cx="74" cy="52" rx="6" ry="7.5" fill="${E}"/><circle cx="48.2" cy="49" r="2" fill="#fff"/><circle cx="76.2" cy="49" r="2" fill="#fff"/><path d="M50 63 q10 8 20 0" stroke="${E}" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
@@ -95,9 +90,7 @@ function mascot(state = 'idle', size = 96, lv = 0) {
       <g class="f f-worried"><ellipse cx="46" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><ellipse cx="74" cy="53" rx="5" ry="5.6" fill="#FFC14D"/><circle cx="47.6" cy="51" r="1.6" fill="#fff"/><circle cx="75.6" cy="51" r="1.6" fill="#fff"/><path d="M39 45 L51 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M81 45 L69 39.5" stroke="#FFC14D" stroke-width="3" stroke-linecap="round"/><path d="M50 67 q2.5 -3 5 0 q2.5 3 5 0 q2.5 -3 5 0 q2.5 3 5 0" stroke="#FFC14D" stroke-width="2.8" fill="none" stroke-linecap="round"/><path class="drop" d="M93 27 q4.5 6.5 0 9.5 q-4.5 -3 0 -9.5z" fill="#5ec8ff"/></g>
       <g class="f f-angry"><path d="M41 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M69 50 h10 v4 a5 5 0 0 1 -10 0z" fill="#ff7a5a"/><path d="M38 41 L52 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M82 41 L68 47" stroke="#ff5a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M51 68 q9 -6 18 0" stroke="#ff7a5a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
       <g class="f f-sleep"><path d="M40 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M69 53 h11" stroke="#8a4a20" stroke-width="4" stroke-linecap="round"/><path d="M55 66 q5 3 10 0" stroke="#8a4a20" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-      <rect x="36" y="82" width="48" height="10" rx="3" fill="#121212"/>
-      <rect class="led" x="40" y="85" width="9" height="4" rx="1" fill="#FF6A13"/><rect class="led" x="52" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".6"/><rect class="led" x="64" y="85" width="9" height="4" rx="1" fill="#FF6A13" opacity=".3"/>
-      <rect x="38" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/><rect x="68" y="102" width="14" height="12" rx="4" fill="#3a3a3a"/>
+      </g>
       <g class="spark" fill="#FFD166"><path d="${star(9, 36, 5)}"/><path d="${star(112, 46, 4)}"/><path d="${star(100, 10, 3.5)}"/></g>
       <text class="zzz" x="94" y="22" fill="#9a9a9a" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="14">z z</text>
     </g>
