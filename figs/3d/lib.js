@@ -101,7 +101,7 @@ window.FIG3D_LIB = function (K) {
     }));
     for (let k = 0; k < 4; k++) { const sx = -0.15 + k * 0.1, sz = -d * 0.2; L.finSink(o.swPart || part, 0.07, 0.018, 0.05, sx, 0.007, sz, G, { fins: 18 }); sws.push([x + sx, y + 0.03, z + sz]); }
     // CPU area with DIMM rows between the GPUs and the fans
-    for (const sx of [-1, 1]) { L.finSink(part, 0.08, 0.03, 0.08, sx * 0.1, 0.007, d * 0.2, G, { fins: 22 }); for (let k = 0; k < 6; k++) K.rbox(part, 0.004, 0.03, 0.1, 0.001, { color: 0x1c1e22, metalness: 0.3, roughness: 0.5 }, sx * (0.16 + (k % 3) * 0.008) * (k < 3 ? 1 : 0.38), 0.022, d * 0.2, G); }
+    const cp = o.cpuPart || part; for (const sx of [-1, 1]) { L.finSink(cp, 0.08, 0.03, 0.08, sx * 0.1, 0.007, d * 0.2, G, { fins: 22 }); for (let k = 0; k < 6; k++) K.rbox(cp, 0.004, 0.03, 0.1, 0.001, { color: 0x1c1e22, metalness: 0.3, roughness: 0.5 }, sx * (0.16 + (k % 3) * 0.008) * (k < 3 ? 1 : 0.38), 0.022, d * 0.2, G); }
     return { G, gpus, sws };
   };
   // a rack: rounded frame, side panels, equipment (front textured), optional perforated door, casters. Front faces +z.

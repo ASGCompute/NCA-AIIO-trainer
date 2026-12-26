@@ -976,7 +976,7 @@ const clearLesson = () => { try { localStorage.removeItem(LS_LES); } catch (e) {
 function resumeLesson(o) {
   L = Object.assign({ combo: 0, sel: null, fb: null }, o, { t0: Date.now() - (o.secs || 0) * 1000 });
   L.items.forEach(it => { if (it.type === 'match') Object.assign(it, { done: [], selT: null, selD: null, bad: null, errors: 0, errIds: [] }); });
-  if (L.i >= L.items.length) return finishLesson();
+  if (L.i >= L.items.length) return safeFinish();
   renderLesson();
 }
 function announce(msg) { const el = document.getElementById('sr-live'); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); } }
@@ -1086,8 +1086,13 @@ function next() {
   if (!L.fb) return;
   L.fb = null; L.sel = null; L.conf = ''; L.qAt = Date.now(); L.i++;
   storeLesson();
-  if (L.i >= L.items.length) return finishLesson();
+  if (L.i >= L.items.length) return safeFinish();
   renderLesson();
+}
+// If the result screen ever fails, the saved lesson must not stay stuck on its last step: clear it and go home.
+function safeFinish() {
+  try { finishLesson(); }
+  catch (e) { console.error(e); clearLesson(); L = null; save(); home(); }
 }
 function matchTap(kind, id) {
   const it = L.items[L.i];
@@ -1119,7 +1124,7 @@ function finishLesson() {
     xp = lvl >= NODE_LEVELS ? 5 : 10 + Math.min(L.correct, 8) - Math.min(L.wrong, 3) + (perfect ? 5 : 0);
     xp = Math.max(1, xp - L.paid);
     S.nodes[L.topic] = Math.min(NODE_LEVELS, lvl + 1);
-    S.stats.lessons++; if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (typeof PRO !== 'undefined') PRO.moment('lesson', S.stats.lessons); if (perfect) { S.stats.perfect++; questEvent('perfect'); note = tr('Без единой ошибки! +5 XP бонус'); }
+    S.stats.lessons++; if (ab) [1, 3, 10].forEach(n => { if (S.stats.lessons === n) ab.goal('lesson' + n); }); if (typeof PRO !== 'undefined') PRO.moment('lesson', S.stats.lessons); if (perfect) { S.stats.perfect++; note = tr('Без единой ошибки! +5 XP бонус'); }
     if (lvl + 1 === NODE_LEVELS) note = tr('Тема пройдена на максимум!');
   } else if (k === 'test') {
     const had = !!S.units[L.d], last = UNITS.indexOf(L.d) === UNITS.length - 1;

@@ -1,0 +1,41 @@
+// 5.3 · The AI hall: 120+ kW liquid-cooled racks, ~1.4 t rack weight and the delivery path, air-cooled HGX in an 8 kW hall, hot and cold aisles with containment.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-5-3", topic: "5.3",
+  title: L("Зал для AI: тепло, вес, коридоры", "The AI hall: heat, weight, aisles", "La sala de IA: calor, peso y pasillos"),
+  cap: L("Справа — плотные стойки с жидкостным охлаждением и путь доставки тяжёлой стойки. Слева — воздушный зал с холодным (синим) и горячим (красным) коридорами. Схема-объяснение, упрощённо.",
+    "Right: dense liquid-cooled racks and the delivery path of a heavy rack. Left: an air-cooled hall with cold (blue) and hot (red) aisles. A simplified explainer diagram.",
+    "A la derecha, racks densos con refrigeración líquida y el camino de entrega de un rack pesado. A la izquierda, una sala por aire con pasillo frío (azul) y caliente (rojo). Esquema explicativo simplificado."),
+  nodes: [
+    n("liquid", "liquid|жидк|líquid|120|Blackwell|GB200|GB300|NVL72|Rubin|CDU|manifold", L("Жидкостные стойки", "Liquid-cooled racks", "Racks con líquido"), L("Стойки Blackwell (GB200/GB300 NVL72) и Rubin выделяют 120 кВт и больше: воздух столько тепла не отведёт", "Blackwell (GB200/GB300 NVL72) and Rubin racks put out 120 kW and more: air cannot remove that much heat", "Los racks Blackwell (GB200/GB300 NVL72) y Rubin generan 120 kW o más: el aire no puede evacuar tanto calor")),
+    n("weight", "weight|вес|peso|1.4|1,4|ton|тонн|tonelada|floor|перекрыт|piso|forjado", L("Вес стойки", "Rack weight", "Peso del rack"), L("Стойка GB200 NVL72 весит около 1,4 т", "A GB200 NVL72 rack weighs about 1.4 t", "Un rack GB200 NVL72 pesa unas 1,4 t")),
+    n("path", "ramp|пандус|rampa|door|двер|puerta|lift|лифт|elevador|delivery|доставк|entrega", L("Путь доставки", "Delivery path", "Camino de entrega"), L("До установки проверяют перекрытие, пандусы, двери и лифты на пути стойки", "Before installation, check the floor, ramps, doors and lifts along the rack's path", "Antes de instalar se revisan el piso, rampas, puertas y elevadores en el camino del rack")),
+    n("airhall", "8 kW|8 кВт|old hall|стар|antigua|HGX|air|воздух|aire|one node|один узел|un nodo", L("Старый воздушный зал", "Old air-cooled hall", "Sala antigua por aire"), L("HGX B200 с воздушным охлаждением встанет и в зал на 8 кВт/стойку: по одному узлу на стойку, после проверки охлаждения", "An air-cooled HGX B200 fits even an 8 kW/rack hall: one node per rack, after checking the cooling", "Un HGX B200 por aire cabe incluso en una sala de 8 kW/rack: un nodo por rack, tras revisar la refrigeración")),
+    n("aisles", "aisle|коридор|pasillo|hot|горяч|caliente|cold|холодн|frío|face|лицом|frente|back|спиной|espalda", L("Холодный и горячий коридоры", "Cold and hot aisles", "Pasillos frío y caliente"), L("Ряды «лицом к лицу» и «спиной к спине»: холодный воздух входит спереди, горячий выходит сзади и не смешивается", "Rows face to face and back to back: cold air enters at the front, hot air leaves at the back, and they don't mix", "Filas frente a frente y espalda con espalda: el aire frío entra por delante, el caliente sale por detrás y no se mezclan")),
+    n("contain", "containment|изоляц|contención|door|двер|roof|крыш|techo|enclos", L("Изоляция коридора", "Aisle containment", "Contención de pasillo"), L("Двери и крыша над коридором надёжно разделяют холодный и горячий воздух", "Doors and a roof over the aisle keep cold and hot air reliably apart", "Puertas y techo sobre el pasillo separan de forma fiable el aire frío y el caliente")),
+  ],
+  steps: [
+    s("liquid", ["liq"], "Стойки Blackwell (GB200/GB300 NVL72) и Rubin выделяют 120 кВт и больше. Воздух столько тепла физически не отведёт, поэтому к ним подводят жидкость.",
+      "Blackwell (GB200/GB300 NVL72) and Rubin racks put out 120 kW and more. Air physically cannot remove that much heat, so liquid is piped to them.",
+      "Los racks Blackwell (GB200/GB300 NVL72) y Rubin generan 120 kW o más. El aire no puede evacuar tanto calor, así que se les lleva líquido."),
+    s("weight", [], "Стойка GB200 NVL72 весит около 1,4 т — как легковой автомобиль. Перекрытие под ней должно это выдержать.",
+      "A GB200 NVL72 rack weighs about 1.4 t, as much as a car. The floor under it has to carry that.",
+      "Un rack GB200 NVL72 pesa unas 1,4 t, como un coche. El piso debajo tiene que soportarlo."),
+    s("path", ["move"], "До установки проверяют весь путь доставки: перекрытие, пандусы, двери и лифты.",
+      "Before installation the whole delivery path is checked: floor, ramps, doors and lifts.",
+      "Antes de instalar se revisa todo el camino de entrega: piso, rampas, puertas y elevadores."),
+    s("airhall", [], "Не каждый старый зал безнадёжен. Узлы HGX B200 с воздушным охлаждением можно поставить и в зал на 8 кВт на стойку — но по одному узлу на стойку и после проверки охлаждения.",
+      "Not every old hall is hopeless. Air-cooled HGX B200 nodes can go into a hall built for 8 kW per rack, but one node per rack and only after checking the cooling.",
+      "No toda sala antigua está perdida. Los nodos HGX B200 por aire pueden ir en una sala de 8 kW por rack, pero un nodo por rack y tras revisar la refrigeración."),
+    s("aisles", ["cold", "hot"], "В воздушных залах ряды ставят «лицом к лицу» и «спиной к спине». Так появляются холодный и горячий коридоры, и воздух не смешивается.",
+      "In air-cooled halls rows are placed face to face and back to back. That creates cold and hot aisles, and the air doesn't mix.",
+      "En las salas por aire las filas se colocan frente a frente y espalda con espalda. Así aparecen pasillos frío y caliente, y el aire no se mezcla."),
+    s("contain", ["cold", "hot"], "Изоляция коридора (containment) — двери и крыша над ним — делает это разделение ещё надёжнее.",
+      "Aisle containment, doors and a roof over the aisle, makes that separation even more reliable.",
+      "La contención del pasillo, puertas y techo sobre él, hace esa separación aún más fiable."),
+    s("", ["liq", "cold", "hot"], "Итог: плотные стойки требуют жидкости и прочного пола, а воздушные залы держат порядок коридоров.",
+      "In short: dense racks need liquid and a strong floor, and air-cooled halls keep their aisles in order.",
+      "En resumen: los racks densos necesitan líquido y un piso resistente, y las salas por aire mantienen el orden de pasillos."),
+  ],
+};
