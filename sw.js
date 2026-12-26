@@ -1,5 +1,5 @@
 // Offline-first app shell. Bump VERSION on every deploy that changes files.
-const VERSION = 'aiio-path-v75';
+const VERSION = 'aiio-path-v76';
 const SHELL = ['./', './index.html', './style.css', './fonts.css', './app.js', './agent.js', './account.js', './data.js', './course.js', './pro.js', './ab.js', './factory.js', './career.js', './campus.js', './fx.js', './share.js', './notify.js', './mapart.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './dc/mapart-dc.js', './asgf/data.js', './asgf/map.js', './asgf/videos.js', './asgf/figs-index.js', './asgf/lang-en.js', './asgf/figs-lang-en.js', './agentic/data.js', './agentic/map.js', './agentic/videos.js', './agentic/figs-index.js', './agentic/lang-en.js', './agentic/figs-lang-en.js', './manifest.webmanifest', './icons/icon.svg?v=4',
   './fonts/Inter-latin.woff2', './fonts/Inter-latin-ext.woff2', './fonts/Inter-cyrillic.woff2', './fonts/DejaVuSansMono.woff2', './fonts/Exo2-cyrillic-46be12.woff2', './fonts/Exo2-latin-32270d.woff2', './fonts/Exo2-latin-ext-5a1f43.woff2', './fonts/JetBrainsMono-cyrillic-b1b041.woff2', './fonts/JetBrainsMono-latin-480c06.woff2', './fonts/JetBrainsMono-latin-ext-ba1653.woff2', './fonts/Manrope-cyrillic-ffb0f3.woff2', './fonts/Manrope-latin-cf48e3.woff2', './fonts/Manrope-latin-ext-b4290e.woff2'];
 // Spanish and the figures (incl. the 3D rack) are cached in the background right after install, so the whole app works offline
@@ -43,11 +43,12 @@ const dayOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d
 async function remind() {
   const c = await caches.open(META), r = await c.match(REMIND);
   if (!r) return;
-  const m = await r.json(), now = new Date(), day = dayOf(now);
-  if (!m.on || m.doneDay === day || m.shownDay === day) return;
-  const [h, mm] = String(m.at || '20:00').split(':').map(Number);
-  if (now.getHours() * 60 + now.getMinutes() < h * 60 + mm) return;
-  await self.registration.showNotification(m.title, { body: m.body, icon: m.icon, badge: m.icon, tag: 'aiio-remind', data: { url: './' } });
+  const m = await r.json(), now = Date.now(), day = dayOf(new Date());
+  if (!m.on || !Array.isArray(m.plan) || m.shownDay === day) return;
+  // Today's entry, once its time has come. The plan leaves out days already studied and quiet days after a long break.
+  const e = m.plan.find(x => x.day === day && x.at <= now);
+  if (!e) return;
+  await self.registration.showNotification(e.title, { body: e.body, icon: m.icon, badge: m.icon, tag: 'aiio-remind', data: { url: e.url || './' } });
   m.shownDay = day;
   await c.put(REMIND, new Response(JSON.stringify(m), { headers: { 'content-type': 'application/json' } }));
 }
@@ -56,7 +57,10 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    // An open app is brought forward and told where to go (a review or the next lesson); otherwise it opens there.
     const w = list.find(c => c.url.startsWith(self.registration.scope));
-    return w ? w.focus() : self.clients.openWindow(url);
+    if (!w) return self.clients.openWindow(url);
+    w.postMessage({ type: 'aiio-go', go: new URL(url).searchParams.get('go') || '' });
+    return w.focus();
   }));
 });
