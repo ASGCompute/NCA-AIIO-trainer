@@ -573,8 +573,8 @@ function renderLearn() {
     ${units}${pathDone()}`);
   if (streakEvent) { streakEvent = null; }
   const curEl = document.querySelector('.node.cur');
-  if (learnY !== null) window.scrollTo(0, learnY);
-  else if (curEl && !openNode && S.stats.lessons) curEl.scrollIntoView({ block: 'center' });
+  // The path always opens at the top, where Tensor and the next step are (Aidar); only a re-render in place keeps its scroll.
+  window.scrollTo(0, learnY !== null ? learnY : 0);
   learnY = window.scrollY;
   // an opened lesson card: bring the node and its card to the middle of the space above the tab bar
   const pop = openNode && document.querySelector('.popover'), nb = openNode && document.querySelector(`[data-node="${openNode}"]`);
@@ -606,8 +606,12 @@ function coachCard(ms, line, cur, mlv = 0) {
     say = risk + tr('Закончим «{0}»? Осталось {1}.', sl.topic ? TOPICS[sl.topic] : tr('Контрольная раздела'), total - done);
     btn = `<button class="btn" data-resume>${tr('Продолжить урок')}</button>`;
     extra = `<button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button>`;
+  } else if (svcList().length) {
+    // Tensor's line names the "Повтор дня" button, so the card must show exactly that button.
+    say = line;
+    btn = `<button class="btn" data-service>${tr('Повтор дня')}</button>`;
   } else if (due >= 3 || (due && !cur && !test)) {
-    const n = Math.min(due, 10), hot = svcList().length;
+    const n = Math.min(due, 10);
     say = risk + tr('Пора повторить {0}, пока не забылось.', n + ' ' + plural(n, tr('вопрос'), tr('вопроса'), tr('вопросов')));
     btn = `<button class="btn" data-service>${tr('Повторить · 2 мин')}</button>`;
   } else if (test) {
@@ -616,7 +620,12 @@ function coachCard(ms, line, cur, mlv = 0) {
   } else if (cur && risk) {
     say = risk + tr('Один урок, и огонь горит дальше.');
     btn = `<button class="btn" data-start="${cur}">${tr('Начать урок')}</button>`;
-  } else { say = line; btn = ''; } // nothing special: Tensor just talks, the glowing START node is the one thing to tap
+  } else {
+    // Every line that asks for a lesson gets its own button; only the fact of the day is just talk.
+    say = line;
+    const ask = ms !== 'idle' && cur;
+    btn = ask ? `<button class="btn" data-start="${cur}">${!S.stats.lessons ? tr('Начать первый урок') : nodeLevel(cur) ? tr('Продолжить путь') : tr('Начать урок')}</button>` : '';
+  }
   return `<section class="coach">
     <div class="coach-top">${mascot(ms, 56, mlv)}<div class="bubble">${say}</div>${extra}</div>
     ${btn}
