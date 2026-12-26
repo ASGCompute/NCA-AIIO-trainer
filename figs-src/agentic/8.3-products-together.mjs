@@ -1,0 +1,23 @@
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "agentic-8-3", topic: "8.3",
+  title: L("Как продукты работают вместе", "How the products work together", "Cómo funcionan juntos los productos"),
+  cap: L("Агент в центре. Слева ASG Pay — вход денег, сверху Agent Cloud — где агент работает и тратит, справа ASG Card — выход в мир карт, между ними общий язык x402 и MPP. Внизу фундамент — вычисления: GPU, кластеры, дата-центры.",
+    "The agent in the middle. Left: ASG Pay, money in; top: Agent Cloud, where the agent works and spends; right: ASG Card, the way out to cards; x402 and MPP are the shared language between them. Underneath: compute: GPUs, clusters, data centers.",
+    "El agente en el centro. Izquierda: ASG Pay, entrada de dinero; arriba: Agent Cloud, donde el agente trabaja y gasta; derecha: ASG Card, salida al mundo de las tarjetas; x402 y MPP son el idioma común. Debajo: el cómputo: GPU, clústeres, centros de datos."),
+  nodes: [
+    n("pay", "ASG Pay|top up|пополн|recarga|in|вход|entrada", L("ASG Pay — вход", "ASG Pay: money in", "ASG Pay: entrada"), L("Человек пополняет агента по ссылке любым способом", "A person tops up the agent through a link, any way", "Una persona recarga al agente con un enlace, como sea")),
+    n("cloud", "Agent Cloud|inference|инференс|inferencia|sandbox|песочниц", L("Agent Cloud — работа", "Agent Cloud: work", "Agent Cloud: trabajo"), L("Инференс, песочница, оценка памяти; GPU в планах", "Inference, sandbox, memory estimates; GPUs planned", "Inferencia, sandbox, estimación de memoria; GPU previstas")),
+    n("card", "ASG Card|card|карт|tarjeta|out|выход|salida", L("ASG Card — выход", "ASG Card: way out", "ASG Card: salida"), L("Карта там, где стейблкоины не принимают", "A card where stablecoins aren't accepted", "Una tarjeta donde no se aceptan stablecoins")),
+    n("protocols", "x402|MPP|protocol|протокол|protocolo|language|язык|idioma", L("x402 и MPP", "x402 and MPP", "x402 y MPP"), L("Общий язык оплаты запросов, в том числе к Agent Cloud", "The shared language for paying for requests, incl. Agent Cloud", "El idioma común para pagar peticiones, incluido Agent Cloud")),
+    n("compute", "compute|вычислен|cómputo|GPU|cluster|кластер|clúster|data center|дата-центр|centro de datos", L("Фундамент — вычисления", "Foundation: compute", "Base: cómputo"), L("Больше агентов — больше инференса — больше инфраструктуры", "More agents, more inference, more infrastructure", "Más agentes, más inferencia, más infraestructura")),
+  ],
+  steps: [
+    s("pay", ["in"], "Соберём картину. ASG Pay — как деньги попадают к агенту: человек пополняет его по ссылке любым способом.", "Let us put the picture together. ASG Pay is how money comes in: a person tops up the agent through a link in any way.", "Juntemos la imagen. ASG Pay es cómo entra el dinero: una persona recarga al agente con un enlace, de cualquier forma."),
+    s("cloud", ["in", "work"], "Agent Cloud — где агент работает и тратит: инференс, песочница, оценка памяти, GPU в планах.", "Agent Cloud is where the agent works and spends: inference, sandbox, memory estimates, with GPUs planned.", "Agent Cloud es donde el agente trabaja y gasta: inferencia, sandbox, estimación de memoria, con GPU previstas."),
+    s("card", ["out"], "ASG Card — выход в мир карт там, где стейблкоины не принимают.", "ASG Card is the way out to the card world where stablecoins are not accepted.", "ASG Card es la salida al mundo de las tarjetas donde no se aceptan stablecoins."),
+    s("protocols", ["in", "work", "out"], "x402 и MPP — общий язык, на котором агент платит за запросы, в том числе за запросы к Agent Cloud.", "x402 and MPP are the shared language the agent uses to pay for requests, including requests to Agent Cloud.", "x402 y MPP son el idioma común con el que el agente paga peticiones, incluidas las de Agent Cloud."),
+    s("compute", ["up"], "Под всем этим — вычисления: GPU, кластеры и дата-центры из курса Foundations. Чем больше агентов работает и платит, тем больше нужно инференса, а с ним — инфраструктуры. Так агентские продукты ASG связаны с основным бизнесом — AI-вычислениями.", "Underneath it all is compute: the GPUs, clusters and data centers from the Foundations course. The more agents work and pay, the more inference is needed, and with it infrastructure. That is how ASG's agent products connect to its core business, AI compute.", "Debajo de todo está el cómputo: las GPU, los clústeres y los centros de datos del curso Foundations. Cuantos más agentes trabajan y pagan, más inferencia hace falta, y con ella infraestructura. Así se conectan los productos para agentes de ASG con su negocio principal, el cómputo de IA."),
+  ],
+};
