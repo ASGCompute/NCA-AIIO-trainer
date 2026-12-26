@@ -1180,3 +1180,20 @@ html[data-vendor="nvidia"] .u1 .unit .k, html[data-vendor="amd"] .u1 .unit .k { 
 .coach > .btn { background: linear-gradient(180deg, #fbfbfa 0%, #dcdedf 55%, #c3c6ca 100%); color: #0a0a0a; box-shadow: 0 4px 0 #6d7176, inset 0 1px 0 #fff; }
 .coach > .btn:active:not(:disabled) { box-shadow: 0 1px 0 #6d7176, inset 0 1px 0 #fff; }
 .toast { background: rgba(30,31,33,.96); color: var(--ink); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1); }
+
+/* 3D illustrations (Design, Part 2) for career steps, Factory stages and the Agentic campus fallback. */
+.fac-illu { display: block; width: 100%; height: auto; max-height: 34vh; object-fit: contain; border-radius: 14px; }
+.car-scene .fac-illu { max-height: 260px; }
+.car-scene.ghost .fac-illu { opacity: .45; filter: saturate(.3); }
+.stage-pic.ghost .fac-illu { opacity: .45; filter: saturate(.3); }
+.stage-pic.built .fac-illu { animation: stageIn .7s var(--ease-out) both; }
+.fac-scene.campus .fac-illu { max-height: none; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .stage-pic.built .fac-illu { animation: none; } }
+/* Share size buttons: ratio glyph and pixel size instead of platform names. */
+.shr-fmt button { justify-items: center; }
+.shr-ratio { display: block; border: 1.6px solid var(--muted); border-radius: 3px; }
+.shr-fmt button[aria-checked="true"] .shr-ratio { border-color: #FF6A13; }
+.shr-r-story { width: 13px; height: 23px; }
+.shr-r-post { width: 17px; height: 21px; }
+.shr-r-square { width: 20px; height: 20px; }
+.shr-r-wide { width: 27px; height: 14px; margin: 4px 0; }

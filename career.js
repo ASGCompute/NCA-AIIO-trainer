@@ -124,7 +124,29 @@ function careerArt(i) {
     // after the factory · gigawatt campus plan
     `<rect x="24" y="20" width="312" height="180" rx="14" fill="#2c3a24"/>${[[44, 40], [124, 40], [204, 40], [44, 116], [124, 116], [204, 116]].map(([x, y], q) => `<rect x="${x}" y="${y}" width="68" height="60" rx="6" fill="${q === 0 ? O : q < 3 ? IV : 'none'}" stroke="${IV}" stroke-width="2" ${q >= 3 ? 'stroke-dasharray="6 5"' : ''}/>`).join('')}<rect x="286" y="40" width="34" height="136" rx="6" fill="${G}"/>${[0, 1, 2].map(q => `<rect x="292" y="${50 + q * 42}" width="22" height="30" rx="3" fill="${M}"/>`).join('')}<path d="M336 60h-16M336 110h-16M336 160h-16" stroke="#ffc800" stroke-width="3"/><text x="160" y="194" text-anchor="middle" font-size="13" font-weight="900" fill="#ffc800">1 GW</text>`,
   ][i < CAREER_PRE_N ? i : CAREER_PRE_N + (i - CAREER_POST_AT)];
-  return art ? `<svg class="car-art" viewBox="0 0 360 220" role="img" aria-label="${t(careerTxt(i, 'n'))}" font-family="Inter, system-ui, sans-serif">${art}</svg>` : '';
+  const svg = art ? `<svg class="car-art" viewBox="0 0 360 220" role="img" aria-label="${t(careerTxt(i, 'n'))}" font-family="Inter, system-ui, sans-serif">${art}</svg>` : '';
+  // The 3D illustration of this stage (Design, Part 2) when there is one; otherwise the flat drawing above.
+  const illu = factoryIllu(i);
+  return illu ? illuImg(illu, careerTxt(i, 'n')) : svg;
+}
+
+// 3D illustrations for the career and the AI Factory build (assets/factory/). Keys are career stage indices:
+// 0..12 the steps before construction, 13..32 the 20 construction stages (FAC), 33 the gigawatt campus.
+const FACTORY_ILLU_DIR = 'assets/factory/';
+const CAREER_ILLU = { 0: 'career-01-first-day', 1: 'career-02-safety', 3: 'career-04-colocation-rack', 6: 'career-07-offtake-contract', 7: 'career-08-site-search' };
+// Construction stages without their own illustration (spine-leaf network, storage, drivers, scheduler, inference) keep the campus scene.
+const FAC_ILLU = ['block-01-site-plot', 'block-02-substation-powerline', 'block-03-building-shell', 'block-04-data-hall', 'block-05-ups-batteries', 'block-06-diesel-generators', 'block-07-chillers-drycoolers', 'block-08-liquid-cooling-cdu', 'block-09-racks-pdu', null, 'milestone-first-gpu-servers', null, null, null, 'milestone-operations-monitoring', 'milestone-factory-online', 'factory-hero-campus', 'factory-hero-campus', 'milestone-factory-online', 'factory-hero-campus'];
+function factoryIllu(i) {
+  if (i < 0 || i >= CAREER_N) return '';
+  if (i < CAREER_PRE_N) return CAREER_ILLU[i] || '';
+  if (i >= CAREER_POST_AT) return 'milestone-gigawatt-campus';
+  return FAC_ILLU[i - CAREER_PRE_N] || '';
+}
+const illuImg = (name, label) => `<img class="fac-illu" src="${FACTORY_ILLU_DIR}${name}.png" alt="" decoding="async">`;
+// Picture for a Factory share card: the stage illustration, or the campus hero for construction stages without one.
+function factoryShareArt(i) {
+  const n = factoryIllu(i) || (i >= CAREER_PRE_N && i < CAREER_POST_AT ? 'factory-hero-campus' : '');
+  return n ? FACTORY_ILLU_DIR + n + '.png' : '';
 }
 
 (function careerDict() {

@@ -341,7 +341,7 @@ function shareOf(arg) {
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
   if (kind === 'badge') { const b = BADGES.find(x => x[0] === v); if (b) return { eyebrow: tr('Достижение'), ring: 1, title: b[1], sub: b[2], text: tr('Новое достижение в ASG Academy: {0}.', b[1]) }; }
-  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
+  if (kind === 'fac' && +v >= 0 && +v < CAREER_N) { const i = +v, k = i - CAREER_PRE_N, g = k >= 0 ? facGpu(k) : 0, nm = careerTxt(i, 'n'); return { eyebrow: careerCh(i), big: g || '', unit: g ? 'GPU' : '', title: nm, sub: tr('Строю свою фабрику ИИ. Должность: {0}.', careerRole(i + 1)), art: factoryShareArt(i), scene: k >= 0 ? (typeof facScene === 'function' ? facScene(k + 1, { ghost: false }) : '') : careerArt(i), text: tr('Строю свою фабрику ИИ в ASG Academy: {0}.', nm) }; }
   return null;
 }
 function shareNow(arg) { const o = canShare() && shareOf(arg); if (o) SHARE.open(Object.assign({ kind: String(arg).split(':')[0], course: CM.code + ' · ' + CM.name }, o)); }
@@ -1718,6 +1718,9 @@ const chTag = i => careerCh(i);
 function stagePic(i, built, fresh) {
   const k = i - CAREER_PRE_N;
   if (careerFlat(i)) return careerArt(i);
+  // A construction stage with its own 3D illustration shows it here; the campus on the Factory tab keeps its progression.
+  const illu = factoryIllu(i);
+  if (illu) return illuImg(illu, careerTxt(i, 'n'));
   return facScene(built ? k + 1 : k, { ghost: !built, fresh: fresh ? k : -1 });
 }
 // Tensor as the foreman in Factory: stern when the site stands idle or racks overheat, cheerful when a stage can be built.
@@ -1905,7 +1908,7 @@ function renderCampus() {
   if (fac3d) { fac3d.dispose(); fac3d = null; fac3dKey = ''; }
   page(`${facSegHTML()}<div class="fac-hero">
       <div class="fac-top"><div><div class="eyebrow">${tr('Курс Agentic')}</div><h1 class="dc-rank">${tr('Agentic-кампус')}</h1></div></div>
-      <div class="fac-scene campus ${gl ? '' : 'flat'}">${gl ? '<div class="fac3d-wait"></div>' : campusArt(b)}</div>
+      <div class="fac-scene campus ${gl ? '' : 'flat'}">${gl ? '<div class="fac3d-wait"></div>' : '<img class="fac-illu" src="assets/factory/overview-agentic-campus.png" alt="" decoding="async">'}</div>
       ${campusNext()}
       ${campusPlan()}
     </div>
@@ -1919,7 +1922,7 @@ function renderCampusStage() {
   if (i >= CAMPUS_N) { stageKind = 'dc'; return home(); }
   full(`<div class="done-screen stage-screen">
     <div class="eyebrow">${tr('Agentic-кампус')}</div>
-    <div class="stage-pic ${done ? 'built' : 'ghost'} art">${campusArt(done ? i + 1 : i)}</div>
+    <div class="stage-pic ${done ? 'built' : 'ghost'} art"><img class="fac-illu" src="assets/factory/overview-agentic-campus.png" alt="" decoding="async"></div>
     <h1>${campusTxt(i, 'n')}</h1>
     ${done ? `<div class="fact"><b>${tr('Что это и зачем')}.</b> ${campusTxt(i, 'f')}</div>`
       : `<div class="fn-say">${mascot('happy', 52)}<div class="bubble"><span class="fn-who">${tr('Тензор, прораб')}</span><span>${campusTxt(i, 'say')}</span></div></div>`}
