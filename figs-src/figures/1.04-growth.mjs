@@ -1,4 +1,5 @@
 // 1.4 · Why AI is growing: three pillars — data, GPU compute, algorithms — carrying the model on top.
+export const d3 = true;
 export const spec = { id: "t1-4", width: 600, height: 440, azimuth: 40, elevation: 28 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

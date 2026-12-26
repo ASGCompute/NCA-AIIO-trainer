@@ -1,5 +1,6 @@
 // 1.8 · GPU and CPU side by side with their lids lifted: a few big cores and a big cache against
 // many SMs with Tensor Cores and HBM stacks right next to the die.
+export const d3 = true;
 export const spec = { id: "t1-8", width: 600, height: 420, azimuth: 40, elevation: 34, stagger: ["lids"], moves: { lids: [0, 0, 34] } };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

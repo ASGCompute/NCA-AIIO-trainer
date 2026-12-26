@@ -1,5 +1,6 @@
 // 1.2 · Training and inference as two benches: a big rig that loops forward and backward over data and
 // writes checkpoints, and a small server that answers a queue of requests after TensorRT has tuned the model.
+export const d3 = true;
 export const spec = { id: "t1-2", width: 620, height: 430, azimuth: 36, elevation: 32 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

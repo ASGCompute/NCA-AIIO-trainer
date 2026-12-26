@@ -1,5 +1,6 @@
 // 1.7 · The AI lifecycle as a conveyor loop: data → training → optimization → deployment → monitoring,
 // and back to training when the model drifts.
+export const d3 = true;
 export const spec = { id: "t1-7", width: 620, height: 430, azimuth: 36, elevation: 36 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
