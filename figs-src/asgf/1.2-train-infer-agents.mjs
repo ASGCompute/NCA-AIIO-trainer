@@ -1,0 +1,41 @@
+// 1.2 · Training, fine-tuning, inference and agents: a training cluster, a fine-tuning rack, an inference rack serving many users, and an agent loop calling tools.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-1-2", topic: "1.2",
+  title: L("Обучение, инференс и агенты", "Training, inference and agents", "Entrenamiento, inferencia y agentes"),
+  cap: L("Две жизни модели: обучение на большом кластере и инференс для пользователей. Между ними дообучение. Справа агент, который по кругу вызывает инструменты. Схема-объяснение.",
+    "A model's two lives: training on a big cluster and inference for users. Fine-tuning sits in between. On the right, an agent calling tools in a loop. An explainer diagram.",
+    "Las dos vidas de un modelo: entrenamiento en un clúster grande e inferencia para usuarios. En medio, el ajuste fino. A la derecha, un agente que llama herramientas en bucle. Esquema explicativo."),
+  nodes: [
+    n("train", "training|обучен|entrenamiento|cluster|кластер|clúster|weeks|недел|semanas", L("Обучение", "Training", "Entrenamiento"), L("Тысячи GPU неделями · нужны быстрая сеть и стабильное питание", "Thousands of GPUs for weeks · needs a fast network and steady power", "Miles de GPU durante semanas · necesita red rápida y energía estable")),
+    n("finetune", "fine-tuning|fine-tune|дообуч|ajuste fino|own data|свои данные|datos propios", L("Дообучение", "Fine-tuning", "Ajuste fino"), L("Готовую модель доучивают на своих данных · намного дешевле обучения с нуля", "A finished model is trained further on your own data · far cheaper than training from scratch", "Un modelo terminado se entrena más con datos propios · mucho más barato que desde cero")),
+    n("infer", "inference|инференс|inferencia|serve|сервис|servicio|24/7|круглосуточно", L("Инференс", "Inference", "Inferencia"), L("Готовая модель отвечает на запросы круглосуточно, пока работает сервис", "The finished model answers requests around the clock while the service runs", "El modelo terminado responde peticiones día y noche mientras funcione el servicio")),
+    n("users", "users|пользоват|usuarios|requests|запрос|peticiones|chat|чат", L("Пользователи", "Users", "Usuarios"), L("Каждый запрос — токены на вход и на выход", "Every request is tokens in and tokens out", "Cada petición son tokens de entrada y de salida")),
+    n("agent", "agent|агент|agente|plan|план|reasoning|рассужд|razonamiento", L("AI-агент", "AI agent", "Agente de IA"), L("Сам планирует шаги: ищет, вызывает инструменты, проверяет и думает снова", "Plans its own steps: looks things up, calls tools, checks and thinks again", "Planea sus propios pasos: busca, llama herramientas, revisa y vuelve a pensar")),
+    n("tools", "tools|инструмент|herramientas|search|поиск|búsqueda|database|база|code|код", L("Инструменты", "Tools", "Herramientas"), L("Поиск, базы данных, код · каждый вызов — ещё шаг и ещё токены", "Search, databases, code · every call is one more step and more tokens", "Búsqueda, bases de datos, código · cada llamada es otro paso y más tokens")),
+  ],
+  steps: [
+    s("train", ["data"], "У модели две жизни. Сначала обучение: тысячи GPU неделями прогоняют через неё данные и подстраивают параметры.",
+      "A model has two lives. First comes training: thousands of GPUs run data through it for weeks and tune its parameters.",
+      "Un modelo tiene dos vidas. Primero el entrenamiento: miles de GPU pasan datos por él durante semanas y ajustan sus parámetros."),
+    s("train", ["data"], "Для обучения нужно много GPU, быстрая сеть между ними и стабильное питание.",
+      "Training needs many GPUs, a fast network between them and steady power.",
+      "Entrenar necesita muchas GPU, una red rápida entre ellas y energía estable."),
+    s("finetune", ["ft"], "Между жизнями есть дообучение: готовую модель доучивают на своих данных под задачу. Это намного дешевле, чем учить с нуля.",
+      "In between there is fine-tuning: a finished model is trained further on your own data for a specific job. It costs far less than training from scratch.",
+      "En medio está el ajuste fino: un modelo terminado se entrena más con datos propios para una tarea. Cuesta mucho menos que entrenar desde cero."),
+    s("infer", ["req"], "Потом инференс: готовая модель круглосуточно отвечает на запросы пользователей, пока работает сервис.",
+      "Then comes inference: the finished model answers users' requests around the clock for as long as the service runs.",
+      "Después la inferencia: el modelo terminado responde las peticiones de los usuarios día y noche mientras funcione el servicio."),
+    s("agent", ["loop"], "Простой чат-бот отвечает на один вопрос. AI-агент сам планирует шаги: ищет, вызывает инструменты, проверяет результат и думает снова.",
+      "A simple chatbot answers one question. An AI agent plans its own steps: it looks things up, calls tools, checks the result and thinks again.",
+      "Un chatbot simple responde una pregunta. Un agente de IA planea sus pasos: busca, llama herramientas, revisa el resultado y vuelve a pensar."),
+    s("tools", ["loop"], "Каждый такой ответ — много шагов и тысячи лишних токенов. Модели-рассуждатели ещё и долго думают про себя.",
+      "Every such answer is many steps and thousands of extra tokens. Reasoning models also think to themselves for a long time first.",
+      "Cada respuesta así son muchos pasos y miles de tokens extra. Los modelos de razonamiento además piensan para sí mucho rato."),
+    s("", ["data", "ft", "req", "loop"], "Поэтому с распространением агентов быстрее всего растёт спрос на инференс.",
+      "So as agents spread, demand for inference grows fastest.",
+      "Por eso, a medida que se extienden los agentes, la demanda de inferencia es la que más crece."),
+  ],
+};
