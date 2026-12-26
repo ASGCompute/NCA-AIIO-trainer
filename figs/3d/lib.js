@@ -235,5 +235,50 @@ window.FIG3D_LIB = function (K) {
   };
   // a stack of coins (value bar), height ~ n coins
   L.coins = (part, n, x, y, z, parent, col = 0xd9a520) => { const m = K.mat({ color: col, metalness: 0.85, roughness: 0.3 }, part); for (let i = 0; i < n; i++) K.cyl(part, 0.05, 0.014, m, x + (i % 2) * 0.002, y + 0.007 + i * 0.015, z, parent, null, null, 28); };
+  // ---- helpers for process diagrams (agents, payments) ----
+  L.F = (w, sz) => `${w} ${sz}px Inter, Arial, sans-serif`;
+  // an AI agent: a glossy violet orb on a short stand with a thin halo ring; returns the orb mesh (animate it if you like)
+  L.agent = (part, x, y, z, parent, col = 0x6a35e8, r = 0.08) => {
+    const G = K.group(x, y, z, parent);
+    K.cyl(part, r * 0.55, r * 0.35, { color: 0x2a2d31, metalness: 0.7, roughness: 0.3 }, 0, r * 0.175, 0, G, null, r * 0.7, 32);
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 3), K.mat({ color: col, roughness: 0.3, metalness: 0.15, emissive: col, emissiveIntensity: 0.12 }, part)); orb.material.userData.keep = true;
+    orb.position.set(0, r * 0.35 + r * 1.05, 0); orb.userData.part = part; G.add(orb);
+    const hm = K.mat({ color: col, emissive: col, emissiveIntensity: 0.5, roughness: 0.4 }, part); hm.userData.keep = true;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(r * 1.45, r * 0.06, 8, 48), hm); halo.rotation.x = Math.PI / 2.4; halo.position.copy(orb.position); halo.userData.part = part; G.add(halo);
+    K.anim((t) => { orb.position.y = r * 1.4 + Math.sin(t * 1.6 + x) * r * 0.12; halo.position.y = orb.position.y; halo.rotation.z = t * 0.6; });
+    return orb;
+  };
+  // a simple person figure (body + head)
+  L.person = (part, x, y, z, ry = 0, shirt = 0x2f6fbf, skin = 0xe0b48f, parent, s = 1) => {
+    const G = K.group(x, y, z, parent); G.rotation.y = ry; G.scale.setScalar(s);
+    K.cyl(part, 0.04, 0.24, { color: shirt, roughness: 0.6 }, 0, 0.12, 0, G, null, 0.05, 18);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.035, 18, 14), K.mat({ color: skin, roughness: 0.6 }, part)); h.position.set(0, 0.29, 0); h.userData.part = part; G.add(h); return G;
+  };
+  // a glowing screen (canvas drawn by draw(c,W,H)) on a thin stand; o.ry, o.stand (height), o.W/o.H canvas size
+  L.screen = (part, draw, w, h, x, y, z, parent, o = {}) => {
+    const W = o.W || 512, H = o.H || Math.round(512 * h / w);
+    const t = K.tex((c) => { c.fillStyle = o.bg || '#0d1014'; c.fillRect(0, 0, W, H); draw(c, W, H); }, W, H);
+    const G = K.group(x, y, z, parent); if (o.ry) G.rotation.y = o.ry;
+    const st = o.stand ?? 0.15; if (st > 0) K.cyl(part, 0.01, st, 'steel', 0, st / 2, 0, G, null, null, 8);
+    const b = K.mat({ color: 0x1b1d20, metalness: 0.6, roughness: 0.35 }, part);
+    K.box(part, w + 0.016, h + 0.016, 0.014, [b, b, b, b, K.mat({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35, emissiveMap: t }, part, { map: t }), b], 0, st + h / 2, 0, G); return G;
+  };
+  // a sheet of paper (canvas) leaning on a small dark stand
+  L.doc = (part, draw, w, h, x, y, z, parent, o = {}) => {
+    const W = o.W || 256, H = o.H || Math.round(256 * h / w);
+    const t = K.tex((c) => { c.fillStyle = '#f5f3ec'; c.fillRect(0, 0, W, H); draw(c, W, H); }, W, H);
+    const G = K.group(x, y, z, parent); if (o.ry) G.rotation.y = o.ry; const S = K.group(0, 0, 0, G); S.rotation.x = -0.3;
+    K.box(part, w, h, 0.006, K.mat({ color: 0xffffff, roughness: 0.7 }, part, { map: t }), 0, h / 2 + 0.02, 0, S);
+    K.box(part, w + 0.02, 0.012, 0.1, { color: 0x3a3f46, metalness: 0.5, roughness: 0.4 }, 0, 0.006, 0.03, G); return G;
+  };
+  // a small server box (service), with a coloured front strip and a label card above
+  L.service = (part, label, col, x, y, z, parent, o = {}) => {
+    const G = K.group(x, y, z, parent); if (o.ry) G.rotation.y = o.ry; const w = o.w || 0.3, h = o.h || 0.2, d = o.d || 0.26;
+    K.rbox(part, w, h, d, 0.012, { color: 0x24272b, metalness: 0.55, roughness: 0.4 }, 0, h / 2, 0, G);
+    const m = K.mat({ color: col, emissive: col, emissiveIntensity: 0.4, roughness: 0.4 }, part); m.userData.keep = true;
+    for (let i = 0; i < 3; i++) K.box(part, w * 0.8, 0.008, 0.004, m, 0, h * (0.3 + i * 0.22), d / 2 + 0.002, G);
+    if (label) L.card(part, [[label, 54, '#' + col.toString(16).padStart(6, '0')]], Math.max(0.2, label.length * 0.026), 0.07, 0, h + 0.07, 0, G);
+    return G;
+  };
   return L;
 };

@@ -1,0 +1,23 @@
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "agentic-2-3", topic: "2.3",
+  title: L("Агент к агенту: A2A", "Agent to agent: A2A", "Agente a agente: A2A"),
+  cap: L("MCP соединяет агента с сервисом, A2A — агентов друг с другом. Каждый агент публикует карточку. Сервис проверяет не только оплату, но и полномочия агента.",
+    "MCP connects an agent to a service; A2A connects agents to each other. Each agent publishes a card. A service checks not only payment but also the agent's authority.",
+    "MCP conecta un agente con un servicio; A2A conecta agentes entre sí. Cada agente publica una tarjeta. Un servicio verifica no solo el pago sino también la autoridad del agente."),
+  nodes: [
+    n("mcp", "MCP|service|сервис|servicio", L("MCP: агент — сервис", "MCP: agent to service", "MCP: agente a servicio"), L("Соединяет агента с сервисом", "Connects an agent to a service", "Conecta un agente con un servicio")),
+    n("a2a", "A2A|Agent2Agent|buyer|покупател|comprador|seller|продав|vendedor|manager|менеджер", L("A2A: агент — агент", "A2A: agent to agent", "A2A: agente a agente"), L("Покупатель договаривается с продавцом, менеджер раздаёт задачи", "A buyer negotiates with a seller, a manager hands out tasks", "Un comprador negocia con un vendedor, un gestor reparte tareas")),
+    n("card", "card|карточк|tarjeta|Linux Foundation|Google", L("Карточка агента", "Agent card", "Tarjeta del agente"), L("Что агент умеет и как к нему обращаться (A2A начал Google, сейчас — Linux Foundation)", "What the agent can do and how to reach it (A2A was started by Google, now under the Linux Foundation)", "Qué sabe hacer el agente y cómo contactarlo (A2A lo inició Google, hoy en la Linux Foundation)")),
+    n("identity", "identity|идентичн|identidad|owner|владел|propietario|key|ключ|clave|reputation|репутац|reputación", L("Идентичность агента", "Agent identity", "Identidad del agente"), L("Подписанное удостоверение, привязка к владельцу, история и репутация", "A signed credential, a link to the owner, history and reputation", "Una credencial firmada, vínculo con el propietario, historial y reputación")),
+    n("check", "check|провер|verific|authority|полномоч|autoridad", L("Проверка полномочий", "Authority check", "Verificación de autoridad"), L("Сервис проверяет не только оплату, но и права агента", "The service checks not only payment but also the agent's rights", "El servicio verifica no solo el pago sino también los permisos del agente")),
+  ],
+  steps: [
+    s("mcp", ["m"], "MCP соединяет агента с сервисом.", "MCP connects an agent to a service.", "MCP conecta un agente con un servicio."),
+    s("a2a", ["a"], "Но агентам нужно говорить и друг с другом: агент-покупатель договаривается с агентом-продавцом, агент-менеджер раздаёт задачи исполнителям. Для этого есть протокол A2A (Agent2Agent).", "But agents also need to talk to each other: a buyer agent negotiates with a seller agent, a manager agent hands tasks to workers. That's what A2A (Agent2Agent) is for.", "Pero los agentes también necesitan hablar entre sí: un agente comprador negocia con un vendedor, un agente gestor reparte tareas. Para eso está A2A (Agent2Agent)."),
+    s("card", [], "Его начал Google, сейчас он развивается как открытый проект под Linux Foundation. Каждый агент публикует «карточку агента»: что он умеет и как к нему обращаться.", "Google started it; now it grows as an open project under the Linux Foundation. Each agent publishes an \"agent card\": what it can do and how to reach it.", "Lo inició Google; hoy crece como proyecto abierto en la Linux Foundation. Cada agente publica una «tarjeta de agente»: qué sabe hacer y cómo contactarlo."),
+    s("identity", [], "Когда агенты работают с деньгами и чужими данными, важно, кто этот агент и от чьего имени действует: подписанные удостоверения, привязка к владельцу, история и репутация. Стандарты ещё складываются.", "When agents handle money and other people's data, it matters who the agent is and on whose behalf it acts: signed credentials, a link to the owner, history and reputation. Standards are still forming.", "Cuando los agentes manejan dinero y datos ajenos, importa quién es el agente y en nombre de quién actúa: credenciales firmadas, vínculo con el propietario, historial y reputación. Los estándares aún se forman."),
+    s("check", ["a"], "Но принцип ясен: сервис должен проверять не только оплату, но и полномочия агента.", "But the principle is clear: a service must check not only payment but also the agent's authority.", "Pero el principio es claro: un servicio debe verificar no solo el pago sino también la autoridad del agente."),
+  ],
+};
