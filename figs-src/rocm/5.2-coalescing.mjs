@@ -1,5 +1,6 @@
 // 5.2 · Coalesced versus strided access: one wavefront reads one contiguous run of memory, or scattered lines.
 import { L, s, tokens, cable } from "./_kit.mjs";
+export const d3 = true;
 export const spec = { id: "r5-2", width: 620, height: 420, azimuth: 34, elevation: 32 };
 export const meta = {
   id: spec.id, topic: "5.2",
