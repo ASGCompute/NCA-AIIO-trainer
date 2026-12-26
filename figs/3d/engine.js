@@ -145,11 +145,15 @@
     const RBX = {};
     // rounded box: a segmented box whose vertices are pulled onto an inner box grown by r
     function roundedBox(w, h, d, r, s = 3) {
-      const N = 2 * s + 1, geo = new THREE.BoxGeometry(1, 1, 1, N, N, N), pos = geo.attributes.position, nor = geo.attributes.normal;
+      const N = 2 * s + 1, geo = new THREE.BoxGeometry(1, 1, 1, N, N, N), pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
       const hs = [w / 2, h / 2, d / 2], v = new THREE.Vector3(), inner = new THREE.Vector3(), n = new THREE.Vector3();
       const remap = (t, half) => { const k = Math.round((t + 0.5) * N); if (k <= s) return -half + r * (k / s); if (k >= N - s) return half - r * ((N - k) / s); return -half + r + (2 * half - 2 * r) * ((k - s) / (N - 2 * s)); };
       for (let i = 0; i < pos.count; i++) {
         v.set(remap(pos.getX(i), hs[0]), remap(pos.getY(i), hs[1]), remap(pos.getZ(i), hs[2]));
+        // keep the texture spread over the whole face: uv from the remapped position, laid out as BoxGeometry does per face
+        { const q = [v.x / w, v.y / h, v.z / d], ax = Math.abs(nor.getX(i)) > 0.5 ? 0 : Math.abs(nor.getY(i)) > 0.5 ? 1 : 2, sg = [nor.getX(i), nor.getY(i), nor.getZ(i)][ax] > 0 ? 1 : -1;
+          const P = ax === 0 ? [2, 1, -sg, -1] : ax === 1 ? [0, 2, 1, sg] : [0, 1, sg, -1];
+          uv.setXY(i, q[P[0]] * P[2] + 0.5, 0.5 - q[P[1]] * P[3]); }
         inner.set(Math.max(-hs[0] + r, Math.min(hs[0] - r, v.x)), Math.max(-hs[1] + r, Math.min(hs[1] - r, v.y)), Math.max(-hs[2] + r, Math.min(hs[2] - r, v.z)));
         n.copy(v).sub(inner); if (n.lengthSq() < 1e-14) n.set(nor.getX(i), nor.getY(i), nor.getZ(i)); n.normalize();
         v.copy(inner).addScaledVector(n, r); pos.setXYZ(i, v.x, v.y, v.z); nor.setXYZ(i, n.x, n.y, n.z);

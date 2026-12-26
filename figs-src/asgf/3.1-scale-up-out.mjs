@@ -1,0 +1,43 @@
+// 3.1 · Scale-up vs scale-out: one GPU server with its lid off (8 GPUs on NVLink through NVSwitch) next to three more servers joined by a network switch.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-3-1", topic: "3.1",
+  title: L("Scale-up и scale-out", "Scale-up and scale-out", "Scale-up y scale-out"),
+  cap: L("Слева сервер со снятой крышкой: 8 GPU связаны NVLink внутри узла (scale-up). Узлы между собой соединяет сеть через коммутатор (scale-out). Упрощённая модель.",
+    "On the left a server with its lid off: 8 GPUs linked by NVLink inside the node (scale-up). A network through a switch joins the nodes (scale-out). Simplified model.",
+    "A la izquierda, un servidor sin tapa: 8 GPU unidas por NVLink dentro del nodo (scale-up). Una red con un switch une los nodos (scale-out). Modelo simplificado."),
+  nodes: [
+    n("node", "node|узел|nodo|server|сервер|servidor|HGX|DGX", L("Узел", "Node", "Nodo"), L("Сервер с 8 GPU, CPU, памятью и сетевыми картами · кирпичик кластера", "A server with 8 GPUs, CPUs, memory and network cards · the building block of a cluster", "Un servidor con 8 GPU, CPU, memoria y tarjetas de red · el ladrillo del clúster")),
+    n("gpu", "GPU|H100|B200|heatsink|радиатор|disipador", L("8 GPU", "8 GPUs", "8 GPU"), L("Каждый под своим радиатором · две ряда по четыре", "Each under its own heatsink · two rows of four", "Cada una bajo su disipador · dos filas de cuatro")),
+    n("nvswitch", "NVLink|NVSwitch|scale-up|900", L("NVLink и NVSwitch", "NVLink and NVSwitch", "NVLink y NVSwitch"), L("Связь GPU внутри узла · у H100 до 900 ГБ/с на GPU · домен scale-up: 8 GPU в HGX, 72 в NVL72", "GPU links inside the node · up to 900 GB/s per GPU on H100 · scale-up domain: 8 GPUs in HGX, 72 in NVL72", "Enlace de GPU dentro del nodo · hasta 900 GB/s por GPU en H100 · dominio scale-up: 8 GPU en HGX, 72 en NVL72")),
+    n("net", "network|сеть|red|NIC|400|cable|кабел|scale-out|InfiniBand|Ethernet", L("Сеть между узлами", "Network between nodes", "Red entre nodos"), L("Сетевая карта на каждый GPU, обычно 400 Гбит/с ≈ 50 ГБ/с · кабели к коммутатору", "A network card per GPU, usually 400 Gb/s ≈ 50 GB/s · cables to the switch", "Una tarjeta de red por GPU, normalmente 400 Gb/s ≈ 50 GB/s · cables al switch")),
+    n("switch", "switch|коммутатор|conmutador|leaf|spine", L("Сетевой коммутатор", "Network switch", "Switch de red"), L("Связывает узлы · в большом кластере их сотни, в два-три уровня", "Joins the nodes · a large cluster has hundreds of them in two or three levels", "Une los nodos · un clúster grande tiene cientos, en dos o tres niveles")),
+  ],
+  steps: [
+    s("node", [], "Узел — это сервер с восемью GPU. С этого сервера мы сняли крышку, чтобы заглянуть внутрь.",
+      "A node is a server with eight GPUs. We took the lid off this one to look inside.",
+      "Un nodo es un servidor con ocho GPU. A este le quitamos la tapa para ver por dentro."),
+    s("gpu", [], "Восемь GPU стоят в два ряда, каждый под своим радиатором. Спереди вентиляторы, посередине CPU и память.",
+      "Eight GPUs sit in two rows, each under its own heatsink. Fans are at the front, CPUs and memory in the middle.",
+      "Ocho GPU van en dos filas, cada una bajo su disipador. Delante los ventiladores, en medio las CPU y la memoria."),
+    s("nvswitch", ["nvlink"], "Внутри узла GPU связаны NVLink через чипы NVSwitch: у H100 до 900 ГБ/с на каждый GPU. Это scale-up — GPU работают почти как один большой.",
+      "Inside the node the GPUs are linked by NVLink through NVSwitch chips: up to 900 GB/s per GPU on H100. This is scale-up — the GPUs work almost like one big one.",
+      "Dentro del nodo las GPU se unen por NVLink a través de chips NVSwitch: hasta 900 GB/s por GPU en H100. Esto es scale-up: las GPU trabajan casi como una grande."),
+    s("", ["nvlink"], "Домен scale-up — сколько GPU связано NVLink напрямую. В сервере HGX их 8, в стойке NVL72 — уже 72.",
+      "The scale-up domain is how many GPUs NVLink joins directly. An HGX server has 8; an NVL72 rack has 72.",
+      "El dominio scale-up es cuántas GPU une NVLink directamente. Un servidor HGX tiene 8; un rack NVL72, 72."),
+    s("net", ["net"], "Чтобы взять больше GPU, узлы соединяют сетью. У каждого GPU своя сетевая карта, обычно 400 Гбит/с — это около 50 ГБ/с.",
+      "To use more GPUs, the nodes are joined by a network. Each GPU has its own network card, usually 400 Gb/s — about 50 GB/s.",
+      "Para usar más GPU, los nodos se unen con una red. Cada GPU tiene su tarjeta de red, normalmente 400 Gb/s, unos 50 GB/s."),
+    s("switch", ["net"], "Кабели сходятся в сетевых коммутаторах. Это scale-out: добавляем узлы, и кластер растёт до тысяч GPU.",
+      "The cables meet in network switches. This is scale-out: add nodes and the cluster grows to thousands of GPUs.",
+      "Los cables llegan a switches de red. Esto es scale-out: se añaden nodos y el clúster crece a miles de GPU."),
+    s("", ["nvlink", "net"], "Сеть примерно в 18 раз медленнее NVLink: 50 против 900 ГБ/с на GPU. Поэтому самые частые обмены держат внутри узла.",
+      "The network is about 18 times slower than NVLink: 50 versus 900 GB/s per GPU. So the most frequent exchanges are kept inside the node.",
+      "La red es unas 18 veces más lenta que NVLink: 50 frente a 900 GB/s por GPU. Por eso los intercambios más frecuentes se quedan dentro del nodo."),
+    s("", ["nvlink", "net"], "Итог: scale-up — сделать один узел или стойку мощнее, scale-out — добавить узлов. Большие кластеры используют оба способа.",
+      "In short: scale-up makes one node or rack stronger, scale-out adds nodes. Large clusters use both.",
+      "En resumen: scale-up hace más potente un nodo o rack, scale-out añade nodos. Los clústeres grandes usan los dos."),
+  ],
+};
