@@ -1,5 +1,6 @@
 // 2.1+ · Generations of the data-center GPU, Hopper to Feynman: each package on a column whose height is its HBM.
 // Numbers: NVIDIA product pages and launch materials (H100, B200/GB200, GB300, Vera Rubin NVL72, Rubin Ultra roadmap).
+export const d3 = true;
 export const spec = { id: "t2-1b", width: 640, height: 380, azimuth: 62, elevation: 22 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {

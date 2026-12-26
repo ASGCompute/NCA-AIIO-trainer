@@ -1,5 +1,6 @@
 // 2.4 · On-prem and cloud: your own room with a few racks and a heavy data store, a cloud hall with rows of
 // racks, and the link between them where bursting happens and egress is metered.
+export const d3 = true;
 export const spec = { id: "t2-4", width: 620, height: 420, azimuth: 42, elevation: 30 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
