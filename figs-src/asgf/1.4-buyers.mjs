@@ -1,0 +1,40 @@
+// 1.4 · Who buys AI compute: hyperscalers, AI labs, neoclouds, sovereign AI, and thousands of companies and startups, around one source of GPU capacity.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-1-4", topic: "1.4",
+  title: L("Кто покупает AI-вычисления", "Who buys AI compute", "Quién compra cómputo de IA"),
+  cap: L("В центре — мощности GPU, вокруг — покупатели: гиперскейлеры, AI-лаборатории, неооблака, суверенный AI, компании и стартапы. Размер плинтуса — масштаб спроса. Схема-объяснение.",
+    "GPU capacity in the centre, buyers around it: hyperscalers, AI labs, neoclouds, sovereign AI, companies and startups. Plinth size shows the scale of demand. An explainer diagram.",
+    "En el centro, la capacidad de GPU; alrededor, los compradores: hiperescaladores, laboratorios de IA, neonubes, IA soberana, empresas y startups. El tamaño de la base indica la escala de la demanda. Esquema explicativo."),
+  nodes: [
+    n("hyper", "hyperscaler|гиперскейлер|hiperescalador|Microsoft|Google|Amazon|Oracle|cloud|облак|nube", L("Гиперскейлеры", "Hyperscalers", "Hiperescaladores"), L("Крупнейшие облака: Microsoft, Google, Amazon, Oracle", "The largest clouds: Microsoft, Google, Amazon, Oracle", "Las mayores nubes: Microsoft, Google, Amazon, Oracle")),
+    n("labs", "lab|лаборатор|laboratorio|train|обуча|frontier|model", L("AI-лаборатории", "AI labs", "Laboratorios de IA"), L("Обучают свои модели на огромных кластерах", "Train their own models on huge clusters", "Entrenan sus propios modelos en clústeres enormes")),
+    n("neo", "neocloud|неооблак|neonube|rent|аренд|alquiler|GPU cloud", L("Неооблака", "Neoclouds", "Neonubes"), L("Облака, созданные в основном для аренды GPU под AI · быстро растут", "Clouds built mainly to rent out GPUs for AI · growing fast", "Nubes creadas sobre todo para alquilar GPU para IA · crecen rápido")),
+    n("sovereign", "sovereign|суверен|soberan|country|стран|país|law|закон|ley|data|данн", L("Суверенный AI", "Sovereign AI", "IA soberana"), L("Страны хотят AI-мощности у себя: по своим законам и с контролем данных", "Countries want AI capacity at home, under their own laws and control of data", "Los países quieren capacidad de IA en casa, con sus leyes y control de datos")),
+    n("startups", "startup|стартап|company|компани|empresa|enterprise|inference|инференс|open model|открыт", L("Компании и стартапы", "Companies and startups", "Empresas y startups"), L("Берут открытую модель, дообучают, запускают сервис · важны инференс с запасом, понятная цена, быстрый старт", "Take an open model, fine-tune it, launch a service · need inference with headroom, a clear price, a fast start", "Toman un modelo abierto, lo ajustan y lanzan su servicio · necesitan inferencia con margen, precio claro y arranque rápido")),
+  ],
+  steps: [
+    s("hyper", ["hyper"], "Крупнейшие покупатели AI-вычислений — гиперскейлеры, самые большие облака: Microsoft, Google, Amazon и Oracle.",
+      "The biggest buyers of AI compute are the hyperscalers, the largest clouds: Microsoft, Google, Amazon and Oracle.",
+      "Los mayores compradores de cómputo de IA son los hiperescaladores, las nubes más grandes: Microsoft, Google, Amazon y Oracle."),
+    s("labs", ["labs"], "Рядом с ними — AI-лаборатории, которые обучают собственные модели.",
+      "Next to them are the AI labs that train their own models.",
+      "Junto a ellos, los laboratorios de IA que entrenan sus propios modelos."),
+    s("neo", ["neo"], "Быстро растут неооблака — облака, созданные в основном для аренды GPU под AI.",
+      "Neoclouds are growing fast: clouds built mainly to rent out GPUs for AI.",
+      "Las neonubes crecen rápido: nubes creadas sobre todo para alquilar GPU para IA."),
+    s("sovereign", ["sov"], "Ещё один источник спроса — суверенный AI: страны хотят AI-мощности у себя, по своим законам и под контролем своих данных.",
+      "Another source of demand is sovereign AI: countries want AI capacity at home, under their own laws and with control of their data.",
+      "Otra fuente de demanda es la IA soberana: los países quieren capacidad de IA en casa, con sus leyes y control de sus datos."),
+    s("startups", ["small"], "Кроме гигантов есть тысячи компаний и стартапов. Они редко учат модели с нуля: берут открытую модель, дообучают и запускают свой сервис.",
+      "Beyond the giants there are thousands of companies and startups. They rarely train from scratch: they take an open model, fine-tune it and launch their own service.",
+      "Además de los gigantes hay miles de empresas y startups. Rara vez entrenan desde cero: toman un modelo abierto, lo ajustan y lanzan su servicio."),
+    s("startups", ["small"], "Им важнее всего мощности для инференса с запасом на пики, понятная цена и быстрый старт.",
+      "What matters most to them is inference capacity with headroom for peaks, a clear price and a fast start.",
+      "Lo que más les importa es capacidad de inferencia con margen para picos, un precio claro y un arranque rápido."),
+    s("", ["hyper", "labs", "neo", "sov", "small"], "Итог: спрос идёт от гигантов до стартапов, и у каждого свои требования к мощности, цене и срокам.",
+      "In short: demand runs from giants to startups, and each has its own needs for capacity, price and timing.",
+      "En resumen: la demanda va de los gigantes a las startups, y cada uno tiene sus necesidades de capacidad, precio y plazos."),
+  ],
+};
