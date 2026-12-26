@@ -1,4 +1,5 @@
 // 1.3 · AI ⊃ ML ⊃ DL as nested trays, a transformer stack in the middle, and a vector store that RAG reads from.
+export const d3 = true;
 export const spec = { id: "t1-3", width: 600, height: 420, azimuth: 38, elevation: 38 };
 const L = (ru, en, es) => ({ ru, en, es });
 export const meta = {
