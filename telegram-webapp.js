@@ -167,6 +167,134 @@ function start() {
   try { tg.onEvent && tg.onEvent('contentSafeAreaChanged', refresh); } catch (e) {}
 
   window.ASG_TG = { inside: true, sync: () => syncBackButton(tg), back: goBack };
+  try { bindCloud(tg); } catch (e) {}
+}
+
+const TG_API = (() => {
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('asg-tg-api')) return localStorage.getItem('asg-tg-api'); } catch (e) {}
+  return 'https://asg-academy-telegram.fly.dev';
+})();
+const TG_KEY = 'asg-tg-account';
+
+function savedLang() {
+  try { const l = localStorage.getItem('aiio-lang'); return l === 'en' || l === 'ru' || l === 'es' ? l : ''; } catch (e) { return ''; }
+}
+
+function courseEntries() {
+  if (typeof COURSES === 'object') return Object.keys(COURSES).map(c => [c, 'aiio-path-v2' + ((COURSES[c] && COURSES[c].ls) || '')]);
+  return [['aiio', 'aiio-path-v2']];
+}
+
+function readJson(key) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+}
+
+function bindCloud(tg) {
+  if (typeof fetch !== 'function' || !tg.initData) return;
+  let acc = readJson(TG_KEY) || {};
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+  const api = (path, opts = {}) => fetch(TG_API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(acc.token ? { Authorization: 'Bearer ' + acc.token } : {}), ...(opts.headers || {}) },
+  }).then(r => r.json().catch(() => ({}))).catch(() => ({ ok: false }));
+
+  const collect = () => {
+    const states = {};
+    courseEntries().forEach(([c, k]) => { const o = readJson(k); if (o && typeof o === 'object') { o._t = Date.now(); states[c] = o; } });
+    return {
+      states,
+      career: readJson('asg-career-v1'),
+      campus: readJson('asg-campus-v1'),
+      prefs: {
+        lang: typeof LANG === 'string' ? LANG : 'en',
+        langManual: !!savedLang(),
+        remindAt: (window.APP && APP.S && APP.S.remindAt) || '20:00',
+        tz,
+      },
+    };
+  };
+
+  const applyRemote = (r) => {
+    if (!r || !r.ok) return false;
+    let changed = false;
+    courseEntries().forEach(([c, k]) => {
+      const s = r.states && r.states[c];
+      if (!s) return;
+      const now = localStorage.getItem(k);
+      const raw = JSON.stringify(s);
+      const local = readJson(k);
+      if (!local || ((s.xp || 0) > (local.xp || 0)) || (!local.onboarded && s.onboarded)) {
+        try { localStorage.setItem(k, raw); changed = true; } catch (e) {}
+      } else if (now && raw !== now && (s._t || 0) >= Date.now() - 5000) {
+        try { localStorage.setItem(k, raw); changed = changed || raw !== now; } catch (e) {}
+      }
+    });
+    if (r.career && typeof r.career.b === 'number') {
+      const local = readJson('asg-career-v1');
+      if (!local || (r.career.b || 0) > (local.b || 0)) { try { localStorage.setItem('asg-career-v1', JSON.stringify(r.career)); changed = true; } catch (e) {} }
+    }
+    if (r.campus && typeof r.campus.b === 'number') {
+      const local = readJson('asg-campus-v1');
+      if (!local || (r.campus.b || 0) > (local.b || 0)) { try { localStorage.setItem('asg-campus-v1', JSON.stringify(r.campus)); changed = true; } catch (e) {} }
+    }
+    return changed;
+  };
+
+  let busy = false;
+  const syncProgress = async () => {
+    if (!acc.token || busy) return;
+    busy = true;
+    try {
+      const r = await api('/api/telegram/sync', { method: 'POST', body: JSON.stringify(collect()) });
+      if (applyRemote(r)) {
+        try {
+          if (!sessionStorage.getItem('asg-tg-reload')) { sessionStorage.setItem('asg-tg-reload', '1'); location.reload(); }
+        } catch (e) {}
+      }
+    } finally { busy = false; }
+  };
+
+  const setReminders = async (on, at) => {
+    if (!acc.token) return;
+    const r = await api('/api/telegram/reminders', { method: 'POST', body: JSON.stringify({ on: !!on, at: at || undefined, tz }) });
+    if (r && r.ok && r.reminders) { acc.reminders = r.reminders; try { localStorage.setItem(TG_KEY, JSON.stringify(acc)); } catch (e) {} }
+  };
+
+  const wrapNotify = () => {
+    const N = window.NOTIFY;
+    if (!N || N.__tgWrapped) return;
+    N.__tgWrapped = true;
+    N.status = () => (acc.reminders && acc.reminders.on ? 'on' : 'off');
+    N.enable = async () => { await setReminders(true, window.APP && APP.S && APP.S.remindAt); return 'on'; };
+    N.disable = () => { setReminders(false); };
+    const sync0 = N.sync.bind(N);
+    N.sync = info => {
+      sync0(info);
+      if (!acc.token || !info) return;
+      api('/api/telegram/sync', { method: 'POST', body: JSON.stringify(Object.assign(collect(), { snapshot: { day: info.day, done: info.done, lastDay: info.lastDay, streak: info.streak, due: (info.dues || []).filter(t => t <= Date.now()).length, topic: info.topic, code: info.code } })) });
+    };
+  };
+
+  if (typeof setLang === 'function') {
+    const set0 = setLang;
+    setLang = l => {
+      try { localStorage.setItem('aiio-lang', l); } catch (e) {}
+      if (acc.token) api('/api/telegram/sync', { method: 'POST', body: JSON.stringify({ prefs: { lang: l, langManual: true, tz } }) });
+      set0(l);
+    };
+  }
+
+  api('/api/telegram/auth', { method: 'POST', body: JSON.stringify({ initData: tg.initData, tz }) }).then(r => {
+    if (!r || !r.ok || !r.token) return;
+    acc = { token: r.token, user: r.user, reminders: r.user && r.user.reminders };
+    try { localStorage.setItem(TG_KEY, JSON.stringify(acc)); } catch (e) {}
+    wrapNotify();
+    syncProgress();
+  });
+
+  wrapNotify();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncProgress(); });
+  setInterval(() => { if (document.visibilityState === 'visible') syncProgress(); }, 5 * 60e3);
 }
 
 start();

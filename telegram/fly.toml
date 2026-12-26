@@ -1,0 +1,37 @@
+# Fly.io app for @asg_academy_bot. Deploy from the repo root:
+#   fly launch --no-deploy --copy-config --config telegram/fly.toml
+#   fly volumes create telegram_data -a asg-academy-telegram -r fra -s 1
+#   fly secrets set -a asg-academy-telegram TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... CRON_SECRET=...
+#   fly deploy --config telegram/fly.toml --dockerfile telegram/Dockerfile
+app = "asg-academy-telegram"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  PUBLIC_URL = "https://asg-academy-telegram.fly.dev"
+  TELEGRAM_DATA_DIR = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "3s"
+
+[mounts]
+  source = "telegram_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
