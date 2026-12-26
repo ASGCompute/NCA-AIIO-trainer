@@ -26,7 +26,7 @@
 - Пробный экзамен: 50 вопросов за 60 минут, разбор по доменам
 - PWA: ставится на главный экран телефона и работает офлайн
 
-Чистый HTML/CSS/JS без сборки. Схемы собираются заранее: `node figs-src/build.mjs` (добавьте `--audit`, чтобы проверить геометрию) пишет `figs/*.js` и строки переводов. Схемы сделаны на наборе [anatomy](https://github.com/wheresryan22/anatomy) (MIT) и грузятся только при открытии. Деплой на GitHub Pages через `.github/workflows/pages.yml`.
+Чистый HTML/CSS/JS без сборки. Схемы собираются заранее: `node figs-src/build.mjs` (добавьте `--audit`, чтобы проверить геометрию) пишет `figs/*.js` и строки переводов. Схемы сделаны на наборе [anatomy](https://github.com/wheresryan22/anatomy) (MIT) и грузятся только при открытии. Деплой на GitHub Pages через `.github/workflows/pages.yml`. Живой сайт: https://learn.asgcompute.com/.
 
 Запуск локально: `python3 -m http.server` в корне репозитория.
 

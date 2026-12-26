@@ -48,12 +48,12 @@ test('statistics: z-test and sample size', () => {
 
 test('HTTP: POST /ab from the app, report needs the key', async () => {
   const ab = createAb({ adminKey: 'k'.repeat(24), log: {} });
-  const handle = createApp({ stripe: {}, secret: 'x'.repeat(40), webhookSecret: 'w', appUrl: 'https://asgcompute.github.io/NCA-AIIO-trainer/', log: {}, ab });
+  const handle = createApp({ stripe: {}, secret: 'x'.repeat(40), webhookSecret: 'w', appUrl: 'https://learn.asgcompute.com/', log: {}, ab });
   const srv = createServer(handle); await new Promise(r => srv.listen(0, r));
   const base = `http://127.0.0.1:${srv.address().port}`;
   try {
-    const r = await fetch(base + '/ab', { method: 'POST', headers: { 'content-type': 'text/plain', origin: 'https://asgcompute.github.io' }, body: JSON.stringify({ e: [['onb_goal', 'g30', 'in'], ['onb_goal', 'g30', 'ret7']] }) });
-    assert.equal(r.status, 200); assert.equal(r.headers.get('access-control-allow-origin'), 'https://asgcompute.github.io');
+    const r = await fetch(base + '/ab', { method: 'POST', headers: { 'content-type': 'text/plain', origin: 'https://learn.asgcompute.com' }, body: JSON.stringify({ e: [['onb_goal', 'g30', 'in'], ['onb_goal', 'g30', 'ret7']] }) });
+    assert.equal(r.status, 200); assert.equal(r.headers.get('access-control-allow-origin'), 'https://learn.asgcompute.com');
     assert.deepEqual(await r.json(), { added: 2 });
     assert.equal((await fetch(base + '/ab/report')).status, 401);
     const h = await fetch(base + '/ab/report?key=' + 'k'.repeat(24));

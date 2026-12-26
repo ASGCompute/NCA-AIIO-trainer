@@ -3,7 +3,7 @@ import { TUTOR } from './tutor-text.mjs';
 // Hosted MCP server: one address to add as a connector in Claude, ChatGPT and other assistants.
 export const MCP_URL = 'https://asg-academy-mcp.fly.dev/mcp';
 
-export const APP_URL = 'https://asgcompute.github.io/NCA-AIIO-trainer/';
+export const APP_URL = 'https://learn.asgcompute.com/';
 export const SCHEMA_VERSION = 1;
 // Same hash the app uses for progress ids, so ids match between the app, the packs and the MCP server.
 export const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };

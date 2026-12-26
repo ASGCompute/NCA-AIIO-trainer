@@ -4,7 +4,7 @@
 // Answers are cached for 5 minutes per token, course and feature. The token comes from Authorization: Bearer,
 // from ?key= on the connector URL (https://host/mcp?key=...), or from NCA_TOKEN for stdio.
 const URL_ = process.env.NCA_ENTITLEMENT_URL || '';
-const UPGRADE = process.env.NCA_UPGRADE_URL || 'https://asgcompute.github.io/NCA-AIIO-trainer/';
+const UPGRADE = process.env.NCA_UPGRADE_URL || 'https://learn.asgcompute.com/';
 const cache = new Map();
 // Features that never need an account (agreed with the billing service): learning content and quizzes stay free.
 const FREE = new Set((process.env.NCA_FREE_FEATURES || 'content,quiz,lesson').split(',').map(x => x.trim()).filter(Boolean));

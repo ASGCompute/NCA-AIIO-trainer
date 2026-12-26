@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://asgcompute.github.io/NCA-AIIO-trainer/ai/schema/course-pack.v1.json",
+  "$id": "https://learn.asgcompute.com/ai/schema/course-pack.v1.json",
   "title": "ASG Academy course pack v1",
   "description": "Machine-readable course for AI tutors: syllabus, notes, flashcards and a question bank with answers. Options are pre-shuffled; grade by the answer letter.",
   "type": "object",
