@@ -1,0 +1,25 @@
+// 6.3 · Deployment across environments: one container image running in a data center, a cloud and an edge store; a Kubernetes cluster with the GPU Operator and NIM Operator; an air-gapped site with a local model cache; infrastructure as code; a service mesh.
+import { L, s } from "./_kit.mjs";
+export const d3 = true;
+const n = (id, kw, name, read) => ({ id, kw, name, read });
+export const meta = {
+  id: "a6-3", topic: "6.3",
+  title: L("Развёртывание в разных средах", "Deployment across environments", "Despliegue en distintos entornos"),
+  cap: L("Один и тот же контейнер работает везде. Операторы Kubernetes ставят драйверы и NIM, закрытая площадка берёт модели из локального кэша, а инфраструктура описана кодом.", "The same container runs everywhere. Kubernetes operators install drivers and NIMs, an air-gapped site serves models from a local cache, and the infrastructure is written as code.", "El mismo contenedor funciona en todas partes. Los operadores de Kubernetes instalan drivers y NIM, un sitio aislado sirve modelos desde una caché local y la infraestructura se describe como código."),
+  nodes: [
+    n("ctr", "container|image|same way everywhere|контейнер", L("Контейнер", "Container", "Contenedor"), L("Один образ работает одинаково везде", "One image runs the same way everywhere", "Una imagen funciona igual en todas partes")),
+    n("gpuop", "GPU Operator|driver|device plugin|toolkit", L("GPU Operator", "GPU Operator", "GPU Operator"), L("Драйвер, toolkit, device plugin и DCGM на каждом узле", "Driver, toolkit, device plugin and DCGM on every node", "Driver, toolkit, device plugin y DCGM en cada nodo")),
+    n("nimop", "NIM Operator|model cach|scaling", L("NIM Operator", "NIM Operator", "NIM Operator"), L("Развёртывание NIM, кэш моделей и масштабирование", "NIM deployments, model caching and scaling", "Despliegues NIM, caché de modelos y escalado")),
+    n("air", "air-gap|no internet|offline|pre-download|изолир", L("Закрытая площадка", "Air-gapped site", "Sitio aislado"), L("Образ и модель скачаны заранее, работа из локального кэша", "Image and model downloaded ahead, served from a local cache", "Imagen y modelo descargados antes, servidos desde caché local")),
+    n("hybrid", "hybrid|edge|stores|central training|edge inference", L("Гибрид и edge", "Hybrid and edge", "Híbrido y edge"), L("Обучение в центре, инференс рядом с данными", "Training in the center, inference near the data", "Entrenamiento central, inferencia junto a los datos")),
+    n("iac", "infrastructure as code|Terraform|Helm|service mesh|Istio|mTLS", L("Код и mesh", "Code and mesh", "Código y mesh"), L("Terraform + Helm воспроизводимы · Istio даёт mTLS и разделение трафика", "Terraform + Helm are reproducible · Istio adds mTLS and traffic splitting", "Terraform + Helm son reproducibles · Istio añade mTLS y reparto de tráfico")),
+  ],
+  steps: [
+    s("ctr", ["ship"], "AI-сервисы упаковывают в контейнеры: один и тот же образ работает одинаково в ЦОДе, облаке и на краю.", "AI services are packaged as containers: the same image runs the same way in a data center, a cloud and at the edge.", "Los servicios de IA se empaquetan en contenedores: la misma imagen funciona igual en un centro de datos, en la nube y en el edge."),
+    s("gpuop", [], "NVIDIA GPU Operator в Kubernetes сам ставит драйверы GPU, container toolkit, device plugin и мониторинг DCGM.", "The NVIDIA GPU Operator on Kubernetes installs GPU drivers, the container toolkit, the device plugin and DCGM monitoring by itself.", "El NVIDIA GPU Operator en Kubernetes instala solo los drivers de GPU, el container toolkit, el device plugin y la monitorización DCGM."),
+    s("nimop", [], "NIM Operator добавляет развёртывания NIM, кэширование моделей и масштабирование.", "The NIM Operator adds NIM deployments, model caching and scaling.", "El NIM Operator añade despliegues NIM, caché de modelos y escalado."),
+    s("air", [], "Площадка без интернета: образ и модель скачивают заранее и раздают из локального кэша.", "A site with no internet access: pre-download the image and model, then serve them from a local cache.", "Un sitio sin internet: se descargan antes la imagen y el modelo y se sirven desde una caché local."),
+    s("hybrid", ["edge"], "Сотни магазинов с узким каналом: обучение в центре, инференс на краю, рядом с данными.", "Hundreds of stores with limited bandwidth: train centrally, run inference at the edge, close to the data.", "Cientos de tiendas con poco ancho de banda: entrenar en el centro e inferir en el edge, cerca de los datos."),
+    s("iac", [], "Инфраструктура как код (Terraform и Helm) делает среды воспроизводимыми и проверяемыми. Service mesh вроде Istio даёт mTLS, разделение трафика и телеметрию без изменения кода.", "Infrastructure as code (Terraform and Helm) makes environments reproducible and reviewable. A service mesh such as Istio adds mTLS, traffic splitting and telemetry with no code changes.", "La infraestructura como código (Terraform y Helm) hace los entornos reproducibles y revisables. Un service mesh como Istio añade mTLS, reparto de tráfico y telemetría sin tocar el código."),
+  ],
+};
