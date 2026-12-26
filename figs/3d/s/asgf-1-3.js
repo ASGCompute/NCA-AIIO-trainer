@@ -1,6 +1,7 @@
 // ASG-CF 1.3 · From one GPU to an AI factory: six plinths, each a step of scale built from the one before.
 FIG3D.def('asgf-1-3', (K) => {
   const L = K.L, THREE = K.THREE;
+  K.look({ studio: true, env: 0.9, exposure: 1.0 });
   const ST = ['gpu', 'node', 'rack', 'cluster', 'dc', 'campus'];
   const pos = ST.map((_, i) => [-2.7 + i * 1.08, 0.05 + i * 0.07, 1.25 - i * 0.5]);
   const plinthM = K.mat({ color: 0x14202d, metalness: 0.1, roughness: 0.85, envMapIntensity: 0.25 }), ringM = K.mat({ color: 0xff6a13, metalness: 0.2, roughness: 0.4, emissive: 0xff6a13, emissiveIntensity: 0.35 });
@@ -49,7 +50,7 @@ FIG3D.def('asgf-1-3', (K) => {
   {
     const g = K.group(0, 0, 0, G.dc); g.rotation.y = 0.55;
     K.box('dc', 1.0, 0.01, 0.82, 'concrete', 0, 0.005, 0, g);
-    L.building('dc', 0, -0.05, 0.78, 0.5, 0.22, {}, g);
+    L.building('dc', 0, -0.05, 0.78, 0.5, 0.22, { roof: false }, g);
     for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) L.drycooler('dc', -0.27 + i * 0.18, 0.235, -0.18 + r * 0.24, 0.15, g);
     for (let i = 0; i < 4; i++) L.genset('dc', -0.3 + i * 0.2, 0.01, 0.31, 0.11, g);
     const o = G.dc.position, rot = (x, z) => { const c = Math.cos(0.5), s = Math.sin(0.5); return [o.x + x * c + z * s, o.y, o.z - x * s + z * c]; };
@@ -62,7 +63,7 @@ FIG3D.def('asgf-1-3', (K) => {
     const g = K.group(0, 0, 0, G.campus); g.rotation.y = 0.55;
     K.cyl(null, 0.55, 0.012, K.mat('grass', null, { map: L.tGrid() }), 0, 0.006, 0, g, null, null, 48);
     K.box(null, 0.9, 0.004, 0.07, 'asphalt', 0, 0.014, 0.08, g);
-    for (let i = 0; i < 3; i++) { L.building('campus', -0.28 + i * 0.28, -0.12, 0.22, 0.3, 0.09, {}, g); for (let k = 0; k < 2; k++) L.drycooler('campus', -0.28 + i * 0.28, 0.095, -0.2 + k * 0.15, 0.06, g); }
+    for (let i = 0; i < 3; i++) { L.building('campus', -0.28 + i * 0.28, -0.12, 0.22, 0.3, 0.09, { roof: false }, g); for (let k = 0; k < 2; k++) L.drycooler('campus', -0.28 + i * 0.28, 0.095, -0.2 + k * 0.15, 0.06, g); }
     const sub = K.group(0.2, 0.012, 0.28, g);
     K.box('campus', 0.32, 0.006, 0.18, 'gravel', 0, 0.003, 0, sub);
     for (let i = 0; i < 3; i++) L.transformer('campus', -0.1 + i * 0.1, 0.006, 0, 0.07, sub);
@@ -83,7 +84,7 @@ FIG3D.def('asgf-1-3', (K) => {
     K.cam(id, [x + d * 0.55, y + d * (id === 'rack' ? 0.5 : 0.72), z + d * 0.95], [x, y + top[id] * (id === 'rack' ? 0.5 : 0.4), z]);
   });
   K.cam('home', [2.2, 5.4, 8.8], [0.1, 0.55, 0.0]);
-  K.cam('poster', [2.0, 4.9, 7.9], [0.1, 0.5, 0.0]);
+  K.cam('poster', [2.0, 4.9, 7.9], [0.1, 0.5, 0.0], { k: 0.92 });
   K.light({ r: 3.4, c: [0, 0.3, 0] });
   return { tint: false, steps: [{}, {}, {}, {}, {}, {}, { cam: 'home' }] };
 });

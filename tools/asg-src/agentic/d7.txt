@@ -1,0 +1,240 @@
+@7.1
+Q: Что значит токенизировать реальный актив?
+O: Записать право на него токеном в цифровом реестре | Переплавить актив и превратить его в криптовалюту целиком | Застраховать актив в банке и получить на него кредит | Сфотографировать
+R: Сам актив (здание, долг, GPU) остаётся в мире. Токен — это цифровое удостоверение права на актив или на доход от него, записанное в реестре, обычно в блокчейне.
+QE: What does it mean to tokenize a real asset?
+OE: Record a right to it as a token in a digital ledger | Melt the asset down and turn it entirely into cryptocurrency | Insure the asset at a bank and take a loan against it | Photograph it
+E: The asset itself (a building, a debt, a GPU) stays in the world. The token is digital evidence of a right to the asset or its income, recorded in a ledger, usually a blockchain.
+QS: ¿Qué significa tokenizar un activo real?
+OS: Registrar un derecho sobre él como token en un registro digital | Fundir el activo y convertirlo entero en criptomoneda | Asegurar el activo en un banco y pedir un préstamo con él | Fotografiarlo
+ES: El activo (un edificio, una deuda, una GPU) sigue en el mundo. El token es la prueba digital de un derecho sobre el activo o sus ingresos, registrada en un libro, normalmente una blockchain.
+
+@7.1
+Q: Что из этого — реальное преимущество токенизации?
+O: Дробление актива на мелкие доли | Гарантированный доход независимо от актива | Отмена всех налогов во всех странах | Защита от любых рисков
+R: Токенизация даёт дробление, быструю передачу, программируемые выплаты и прозрачный реестр. Доход и риски по-прежнему зависят от самого актива.
+QE: Which of these is a real advantage of tokenization?
+OE: Splitting an asset into small shares | A guaranteed income regardless of the asset | Abolishing all taxes in every country | Protection from every risk
+E: Tokenization gives fractions, fast transfer, programmable payouts and a transparent ledger. Income and risks still depend on the asset itself.
+QS: ¿Cuál de estas es una ventaja real de la tokenización?
+OS: Dividir un activo en partes pequeñas | Un ingreso garantizado sea cual sea el activo | Eliminar todos los impuestos en todos los países | Protección contra cualquier riesgo
+ES: La tokenización da fraccionamiento, transferencia rápida, pagos programables y un registro transparente. Los ingresos y los riesgos siguen dependiendo del activo.
+
+@7.1
+Q: Какие права даёт токен актива?
+O: Те, что записаны в документах выпуска | Любые права, которые владелец токена сам себе придумает | Все права на компанию-эмитента целиком | Никаких
+R: Токен — не волшебство, а запись прав из документов выпуска. Читать нужно именно их: доход, информация, голос, условия выхода.
+QE: What rights does an asset token give?
+OE: Those written in the issuance documents | Any rights that the token holder makes up for themselves | All rights to the entire issuing company | None
+E: A token is not magic but a record of the rights in the issuance documents. Those are what you must read: income, information, voting, exit terms.
+QS: ¿Qué derechos da un token de activo?
+OS: Los escritos en los documentos de emisión | Cualquier derecho que el titular del token se invente para sí mismo | Todos los derechos sobre la empresa emisora entera | Ninguno
+ES: Un token no es magia, sino un registro de los derechos de los documentos de emisión. Eso es lo que hay que leer: ingresos, información, voto, condiciones de salida.
+
+@7.1
+Q: Чем токен актива отличается от стейблкоина?
+O: За первым стоит актив, за вторым — доллар 1:1 | Ничем, это просто два разных названия одного и того же токена | Стейблкоин всегда даёт право голоса в компании | Токен актива всегда стоит ровно один доллар
+R: Стейблкоин — токенизированный доллар с фиксированной ценой. Токен актива — право на здание, долг или GPU, и его цена зависит от актива и спроса.
+QE: How is an asset token different from a stablecoin?
+OE: The first is backed by an asset, the second by a dollar 1:1 | It is not, they are just two different names for the very same token | A stablecoin always gives a vote in the company | An asset token always costs exactly one dollar
+E: A stablecoin is a tokenized dollar with a fixed price. An asset token is a right to a building, a debt or a GPU, and its price depends on the asset and demand.
+QS: ¿En qué se diferencia un token de activo de una stablecoin?
+OS: El primero lo respalda un activo, el segundo un dólar 1:1 | En nada, son simplemente dos nombres distintos del mismo token | Una stablecoin siempre da voto en la empresa | Un token de activo siempre vale exactamente un dólar
+ES: Una stablecoin es un dólar tokenizado de precio fijo. Un token de activo es un derecho sobre un edificio, una deuda o una GPU, y su precio depende del activo y de la demanda.
+
+@7.2
+Q: Что такое SPV в токенизации?
+O: Отдельная компания под один актив | Программа-кошелёк для хранения токенов на телефоне | Государственный орган, который выдаёт лицензии на токены | Вид GPU
+R: SPV (special purpose vehicle) создают под один актив или проект. Она владеет активом, а токены дают права на саму SPV. Так актив отделён от других рисков организатора.
+QE: What is an SPV in tokenization?
+OE: A separate company for one asset | A wallet app for keeping tokens on a phone | A government body that licenses tokens | A kind of GPU
+E: An SPV (special purpose vehicle) is set up for one asset or project. It owns the asset, and the tokens give rights in the SPV itself. This separates the asset from the organizer's other risks.
+QS: ¿Qué es una SPV en la tokenización?
+OS: Una empresa aparte para un solo activo | Una app de billetera para guardar tokens en el móvil | Un organismo público que da licencias de tokens | Un tipo de GPU
+ES: Una SPV (sociedad de propósito especial) se crea para un activo o proyecto. Es dueña del activo y los tokens dan derechos sobre la propia SPV. Así el activo queda separado de otros riesgos del organizador.
+
+@7.2
+Q: Зачем активу отдельная SPV, а не баланс большой компании?
+O: Актив отделён от рисков других дел организатора | Чтобы актив не нужно было ни страховать, ни обслуживать | Чтобы доход по токенам был гарантирован государством | Так требует блокчейн
+R: Если актив лежит в отдельной компании, проблемы организатора в других проектах меньше задевают владельцев токенов, а у них есть понятный юридический объект.
+QE: Why put an asset in its own SPV rather than on a large company's balance sheet?
+OE: The asset is ring-fenced from the organizer's other business risks | So the asset never needs insurance or maintenance | So the token income is guaranteed by the state | The blockchain requires it
+E: If the asset sits in a separate company, the organizer's problems in other projects affect token holders less, and the holders have a clear legal object.
+QS: ¿Por qué poner un activo en su propia SPV y no en el balance de una gran empresa?
+OS: El activo queda separado de los riesgos de otros negocios del organizador | Para que el activo nunca necesite seguro ni mantenimiento | Para que el Estado garantice el ingreso de los tokens | Lo exige la blockchain
+ES: Si el activo está en una empresa aparte, los problemas del organizador en otros proyectos afectan menos a los titulares, y estos tienen un objeto jurídico claro.
+
+@7.2
+Q: Чем токен-доля (как акция) отличается от долгового токена (как облигация)?
+O: Доля — часть дохода, долг — проценты и возврат | Доля всегда бесплатна для инвестора, а долг всегда стоит дороже | Долговой токен даёт право голоса, а доля никогда не даёт | Ничем
+R: Владелец доли участвует в результате: дивиденды, информация, иногда голос. Держатель долга получает фиксированные проценты и возврат суммы в срок, независимо от прибыли.
+QE: How is an equity token (like stock) different from a debt token (like a bond)?
+OE: Equity is a share of income, debt is interest and repayment | Equity is always free for the investor, while debt always costs more | A debt token gives a vote, equity never does | No difference
+E: An equity holder shares in the result: dividends, information, sometimes a vote. A debt holder gets fixed interest and repayment on time, regardless of profit.
+QS: ¿En qué se diferencia un token de participación (como una acción) de uno de deuda (como un bono)?
+OS: La participación es parte del ingreso; la deuda, intereses y devolución | La participación siempre es gratis para el inversor y la deuda siempre cuesta más | El de deuda da voto y el de participación nunca | En nada
+ES: El titular de una participación comparte el resultado: dividendos, información, a veces voto. El de deuda recibe intereses fijos y la devolución a tiempo, haya o no beneficio.
+
+@7.2
+Q: Что важно понять перед покупкой токена-доли в SPV?
+O: Какое право даёт токен, кто управляет SPV и что будет, если доход упадёт | Только цвет логотипа проекта и количество подписчиков в соцсетях | Только то, в каком блокчейне выпущен токен | Ничего
+R: Главное — суть права, управляющий и сценарий, когда актив перестаёт приносить доход. Блокчейн и маркетинг вторичны.
+QE: What should you understand before buying an equity token in an SPV?
+OE: What right the token gives, who runs the SPV, and what happens if income falls | Only the colour of the project's logo and its social media followers | Only which blockchain the token is issued on | Nothing
+E: The key things are the nature of the right, the manager and the scenario where the asset stops earning. The blockchain and marketing are secondary.
+QS: ¿Qué hay que entender antes de comprar un token de participación en una SPV?
+OS: Qué derecho da, quién gestiona la SPV y qué pasa si cae el ingreso | Solo el color del logotipo y los seguidores en redes sociales | Solo en qué blockchain se emitió el token | Nada
+ES: Lo esencial es la naturaleza del derecho, el gestor y el escenario en que el activo deja de generar ingresos. La blockchain y el marketing son secundarios.
+
+@7.3
+Q: Почему GPU — хороший кандидат на токенизацию?
+O: Дорогое оборудование с понятным доходом от аренды | GPU никогда не дешевеют и не изнашиваются со временем | За токен GPU платит государство фиксированную ставку | GPU легко спрятать
+R: GPU похожи на квартиру или грузовик: дорогие и приносят доход от аренды по цене GPU-часа. Но они изнашиваются и дешевеют, поэтому важна и остаточная стоимость.
+QE: Why are GPUs a good candidate for tokenization?
+OE: Expensive equipment with a clear rental income | GPUs never lose value or wear out over time | The state pays a fixed rate for a GPU token | GPUs are easy to hide
+E: GPUs are like an apartment or a truck: expensive and earning rental income at a GPU-hour price. But they wear out and lose value, so residual value matters too.
+QS: ¿Por qué las GPU son buenas candidatas a la tokenización?
+OS: Equipos caros con un ingreso claro por alquiler | Las GPU nunca pierden valor ni se desgastan con el tiempo | El Estado paga una tarifa fija por un token de GPU | Las GPU se esconden fácilmente
+ES: Las GPU son como un piso o un camión: caras y con ingresos por alquiler a un precio por hora-GPU. Pero se desgastan y pierden valor, así que también importa el valor residual.
+
+@7.3
+Q: Из чего складывается доход владельца токенизированной GPU?
+O: Аренда минус электричество, место и работа оператора | Фиксированный процент, который каждый месяц платит производитель видеокарты | Рост цены токена на бирже, и только он | Реклама
+R: GPU сдают по цене GPU-часа. Из выручки вычитают расходы на электричество, размещение и обслуживание, остаток делят между владельцами, часто в USDC.
+QE: What makes up the income of a tokenized GPU's owner?
+OE: Rental minus power, space and the operator's work | A fixed percentage that the graphics card maker pays every single month | The token's price rising on an exchange, and only that | Advertising
+E: The GPUs are rented at a GPU-hour price. Power, hosting and maintenance costs come out of the revenue, and the rest is split among the owners, often in USDC.
+QS: ¿De qué se compone el ingreso del titular de una GPU tokenizada?
+OS: Alquiler menos electricidad, espacio y trabajo del operador | Un porcentaje fijo que el fabricante de la tarjeta paga todos los meses sin falta | La subida del precio del token en una bolsa, y nada más | Publicidad
+ES: Las GPU se alquilan a un precio por hora-GPU. De la facturación salen la electricidad, el alojamiento y el mantenimiento, y el resto se reparte entre los dueños, a menudo en USDC.
+
+@7.3
+Q: GPU в пуле токенов загружена только 40% времени вместо ожидаемых 80%. Что будет с доходом владельцев?
+O: Примерно упадёт вдвое, а постоянные расходы останутся | Вырастет, потому что карта меньше изнашивается | Не изменится: доход по токену фиксирован | Удвоится
+R: Доход от аренды пропорционален загруженным часам, а электричество простоя, место и обслуживание частично остаются. Поэтому загрузка — главный показатель такого актива.
+QE: A GPU in a token pool is busy only 40% of the time instead of the expected 80%. What happens to the owners' income?
+OE: It roughly halves, while fixed costs remain | It rises, because the card wears out less | It does not change: token income is fixed | It doubles
+E: Rental income is proportional to busy hours, while idle power, space and maintenance partly remain. That is why utilization is the key metric of such an asset.
+QS: Una GPU de un pool de tokens está ocupada solo el 40 % del tiempo en vez del 80 % esperado. ¿Qué pasa con el ingreso de los dueños?
+OS: Cae más o menos a la mitad, y los costes fijos siguen | Sube, porque la tarjeta se desgasta menos | No cambia: el ingreso del token es fijo | Se duplica
+ES: El ingreso por alquiler es proporcional a las horas ocupadas, mientras que la electricidad en reposo, el espacio y el mantenimiento siguen en parte. Por eso la ocupación es el indicador clave.
+
+@7.3
+Q: Почему у токенизированной GPU важна остаточная стоимость?
+O: GPU дешевеют с выходом новых поколений | Остаточная стоимость всегда равна цене покупки | Через год GPU стоит вдвое дороже | Не важна
+R: Каждые год-два выходит новое поколение, и старые карты сдаются дешевле. Итоговая доходность = доход от аренды + то, за сколько актив продадут в конце.
+QE: Why does residual value matter for a tokenized GPU?
+OE: GPUs lose value as new generations arrive | Residual value always equals the purchase price | After a year a GPU costs twice as much | It does not
+E: A new generation arrives every year or two, and older cards rent for less. The total return = rental income + what the asset sells for at the end.
+QS: ¿Por qué importa el valor residual de una GPU tokenizada?
+OS: Las GPU pierden valor con cada nueva generación | El valor residual siempre es igual al precio de compra | Al cabo de un año una GPU vale el doble | No importa
+ES: Cada uno o dos años llega una generación nueva y las tarjetas viejas se alquilan más baratas. La rentabilidad total = ingreso por alquiler + lo que valga el activo al final.
+
+@7.4
+Q: Как называется закон Сальвадора, который регулирует выпуск токенов?
+O: Закон о выпуске цифровых активов (LEAD) | Закон о биткоине 2021 года, и только он один | Закон о защите персональных данных граждан | Таможенный кодекс
+R: Закон о выпуске цифровых активов (Ley de Emisión de Activos Digitales, декрет № 643) принят в январе 2023 года. Закон о биткоине 2021 года — отдельный и касается биткоина как платёжного средства.
+QE: What is the name of El Salvador's law that regulates token issuance?
+OE: The Digital Assets Issuance Law (LEAD) | The 2021 Bitcoin Law, and that law alone | The law on protecting citizens' personal data | The customs code
+E: The Digital Assets Issuance Law (Ley de Emisión de Activos Digitales, Decree No. 643) was passed in January 2023. The 2021 Bitcoin Law is separate and concerns bitcoin as a means of payment.
+QS: ¿Cómo se llama la ley de El Salvador que regula la emisión de tokens?
+OS: La Ley de Emisión de Activos Digitales (LEAD) | La Ley Bitcoin de 2021, y únicamente esa ley | La ley de protección de datos personales de los ciudadanos | El código de aduanas
+ES: La Ley de Emisión de Activos Digitales (Decreto N.º 643) se aprobó en enero de 2023. La Ley Bitcoin de 2021 es otra y trata del bitcoin como medio de pago.
+
+@7.4
+Q: Какой орган в Сальвадоре регистрирует эмитентов и разрешает предложения цифровых активов?
+O: CNAD | Центральный резервный банк, и только он | Министерство туризма | Любой нотариус
+R: Закон создал CNAD: она ведёт реестры, разрешает или приостанавливает предложения, проверяет участников и выпускает технические нормы.
+QE: Which body in El Salvador registers issuers and authorizes digital asset offerings?
+OE: The CNAD | The central reserve bank, and only it | The ministry of tourism | Any notary
+E: The law created the CNAD: it keeps the registers, authorizes or suspends offerings, inspects participants and issues technical rules.
+QS: ¿Qué organismo de El Salvador registra a los emisores y autoriza las ofertas de activos digitales?
+OS: La CNAD | El Banco Central de Reserva, y solo él | El ministerio de turismo | Cualquier notario
+ES: La ley creó la CNAD: lleva los registros, habilita o suspende ofertas, inspecciona a los participantes y emite normas técnicas.
+
+@7.4
+Q: Что такое DIR в законе Сальвадора?
+O: Ключевой документ выпуска, аналог проспекта | Номер кошелька, на который инвесторы присылают деньги за токены | Налоговая декларация владельца токенов | Дата выпуска
+R: Documento de Información Relevante описывает эмитента, права по токену, использование денег, риски, финансы, смарт-контракт и хранение. Его проверяет сертификатор, затем CNAD разрешает предложение.
+QE: What is the DIR under El Salvador's law?
+OE: The key issuance document, like a prospectus | The wallet number investors send their money for tokens to | The token holder's tax return | The issue date
+E: The Documento de Información Relevante describes the issuer, the token rights, the use of funds, risks, financials, the smart contract and custody. A certifier reviews it, then the CNAD authorizes the offering.
+QS: ¿Qué es el DIR en la ley de El Salvador?
+OS: El documento clave de la emisión, como un prospecto | El número de billetera al que los inversores envían su dinero por los tokens | La declaración de impuestos del titular | La fecha de emisión
+ES: El Documento de Información Relevante describe al emisor, los derechos del token, el uso de los fondos, los riesgos, las finanzas, el contrato inteligente y la custodia. Lo revisa un certificador y luego la CNAD habilita la oferta.
+
+@7.4
+Q: Расставьте шаги выпуска токенов по закону Сальвадора.
+O: Регистрация в CNAD → DIR → проверка сертификатором → разрешение CNAD → предложение | Предложение инвесторам → сбор денег → регистрация → DIR | DIR → предложение → регистрация через год | Реклама → продажа → отчёт
+R: Эмитент регистрируется, готовит DIR, сертификатор выдаёт заключение, и только после разрешения CNAD можно предлагать токены. Предложение до разрешения запрещено.
+QE: Put the steps of a token issuance under El Salvador's law in order.
+OE: Register with CNAD → DIR → certifier review → CNAD approval → offering | Offer to investors → collect money → register → DIR | DIR → offering → registration a year later | Advertising → sale → report
+E: The issuer registers, prepares the DIR, a certifier issues its opinion, and only after CNAD approval can the tokens be offered. Offering before approval is prohibited.
+QS: Ordena los pasos de una emisión de tokens según la ley de El Salvador.
+OS: Registro en la CNAD → DIR → revisión del certificador → aprobación de la CNAD → oferta | Oferta a inversores → recaudar dinero → registro → DIR | DIR → oferta → registro un año después | Publicidad → venta → informe
+ES: El emisor se registra, prepara el DIR, un certificador emite su informe y solo tras la aprobación de la CNAD se pueden ofrecer los tokens. Ofrecer antes de la aprobación está prohibido.
+
+@7.4
+Q: Какие права может давать цифровой актив по закону Сальвадора?
+O: Долговые, собственности, на доход или их сочетание | Только право голоса на выборах | Только право на гражданство страны | Никаких
+R: Закон допускает токены с долговыми правами, правами собственности, правами на доход и гибридные. Уже есть выпуски долга компаний и банка, токены под товар и недвижимость через траст.
+QE: What rights can a digital asset carry under El Salvador's law?
+OE: Debt, ownership, income rights, or a mix | Only a vote in elections | Only a right to the country's citizenship | None
+E: The law allows tokens with debt rights, ownership rights, income rights and hybrids. There are already issuances of company and bank debt, commodity-backed tokens and real estate through a trust.
+QS: ¿Qué derechos puede dar un activo digital según la ley de El Salvador?
+OS: De deuda, de propiedad, de ingresos o una mezcla | Solo un voto en las elecciones | Solo el derecho a la ciudadanía del país | Ninguno
+ES: La ley admite tokens con derechos de deuda, de propiedad, de ingresos e híbridos. Ya hay emisiones de deuda de empresas y de un banco, tokens respaldados por mercancías e inmuebles mediante fideicomiso.
+
+@7.5
+Q: Токен-долю законно выпустили в одной стране. Можно ли свободно предлагать его жителям любой другой страны?
+O: Нет, там он может считаться ценной бумагой с своими правилами | Да, токен в блокчейне не подчиняется законам стран | Да, если цена токена меньше ста долларов | Только по выходным
+R: Разрешение одной страны не действует везде. Во многих странах токен-доля — ценная бумага, и её предложение местным жителям требует регистрации или исключения по местному закону.
+QE: An equity token was legally issued in one country. Can it be freely offered to residents of any other country?
+OE: No, there it may count as a security with its own rules | Yes, a token on a blockchain is not subject to national laws | Yes, if the token costs less than a hundred dollars | Only at weekends
+E: One country's approval does not apply everywhere. In many countries an equity token is a security, and offering it to residents needs registration or an exemption under local law.
+QS: Un token de participación se emitió legalmente en un país. ¿Se puede ofrecer libremente a residentes de cualquier otro?
+OS: No, allí puede ser un valor con sus propias reglas | Sí, un token en una blockchain no está sujeto a leyes nacionales | Sí, si el token cuesta menos de cien dólares | Solo los fines de semana
+ES: La aprobación de un país no vale en todas partes. En muchos países un token de participación es un valor, y ofrecerlo a residentes exige registro o una exención según la ley local.
+
+@7.5
+Q: Что такое риск ликвидности для владельца токена?
+O: Продать токен можно только тому, кто захочет купить | Риск, что токен растает при высокой температуре | Риск, что блокчейн удалит токен через год | Риск получить слишком большой доход
+R: Вторичный рынок токенов бывает узким или пустым. Возможность быстро продать по справедливой цене не гарантирована, даже если актив хороший.
+QE: What is liquidity risk for a token holder?
+OE: You can only sell the token to someone who wants to buy | The risk that the token melts in hot weather | The risk that the blockchain deletes the token after a year | The risk of earning too much
+E: The secondary market for tokens can be thin or empty. Selling quickly at a fair price is not guaranteed, even if the asset is good.
+QS: ¿Qué es el riesgo de liquidez para un titular de tokens?
+OS: Solo puedes vender el token a quien quiera comprarlo | El riesgo de que el token se derrita con calor | El riesgo de que la blockchain borre el token en un año | El riesgo de ganar demasiado
+ES: El mercado secundario de tokens puede ser estrecho o estar vacío. Vender rápido a un precio justo no está garantizado, aunque el activo sea bueno.
+
+@7.5
+Q: Что из этого — технологический риск токена?
+O: Баг в смарт-контракте или потерянный ключ | Высокая загрузка GPU в общем пуле токенов | Фиксированные проценты по долговому токену | Регистрация в CNAD
+R: Деньги и права записаны кодом и ключами. Баг в контракте или потерянный ключ могут стоить денег, и откатить это сложно или невозможно.
+QE: Which of these is a technology risk of a token?
+OE: A smart contract bug or a lost key | High GPU utilization in the shared token pool | Fixed interest on a debt token | Registration with the CNAD
+E: Money and rights are recorded in code and keys. A contract bug or a lost key can cost money, and reversing it is hard or impossible.
+QS: ¿Cuál de estos es un riesgo tecnológico de un token?
+OS: Un fallo del contrato o una clave perdida | Una alta ocupación de las GPU en el pool común de tokens | Intereses fijos de un token de deuda | El registro en la CNAD
+ES: El dinero y los derechos están escritos en código y claves. Un fallo del contrato o una clave perdida pueden costar dinero, y revertirlo es difícil o imposible.
+
+@7.5
+Q: Клиент спрашивает вашего совета, покупать ли токен-долю в GPU-проекте. Как правильно ответить?
+O: Объяснить, как это устроено, и направить к юристу и документам выпуска | Пообещать гарантированный доход и сказать, что риска нет | Посоветовать вложить все сбережения, пока цена низкая | Отказаться говорить
+R: Курс — это обучение, а не юридическая или инвестиционная консультация. Можно объяснить механику и риски, а решение — после чтения документов и консультации юриста страны предложения.
+QE: A client asks for your advice on whether to buy an equity token in a GPU project. What is the right answer?
+OE: Explain how it works and point them to a lawyer and the issuance documents | Promise a guaranteed return and say there is no risk | Advise putting all their savings in while the price is low | Refuse to talk
+E: The course is education, not legal or investment advice. You can explain the mechanics and risks, and the decision comes after reading the documents and consulting a lawyer in the country of the offering.
+QS: Un cliente te pide consejo sobre si comprar un token de participación en un proyecto de GPU. ¿Cuál es la respuesta correcta?
+OS: Explicar cómo funciona y remitirlo a un abogado y a los documentos de emisión | Prometer un rendimiento garantizado y decir que no hay riesgo | Aconsejar invertir todos sus ahorros mientras el precio es bajo | Negarse a hablar
+ES: El curso es formación, no asesoría legal ni de inversión. Puedes explicar la mecánica y los riesgos, y la decisión llega tras leer los documentos y consultar a un abogado del país de la oferta.
+
+G 7.1: Токенизация актива | Запись права на реальный актив токеном в цифровом реестре. | Recording a right to a real asset as a token in a digital ledger. | Registrar un derecho sobre un activo real como token en un registro digital.
+G 7.1: RWA | Real-world asset: реальный актив, представленный токеном. | Real-world asset: a real asset represented by a token. | Real-world asset: un activo real representado por un token.
+G 7.2: SPV | Отдельная компания под один актив или проект. | A separate company for one asset or project. | Una empresa aparte para un activo o proyecto.
+G 7.2: Токен-доля | Токен с правами владельца: часть дохода, информация, иногда голос. | A token with owner rights: share of income, information, sometimes a vote. | Un token con derechos de dueño: parte del ingreso, información, a veces voto.
+G 7.3: Токенизированная GPU | Доля владения GPU и/или право на доход от её аренды. | A share of GPU ownership and/or a right to its rental income. | Una parte de la propiedad de una GPU y/o un derecho a su ingreso por alquiler.
+G 7.4: LEAD | Закон Сальвадора о выпуске цифровых активов (2023). | El Salvador's Digital Assets Issuance Law (2023). | La Ley de Emisión de Activos Digitales de El Salvador (2023).
+G 7.4: CNAD | Национальная комиссия Сальвадора по цифровым активам. | El Salvador's National Commission for Digital Assets. | La Comisión Nacional de Activos Digitales de El Salvador.
+G 7.4: DIR | Документ с ключевой информацией о выпуске, аналог проспекта. | The key information document of an issuance, like a prospectus. | El documento con la información clave de la emisión, como un prospecto.
+G 7.5: Ликвидность | Возможность быстро продать актив по справедливой цене. | The ability to sell an asset quickly at a fair price. | La posibilidad de vender un activo rápido a un precio justo.

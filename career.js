@@ -66,7 +66,7 @@ const careerOtherXP = (() => {
   let sum = 0, fab = 0;
   try {
     Object.keys(COURSES).forEach(k => {
-      if (k === COURSE) return;
+      if (k === COURSE || k === 'agentic') return; // the Agentic course builds its own campus (campus.js)
       const o = JSON.parse(localStorage.getItem('aiio-path-v2' + COURSES[k].ls) || 'null');
       if (o && typeof o.xp === 'number' && isFinite(o.xp)) sum += Math.max(0, Math.min(1e6, o.xp));
       if (o && typeof o.fab === 'number') fab = Math.max(fab, o.fab);

@@ -99,14 +99,18 @@
     const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 400);
     const disposables = [];
 
-    // a soft studio room for reflections
+    // a photo-studio room for reflections: dim walls, big soft boxes above and at the sides, a bright strip for metal edges
     (function env() {
       const pm = new THREE.PMREMGenerator(renderer), room = new THREE.Scene();
-      room.add(new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: 0xbfc3c2, side: THREE.BackSide })));
-      const panel = (w, h, x, y, z, ry, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); m.material.color.multiplyScalar(k); m.position.set(x, y, z); m.rotation.y = ry; room.add(m); };
-      panel(4, 2.4, 0, 2.2, 4.9, Math.PI, 5); panel(3, 2, -4.9, 1.6, 0, Math.PI / 2, 3);
-      const top = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshBasicMaterial({ color: 0xffffff })); top.position.y = 2.95; top.rotation.x = Math.PI / 2; top.material.color.multiplyScalar(2.5); room.add(top);
-      scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose();
+      room.add(new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshBasicMaterial({ color: 0x5d6166, side: THREE.BackSide })));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: 0x2b2d30 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -3.4; room.add(floor);
+      const panel = (w, h, x, y, z, rx, ry, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); m.material.color.multiplyScalar(k); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); room.add(m); };
+      panel(4, 4, 0.8, 3.4, 0.8, Math.PI / 2, 0, 2.2);
+      panel(3.2, 2.4, 0, 1.6, 5.9, 0, Math.PI, 4.5);
+      panel(2.6, 3.6, -5.9, 1.2, 0.8, 0, Math.PI / 2, 2.6);
+      panel(0.5, 5, 5.9, 0.8, -1.5, 0, -Math.PI / 2, 6);
+      panel(6, 0.35, 0, 2.2, -5.9, 0, 0, 5);
+      scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose();
     })();
     scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6ee, 0.45));
     const key = new THREE.DirectionalLight(0xffffff, 3.0); key.castShadow = true;
@@ -116,7 +120,7 @@
 
     // ---------- kit for scene files ----------
     const GROUP = {}; NODES.forEach((n) => (GROUP[n.id] = []));
-    const MATS = {}, TEX = [];
+    const MATS = {}, TEX = [], def0 = {};
     const P = {
       alu: { color: 0xc2c6ca, metalness: 0.7, roughness: 0.36 }, frame: { color: 0x2c3035, metalness: 0.55, roughness: 0.42 },
       dark: { color: 0x3a3e44, metalness: 0.5, roughness: 0.45 }, black: { color: 0x17191c, metalness: 0.2, roughness: 0.55 },
@@ -134,10 +138,26 @@
     };
     const mat = (k, group, over) => {
       const id = (group || '') + '|' + (typeof k === 'object' ? JSON.stringify(k) : k) + (over ? JSON.stringify(over, (kk, v) => (v && v.isTexture ? v.uuid : v)) : '');
-      if (!MATS[id]) { const base = typeof k === 'object' ? k : P[k] || { color: k }; MATS[id] = new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: 0.7 }, base, over || {})); MATS[id].userData.group = group; MATS[id].userData.base = MATS[id].emissive.clone(); }
+      if (!MATS[id]) { const base = typeof k === 'object' ? k : P[k] || { color: k }; MATS[id] = new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: def0.env || 0.7 }, base, over || {})); if (def0.studio) MATS[id].color.convertSRGBToLinear(); MATS[id].userData.group = group; MATS[id].userData.base = MATS[id].emissive.clone(); }
       return MATS[id];
     };
     const BOX = new THREE.BoxGeometry(1, 1, 1); disposables.push(BOX);
+    const RBX = {};
+    // rounded box: a segmented box whose vertices are pulled onto an inner box grown by r
+    function roundedBox(w, h, d, r, s = 3) {
+      const N = 2 * s + 1, geo = new THREE.BoxGeometry(1, 1, 1, N, N, N), pos = geo.attributes.position, nor = geo.attributes.normal;
+      const hs = [w / 2, h / 2, d / 2], v = new THREE.Vector3(), inner = new THREE.Vector3(), n = new THREE.Vector3();
+      const remap = (t, half) => { const k = Math.round((t + 0.5) * N); if (k <= s) return -half + r * (k / s); if (k >= N - s) return half - r * ((N - k) / s); return -half + r + (2 * half - 2 * r) * ((k - s) / (N - 2 * s)); };
+      for (let i = 0; i < pos.count; i++) {
+        v.set(remap(pos.getX(i), hs[0]), remap(pos.getY(i), hs[1]), remap(pos.getZ(i), hs[2]));
+        inner.set(Math.max(-hs[0] + r, Math.min(hs[0] - r, v.x)), Math.max(-hs[1] + r, Math.min(hs[1] - r, v.y)), Math.max(-hs[2] + r, Math.min(hs[2] - r, v.z)));
+        n.copy(v).sub(inner); if (n.lengthSq() < 1e-14) n.set(nor.getX(i), nor.getY(i), nor.getZ(i)); n.normalize();
+        v.copy(inner).addScaledVector(n, r); pos.setXYZ(i, v.x, v.y, v.z); nor.setXYZ(i, n.x, n.y, n.z);
+      }
+      disposables.push(geo); return geo;
+    }
+    let aoTex = null;
+    const AOT = () => aoTex || (aoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 8, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); TEX.push(t); return t; })());
     const CYLS = {};
     const resolve = (m, g) => (Array.isArray(m) ? m.map((x) => resolve(x, g)) : m instanceof THREE.Material ? m : mat(m, g));
     function add(mesh, g, parent) {
@@ -160,6 +180,18 @@
         const mesh = new THREE.InstancedMesh(BOX, resolve(m, g), list.length), M = new THREE.Matrix4();
         list.forEach((p, i) => { M.makeScale(w, h, d).setPosition(p[0], p[1], p[2]); mesh.setMatrixAt(i, M); });
         return add(mesh, g, parent);
+      },
+      // a box with rounded edges (radius r): edges catch highlights like real machined or folded parts
+      rbox(g, w, h, d, r, m, x, y, z, parent, rot) {
+        r = Math.min(r, w / 2, h / 2, d / 2) * 0.999;
+        const k = [w, h, d, r].map((v) => v.toFixed(5)).join();
+        const geo = RBX[k] || (RBX[k] = roundedBox(w, h, d, r));
+        const mesh = new THREE.Mesh(geo, resolve(m, g)); mesh.position.set(x, y, z); if (rot) mesh.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0); return add(mesh, g, parent);
+      },
+      // a soft dark patch under an object, like the light blocked near a surface (ambient occlusion)
+      ao(w, d, x, y, z, a = 0.55, parent) {
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: AOT(), transparent: true, opacity: a, depthWrite: false, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2 }));
+        mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, y, z); mesh.userData.ground = true; mesh.renderOrder = 1; (parent || scene).add(mesh); disposables.push(mesh.geometry, mesh.material); return mesh;
       },
       sphere(g, r, m, x, y, z, parent) { const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), resolve(m, g)); mesh.position.set(x, y, z); return add(mesh, g, parent); },
       tube(g, pts, r, m, parent, opt = {}) {
@@ -207,12 +239,17 @@
       cam(name, pos, target, o = {}) { CAM[name] = [pos, target, o]; },
       anim(fn) { ANIM.push(fn); },
       light(o) { Object.assign(LIGHT, o); },
+      // look of the scene: env (reflection strength), exposure, studio (product-shot backdrop instead of the blueprint sheet)
+      look(o) { Object.assign(def0, o); },
       ss: (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
     };
     const EXP = [], FLOWS = {}, ANCHOR = {}, CAM = {}, ANIM = [], LIGHT = { r: 2 };
     let hasEx = false;
     K.L = window.FIG3D_LIB ? FIG3D_LIB(K) : {};
     const def = build(K) || {};
+    if (def0.exposure) renderer.toneMappingExposure = def0.exposure;
+    if (def0.studio) root.classList.add('f3-studio');
+    if (def0.key) key.intensity = def0.key;
     const STEPD = def.steps || [];
 
     // lights, shadow box and ground sized to the scene
@@ -257,7 +294,7 @@
     let sel = null;
     const ACC = K.accent.clone();
     function highlight(id) {
-      Object.values(MATS).forEach((m) => { const on = id && def.tint !== false && m.userData.group === id && !m.userData.keep; m.emissive.copy(on ? ACC : m.userData.base); m.emissiveIntensity = on ? 0.07 : 1; });
+      Object.values(MATS).forEach((m) => { const on = id && (def0.studio ? def.tint === true : def.tint !== false) && m.userData.group === id && !m.userData.keep; m.emissive.copy(on ? ACC : m.userData.base); m.emissiveIntensity = on ? 0.04 : 1; });
       dirty = true;
     }
     const nodeOf = (id) => NODES.find((n) => n.id === id);
@@ -297,8 +334,10 @@
       const c = tmpS.center.clone(); if (o.dy) c.y += o.dy;
       return [c.clone().addScaledVector(dir, dist), c];
     }
+    // the camera is fitted to where the parts will be once the model has finished coming apart (eGoal)
     function fly(name, d) {
-      const [p1, q1] = fitCam(name);
+      let p1, q1;
+      if (hasEx && eGoal !== eCur) { applyExplode(eGoal); [p1, q1] = fitCam(name); applyExplode(eCur); } else [p1, q1] = fitCam(name);
       tween = { t0: performance.now(), d: reduce ? 1 : d ?? 1150, p0: camera.position.clone(), q0: controls.target.clone(), p1, q1 };
     }
     controls.addEventListener('start', () => { tween = null; $('hint').hidden = true; spin = false; });
