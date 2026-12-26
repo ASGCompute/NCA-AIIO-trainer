@@ -1,0 +1,41 @@
+// 4.1 · Power and density: kW vs kWh, current from power and voltage, enterprise vs AI racks, a 1 000-GPU cluster in MW, IT power vs grid connection.
+import { L, s, n } from "./_kit.mjs";
+export const d3 = true;
+export const meta = {
+  id: "asgf-4-1", topic: "4.1",
+  title: L("Мощность и плотность стоек", "Power and rack density", "Potencia y densidad de racks"),
+  cap: L("Столбики рядом со стойками — их мощность в кВт. Справа — кластер из 1 000 GPU и разница между IT-мощностью и подключением от сети. Схема-объяснение, цифры примерные.",
+    "The bars next to the racks show their power in kW. On the right: a 1,000-GPU cluster and the gap between IT power and the grid connection. An explainer diagram with approximate numbers.",
+    "Las barras junto a los racks muestran su potencia en kW. A la derecha: un clúster de 1000 GPU y la diferencia entre la potencia de TI y la conexión a la red. Esquema explicativo con cifras aproximadas."),
+  nodes: [
+    n("meter", "kW|кВт|kWh|кВт·ч|MW|МВт|energy|энерги|energía|meter|счётчик|medidor|bill|счёт|factura", L("кВт и кВт·ч", "kW and kWh", "kW y kWh"), L("Мощность — сколько берётся сейчас (кВт, МВт). Энергия — мощность × время (кВт·ч), за неё платят", "Power is what is drawn right now (kW, MW). Energy is power × time (kWh), and that is what you pay for", "La potencia es lo que se consume ahora (kW, MW). La energía es potencia × tiempo (kWh), y eso es lo que se paga")),
+    n("amps", "current|ток|corriente|amp|ампер|A |voltage|напряжен|tensión|230", L("Ток", "Current", "Corriente"), L("Ток = мощность / напряжение: 8 кВт при 230 В ≈ 35 А", "Current = power / voltage: 8 kW at 230 V ≈ 35 A", "Corriente = potencia / tensión: 8 kW a 230 V ≈ 35 A")),
+    n("enterprise", "enterprise|корпоратив|corporativ|5–10|8 kW|обычн|common", L("Обычная стойка", "Enterprise rack", "Rack corporativo"), L("Корпоративный ЦОД: 5–10 кВт на стойку", "An enterprise data center: 5–10 kW per rack", "Un centro corporativo: 5–10 kW por rack")),
+    n("ai", "AI rack|AI-стойк|rack de IA|40|140|density|плотност|densidad|liquid|жидк|líquid", L("AI-стойки", "AI racks", "Racks de IA"), L("40–140 кВт и больше: в 5–15 раз плотнее, часто с жидкостным охлаждением", "40–140 kW and more: 5–15 times denser, often liquid-cooled", "40–140 kW o más: de 5 a 15 veces más densos, a menudo con refrigeración líquida")),
+    n("cluster", "cluster|кластер|clúster|1 000|1000|B200|HGX|125|1.75|1,75", L("Кластер 1 000 GPU", "A 1,000-GPU cluster", "Clúster de 1000 GPU"), L("125 узлов HGX B200 по ~14 кВт ≈ 1,75 МВт только на IT", "125 HGX B200 nodes at ~14 kW ≈ 1.75 MW for IT alone", "125 nodos HGX B200 de ~14 kW ≈ 1,75 MW solo para TI")),
+    n("itgrid", "IT|grid|сеть|red|connection|подключ|conexión|cooling|охлажд|refrigera|losses|потер|pérdidas|20 MW|20 МВт", L("IT или сеть", "IT vs grid", "TI o red"), L("«20 МВт» — уточняйте: IT-мощность или подключение от сети. Разница — охлаждение и потери", "\"20 MW\": ask whether it is IT power or the grid connection. The gap is cooling and losses", "«20 MW»: pregunte si es potencia de TI o conexión a la red. La diferencia es refrigeración y pérdidas")),
+  ],
+  steps: [
+    s("meter", ["kw"], "Мощность меряют в киловаттах (кВт) и мегаваттах: 1 МВт = 1 000 кВт. Это сколько потребляется прямо сейчас. Энергия — мощность, умноженная на время, в киловатт-часах (кВт·ч). За кВт·ч и платят.",
+      "Power is measured in kilowatts (kW) and megawatts: 1 MW = 1,000 kW. It is what is drawn right now. Energy is power multiplied by time, in kilowatt-hours (kWh). You pay for kWh.",
+      "La potencia se mide en kilovatios (kW) y megavatios: 1 MW = 1000 kW. Es lo que se consume ahora mismo. La energía es potencia por tiempo, en kilovatios-hora (kWh). Se paga por los kWh."),
+    s("amps", ["amp"], "Ток считается просто: мощность делить на напряжение. Стойка на 8 кВт при 230 В берёт около 35 А. Под этот ток подбирают кабели и автоматы.",
+      "Current is easy: power divided by voltage. An 8 kW rack at 230 V draws about 35 A. Cables and breakers are sized for that current.",
+      "La corriente es sencilla: potencia dividida entre tensión. Un rack de 8 kW a 230 V toma unos 35 A. Cables e interruptores se eligen para esa corriente."),
+    s("enterprise", [], "Обычный корпоративный ЦОД рассчитан на 5–10 кВт на стойку. Такие стойки охлаждаются воздухом.",
+      "A typical enterprise data center is built for 5–10 kW per rack. Such racks are cooled by air.",
+      "Un centro de datos corporativo típico está pensado para 5–10 kW por rack. Esos racks se enfrían con aire."),
+    s("ai", [], "AI-стойкам нужно 40–140 кВт и больше. Самые плотные стойки уже охлаждают жидкостью: воздух столько тепла не унесёт.",
+      "AI racks need 40–140 kW and more. The densest racks are already liquid-cooled: air cannot carry that much heat.",
+      "Los racks de IA necesitan 40–140 kW o más. Los más densos ya se enfrían con líquido: el aire no puede llevarse tanto calor."),
+    s("cluster", ["it"], "Пример: 1 000 GPU B200 — это 125 узлов HGX по 8 GPU. Каждый узел берёт около 14 кВт, вместе около 1,75 МВт только на IT.",
+      "Example: 1,000 B200 GPUs are 125 HGX nodes with 8 GPUs each. Each node draws about 14 kW, about 1.75 MW in total for IT alone.",
+      "Ejemplo: 1000 GPU B200 son 125 nodos HGX de 8 GPU. Cada nodo consume unos 14 kW: en total, unos 1,75 MW solo para TI."),
+    s("itgrid", ["it", "grid"], "Когда говорят «площадка на 20 МВт», уточняйте: это IT-мощность или подключение от сети. Между ними — охлаждение и потери.",
+      "When someone says \"a 20 MW site\", ask: is that IT power or the grid connection? The gap between them is cooling and losses.",
+      "Cuando alguien dice «un sitio de 20 MW», pregunte: ¿es potencia de TI o conexión a la red? La diferencia es refrigeración y pérdidas."),
+    s("", ["kw", "it", "grid"], "Итог: считайте в кВт на стойку и МВт на площадку, ток — как мощность на напряжение, и всегда отделяйте IT от подключения к сети.",
+      "In short: count kW per rack and MW per site, current as power over voltage, and always separate IT power from the grid connection.",
+      "En resumen: cuente kW por rack y MW por sitio, la corriente como potencia entre tensión, y separe siempre la TI de la conexión a la red."),
+  ],
+};
