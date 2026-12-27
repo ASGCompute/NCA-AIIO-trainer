@@ -1,4 +1,4 @@
-// Language: the browser's language if supported, else English; switchable on the start screen and in Profile.
+// Language: the browser's language if supported, else English; switchable on the start screen and in Settings.
 // Supported: English, Russian, Spanish, Vietnamese.
 // UI and content strings are keyed by their original (Russian or English) text; a missing key falls back to the original.
 const LANGS = { en: 'English', ru: 'Русский', es: 'Español', vi: 'Tiếng Việt' };
