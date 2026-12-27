@@ -18,7 +18,7 @@
   --max: 1200px;
   --nav: 68px;
   --rhythm: 112px;
-  --sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --sans: Inter, "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
@@ -192,7 +192,9 @@ button { font: inherit; }
   right: 0;
   top: calc(100% + 8px);
   z-index: 30;
-  min-width: 188px;
+  min-width: 210px;
+  max-height: min(70vh, 360px);
+  overflow: auto;
   padding: 6px;
   border-radius: 14px;
   background: var(--surface);
@@ -922,3 +924,29 @@ a.btn-primary:hover,
 @media (max-width: 640px) {
   .roadmap, .page-split, .form-grid, .b2b-banner, .b2b-grid { grid-template-columns: 1fr; }
 }
+
+/* Arabic marketing pages: header, cards, menus, and the team form. */
+html[dir="rtl"] body { text-align: right; }
+html[dir="rtl"] .nav-links { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .lmenu { right: auto; left: 0; }
+html[dir="rtl"] .lmenu button { text-align: right; }
+html[dir="rtl"] .hero-scrim,
+html[dir="rtl"] .hero { direction: rtl; }
+html[dir="rtl"] {
+  --hero-scrim: linear-gradient(270deg, rgba(10, 11, 14, .78) 0%, rgba(10, 11, 14, .46) 38%, rgba(10, 11, 14, .16) 68%, rgba(10, 11, 14, .08) 100%);
+}
+html[dir="rtl"][data-theme="light"] {
+  --hero-scrim: linear-gradient(270deg, rgba(244, 246, 248, .94) 0%, rgba(244, 246, 248, .78) 34%, rgba(244, 246, 248, .34) 62%, rgba(244, 246, 248, .08) 100%);
+}
+html[dir="rtl"] .kicker,
+html[dir="rtl"] .eyebrow { letter-spacing: 0; text-transform: none; }
+html[dir="rtl"] .hero h1,
+html[dir="rtl"] .section h2 { letter-spacing: 0; }
+html[dir="rtl"] .b2b-points,
+html[dir="rtl"] .prose,
+html[dir="rtl"] .form-grid,
+html[dir="rtl"] .legal-main { text-align: right; }
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select { text-align: right; }
+html[dir="rtl"] .skip { left: auto; right: 12px; }

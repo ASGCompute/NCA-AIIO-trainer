@@ -1545,7 +1545,7 @@ function renderSettings() {
 }
 
 // ── onboarding ──
-// Language flags, one style for all four: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
+// Language flags, one style for all seven: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
 const flagSvg = (vb, body, slice) => `<span class="flag" aria-hidden="true"><svg viewBox="${vb}"${slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}>${body}</svg></span>`;
 const FLAG = {
   // Union Jack drawn at its own 2:1 and cropped to 3:2, so the crosses keep their true proportions.
@@ -1555,6 +1555,12 @@ const FLAG = {
   es: flagSvg('0 0 3 2', '<path fill="#AA151B" d="M0 0h3v2H0z"/><path fill="#F1BF00" d="M0 .5h3v1H0z"/>'),
   // Vietnam: red field with a centered gold star, drawn at 3:2 so it matches the other flags.
   vi: flagSvg('0 0 30 20', '<path fill="#DA251D" d="M0 0h30v20H0z"/><path fill="#FF0" d="M15 3.2l1.76 5.42h5.7l-4.61 3.35 1.76 5.42L15 14.04l-4.61 3.35 1.76-5.42-4.61-3.35h5.7z"/>'),
+  // Brazil: green field, gold diamond, blue globe. Simplified so it stays readable at 22 px.
+  pt: flagSvg('0 0 30 20', '<path fill="#009C3B" d="M0 0h30v20H0z"/><path fill="#FFDF00" d="M15 2.2 27.2 10 15 17.8 2.8 10z"/><circle cx="15" cy="10" r="3.5" fill="#002776"/>'),
+  // Arabic: language mark, not a country flag.
+  ar: flagSvg('0 0 30 20', '<path fill="#0B6B3A" d="M0 0h30v20H0z"/><text x="15" y="14.2" text-anchor="middle" font-size="11" font-family="Noto Sans Arabic, Inter, sans-serif" fill="#fff">ع</text>'),
+  // Indonesia: red over white.
+  id: flagSvg('0 0 30 20', '<path fill="#FF0000" d="M0 0h30v10H0z"/><path fill="#fff" d="M0 10h30v10H0z"/>'),
 };
 // Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);

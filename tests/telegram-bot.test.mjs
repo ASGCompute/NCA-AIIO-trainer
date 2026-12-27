@@ -285,9 +285,15 @@ test('Mini App language defaults to Telegram language_code until the learner cho
   assert.equal(run('', 'es-MX'), 'es');
   assert.equal(run('', 'vi'), 'vi');
   assert.equal(run('', 'vi-VN'), 'vi');
+  assert.equal(run('', 'pt-BR'), 'pt');
+  assert.equal(run('', 'ar'), 'ar');
+  assert.equal(run('', 'id'), 'id');
   assert.equal(run('', 'de'), 'en');
   assert.equal(run('es', 'ru'), 'es');
   assert.equal(run('vi', 'ru'), 'vi');
   assert.equal(langOf('ru-RU'), 'ru');
   assert.equal(langOf('vi-VN'), 'vi');
+  assert.equal(langOf('pt-BR'), 'pt');
+  assert.equal(langOf('ar-SA'), 'ar');
+  assert.equal(langOf('id-ID'), 'id');
 });

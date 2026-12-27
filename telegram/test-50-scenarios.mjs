@@ -53,7 +53,7 @@ async function boot({ dir = null, now } = {}) {
     return { status: r.status, body };
   };
   const hook = (payload, secret = 'whsec') => j('/telegram/webhook', { method: 'POST', headers: secret ? { 'x-telegram-bot-api-secret-token': secret } : {}, body: typeof payload === 'string' ? payload : JSON.stringify(payload) });
-  const signed = (user, extra = {}) => signInitData({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify(user), ...extra }, TOKEN);
+  const signed = (user, extra = {}) => signInitData({ auth_date: String(Math.floor((now ? now() : Date.now()) / 1000)), user: JSON.stringify(user), ...extra }, TOKEN);
   return { store, telegram, app, j, hook, signed, stop: () => server.close() };
 }
 

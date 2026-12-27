@@ -10,8 +10,8 @@
   --gold: #ffc800; --gold-d: #c99700; --orange: #ffb020; --ice: #5ec8ff; --ice-soft: #0c2533; --violet: #b78cff;
   --heart: #ff5a4f;
   --vendor: var(--green); --on-vendor: var(--on-green);
-  --f-display: "Inter", Arial, sans-serif;
-  --f: "Inter", Arial, sans-serif;
+  --f-display: "Inter", "Noto Sans Arabic", Arial, sans-serif;
+  --f: "Inter", "Noto Sans Arabic", Arial, sans-serif;
   --mono: "DejaVu Sans Mono", ui-monospace, Menlo, monospace;
   --tabh: 64px; --r: 14px;
   color-scheme: dark;
@@ -652,7 +652,7 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 .lsel .chev { width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
 .lsel[open] .chev { transform: rotate(180deg); }
 .lsel summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.lmenu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 180px; padding: 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); box-shadow: 0 12px 32px rgba(0,0,0,.55); display: grid; gap: 2px; animation: lmIn .14s ease-out; }
+.lmenu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; max-height: min(70vh, 360px); overflow: auto; padding: 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); box-shadow: 0 12px 32px rgba(0,0,0,.55); display: grid; gap: 2px; animation: lmIn .14s ease-out; }
 .lmenu button { display: grid; grid-template-columns: auto 1fr 18px; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 10px; font-weight: 700; font-size: 0.9375rem; color: var(--ink); text-align: left; }
 .lmenu button:hover, .lmenu button:focus-visible { background: var(--surface-3); }
 .lmenu button.on { color: var(--green); }
@@ -1320,3 +1320,50 @@ html.tg-webapp .n3-in {
 }
 html.tg-webapp .figv-max .figv-card { padding: var(--tg-inset-top) var(--tg-inset-right) var(--tg-inset-bottom) var(--tg-inset-left); }
 html.tg-webapp .figv-max .figv-tools { top: calc(10px + var(--tg-inset-top)); right: calc(10px + var(--tg-inset-right)); }
+
+/* Arabic: mirror chrome, keep diagrams and numeric readouts left-to-right. */
+html[dir="rtl"] body { text-align: right; }
+html[dir="rtl"] .tab,
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .btn,
+html[dir="rtl"] .qtype,
+html[dir="rtl"] .unit .k { letter-spacing: 0; text-transform: none; }
+html[dir="rtl"] .lmenu { min-width: 210px; }
+html[dir="rtl"] .lmenu button span,
+html[dir="ltr"] .lmenu button span { white-space: nowrap; }
+html[dir="rtl"] .lmenu { right: auto; left: 0; }
+html[dir="rtl"] .lmenu button { text-align: right; }
+html[dir="rtl"] .choice,
+html[dir="rtl"] .prac,
+html[dir="rtl"] .chip.def,
+html[dir="rtl"] .mini-quests,
+html[dir="rtl"] .fact,
+html[dir="rtl"] .review-cta,
+html[dir="rtl"] .recap,
+html[dir="rtl"] .figrow,
+html[dir="rtl"] .tile,
+html[dir="rtl"] .resume-card { text-align: right; }
+html[dir="rtl"] .choice .mk,
+html[dir="rtl"] .orig { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .chip .mk { margin-right: 0; margin-left: 6px; }
+html[dir="rtl"] .notes ul { padding-left: 0; padding-right: 20px; }
+html[dir="rtl"] .fact { border-left: 0; border-right: 3px solid var(--green); }
+html[dir="rtl"] .rc { padding-left: 0; padding-right: 10px; border-left: 0; border-right: 3px solid var(--orange); }
+html[dir="rtl"] .bld { margin-right: 0; margin-left: 6px; }
+html[dir="rtl"] .newtag { margin-left: 0; margin-right: 6px; }
+html[dir="rtl"] .tab .dot { right: auto; left: 6px; }
+html[dir="rtl"] .stat.gem .dot { right: auto; left: 0; }
+html[dir="rtl"] .svc { right: auto; left: 6px; }
+html[dir="rtl"] .crowns { right: auto; left: -12px; }
+html[dir="rtl"] .bubble::before { left: auto; right: -8px; border-right: 0; border-left: 8px solid transparent; border-left-color: var(--line-2); }
+html[dir="rtl"] .bubble::after { left: auto; right: -6px; border-right: 0; border-left: 7px solid transparent; border-left-color: var(--surface); }
+html[dir="rtl"] .meter .pass { left: auto; right: 70%; }
+html[dir="rtl"] .mono,
+html[dir="rtl"] .qtext,
+html[dir="rtl"] input,
+html[dir="rtl"] textarea { unicode-bidi: plaintext; }
+html[dir="rtl"] .opts4 button { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .set-note { unicode-bidi: plaintext; }
+html[dir="rtl"] .figv,
+html[dir="rtl"] .fac-svg,
+html[dir="rtl"] svg.fac-svg { direction: ltr; }

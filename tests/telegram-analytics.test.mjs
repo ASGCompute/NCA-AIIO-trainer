@@ -41,12 +41,12 @@ async function start({ adminStatsSecret = '', cronSecret = 'cronsec', now } = {}
     headers: { 'x-telegram-bot-api-secret-token': 'whsec' },
     body: JSON.stringify(payload),
   });
-  return { store, telegram, app, j, hook, stop: () => server.close() };
+  return { store, telegram, app, j, hook, now: now || (() => Date.now()), stop: () => server.close() };
 }
 
 async function signIn(s, id, extra = {}) {
   const initData = signInitData({
-    auth_date: String(Math.floor(Date.now() / 1000)),
+    auth_date: String(Math.floor(s.now() / 1000)),
     user: JSON.stringify({ id, first_name: 'Ada', language_code: 'en' }),
     ...extra,
   }, TOKEN);

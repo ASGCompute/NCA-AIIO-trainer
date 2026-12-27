@@ -22,7 +22,7 @@ The bot token is never stored in the repo. Set it as `TELEGRAM_BOT_TOKEN`.
 
 Reminder rules match the iOS / PWA app: at most one message a day, between 08:00 and 21:30, none if today's lesson is already done, quieter after missed days.
 
-Language: `/start` uses Telegram `from.language_code` (`ru` / `es` / `vi`, otherwise English). The Mini App does the same from `initDataUnsafe.user.language_code` until the learner picks a language. A manual choice is saved on the Telegram profile and used for later bot messages.
+Language: `/start` uses Telegram `from.language_code` (`ru` / `es` / `vi` / `pt` / `ar` / `id`, otherwise English). The Mini App does the same from `initDataUnsafe.user.language_code` until the learner picks a language. A manual choice is saved on the Telegram profile and used for later bot messages.
 
 `/start` and `/open` send HTML with inline buttons: Open Academy (Mini App, plus `startapp` / `tgWebAppStartParam` when `/start` had a payload), Reminders ON/OFF, Channel, My Progress, Help. Course awards use the OG image and a Telegram share URL. `/test_award` sends a sample award for checking the Share button.
 

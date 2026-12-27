@@ -119,5 +119,5 @@ function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
 // qru: Russian translations of a vendor course's English exam questions and options (Russian learners only).
-// Spanish and Vietnamese question translations live in lang/es.js, lang/vi.js and each course's lang-es.js / lang-vi.js.
+// Spanish, Vietnamese, Portuguese, Arabic and Indonesian question translations live in lang/<code>.js and each course's lang-<code>.js.
 (CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.qru && LANG === 'ru' ? [CM.qru] : [], CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
