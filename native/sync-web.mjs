@@ -25,8 +25,13 @@ if (!existsSync(join(www, 'index.html'))) throw new Error('index.html not copied
 cpSync(join(here, 'native.js'), join(www, 'native.js'));
 
 // Load the native bridge just before app.js, so window.NOTIFY_NATIVE is set before the app's first save. It does nothing in a normal browser.
+// The site root is now a marketing landing page; the learning app itself lives in app/index.html (with <base href="/">).
+// The iOS app opens straight into the app, so its www/index.html is the app page.
 const idx = join(www, 'index.html');
-let html = readFileSync(idx, 'utf8');
+const appPage = join(root, 'app', 'index.html');
+let html = readFileSync(existsSync(appPage) ? appPage : idx, 'utf8');
+// No Telegram Mini App SDK in the native app: it is a remote script that would block an offline launch.
+html = html.replace(/<script[^>]*telegram\.org[^>]*><\/script>\n?/g, '');
 if (!html.includes('<script src="app.js"></script>')) throw new Error('index.html: app.js script tag not found');
 html = html.replace('<script src="app.js"></script>', '<script src="native.js"></script>\n<script src="app.js"></script>');
 // The app is already installed, so hide the website's "Install on your phone" hint (it checks navigator.standalone).
