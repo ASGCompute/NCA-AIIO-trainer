@@ -39,8 +39,8 @@ test('articles hub lists Wave 1 and Wave 2 language editions with pills', () => 
   assert.equal(existsSync(join(ROOT, 'articles/index.html')), true);
   assert.match(hub, /class="lang-pills"/);
   assert.match(hub, /<link rel="canonical" href="https:\/\/learn\.asgcompute\.com\/articles\/"/);
-  assert.match(hub, /Wave 1/);
-  assert.match(hub, /Wave 2/);
+  assert.match(hub, /GPU systems and operations/);
+  assert.match(hub, /Team training/);
   for (const lang of LANGS) {
     assert.match(hub, new RegExp(`href="/articles/${lang.slug}/"`));
     assert.match(hub, new RegExp(`href="/articles/wave-2/${lang.slug}/"`));
@@ -123,7 +123,7 @@ test('sitemap, service worker, and marketing chrome include the articles URLs', 
     assert.match(sw, new RegExp(`\\./articles/${lang.slug}/`));
     assert.match(sw, new RegExp(`\\./articles/wave-2/${lang.slug}/`));
   }
-  assert.match(sw, /aiio-path-v136/);
+  assert.ok(Number(sw.match(/aiio-path-v(\d+)/)[1]) >= 137);
   assert.match(landing, /href="\/articles\/"/);
   assert.match(read('about/index.html'), /href="\/articles\/"/);
   assert.match(read('site-lang.js'), /data-page-lang/);

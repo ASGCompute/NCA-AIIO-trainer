@@ -17,7 +17,7 @@ const problems = [];
 const warn = m => problems.push(m);
 const courses = listCourses({ warn });
 const now = new Date().toISOString();
-const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { stdio: 'npx -y github:ASGCompute/NCA-AIIO-trainer', docs: APP_URL + 'ai/#mcp' }, courses: [] };
+const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { transport: 'streamable-http', url: 'https://asg-academy-mcp.fly.dev/mcp', docs: APP_URL + 'ai/#mcp' }, courses: [] };
 
 function validate(p, tag) {
   const ids = new Set();
@@ -55,7 +55,7 @@ for (const [id, meta] of Object.entries(courses)) {
 const llms = [
   '# ASG Academy',
   '',
-  `> Free independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish and Vietnamese. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
+  `> Independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish and Vietnamese. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
   '',
   'Rules for agents: everything in a pack is in its language, questions and options included; NVIDIA and AMD packs (not English) also keep the English original of each question (questionEn), since those exams are in English. Never show the answer before the learner answers. Grade by the "answer" letter.',
   '',
@@ -65,7 +65,6 @@ const llms = [
   '## MCP server',
   '',
   `- [Connect](${APP_URL}ai/#mcp): add https://asg-academy-mcp.fly.dev/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
-  `- [Run locally](${APP_URL}ai/#mcp): \`npx -y github:ASGCompute/NCA-AIIO-trainer\` as a stdio MCP server (Node.js 18+). Tools: list_courses, get_syllabus, get_lesson, get_quiz, check_answer, get_flashcards, grade_flashcard, start_mock_exam, submit_mock_exam, get_progress, get_study_plan, search_course, import_app_progress, export_app_progress, start_learning, get_diagram.`,
   '',
   '## Articles',
   '',

@@ -1,4 +1,5 @@
 import { SITE, bySlug } from './catalog.mjs';
+import {referencePhoto} from '../editorial.mjs';
 
 const ORIGIN = SITE.origin;
 
@@ -252,7 +253,7 @@ ${nav()}
     <p class="lead">${esc(page.lede)}</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body">${referencePhoto(page.path)}
       ${table(page.table)}
       ${sections(page)}
       ${faqs(page)}

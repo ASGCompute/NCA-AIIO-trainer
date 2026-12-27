@@ -49,21 +49,11 @@ test('landing header, hero, and mobile menu stay clean and accessible', () => {
   assert.match(landing, /site-lang\.js/);
   assert.doesNotMatch(landing.slice(landing.indexOf('<header'), landing.indexOf('</header>')), /Start Learning/);
   assert.doesNotMatch(landing.slice(landing.indexOf('<header'), landing.indexOf('</header>')), /tg-link/);
-  assert.match(landing, /assets\/hero\/campus-daylight\.webp/);
-  assert.match(landing, /assets\/hero\/campus-night\.webp/);
-  assert.match(landing, /width="3840" height="2160"/);
-  const webpSize = (rel) => {
-    const buf = readFileSync(join(ROOT, rel));
-    const tag = buf.toString('ascii', 12, 16);
-    if (tag === 'VP8 ') {
-      const w = buf.readUInt16LE(26) & 0x3fff;
-      const h = buf.readUInt16LE(28) & 0x3fff;
-      return [w, h, buf.length];
-    }
-    throw new Error('unexpected webp chunk ' + tag + ' in ' + rel);
-  };
-  assert.deepEqual(webpSize('assets/hero/campus-daylight.webp').slice(0, 2), [3840, 2160]);
-  assert.deepEqual(webpSize('assets/hero/campus-night.webp').slice(0, 2), [3840, 2160]);
+  assert.match(landing, /id="rack"/);
+  assert.match(landing, /assets\/hero\/rack\.js/);
+  assert.equal((landing.match(/href="\/app\/\?course=/g) || []).length, 7);
+  assert.doesNotMatch(landing, /course=rocmp/);
+  assert.doesNotMatch(landing, /campus-daylight|campus-night/);
   assert.match(landing, /instagram\.com\/asgcompute/);
   assert.match(landing, /x\.com\/asgcompute/);
   assert.match(landing, /linkedin\.com\/company\/asgcompute/);

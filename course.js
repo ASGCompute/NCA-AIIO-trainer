@@ -109,13 +109,24 @@ const CERTS = [
   ] },
 ];
 const COURSE = (() => {
+  const requested = typeof URLSearchParams !== 'undefined' && new URLSearchParams(location.search).get('course');
+  if (requested && Object.hasOwn(COURSES, requested) && !COURSES[requested].soon) {
+    try { localStorage.setItem('aiio-course', requested); } catch {}
+    return requested;
+  }
   try { const c = localStorage.getItem('aiio-course'); if (c && Object.prototype.hasOwnProperty.call(COURSES, c)) return c; } catch (e) {}
   // Someone who already studies NCA-AIIO on this device keeps it; everyone new starts with ASG Compute Foundations.
   try { if (localStorage.getItem('aiio-path-v2') || localStorage.getItem('aiio-path-v1')) return 'aiio'; } catch (e) {}
   return 'asgf';
 })();
 const CM = COURSES[COURSE];
-function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
+function setCourse(c) {
+  const current = new URL(location.href);
+  if (current.searchParams.has('course')) {
+    current.searchParams.set('course', c);
+    history.replaceState(null, '', current);
+  }
+  try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
 // qru: Russian translations of a vendor course's English exam questions and options (Russian learners only).

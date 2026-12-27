@@ -77,7 +77,10 @@
     <p class="lead">A rail is the set of NICs with the same index on every node. Rail-optimized fabrics keep GPU 0 traffic on rail 0, GPU 1 on rail 1, and so on.</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
+    <img src="/assets/editorial/0.jpg" alt="Frontier" width="1280" height="850" loading="lazy" decoding="async">
+    <figcaption><a href="https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(1).jpg">Frontier</a> · OLCF at ORNL · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption>
+  </figure>
       
       <h2>Why rails exist</h2><p>If every GPU shares one fat NIC, AllReduce collides. Matching one NIC to one GPU, and wiring those NICs to the same leaf rail, keeps paths equal.</p><p>NCCL topology files and Kubernetes topology managers need to see that mapping, or jobs will pick a slower path.</p>
       <h2>Questions engineers ask</h2>

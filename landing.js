@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  const capture = document.getElementById('capture');
+  if (capture) capture.addEventListener('input', () => {
+    document.getElementById('fraction').textContent = capture.value + '%';
+    document.querySelector('#lab output').textContent = Math.round(120 * (100 - capture.value) / 100) + ' kW';
+  });
   const route = window.ASG_LANDING;
   const root = document.documentElement;
   const THEME_KEY = 'asg-academy-theme';

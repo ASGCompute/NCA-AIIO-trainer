@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {photo} from './editorial.mjs';
 // Build static /articles pages from Wave 1 and Wave 2 markdown editions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -392,6 +393,7 @@ ${header()}
     <section class="section" style="padding-top:12px">
       <div class="wrap">
         <div class="prose article-body">
+      ${photo(wave === 2 ? 2 : 0)}
 ${renderBlocks(ed.blocks.filter((b) => b.type !== 'h1'))}
         </div>
       </div>
@@ -454,13 +456,13 @@ ${header()}
     <div class="wrap">
       <p class="kicker">Articles</p>
       <h1>GPU clusters, rack physics, and certification prep.</h1>
-      <p class="lead">Wave 1 and Wave 2 articles in seven languages. Each edition is a canonical page on learn.asgcompute.com.</p>
+      <p class="lead">Select a language to read the articles.</p>
       ${langPills('')}
     </div>
   </section>
   <section class="section" style="padding-top:12px">
     <div class="wrap">
-      <p class="kicker">Wave 1</p>
+      <p class="kicker">GPU systems and operations</p>
       <div class="article-grid">
 ${hubCards(editions, 1)}
       </div>
@@ -468,7 +470,7 @@ ${hubCards(editions, 1)}
   </section>
   <section class="section" style="padding-top:12px">
     <div class="wrap">
-      <p class="kicker">Wave 2</p>
+      <p class="kicker">Team training</p>
       <h2>The AI infrastructure engineer shortage in 2027.</h2>
       ${langPills('', 2)}
       <div class="article-grid">

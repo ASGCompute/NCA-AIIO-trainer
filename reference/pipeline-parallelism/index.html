@@ -77,7 +77,10 @@
     <p class="lead">Pipeline parallel training cuts the model by layers. Activations move to the next stage instead of sharding every matmul.</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
+    <img src="/assets/editorial/0.jpg" alt="Frontier" width="1280" height="850" loading="lazy" decoding="async">
+    <figcaption><a href="https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(1).jpg">Frontier</a> · OLCF at ORNL · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption>
+  </figure>
       
       <h2>When to use it</h2><p>Use pipeline parallel when the model is too deep or too large for tensor parallel alone. Microbatch count and stage balance decide how much of the GPU sits idle in the bubble.</p><p>Pipeline traffic is often point to point, so NIC latency and rail mapping still matter even if NVLink handles the tensor parallel group.</p>
       <h2>Questions engineers ask</h2>

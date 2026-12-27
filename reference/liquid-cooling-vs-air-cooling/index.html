@@ -77,7 +77,10 @@
     <p class="lead">Air cooling still fits many 8-GPU servers. Direct-to-chip liquid becomes the default once rack density climbs toward 80 to 120 kW.</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
+    <img src="/assets/editorial/2.jpg" alt="CERN, 2010" width="1280" height="853" loading="lazy" decoding="async">
+    <figcaption><a href="https://commons.wikimedia.org/wiki/File:Cern_datacenter.jpg">CERN, 2010</a> · Hugovanmeijeren · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
+  </figure>
       <div class="table-wrap"><table class="spec-table"><thead><tr><th>Method</th><th>Typical rack density</th><th>Facility need</th></tr></thead><tbody><tr><td>Room air / CRAH</td><td>Often up to about 20 to 40 kW</td><td>Raised floor or containment, high airflow</td></tr><tr><td>Rear-door heat exchanger</td><td>Mid density retrofit</td><td>Facility water to the rack door</td></tr><tr><td>Direct-to-chip liquid</td><td>80 kW and above, NVL72 class</td><td>CDU, secondary loop, leak detection</td></tr></tbody></table></div>
       <h2>Heat still has to leave the building</h2><p>Liquid cooling moves heat off the GPU with cold plates. A CDU then transfers that heat to facility water. The chiller or dry cooler plant still rejects the same kilowatts.</p><p>Air cooling dumps heat into the hall air. Fans, containment, and CRAH units become the bottleneck as density rises.</p>
 <h2>Hybrid halls are normal</h2><p>Even a direct-to-chip rack leaves some heat in DIMMs, NICs, and PSUs. Plan residual air cooling. Do not size the CDU for 100 percent of nameplate unless the vendor says the loop captures that share.</p>

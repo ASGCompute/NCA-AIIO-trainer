@@ -114,7 +114,7 @@ test('marketing pages ship a compact language menu and Arabic can flip direction
   assert.match(css, /html\[dir="rtl"\] \.skip \{ left: auto; right: -999px; \}/);
   const appCss = readFileSync(join(ROOT, 'style.css'), 'utf8');
   assert.match(appCss, /html\[dir="rtl"\]/);
-  assert.match(readFileSync(join(ROOT, 'index.html'), 'utf8'), /Portuguese, Arabic, and Indonesian/);
+  assert.match(readFileSync(join(ROOT, 'teams/index.html'), 'utf8'), /Portuguese, Arabic, and Indonesian/);
 });
 
 test('legal, auth, and AI pages include Portuguese, Arabic, and Indonesian', () => {
@@ -132,11 +132,12 @@ test('legal, auth, and AI pages include Portuguese, Arabic, and Indonesian', () 
   assert.match(auth, /تسجيل الدخول إلى ASG Academy/);
   assert.match(auth, /Masuk ke ASG Academy/);
   const ai = readFileSync(join(ROOT, 'ai/index.html'), 'utf8');
-  assert.match(ai, /pt: \{ openApp:/);
-  assert.match(ai, /ar: \{ openApp:/);
-  assert.match(ai, /id: \{ openApp:/);
-  assert.match(ai, /Quiz from ASG Academy in Claude, ChatGPT, or Cursor/);
-  assert.match(ai, /Português/);
+  for (const lang of ['en','pt','ar','id','vi','es','ru']) {
+    assert.match(ai, new RegExp(lang + ":'.+?\\|"));
+  }
+  assert.match(ai, /academy-language/);
+  assert.match(ai, /<h1>Academy AI/);
+  assert.match(ai, /site-lang\.js/);
 });
 
 test('new UI dictionaries keep a few core labels translated', () => {

@@ -22,172 +22,93 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
 <link rel="stylesheet" href="../fonts.css">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<link rel="canonical" href="https://learn.asgcompute.com/ai/">
+<link rel="alternate" type="application/json" href="/ai/packs/index.json">
+<link rel="stylesheet" href="/landing.css">
 <style>
-:root { --bg: #0A0B0E; --s1: #111317; --s2: #181B21; --s3: #242933; --line: #242933; --ink: #F8FAFC; --mute: #A1A9B8; --g: #FF6A13; --gl: #FF8A45; --gd: #B84400; --ice: #5cc8ff; --gold: #ffc800;
-  --fd: Inter, "Segoe UI", system-ui, sans-serif; --f: Inter, "Segoe UI", system-ui, sans-serif; --m: "JetBrains Mono", ui-monospace, Menlo, monospace; --r: 14px; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 450 16px/1.6 var(--f); -webkit-font-smoothing: antialiased; }
-a { color: var(--gl); }
-h1, h2, h3 { font-family: var(--fd); font-weight: 650; margin: 0; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
-p { margin: 0; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.mono { font-family: var(--m); }
-.mute { color: var(--mute); }
-nav { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
-nav .wrap { display: flex; align-items: center; gap: 14px; height: 62px; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--fd); font-weight: 560; font-size: 1.05rem; color: var(--ink); text-decoration: none; letter-spacing: -.03em; }
-.logo img { width: 32px; height: 32px; border-radius: 9px; }
-.logo .wordmark-asg { display: block; height: 18px; width: auto; }
-.logo small { font-family: var(--m); font-size: .7rem; color: var(--g); padding: 3px 7px; border-radius: 6px; background: rgba(255,106,19,.12); }
-.sp { flex: 1; }
-.langs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--s2); padding: 4px; border-radius: 12px; max-width: 100%; }
-.langs button { border: 0; background: none; color: var(--mute); font: 600 .78rem/1 var(--m); padding: 7px 9px; border-radius: 8px; cursor: pointer; }
-.langs button.on { background: var(--s3); color: var(--ink); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--g); color: #08090C; font: 600 .9rem/1 var(--f); letter-spacing: -.01em; text-decoration: none; border: 0; cursor: pointer; }
-.btn:hover { background: var(--gl); }
-.btn.dark { background: var(--s2); color: var(--ink); border: 1px solid var(--line); }
-.btn.sm { min-height: 36px; padding: 0 14px; font-size: .82rem; border-radius: 10px; }
-nav .btn { min-height: 36px; padding: 0 14px; font-size: .82rem; }
-header.hero { position: relative; z-index: 1; padding: 64px 0 40px; }
-.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
-.kicker { display: inline-flex; gap: 8px; align-items: center; font: 500 .75rem/1 var(--m); color: var(--g); letter-spacing: .12em; text-transform: uppercase; }
-.kicker i { display: none; }
-.hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); margin: 18px 0 16px; letter-spacing: -.04em; }
-.hero h1 em { font-style: normal; color: inherit; }
-.hero p.lead { font-size: 1.12rem; color: var(--mute); max-width: 36em; }
-.ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
-.clients { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
-.clients span { font: 500 .74rem/1 var(--m); padding: 6px 9px; border-radius: 8px; background: var(--s2); color: var(--mute); }
-.demo { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-iframe.view { width: 100%; height: 560px; border: 0; border-radius: 12px; background: #0b0c0a; display: block; }
-section { position: relative; z-index: 1; padding: 56px 0; }
-.sh { display: grid; gap: 10px; margin-bottom: 28px; max-width: 760px; }
-.sh .n { font: 500 .75rem/1 var(--m); color: var(--g); letter-spacing: .12em; text-transform: uppercase; }
-.sh h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
-.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.way { background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: grid; gap: 12px; align-content: start; }
-.way .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,106,19,.12); color: var(--g); }
-.way .ic svg { width: 26px; height: 26px; }
-.way h3 { font-size: 1.2rem; }
-.way .tag { font: 500 .72rem/1 var(--m); color: var(--mute); }
-.panel { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-.mcp > *, .dev > *, .hero .wrap > *, .ways > *, .method > * { min-width: 0; }
-#cwhere .mono { overflow-wrap: anywhere; }
-.panel > * { min-width: 0; }
-body { overflow-x: clip; }
-.mcp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; }
-.tabs button { flex: none; border: 1px solid transparent; background: var(--s2); color: var(--mute); font: 600 .8rem/1 var(--f); padding: 10px 12px; border-radius: 10px; cursor: pointer; }
-.tabs button.on { color: var(--ink); border-color: var(--g); background: rgba(255,106,19,.12); }
-.code { position: relative; }
-pre { margin: 0; background: #0A0B0E; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font: 500 .82rem/1.6 var(--m); overflow-x: auto; white-space: pre; color: #E6EAF0; }
-pre .k { color: var(--gl); } pre .s { color: #ffd479; }
-.cp { position: absolute; top: 10px; right: 10px; border: 0; background: var(--s3); color: var(--ink); font: 600 .72rem/1 var(--f); padding: 7px 10px; border-radius: 8px; cursor: pointer; }
-.note { font-size: .86rem; color: var(--mute); margin-top: 10px; }
-.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.tl { background: var(--s2); border-radius: 12px; padding: 14px; display: grid; gap: 4px; }
-.tl b { font: 600 .86rem/1.2 var(--m); color: var(--g); }
-.tl span { font-size: .86rem; color: var(--mute); }
-.tl.ui b::after { content: "UI"; margin-left: 8px; font-size: .62rem; padding: 2px 5px; border-radius: 5px; background: var(--s3); color: var(--ink); vertical-align: 2px; }
-.method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.mt { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 8px; align-content: start; }
-.mt h3 { font-size: 1.05rem; } .mt p { font-size: .92rem; color: var(--mute); } .mt cite { font: 500 .72rem/1.3 var(--m); color: var(--mute); font-style: normal; }
-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { font: 600 .74rem/1 var(--m); color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
-td a { font: 600 .8rem/1 var(--m); text-decoration: none; padding: 6px 8px; border-radius: 8px; background: var(--s2); margin: 2px; display: inline-block; }
-td a:hover { background: var(--s3); }
-.dev { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-footer { position: relative; z-index: 1; padding: 36px 0 60px; border-top: 1px solid var(--line); color: var(--mute); font-size: .84rem; }
-.viewtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--s3); color: var(--ink); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: .9rem; z-index: 20; }
-html[dir="rtl"] body { font-family: "Noto Sans Arabic", var(--f); }
-html[dir="rtl"] .langs { direction: rtl; }
-@media (max-width: 900px) { .hero .wrap, .mcp, .dev { grid-template-columns: 1fr; } .ways, .method { grid-template-columns: 1fr; } header.hero { padding-top: 36px; } iframe.view { height: 520px; } nav .open { display: none; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
-</style>
-</head>
-<body>
-<nav><div class="wrap"><a class="logo" href="../" aria-label="ASG Academy home"><svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg> Academy <small>AI</small></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="es">ES</button><button data-l="vi">VI</button><button data-l="pt">PT</button><button data-l="ar">AR</button><button data-l="id">ID</button></div><a class="btn open" href="../" data-i="openApp">Open app</a></div></nav>
-
-<header class="hero"><div class="wrap">
-  <div>
-    <span class="kicker"><i></i><span data-i="kicker">MCP server · course packs · llms.txt</span></span>
-    <h1 data-i="h1">Quiz from ASG Academy in Claude, ChatGPT, or Cursor</h1>
-    <p class="lead" data-i="lead">Connect Claude, ChatGPT, Cursor or any MCP client to the trainer: it quizzes you with real exam-style questions, checks answers, explains mistakes and schedules reviews, with interactive cards right in the chat.</p>
-    <div class="ctas"><a class="btn" href="#mcp" data-i="ctaMcp">Connect MCP</a><a class="btn dark" href="#packs" data-i="ctaPack">Get the course file</a></div>
-    <div class="clients"><span>Claude</span><span>Claude Code</span><span>ChatGPT</span><span>Cursor</span><span>VS Code</span><span>Gemini</span></div>
-  </div>
-  <div class="demo" aria-label="Quiz card demo">
-    <iframe class="view" id="heroView" title="Interactive quiz card" loading="lazy" style="height:640px"></iframe>
-  </div>
-</div></header>
-
-<section id="ways"><div class="wrap">
-  <div class="sh"><span class="n" data-i="waysN">Three ways</span><h2 data-i="waysH">Pick how your agent gets the course</h2></div>
-  <div class="ways">
-    <div class="way"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4h8a2 2 0 0 1 2 2v14l-6-3-6 3V6a2 2 0 0 1 2-2z"/></svg></span><span class="tag mono" data-i="w1t">1 minute · any chat</span><h3 data-i="w1h">Copy a prompt</h3><p class="mute" data-i="w1p">In the app open Profile → AI tutor and copy the prompt. It carries the course link, the teaching method and your progress: weak topics, due reviews and mistakes.</p><a class="btn sm dark" href="../" data-i="w1b">Open the app</a></div>
-    <div class="way"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="tag mono" data-i="w2t">Markdown · JSON</span><h3 data-i="w2h">Attach the course file</h3><p class="mute" data-i="w2p">One file per course and language: blueprint, cheat sheet, flashcards and every question with its answer and explanation. Answers are folded so the agent asks first.</p><a class="btn sm dark" href="#packs" data-i="w2b">Download</a></div>
-    <div class="way"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></span><span class="tag mono" data-i="w3t">Best · spaced repetition</span><h3 data-i="w3h">Connect the MCP server</h3><p class="mute" data-i="w3p">Smart quizzes, grading, flashcards, timed mock exams, progress, a plan to your exam date and two-way sync with the phone app.</p><a class="btn sm" href="#mcp" data-i="w3b">Set up</a></div>
-  </div>
-</div></section>
-
-<section id="mcp"><div class="wrap">
-  <div class="sh"><span class="n">MCP</span><h2 data-i="mcpH">Set up in one step</h2><p class="mute" data-i="mcpP">Add your personal address below to Claude or ChatGPT as a connector: no account and no install. Progress is kept under this address in every new chat. Prefer your own computer? The other tabs run the same server locally with Node.js 18+.</p></div>
-  <div class="mcp">
-    <div class="panel">
-      <div class="tabs" role="tablist" id="ctabs"></div>
-      <p class="note" id="cwhere" style="margin:0 0 10px"></p>
-      <div class="code"><pre id="csnip"></pre><button class="cp" data-copy="csnip" data-i="copy">Copy</button></div>
-      <p class="note" data-i="langNote">NCA_LANG sets the language: en, ru or es. Everything comes in that language, questions included; NVIDIA and AMD exams themselves are in English, so each question keeps its English original.</p>
-    </div>
-    <div class="panel">
-      <div class="viewtabs" id="vtabs"></div>
-      <iframe class="view" id="demoView" title="Interactive card demo" loading="lazy" style="height:520px"></iframe>
-      <p class="note" data-i="viewNote">The same cards appear in chat clients that support MCP Apps; elsewhere the agent gets the same data as text.</p>
+.tutor{padding-block:64px}.tutor h1{margin:0 0 18px;font-size:clamp(46px,6vw,84px);letter-spacing:-.055em;line-height:1.05}
+.tutor .panel{border:1px solid var(--line);background:var(--surface);padding:clamp(14px,2vw,26px);border-radius:10px;min-width:0}
+.tutor .connect{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:start;margin-top:48px}
+.connect>div{min-width:0}.tutor iframe{border:0;width:100%;height:540px;border-radius:10px}
+.tutor button{cursor:pointer;min-height:44px;color:inherit;font:inherit;background:none;border:1px solid var(--line);border-radius:7px;padding:10px 14px}
+.tutor button[aria-pressed=true],.tutor button:hover{border-color:var(--ember);background:#ff701f14}
+#clients,.views{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+#clients button{display:grid;place-items:center;height:60px;flex:1;min-width:48px;padding:8px}
+[data-theme=dark] .monoicon{filter:invert(1)}
+.tutor pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);font:14px/1.6 var(--mono);padding:18px;border-radius:6px;user-select:all}
+.tutor .views button{font-size:14px;padding:7px 10px}.tutor .copy{background:var(--ink);color:var(--bg)}
+.tutor .copy:hover{color:var(--ink)}
+.tutor table{width:100%;border-collapse:collapse;text-align:start}
+.tutor td,.tutor th{text-align:start;padding:10px;border-bottom:1px solid var(--line)}
+.tutor td a{margin-inline-end:14px}
+.tutor .pack{overflow-x:auto}.tutor summary{font-size:19px}.tutor .actions{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:850px){.tutor .connect{grid-template-columns:100%;gap:24px}.tutor{padding-block:34px}.tutor iframe{height:590px}}
+</style></head><body><a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+      <span class="wordmark-academy">Academy</span>
+    </a>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary">
+      <a href="/#tracks">Tracks</a>
+      <a href="/reference/">Reference</a>
+      <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
   </div>
-  <div style="margin-top:22px"><h3 style="margin-bottom:12px" data-i="toolsH">Tools</h3><div class="tools" id="tools"></div></div>
-</div></section>
+</header>
 
-<section id="method"><div class="wrap">
-  <div class="sh"><span class="n" data-i="mN">The method</span><h2 data-i="mH">Your agent teaches the way memory works</h2><p class="mute" data-i="mP">Every pack and the server carry the same instructions, built on well-replicated findings from learning science.</p></div>
-  <div class="method" id="methods"></div>
-</div></section>
 
-<section id="packs"><div class="wrap">
-  <div class="sh"><span class="n" data-i="pN">Course packs</span><h2 data-i="pH">Machine-readable courses</h2><p class="mute" data-i="pP">Rebuilt from the app on every release. Markdown for chats, JSON (with a schema) for programs.</p></div>
-  <div class="panel" style="overflow-x:auto"><table><thead><tr><th data-i="thCourse">Course</th><th data-i="thSize">Content</th><th>English</th><th>Русский</th><th>Español</th><th>Tiếng Việt</th><th>Português</th><th>العربية</th><th>Bahasa Indonesia</th></tr></thead><tbody id="packRows"><tr><td colspan="9" class="mute">…</td></tr></tbody></table></div>
-</div></section>
-
-<section id="dev"><div class="wrap">
-  <div class="sh"><span class="n" data-i="dN">For developers</span><h2 data-i="dH">Open formats</h2></div>
-  <div class="dev">
-    <div class="panel" style="display:grid;gap:10px"><h3>llms.txt · JSON Schema</h3><p class="mute" data-i="d1">Point any agent at the site root: llms.txt lists every pack. The JSON packs follow a versioned schema; question ids match the app and the server.</p><div class="ctas" style="margin:4px 0 0"><a class="btn sm dark" href="../llms.txt">llms.txt</a><a class="btn sm dark" href="schema/course-pack.v1.json">schema</a><a class="btn sm dark" href="packs/index.json">index.json</a></div></div>
-    <div class="panel" style="display:grid;gap:10px"><h3 data-i="d2h">Remote server</h3><p class="mute" data-i="d2">The same server speaks Streamable HTTP for ChatGPT and claude.ai connectors. Self-host it anywhere Node runs:</p><div class="code"><pre id="httpSnip">git clone https://github.com/ASGCompute/NCA-AIIO-trainer
-cd NCA-AIIO-trainer && node mcp/server.mjs --http --port 8787
-# connector URL: https://your-host/mcp</pre><button class="cp" data-copy="httpSnip" data-i="copy">Copy</button></div></div>
-  </div>
-</div></section>
-
-<footer><div class="wrap"><p data-i="foot">Independent educational platform. NVIDIA, AMD, and related trademarks are the property of their respective owners. The app keeps your progress on your device; the connector keeps it on our server under your personal address.</p></div></footer>
-
+<main class="tutor academy wrap" id="main" data-no-i18n>
+<h1>Academy AI</h1><p id="lead"></p>
+<div class="actions"><a class="btn btn-primary" href="#mcp" id="connect"></a><a href="#packs" id="get"></a></div>
+<section id="mcp" class="connect"><div class="panel">
+<div id="clients"></div><h3 id="name"></h3><p id="where"></p>
+<pre id="snippet" dir="ltr"></pre><button class="copy" id="copy"></button><span role="status" id="status"></span>
+<p id="private" style="font-size:14px;margin-top:18px"></p>
+</div><div><div class="views" id="views"></div><iframe title="ASG Academy" id="demo"></iframe></div></section>
+<section id="packs" class="block"><h2 id="packTitle"></h2>
+<div class="pack"><table><thead><tr><th id="course"></th><th id="content"></th><th id="language"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="act"><a href="/llms.txt">llms.txt</a><a href="packs/index.json">index.json</a><a href="schema/course-pack.v1.json">JSON Schema</a></div></section>
+<details><summary id="toolTitle"></summary><div id="tools"></div></details>
+</main>
+<footer class="footer"><div class="wrap"><a href="/">ASG Academy</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/terms.html">Terms</a> · <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a></div></footer>
+<script src="/site-lang.js"></script><script src="/landing.js"></script>
 <script>
 (() => {
-const NPX = 'github:ASGCompute/NCA-AIIO-trainer';
-// Personal connector address, the same id as the app's AI tutor screen (same origin, same localStorage key).
 const MY = (() => { const R = 'https://asg-academy-mcp.fly.dev/mcp'; try { let u = localStorage.getItem('asg-mcp-u'); if (!/^[\w-]{16,64}$/.test(u || '')) { u = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14); localStorage.setItem('asg-mcp-u', u); } return R + '?u=' + u; } catch (e) { return R; } })();
-const I18N = {
-  en: {},
-  ru: { short: 'Подключи ASG Academy как MCP-коннектор (Настройки → Коннекторы → Добавить свой) по моему личному адресу:\n{0}\nПотом спроси, что я хочу изучить, и учи меня с ним.', openApp: 'Открыть приложение', kicker: 'MCP-сервер · пакеты курсов · llms.txt', h1: 'Квиз ASG Academy в Claude, ChatGPT или Cursor', lead: 'Подключи Claude, ChatGPT, Cursor или любой MCP-клиент к тренажёру: он задаёт вопросы как на экзамене, проверяет ответы, объясняет ошибки и сам планирует повторения, с интерактивными карточками прямо в чате.', ctaMcp: 'Подключить MCP', ctaPack: 'Скачать файл курса', ask: 'Проверь меня по питанию и охлаждению', waysN: 'Три способа', waysH: 'Как дать курс своему агенту', w1t: '1 минута · любой чат', w1h: 'Скопировать промпт', w1p: 'В приложении открой Профиль → ИИ-репетитор и скопируй промпт. В нём ссылка на курс, методика и твой прогресс: слабые темы, повторения и ошибки.', w1b: 'Открыть приложение', w2t: 'Markdown · JSON', w2h: 'Приложить файл курса', w2p: 'Один файл на курс и язык: программа экзамена, конспект, карточки и все вопросы с ответами и объяснениями. Ответы свёрнуты, чтобы агент сначала спрашивал.', w2b: 'Скачать', w3t: 'Лучший · интервальное повторение', w3h: 'Подключить MCP-сервер', w3p: 'Умные квизы, проверка ответов, карточки, пробный экзамен на время, прогресс, план к дате экзамена и синхронизация с приложением.', w3b: 'Настроить', mcpH: 'Подключение в один шаг', mcpP: 'Добавь свой личный адрес ниже в Claude или ChatGPT как коннектор: без аккаунта и установки. По этому адресу прогресс сохраняется в каждом новом чате. Хочешь на своём компьютере? Другие вкладки запускают тот же сервер локально с Node.js 18+.', copy: 'Копировать', copied: 'Скопировано', langNote: 'NCA_LANG задаёт язык: en, ru или es. Всё приходит на этом языке, вопросы тоже. Сами экзамены NVIDIA и AMD идут на английском, поэтому у каждого вопроса есть английский оригинал.', viewNote: 'Такие карточки показывают чат-клиенты с поддержкой MCP Apps; в остальных агент получает те же данные текстом.', toolsH: 'Инструменты', mN: 'Методика', mH: 'Агент учит так, как работает память', mP: 'В каждом пакете и на сервере одна и та же инструкция, основанная на надёжно воспроизводимых результатах исследований обучения.', pN: 'Пакеты курсов', pH: 'Машиночитаемые курсы', pP: 'Пересобираются из приложения при каждом релизе. Markdown — для чатов, JSON со схемой — для программ.', thCourse: 'Курс', thSize: 'Содержание', dN: 'Разработчикам', dH: 'Открытые форматы', d1: 'Дай агенту адрес сайта: llms.txt перечисляет все пакеты. JSON-пакеты следуют версионированной схеме; id вопросов совпадают с приложением и сервером.', d2h: 'Удалённый сервер', d2: 'Тот же сервер работает по Streamable HTTP для коннекторов ChatGPT и claude.ai. Его можно разместить где угодно, где есть Node:', foot: 'Независимая образовательная платформа. NVIDIA, AMD и связанные товарные знаки принадлежат их владельцам. Приложение хранит прогресс на твоём устройстве, коннектор хранит его на нашем сервере под твоим личным адресом.', q: 'вопросов', c: 'карточек', remote: 'Скопируй и вставь в чат с любым ассистентом (Claude, ChatGPT, Grok, Gemini).', vQuiz: 'Квиз', vLesson: 'Урок', vProgress: 'Прогресс', vExam: 'Экзамен', file: 'Файл настроек' },
-  es: { short: 'Añade ASG Academy como conector MCP (Ajustes → Conectores → Añadir personalizado) con mi dirección personal:\n{0}\nLuego pregúntame qué quiero aprender y enséñame con él.', openApp: 'Abrir la app', kicker: 'Servidor MCP · paquetes de cursos · llms.txt', h1: 'Cuestionario de ASG Academy en Claude, ChatGPT o Cursor', lead: 'Conecta Claude, ChatGPT, Cursor o cualquier cliente MCP: te hace preguntas tipo examen, corrige, explica los errores y programa los repasos, con tarjetas interactivas en el chat.', ctaMcp: 'Conectar MCP', ctaPack: 'Descargar el curso', ask: 'Ponme a prueba en energía y refrigeración', waysN: 'Tres formas', waysH: 'Cómo darle el curso a tu agente', w1t: '1 minuto · cualquier chat', w1h: 'Copiar un prompt', w1p: 'En la app abre Perfil → Tutor de IA y copia el prompt. Lleva el enlace al curso, el método y tu progreso: temas débiles, repasos y errores.', w1b: 'Abrir la app', w2t: 'Markdown · JSON', w2h: 'Adjuntar el archivo', w2p: 'Un archivo por curso e idioma: temario, resumen, tarjetas y todas las preguntas con respuesta y explicación. Las respuestas van plegadas para que el agente pregunte primero.', w2b: 'Descargar', w3t: 'La mejor · repaso espaciado', w3h: 'Conectar el servidor MCP', w3p: 'Cuestionarios inteligentes, corrección, tarjetas, simulacros con tiempo, progreso, plan hasta tu examen y sincronización con la app.', w3b: 'Configurar', mcpH: 'Listo en un paso', mcpP: 'Añade tu dirección personal de abajo a Claude o ChatGPT como conector: sin cuenta ni instalación. Con esta dirección tu progreso se guarda en cada chat nuevo. ¿Prefieres tu ordenador? Las otras pestañas ejecutan el mismo servidor en local con Node.js 18+.', copy: 'Copiar', copied: 'Copiado', langNote: 'NCA_LANG fija el idioma: en, ru o es. Todo llega en ese idioma, también las preguntas; los exámenes de NVIDIA y AMD son en inglés, así que cada pregunta conserva su original en inglés.', viewNote: 'Los clientes con MCP Apps muestran estas tarjetas; en los demás el agente recibe los mismos datos como texto.', toolsH: 'Herramientas', mN: 'El método', mH: 'Tu agente enseña como funciona la memoria', mP: 'Todos los paquetes y el servidor llevan las mismas instrucciones, basadas en resultados sólidos de la ciencia del aprendizaje.', pN: 'Paquetes', pH: 'Cursos legibles por máquina', pP: 'Se regeneran desde la app en cada versión. Markdown para chats, JSON con esquema para programas.', thCourse: 'Curso', thSize: 'Contenido', dN: 'Desarrolladores', dH: 'Formatos abiertos', d1: 'Dale al agente la raíz del sitio: llms.txt enumera todos los paquetes. Los JSON siguen un esquema versionado; los ids de las preguntas coinciden con la app y el servidor.', d2h: 'Servidor remoto', d2: 'El mismo servidor habla Streamable HTTP para los conectores de ChatGPT y claude.ai. Publícalo donde haya Node:', foot: 'Plataforma educativa independiente. NVIDIA, AMD y las marcas relacionadas pertenecen a sus propietarios. La app guarda tu progreso en tu dispositivo; el conector lo guarda en nuestro servidor con tu dirección personal.', q: 'preguntas', c: 'tarjetas', remote: 'Cópialo y pégalo en el chat de cualquier asistente (Claude, ChatGPT, Grok, Gemini).', vQuiz: 'Quiz', vLesson: 'Tema', vProgress: 'Progreso', vExam: 'Simulacro', file: 'Archivo de configuración' },
-  pt: { openApp: "Abrir aplicativo", kicker: "MCP servidor · Pacotes de Curso · llms.txt", h1: "Quiz da ASG Academy no Claude, ChatGPT ou Cursor", lead: "Conecte Claude, ChatGPT, Cursor ou qualquer cliente MCP ao treinador: ele faz perguntas reais no estilo exame, checa respostas, explica erros e agenda revisão, com cartões interativos diretamente no chat.", ctaMcp: "Conecte-MCP", ctaPack: "Obtenha o arquivo do curso", ask: "Me teste sobre energia e resfriamento", waysN: "Três maneiras", waysH: "Escolha como seu agente consegue o curso", w1t: "1 minuto · qualquer conversa", w1h: "Copiar um prompt", w1p: "No aplicativo, abra Profile → AI tutor e copie o prompt. Ele traz o link do curso, o método de ensino e seu progresso: tópicos fracos, avaliações devidas e erros.", w1b: "Abra o aplicativo", w2t: "Markdown · JSON", w2h: "Anexe o arquivo do curso", w2p: "Um arquivo por curso e idioma: esboços, folhas de dica, flashcards e cada pergunta com sua resposta e explicação. As respostas são dobradas para que o agente pergunte primeiro.", w2b: "Baixar", w3t: "Melhor · Repetição espaçada", w3h: "Conecte o servidor MCP", w3p: "Quizzes inteligentes, correção, flashcards, simulações cronometradas, progresso, um plano para a data do exame e sincronização bidirecional com o aplicativo do celular.", w3b: "Configuração", mcpH: "Configure em um só passo", mcpP: "Adicione seu endereço pessoal abaixo a Claude ou ChatGPT como conector: sem conta e sem instalação. O progresso é guardado sob esse endereço em cada novo chat. Prefere seu próprio computador? As outras abas rodam o mesmo servidor localmente com Node.js 18+.", copy: "Copiar", langNote: "NCA_LANG define a linguagem: en, ru, es, vi, pt, ar ou id. Tudo vem nesse idioma, perguntas incluídas; NVIDIA e AMD exames são em inglês, então cada pergunta mantém seu inglês original.", viewNote: "Os mesmos cartões aparecem em clientes de chat que suportam MCP Apps; Em outros lugares, o agente recebe os mesmos dados que texto.", toolsH: "Ferramentas", mN: "O método", mH: "Seu agente ensina como a memória funciona", mP: "Cada pacote e servidor trazem as mesmas instruções, baseadas em descobertas bem replicadas da ciência do aprendizado.", pN: "Pacotes de cursos", pH: "Cursos legíveis por máquina", pP: "Reconstruído a partir do app a cada lançamento. Markdown para chats, JSON (com um esquema) para programas.", thCourse: "Curso", thSize: "Conteúdo", dN: "Para desenvolvedores", dH: "Formatos abertos", d1: "Aponte qualquer agente para a raiz do site: llms.txt lista todos os pacotes. Os pacotes JSON seguem um esquema versionado; Os IDs das perguntas correspondem ao app e ao servidor.", d2h: "Servidor remoto", d2: "O mesmo servidor fala HTTP Streamable para os conectores ChatGPT e claude.ai. Aloje automaticamente qualquer lugar onde o Node rodar:", foot: "Plataforma educacional independente. NVIDIA, AMD e marcas relacionadas são propriedade de seus respectivos proprietários. O app mantém seu progresso no seu dispositivo; O conector mantém o dispositivo em nosso servidor sob seu endereço pessoal.", short: "Adicione ASG Academy como conector MCP (Configurações → Conectores → Adicionar personalizado) com meu endereço pessoal:\n{0}\nDepois pergunte o que quero aprender e me ensine com isso.", q: "perguntas", c: "flashcards", copied: "Copiado", remote: "Copie e cole no chat de qualquer assistente (Claude, ChatGPT, Grok, Gemini).", vQuiz: "Quiz", vLesson: "Lição", vProgress: "Progresso", vExam: "Exame simulado", file: "Arquivo de configurações" },
-  ar: { openApp: "فتح التطبيق", kicker: "MCP خادم · حزم الدورات · llms.txt", h1: "اختبار ASG Academy داخل Claude أو ChatGPT أو Cursor", lead: "اربط Claude أو ChatGPT أو Cursor أو أي عميل MCP بالمدرب: يختبرك بأسئلة حقيقية على طريقة الامتحان، يتحقق من الإجابات، يشرح الأخطاء ويجدول المراجعات، مع بطاقات تفاعلية مباشرة في الدردشة.", ctaMcp: "الاتصال MCP", ctaPack: "احصل على ملف الدورة", ask: "اسألني عن الطاقة والتبريد", waysN: "ثلاث طرق", waysH: "اختر كيف يحصل وكيلك على الدورة", w1t: "دقيقة واحدة · أي دردشة", w1h: "نسخ مطالبة", w1p: "في التطبيق، افتح Profile → AI tutor وانسخ المطالبة. يحمل رابط الدورة، وطريقة التدريس، وتقدمك: مواضيع ضعيفة، مراجعات مستحقة وأخطاء.", w1b: "افتح التطبيق", w2t: "Markdown · JSON", w2h: "إرفاق ملف الدورة", w2p: "ملف واحد لكل مقرر ولغة: مخطط، ملخص، بطاقات تعليمية وكل سؤال مع إجابته وشرحه. الإجابات مطوية لذا يسأل الوكيل أولا.", w2b: "تحميل", w3t: "الأفضل · التكرار المتباعد", w3h: "توصيل خادم MCP", w3p: "اختبارات ذكية، تصحيح، بطاقات تعليمية، امتحانات تجريبية محددة الوقت، تقدم، خطة لموعد الامتحان ومزامنة ثنائية الاتجاه مع تطبيق الهاتف.", w3b: "الإعداد", mcpH: "الإعداد في خطوة واحدة", mcpP: "أضف عنوانك الشخصي أدناه إلى Claude أو ChatGPT كموصل: لا حساب ولا تثبيت. يتم الاحتفاظ بالتقدم تحت هذا العنوان في كل دردشة جديدة. هل تفضل جهاز الكمبيوتر الخاص بك؟ أما التبويبات الأخرى فتعمل على نفس الخادم محليا مع Node.js 18+.", copy: "نسخ", langNote: "NCA_LANG يحدد اللغة: en، ru، es، vi، pt، ar أو id. كل شيء يأتي بهذه اللغة، بما في ذلك الأسئلة؛ امتحانات NVIDIA و AMD نفسها تكون باللغة الإنجليزية، لذا يحافظ كل سؤال على أصله الإنجليزي.", viewNote: "تظهر نفس البطاقات في عملاء الدردشة التي تدعم MCP Apps؛ في أماكن أخرى، يحصل الوكيل على نفس البيانات التي يحصل عليها النص.", toolsH: "الأدوات", mN: "الطريقة", mH: "وكيلك يعلم كيف تعمل الذاكرة", mP: "كل حزمة وكل خادم يحملان نفس التعليمات، مبنية على نتائج مكررة جيدا من تعلم العلوم.", pN: "حزم الدورات", pH: "دورات قابلة للقراءة آليا", pP: "يتم إعادة بناؤه من التطبيق في كل إصدار. Markdown للدردشة، JSON (مع المخطط) للبرامج.", thCourse: "المسار", thSize: "المحتوى", dN: "للمطورين", dH: "الصيغ المفتوحة", d1: "وجه أي وكيل إلى جذر الموقع: llms.txt يعرض كل حزمة. تتبع حزم JSON مخططا مفصولا للنسخة؛ معرفات الأسئلة تطابق التطبيق والخادم.", d2h: "خادم بعيد", d2: "نفس الخادم يتحدث بتقنية HTTP القابلة للبث المباشر لموصلات ChatGPT و claude.ai. استضافته الذاتية في أي مكان يعمل فيه Node:", foot: "منصة تعليمية مستقلة. العلامات التجارية NVIDIA و AMD والعلامات التجارية ذات الصلة هي ملك لأصحابها. يحتفظ التطبيق بتقدمك على جهازك؛ يحتفظ الموصل بهذا الملف على خادمنا تحت عنوانك الشخصي.", short: "أضف ASG Academy كموصل MCP (الإعدادات → الموصلات → إضافة مخصصة) مع عنواني الشخصي:\n{0}\nثم اسألني ماذا أريد أن أتعلم وتعلمني من خلاله.", q: "أسئلة", c: "بطاقات تعليمية", copied: "تم النسخ", remote: "انسخها ولصقها في دردشة أي مساعد (Claude، ChatGPT، Grok، Gemini).", vQuiz: "اختبار", vLesson: "درس", vProgress: "التقدم", vExam: "الامتحان التجريبي", file: "ملف الإعدادات" },
-  id: { openApp: "Buka aplikasi", kicker: "Server MCP · paket kursus · llms.txt", h1: "Kuis ASG Academy di Claude, ChatGPT, atau Cursor", lead: "Hubungkan Claude, ChatGPT, Cursor atau klien MCP mana pun dengan pelatih: mereka menguji Anda dengan pertanyaan bergaya ujian nyata, memeriksa jawaban, menjelaskan kesalahan, dan menjadwalkan ulasan, dengan kartu interaktif langsung di chat.", ctaMcp: "Hubungkan MCP", ctaPack: "Dapatkan file kursus", ask: "Uji saya tentang daya dan pendinginan", waysN: "Tiga cara", waysH: "Pilih bagaimana agen Anda mendapatkan kursus", w1t: "1 menit · obrolan apa saja", w1h: "Salin prompt", w1p: "Di aplikasi, buka Profile → AI tutor dan salin prompt-nya. Buku ini memuat tautan kursus, metode pengajaran, dan kemajuan Anda: topik yang lemah, tinjauan yang tepat, dan kesalahan.", w1b: "Buka aplikasi", w2t: "Markdown · JSON", w2h: "Lampirkan file kursus", w2p: "Satu file per mata kuliah dan bahasa: cetak biru, contekan, kartu flash, dan setiap pertanyaan beserta jawaban dan penjelasannya. Jawaban dilipat sehingga agen bertanya terlebih dahulu.", w2b: "Unduh", w3t: "Terbaik · pengulangan berjarak", w3h: "Hubungkan server MCP", w3p: "Kuis cerdas, penilaian, kartu flash, ujian tiruan dengan waktu, kemajuan, rencana tanggal ujian Anda, dan sinkronisasi dua arah dengan aplikasi ponsel.", w3b: "Pengaturan", mcpH: "Pengaturan dalam satu langkah", mcpP: "Tambahkan alamat pribadi Anda di bawah ini ke Claude atau ChatGPT sebagai konektor: tanpa akun dan tanpa instalasi. Kemajuan disimpan di bawah alamat ini di setiap chat baru. Lebih suka komputer sendiri? Tab lainnya menjalankan server yang sama secara lokal dengan Node.js 18+.", copy: "Salin", langNote: "NCA_LANG mengatur bahasa: en, ru, es, vi, pt, ar, atau id. Semuanya datang dalam bahasa itu, termasuk pertanyaan; Ujian NVIDIA dan AMD sendiri menggunakan bahasa Inggris, jadi setiap soal tetap memiliki versi asli bahasa Inggrisnya.", viewNote: "Kartu yang sama muncul di klien chat yang mendukung MCP Apps; Di tempat lain, agen mendapatkan data yang sama seperti teks.", toolsH: "Alat", mN: "Metode", mH: "Agen Anda mengajarkan cara kerja memori", mP: "Setiap paket dan server membawa instruksi yang sama, dibangun dari temuan yang telah direplikasi dengan baik dari ilmu pengetahuan.", pN: "Paket kursus", pH: "Kursus yang dapat dibaca mesin", pP: "Dibangun ulang dari aplikasi setiap kali rilis. Markdown untuk chat, JSON (dengan skema) untuk program.", thCourse: "Kursus", thSize: "Konten", dN: "Untuk pengembang", dH: "Format terbuka", d1: "Arahkan agen mana pun ke akar situs: llms.txt mencantumkan setiap paket. Paket JSON mengikuti skema versi; ID pertanyaan cocok dengan aplikasi dan server.", d2h: "Server jarak jauh", d2: "Server yang sama menggunakan Streamable HTTP untuk konektor ChatGPT dan claude.ai. Host sendiri di mana pun Node berjalan:", foot: "Platform pendidikan independen. NVIDIA, AMD, dan merek dagang terkait adalah milik pemiliknya masing-masing. Aplikasi menyimpan kemajuan Anda di perangkat; Konektor tetap menyimpannya di server kami dengan alamat pribadi Anda.", short: "Tambahkan ASG Academy sebagai konektor MCP (Pengaturan → Konektor → Tambahkan kustom) dengan alamat pribadi saya:\n{0}\nLalu tanyakan apa yang ingin saya pelajari dan ajarkan saya dengan itu.", q: "pertanyaan", c: "kartu flash", copied: "Disalin", remote: "Salin dan tempelkan ke chat asisten mana pun (Claude, ChatGPT, Grok, Gemini).", vQuiz: "Kuis", vLesson: "Pelajaran", vProgress: "Kemajuan", vExam: "Ujian simulasi", file: "File pengaturan" },
-  vi: { short: 'Thêm ASG Academy làm connector MCP (Cài đặt → Connectors → Thêm tùy chỉnh) với địa chỉ cá nhân của tôi:\n{0}\nSau đó hỏi tôi muốn học gì và dạy tôi bằng nó.', openApp: 'Mở ứng dụng', kicker: 'Máy chủ MCP · gói khóa học · llms.txt', h1: 'Bài kiểm tra ASG Academy trong Claude, ChatGPT hoặc Cursor', lead: 'Kết nối Claude, ChatGPT, Cursor hoặc bất kỳ client MCP nào: trợ lý hỏi câu kiểu đề thi, chấm bài, giải thích lỗi và lên lịch ôn, với thẻ tương tác ngay trong chat.', ctaMcp: 'Kết nối MCP', ctaPack: 'Tải khóa học', ask: 'Kiểm tra tôi về điện và làm mát', waysN: 'Ba cách', waysH: 'Cách đưa khóa học cho agent của bạn', w1t: '1 phút · mọi khung chat', w1h: 'Sao chép prompt', w1p: 'Trong ứng dụng mở Hồ sơ → Gia sư AI và sao chép prompt. Prompt mang liên kết khóa học, phương pháp và tiến độ của bạn: chủ đề yếu, phần cần ôn và lỗi.', w1b: 'Mở ứng dụng', w2t: 'Markdown · JSON', w2h: 'Đính kèm tệp khóa học', w2p: 'Một tệp cho mỗi khóa và ngôn ngữ: đề cương, tóm tắt, thẻ và mọi câu hỏi kèm đáp án cùng giải thích. Đáp án được gấp lại để agent hỏi trước.', w2b: 'Tải xuống', w3t: 'Tốt nhất · ôn ngắt quãng', w3h: 'Kết nối máy chủ MCP', w3p: 'Bài kiểm tra thông minh, chấm điểm, thẻ, đề thử có giờ, tiến độ, kế hoạch đến ngày thi và đồng bộ với ứng dụng.', w3b: 'Thiết lập', mcpH: 'Thiết lập trong một bước', mcpP: 'Thêm địa chỉ cá nhân bên dưới vào Claude hoặc ChatGPT như một connector: không cần tài khoản hay cài đặt. Với địa chỉ này, tiến độ được giữ trong mọi chat mới. Muốn chạy trên máy bạn? Các tab khác chạy cùng máy chủ cục bộ với Node.js 18+.', copy: 'Sao chép', copied: 'Đã sao chép', langNote: 'NCA_LANG đặt ngôn ngữ: en, ru, es hoặc vi. Mọi thứ đến bằng ngôn ngữ đó, kể cả câu hỏi; kỳ thi NVIDIA và AMD bằng tiếng Anh, nên mỗi câu vẫn giữ bản gốc tiếng Anh.', viewNote: 'Client hỗ trợ MCP Apps hiện các thẻ này; ở client khác, agent nhận cùng dữ liệu dưới dạng văn bản.', toolsH: 'Công cụ', mN: 'Phương pháp', mH: 'Agent dạy theo cách trí nhớ hoạt động', mP: 'Mọi gói và máy chủ dùng cùng hướng dẫn, dựa trên kết quả vững của khoa học học tập.', pN: 'Gói khóa học', pH: 'Khóa học máy đọc được', pP: 'Được dựng lại từ ứng dụng ở mỗi bản phát hành. Markdown cho chat, JSON có schema cho chương trình.', thCourse: 'Khóa học', thSize: 'Nội dung', dN: 'Cho lập trình viên', dH: 'Định dạng mở', d1: 'Đưa agent địa chỉ gốc của site: llms.txt liệt kê mọi gói. Gói JSON theo schema có phiên bản; id câu hỏi khớp với ứng dụng và máy chủ.', d2h: 'Máy chủ từ xa', d2: 'Cùng máy chủ nói Streamable HTTP cho connector ChatGPT và claude.ai. Có thể đặt ở bất kỳ đâu có Node:', foot: 'Nền tảng giáo dục độc lập. NVIDIA, AMD và các thương hiệu liên quan thuộc về chủ sở hữu. Ứng dụng giữ tiến độ trên thiết bị của bạn; connector giữ tiến độ trên máy chủ của chúng tôi theo địa chỉ cá nhân.', q: 'câu hỏi', c: 'thẻ', remote: 'Sao chép và dán vào chat của bất kỳ trợ lý nào (Claude, ChatGPT, Grok, Gemini).', vQuiz: 'Kiểm tra', vLesson: 'Bài học', vProgress: 'Tiến độ', vExam: 'Đề thử', file: 'Tệp cấu hình' },
-};
-const EN = { short: 'Add ASG Academy as an MCP connector (Settings → Connectors → Add custom) with my personal address:\n{0}\nThen ask what I want to learn and teach me with it.', q: 'questions', c: 'flashcards', copy: 'Copy', copied: 'Copied', remote: 'Copy and paste it into any assistant\'s chat (Claude, ChatGPT, Grok, Gemini).', vQuiz: 'Quiz', vLesson: 'Lesson', vProgress: 'Progress', vExam: 'Mock exam', file: 'Settings file' };
 const TOOLS = {
   en: [['start_learning', 'Say "teach me": dashboard card and a ready session plan', 1], ['get_diagram', 'Engineering drawings with numbered parts', 1], ['list_courses', 'Courses, exam format and your readiness', 1], ['get_syllabus', 'Blueprint with mastery per topic'], ['get_lesson', 'Notes, flashcards and videos for a topic', 1], ['get_quiz', 'Questions without answers, picked by spaced repetition', 1], ['check_answer', 'Grades, explains and schedules the next review'], ['get_flashcards', 'Active-recall cards'], ['grade_flashcard', 'Knew it or not'], ['start_mock_exam', 'Timed exam that follows the blueprint', 1], ['submit_mock_exam', 'Score by domain and every mistake', 1], ['get_progress', 'Readiness, weak topics, next step', 1], ['get_study_plan', 'Day-by-day plan to your exam date'], ['search_course', 'Find a term across courses'], ['import_app_progress', 'Bring progress in from the app'], ['export_app_progress', 'Send results back to the app']],
   ru: [['start_learning', 'Скажи «учи меня»: карточка прогресса и готовый план занятия', 1], ['get_diagram', 'Инженерные чертежи с пронумерованными деталями', 1], ['list_courses', 'Курсы, формат экзамена и твоя готовность', 1], ['get_syllabus', 'Программа экзамена и освоение по темам'], ['get_lesson', 'Конспект, карточки и видео по теме', 1], ['get_quiz', 'Вопросы без ответов, подобранные интервальным повторением', 1], ['check_answer', 'Проверяет, объясняет и планирует повтор'], ['get_flashcards', 'Карточки для припоминания'], ['grade_flashcard', 'Вспомнил или нет'], ['start_mock_exam', 'Экзамен на время по весам доменов', 1], ['submit_mock_exam', 'Результат по доменам и все ошибки', 1], ['get_progress', 'Готовность, слабые темы, следующий шаг', 1], ['get_study_plan', 'План по дням до даты экзамена'], ['search_course', 'Поиск термина по курсам'], ['import_app_progress', 'Забрать прогресс из приложения'], ['export_app_progress', 'Вернуть результаты в приложение']],
@@ -197,67 +118,78 @@ const TOOLS = {
   id: [["start_learning", "Katakan \"ajari saya\": kartu dashboard dan rencana sesi siap pakai", 1], ["get_diagram", "Gambar teknik dengan bagian bernomor", 1], ["list_courses", "Kursus, format ujian, dan kesiapan Anda", 1], ["get_syllabus", "Cetak biru dengan penguasaan per topik"], ["get_lesson", "Catatan, kartu flash, dan video untuk suatu topik", 1], ["get_quiz", "Pertanyaan tanpa jawaban, dipilih dengan pengulangan yang berjarak", 1], ["check_answer", "Menilai, menjelaskan, dan menjadwalkan ulasan berikutnya"], ["get_flashcards", "Kartu aktif-recall"], ["grade_flashcard", "Tahu atau tidak"], ["start_mock_exam", "Ujian berwaktu yang mengikuti cetak biru", 1], ["submit_mock_exam", "Skor berdasarkan domain dan setiap kesalahan", 1], ["get_progress", "Kesiapan, topik lemah, langkah selanjutnya", 1], ["get_study_plan", "Rencanakan hari demi hari hingga tanggal ujian Anda"], ["search_course", "Temukan istilah lintas mata kuliah"], ["import_app_progress", "Bawa kemajuan dari aplikasi"], ["export_app_progress", "Kirim hasil kembali ke aplikasi"]],
   vi: [['start_learning', 'Nói "dạy tôi": thẻ tiến độ và kế hoạch buổi học sẵn sàng', 1], ['get_diagram', 'Bản vẽ kỹ thuật với chi tiết được đánh số', 1], ['list_courses', 'Khóa học, hình thức thi và mức sẵn sàng của bạn', 1], ['get_syllabus', 'Đề cương kèm mức nắm từng chủ đề'], ['get_lesson', 'Ghi chú, thẻ và video của một chủ đề', 1], ['get_quiz', 'Câu hỏi chưa có đáp án, chọn theo ôn ngắt quãng', 1], ['check_answer', 'Chấm, giải thích và lên lịch ôn tiếp'], ['get_flashcards', 'Thẻ luyện nhớ chủ động'], ['grade_flashcard', 'Nhớ hay chưa'], ['start_mock_exam', 'Đề có giờ theo đề cương', 1], ['submit_mock_exam', 'Điểm theo miền và mọi lỗi', 1], ['get_progress', 'Mức sẵn sàng, chủ đề yếu, bước tiếp', 1], ['get_study_plan', 'Kế hoạch từng ngày đến ngày thi'], ['search_course', 'Tìm một thuật ngữ trong các khóa'], ['import_app_progress', 'Mang tiến độ từ ứng dụng vào'], ['export_app_progress', 'Gửi kết quả về ứng dụng']],
 };
-const METHODS = {
-  en: [['Retrieval first', 'The agent asks before it explains. Recalling an answer builds memory more than rereading it.', 'Roediger & Karpicke, 2006'], ['Spaced reviews', 'Mistakes come back after 10 minutes, then at growing intervals set by the FSRS memory model, the same as in the app.', 'Cepeda et al., 2006; FSRS'], ['Interleaving', 'Earlier topics are mixed into every set, so you learn to tell concepts apart.', 'Rohrer & Taylor, 2007'], ['Explain why', 'Every answer comes with the reason, and you explain one idea back in your own words per topic.', 'Dunlosky et al., 2013'], ['Fading worked examples', 'Beginners see one reasoned example first; the help fades as you improve.', 'Kalyuga, 2007']],
-  ru: [['Сначала вспомнить', 'Агент спрашивает раньше, чем объясняет. Попытка вспомнить укрепляет память сильнее перечитывания.', 'Roediger & Karpicke, 2006'], ['Повторение с интервалами', 'Ошибки возвращаются через 10 минут, затем с растущими интервалами по модели памяти FSRS, как в приложении.', 'Cepeda et al., 2006'], ['Перемешивание', 'Прошлые темы подмешиваются в каждый подход, чтобы ты учился различать понятия.', 'Rohrer & Taylor, 2007'], ['Объяснение почему', 'Каждый ответ с причиной, и раз за тему ты объясняешь идею своими словами.', 'Dunlosky et al., 2013'], ['Разобранные примеры', 'Новичок сначала видит один разобранный пример; подсказки исчезают по мере роста.', 'Kalyuga, 2007']],
-  es: [['Primero recordar', 'El agente pregunta antes de explicar. Recordar fija la memoria más que releer.', 'Roediger & Karpicke, 2006'], ['Repasos espaciados', 'Los fallos vuelven a los 10 minutos y luego con intervalos crecientes según el modelo FSRS, como en la app.', 'Cepeda et al., 2006'], ['Intercalado', 'Cada bloque mezcla temas anteriores para que aprendas a distinguir conceptos.', 'Rohrer & Taylor, 2007'], ['Explicar el porqué', 'Cada respuesta trae su razón, y en cada tema explicas una idea con tus palabras.', 'Dunlosky et al., 2013'], ['Ejemplos resueltos', 'Los principiantes ven primero un ejemplo razonado; la ayuda desaparece al mejorar.', 'Kalyuga, 2007']],
-  pt: [["Recuperação primeiro", "O agente pergunta antes de explicar. Lembrar uma resposta constrói mais memória do que relê-la.", "Roediger & Karpicke, 2006"], ["Avaliações espaçadas", "Os erros voltam após 10 minutos, depois em intervalos crescentes definidos pelo modelo de memória FSRS, os mesmos que no aplicativo.", "Cepeda et al., 2006; FSRS"], ["Intercalamento", "Tópicos anteriores são misturados em cada conjunto, então você aprende a diferenciar conceitos.", "Rohrer & Taylor, 2007"], ["Explique por quê", "Cada resposta vem com o motivo, e você explica uma ideia de volta com suas próprias palavras por tema.", "Dunlosky et al., 2013"], ["Exemplos trabalhados com desbotamento", "Iniciantes veem primeiro um exemplo fundamentado; A ajuda vai diminuindo conforme você melhora.", "Kalyuga, 2007"]],
-  ar: [["الاسترجاع أولا", "سأل العميل قبل أن يشرح. تذكر إجابة ما يبني الذاكرة أكثر من إعادة قراءتها.", "Roediger & Karpicke, 2006"], ["مراجعات متباعدة", "تعود الأخطاء بعد 10 دقائق، ثم بفواصل متزايدة يحددها نموذج ذاكرة FSRS، بنفس الطريقة الموجودة في التطبيق.", "Cepeda et al., 2006; FSRS"], ["التداخل", "المواضيع السابقة مختلطة في كل مجموعة، لذا تتعلم التمييز بين المفاهيم.", "Rohrer & Taylor, 2007"], ["اشرح لماذا", "كل إجابة تأتي مع السبب، وتشرح فكرة واحدة بكلماتك الخاصة لكل موضوع.", "Dunlosky et al., 2013"], ["أمثلة عاملة للتلاشي", "يرى المبتدئون مثالا واحدا منطقيا أولا؛ المساعدة تتلاشى كلما تحسنت.", "Kalyuga, 2007"]],
-  id: [["Pengambilan dulu", "Agen bertanya sebelum menjelaskan. Mengingat jawaban lebih membangun ingatan daripada membacanya ulang.", "Roediger & Karpicke, 2006"], ["Ulasan berjarak", "Kesalahan kembali setelah 10 menit, lalu pada interval yang semakin besar yang diatur oleh model memori FSRS, sama seperti di aplikasi.", "Cepeda et al., 2006; FSRS"], ["Interleaving", "Topik-topik awal dicampur ke dalam setiap set, jadi kamu belajar membedakan konsep.", "Rohrer & Taylor, 2007"], ["Jelaskan alasannya", "Setiap jawaban datang dengan alasan, dan kamu menjelaskan satu ide dengan kata-kata sendiri per topik.", "Dunlosky et al., 2013"], ["Contoh yang memudar, yang sudah dikerjakan", "Pemula melihat satu contoh yang masuk akal terlebih dahulu; Bantuan itu akan memudar seiring Anda berkembang.", "Kalyuga, 2007"]],
-  vi: [['Nhớ lại trước', 'Agent hỏi trước khi giải thích. Cố nhớ lại giúp ghi nhớ tốt hơn đọc lại.', 'Roediger & Karpicke, 2006'], ['Ôn ngắt quãng', 'Lỗi quay lại sau 10 phút, rồi với khoảng cách tăng dần theo mô hình FSRS, giống trong ứng dụng.', 'Cepeda et al., 2006; FSRS'], ['Xen kẽ', 'Chủ đề trước được trộn vào mỗi bộ, để bạn học cách phân biệt khái niệm.', 'Rohrer & Taylor, 2007'], ['Giải thích vì sao', 'Mỗi câu trả lời kèm lý do, và mỗi chủ đề bạn giải thích lại một ý bằng lời của mình.', 'Dunlosky et al., 2013'], ['Ví dụ mẫu giảm dần', 'Người mới xem một ví dụ đã suy luận trước; phần trợ giúp giảm khi bạn tiến bộ.', 'Kalyuga, 2007']],
+const strings={
+en:'Practice with your AI assistant. Connect a course, answer questions and review your mistakes.|Connect MCP|Course files|Add this private URL to your MCP connectors.|Keep this address private. It links to your study progress.|Copy|Copied|Quiz|Lesson|Progress|Mock exam|Course|Questions|Tools|Try again',
+ru:'Проходите уроки, отвечайте на вопросы и разбирайте ошибки с ИИ-помощником.|Подключить MCP|Файлы курсов|Добавьте этот личный адрес в настройках подключения MCP.|Не передавайте адрес другим людям. Он связан с вашим прогрессом.|Копировать|Скопировано|Тест|Урок|Прогресс|Экзамен|Курс|Вопросы|Инструменты|Повторить',
+es:'Estudia con tu asistente de IA, responde preguntas y revisa tus errores.|Conectar MCP|Archivos de cursos|Añade esta URL privada a tus conectores MCP.|No compartas la dirección. Está vinculada a tu progreso.|Copiar|Copiado|Prueba|Lección|Progreso|Simulacro|Curso|Preguntas|Herramientas|Reintentar',
+vi:'Học với trợ lý AI, trả lời câu hỏi và xem lại lỗi sai.|Kết nối MCP|Tệp khóa học|Thêm URL riêng này vào kết nối MCP.|Không chia sẻ địa chỉ này vì nó liên kết với tiến độ học của bạn.|Sao chép|Đã sao chép|Kiểm tra|Bài học|Tiến độ|Thi thử|Khóa học|Câu hỏi|Công cụ|Thử lại',
+pt:'Estude com seu assistente de IA, responda às perguntas e revise os erros.|Conectar MCP|Arquivos dos cursos|Adicione esta URL privada aos conectores MCP.|Não compartilhe este endereço. Ele está vinculado ao seu progresso.|Copiar|Copiado|Teste|Aula|Progresso|Simulado|Curso|Perguntas|Ferramentas|Tentar novamente',
+ar:'تدرّب مع مساعدك الذكي وأجب عن الأسئلة وراجع أخطاءك.|ربط MCP|ملفات الدورات|أضف هذا الرابط الخاص إلى موصلات MCP.|لا تشارك هذا الرابط فهو مرتبط بتقدمك الدراسي.|نسخ|تم النسخ|اختبار|درس|التقدم|امتحان تجريبي|الدورة|الأسئلة|الأدوات|إعادة المحاولة',
+id:'Belajar dengan asisten AI, jawab pertanyaan, dan tinjau kesalahan Anda.|Hubungkan MCP|Berkas kursus|Tambahkan URL pribadi ini ke konektor MCP.|Jangan bagikan alamat ini karena terkait dengan progres belajar Anda.|Salin|Disalin|Kuis|Pelajaran|Progres|Simulasi ujian|Kursus|Pertanyaan|Alat|Coba lagi'
 };
-let lang = (() => { try { const l = localStorage.getItem('aiio-lang'); if (I18N[l]) return l; } catch (e) {} const n = (navigator.language || 'en').slice(0, 2); return I18N[n] ? n : 'en'; })();
-document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-const tx = k => ((I18N[lang] && I18N[lang][k] != null) ? I18N[lang][k] : EN[k]);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const defaults = {}; document.querySelectorAll('[data-i]').forEach(el => { defaults[el.dataset.i] = el.innerHTML; });
-let client = 'remote', view = 'quiz', packs = null;
-const env = () => (lang === 'en' ? '' : `,\n      <span class="k">"env"</span>: { <span class="k">"NCA_LANG"</span>: <span class="s">"${lang}"</span> }`);
-const SNIP = {
-  desktop: () => ({ where: 'claude_desktop_config.json · ~/.cursor/mcp.json', code: `{\n  <span class="k">"mcpServers"</span>: {\n    <span class="k">"asg-academy"</span>: {\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
-  code: () => ({ where: 'Terminal', code: `claude mcp add asg-academy${lang === 'en' ? '' : ' -e NCA_LANG=' + lang} -- npx -y ${NPX}` }),
-  vscode: () => ({ where: '.vscode/mcp.json', code: `{\n  <span class="k">"servers"</span>: {\n    <span class="k">"asg-academy"</span>: {\n      <span class="k">"type"</span>: <span class="s">"stdio"</span>,\n      <span class="k">"command"</span>: <span class="s">"npx"</span>,\n      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"${NPX}"</span>]${env()}\n    }\n  }\n}` }),
-  remote: () => ({ where: tx('remote'), code: esc(tx('short').replace('{0}', MY).split('\n')[0]), full: tx('short').replace('{0}', MY) }),
-};
-const CLIENTS = [['remote', 'Claude · ChatGPT · Grok · Gemini'], ['desktop', 'Claude Desktop · Cursor'], ['code', 'Claude Code'], ['vscode', 'VS Code']];
-function renderClient() {
-  document.getElementById('ctabs').innerHTML = CLIENTS.map(([k, n]) => `<button role="tab" aria-selected="${k === client}" class="${k === client ? 'on' : ''}" data-c="${k}">${n}</button>`).join('');
-  const s = SNIP[client](); document.getElementById('cwhere').innerHTML = client === 'remote' ? esc(s.where) : `${client === 'code' ? '' : tx('file') + ': '}<span class="mono">${esc(s.where)}</span>`; document.getElementById('csnip').innerHTML = s.code; const cs = document.getElementById('csnip'); cs.dataset.full = s.full || ''; Object.assign(cs.style, client === 'remote' ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingRight: '110px' } : { whiteSpace: '', overflow: '', textOverflow: '', paddingRight: '' });
+const $=id=>document.getElementById(id);
+let client=0,view=0,lang,words,packs;
+const config=(key,server)=>JSON.stringify({[key]:{'asg-academy':server}},null,2);
+const clients=[
+['Claude','claude-color','',MY],['ChatGPT','openai','',MY],
+['Claude Code','claudecode-color','Terminal','claude mcp add --transport http asg-academy '+MY],
+['Cursor','cursor','.cursor/mcp.json',config('mcpServers',{url:MY})],
+['VS Code','vscode','.vscode/mcp.json',config('servers',{type:'http',url:MY})],
+['Gemini CLI','gemini-color','~/.gemini/settings.json',config('mcpServers',{httpUrl:MY})]];
+function show(){
+  const [name,,where,text]=clients[client];
+  $('name').textContent=name;
+  $('where').textContent=where||words[3];
+  $('snippet').textContent=text;
+  $('status').textContent='';
+  [...$('clients').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===client));
 }
-const views = () => [['quiz', tx('vQuiz')], ['lesson', tx('vLesson')], ['progress', tx('vProgress')], ['exam', tx('vExam')]];
-function renderViews() {
-  document.getElementById('vtabs').innerHTML = `<div class="tabs" style="margin:0">${views().map(([k, n]) => `<button class="${k === view ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>`;
-  document.getElementById('demoView').src = `../mcp/ui/tutor.html?demo&view=${view}&lang=${lang}&topic=2.3`;
-}
-function renderPacks() {
-  const rows = document.getElementById('packRows'); if (!packs) return;
-  rows.innerHTML = packs.courses.map(c => `<tr><td><b class="mono">${esc(c.code)}</b><br><span class="mute">${esc(c.name)}</span></td><td class="mute">${c.counts ? `${c.counts.questions} ${tx('q')} · ${c.counts.flashcards} ${tx('c')}` : ''}</td>${['en', 'ru', 'es', 'vi', 'pt', 'ar', 'id'].map(l => `<td>${c.packs[l] ? `<a href="packs/${c.id}/${l}.md">MD</a><a href="packs/${c.id}/${l}.json">JSON</a>` : '–'}</td>`).join('')}</tr>`).join('');
-}
-function apply() {
-  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  try { localStorage.setItem('aiio-lang', lang); } catch (e) {}
-  document.querySelectorAll('[data-i]').forEach(el => { const v = I18N[lang] && I18N[lang][el.dataset.i]; el.innerHTML = v != null ? v : defaults[el.dataset.i]; });
-  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  document.getElementById('tools').innerHTML = TOOLS[lang].map(([n, d, u]) => `<div class="tl ${u ? 'ui' : ''}"><b>${n}</b><span>${esc(d)}</span></div>`).join('');
-  document.getElementById('methods').innerHTML = METHODS[lang].map(([h, p, c]) => `<div class="mt"><h3>${esc(h)}</h3><p>${esc(p)}</p><cite>${esc(c)}</cite></div>`).join('');
-  renderClient(); renderViews(); renderPacks();
-  document.getElementById('heroView').src = `../mcp/ui/tutor.html?demo&view=quiz&lang=${lang}&topic=2.3`;
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.l) { lang = b.dataset.l; apply(); }
-  if (b.dataset.c) { client = b.dataset.c; renderClient(); }
-  if (b.dataset.v) { view = b.dataset.v; renderViews(); }
-  if (b.dataset.copy) {
-    const el = document.getElementById(b.dataset.copy), text = el.dataset.full || el.textContent;
-    const ok = () => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = tx('copied'); document.body.appendChild(t); setTimeout(() => t.remove(), 1600); };
-    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(ok, () => { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); });
-  }
+clients.forEach(([name,icon],i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',name);b.title=name;
+  b.innerHTML='<img width="30" height="30" alt="" class="'+(['cursor','openai'].includes(icon)?'monoicon':'')+'" src="/assets/editorial/'+icon+'.svg">';
+  b.onclick=()=>{client=i;show()};$('clients').append(b);
 });
-fetch('packs/index.json').then(r => r.json()).then(j => { packs = j; renderPacks(); }).catch(() => { document.getElementById('packRows').innerHTML = '<tr><td colspan="5" class="mute">packs/index.json —</td></tr>'; });
-apply();
+function preview(){
+  [...$('views').children].forEach((b,i)=>b.setAttribute('aria-pressed',view===i));
+  $('demo').src='/mcp/ui/tutor.html?demo&view='+['quiz','lesson','progress','exam'][view]+'&lang='+lang+'&topic=2.3';
+}
+function courses(){
+  if(!packs)return;
+  $('rows').replaceChildren();
+  for(const c of packs.courses){
+    if(c.id==='rocmp'||!c.packs[lang])continue;
+    const row=$('rows').insertRow();
+    row.insertCell().textContent=c.name;
+    row.insertCell().textContent=c.counts?.questions??'';
+    const links=row.insertCell();
+    for (const ext of ['md','json']){
+      const a=document.createElement('a');a.href='packs/'+c.id+'/'+lang+'.'+ext;a.textContent=ext.toUpperCase();links.append(a);
+    }
+  }
+}
+function render(){
+  lang=ASG_SITE_LANG.get();words=strings[lang].split('|');
+  for(const [id,i] of Object.entries({lead:0,connect:1,get:2,packTitle:2,private:4,copy:5,course:11,content:12,toolTitle:13}))$(id).textContent=words[i];
+  $('language').textContent=new Intl.DisplayNames([lang],{type:'language'}).of(lang);
+  $('views').replaceChildren();
+  words.slice(7,11).forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{view=i;preview()};$('views').append(b)});
+  $('tools').replaceChildren();
+  for(const [name,desc] of TOOLS[lang]){
+    const el=document.createElement('p'),b=document.createElement('bdi');b.textContent=name;el.append(b,' · ',desc);$('tools').append(el);
+  }
+  show();preview();courses();
+}
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('snippet').textContent);$('status').textContent=' '+words[6]}
+  catch{const range=document.createRange();range.selectNodeContents($('snippet'));getSelection().removeAllRanges();getSelection().addRange(range);$('status').textContent=' Ctrl+C / ⌘C'}
+};
+window.addEventListener('academy-language',render);
+async function load(){
+  try{const response=await fetch('packs/index.json');packs=await response.json();courses()}
+  catch{const b=document.createElement('button');b.textContent=words[14];b.onclick=load;$('rows').replaceChildren();$('rows').insertRow().insertCell().append(b)}
+}
+render();load();
+
 })();
-</script>
-</body>
-</html>
+</script></body></html>

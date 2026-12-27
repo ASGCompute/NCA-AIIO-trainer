@@ -77,7 +77,10 @@
     <p class="lead">MIG is hardware partitioning. MPS is software multiplexing. They solve different sharing problems.</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
+    <img src="/assets/editorial/1.jpg" alt="NVIDIA GA100" width="1280" height="1616" loading="lazy" decoding="async">
+    <figcaption><a href="https://commons.wikimedia.org/wiki/File:GA100_Die_Shot.jpg">NVIDIA GA100</a> · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></figcaption>
+  </figure>
       
       <h2>MIG</h2><p>Multi-Instance GPU splits SMs, memory, and engines into isolated instances. H100 SXM supports up to seven MIGs. H200 SXM lists seven MIGs at 18 GB each. Tenants cannot see each other memory.</p>
 <h2>MPS</h2><p>Multi-Process Service lets several CUDA processes share a GPU context. It improves occupancy for small jobs and gives weaker isolation than MIG. A fault can still hit neighbors.</p>

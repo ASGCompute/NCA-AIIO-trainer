@@ -1142,6 +1142,329 @@
   }
 
   let lang = detect();
+  const academyCopy = [
+  [
+    "How AI infrastructure works",
+    "Как устроена инфраструктура ИИ",
+    "Cómo funciona la infraestructura de IA",
+    "Cách hạ tầng AI hoạt động",
+    "Como funciona a infraestrutura de IA",
+    "كيف تعمل بنية الذكاء الاصطناعي",
+    "Cara kerja infrastruktur AI"
+  ],
+  [
+    "Learn to run GPU clusters, size cooling systems and deploy AI models.",
+    "Научитесь управлять GPU-кластерами, рассчитывать охлаждение и развёртывать модели ИИ.",
+    "Aprende a operar clústeres de GPU, dimensionar la refrigeración y desplegar modelos de IA.",
+    "Học cách vận hành cụm GPU, tính công suất làm mát và triển khai mô hình AI.",
+    "Aprenda a operar clusters de GPU, dimensionar a refrigeração e implantar modelos de IA.",
+    "تعلّم تشغيل مجموعات معالجات الرسومات وحساب سعة التبريد ونشر نماذج الذكاء الاصطناعي.",
+    "Pelajari cara mengelola klaster GPU, menghitung kapasitas pendingin, dan menerapkan model AI."
+  ],
+  [
+    "Explore courses",
+    "Выбрать курс",
+    "Ver cursos",
+    "Xem khóa học",
+    "Ver cursos",
+    "تصفّح الدورات",
+    "Lihat kursus"
+  ],
+  [
+    "Try a lesson",
+    "Попробовать урок",
+    "Probar una lección",
+    "Học thử",
+    "Experimentar uma aula",
+    "جرّب درسًا",
+    "Coba pelajaran"
+  ],
+  [
+    "Learning paths",
+    "Направления обучения",
+    "Rutas de aprendizaje",
+    "Lộ trình học",
+    "Trilhas de aprendizagem",
+    "مسارات التعلم",
+    "Jalur belajar"
+  ],
+  [
+    "GPU systems and operations",
+    "GPU и эксплуатация кластеров",
+    "Sistemas y operaciones de GPU",
+    "Hệ thống và vận hành GPU",
+    "Sistemas e operações de GPU",
+    "أنظمة معالجات الرسومات وتشغيلها",
+    "Sistem dan operasi GPU"
+  ],
+  [
+    "Data center engineering",
+    "Проектирование ЦОД",
+    "Ingeniería de centros de datos",
+    "Kỹ thuật trung tâm dữ liệu",
+    "Engenharia de data centers",
+    "هندسة مراكز البيانات",
+    "Teknik pusat data"
+  ],
+  [
+    "AI models and agents",
+    "Модели и агенты ИИ",
+    "Modelos y agentes de IA",
+    "Mô hình và tác nhân AI",
+    "Modelos e agentes de IA",
+    "نماذج الذكاء الاصطناعي ووكلاؤه",
+    "Model dan agen AI"
+  ],
+  [
+    "GPU programming",
+    "Программирование GPU",
+    "Programación de GPU",
+    "Lập trình GPU",
+    "Programação de GPU",
+    "برمجة معالجات الرسومات",
+    "Pemrograman GPU"
+  ],
+  [
+    "Open course",
+    "К курсу",
+    "Abrir curso",
+    "Mở khóa học",
+    "Abrir curso",
+    "افتح الدورة",
+    "Buka kursus"
+  ],
+  [
+    "Lessons and quizzes are free. Full mock exams require a paid plan.",
+    "Уроки и тесты бесплатны. Полные пробные экзамены доступны на платном тарифе.",
+    "Las lecciones y los cuestionarios son gratis. Los simulacros completos requieren un plan de pago.",
+    "Bài học và câu đố miễn phí. Thi thử đầy đủ cần gói trả phí.",
+    "Aulas e testes são gratuitos. Simulados completos exigem um plano pago.",
+    "الدروس والاختبارات القصيرة مجانية. تتطلب الامتحانات التجريبية الكاملة خطة مدفوعة.",
+    "Pelajaran dan kuis gratis. Simulasi ujian lengkap memerlukan paket berbayar."
+  ],
+  [
+    "ASG Academy provides independent exam preparation. NVIDIA and AMD do not endorse these courses.",
+    "ASG Academy самостоятельно готовит к экзаменам. У курсов нет официального одобрения NVIDIA или AMD.",
+    "ASG Academy ofrece preparación independiente sin el aval de NVIDIA ni AMD.",
+    "ASG Academy luyện thi độc lập. Các khóa học không được NVIDIA hoặc AMD bảo trợ.",
+    "A ASG Academy oferece preparação independente sem o endosso da NVIDIA ou AMD.",
+    "تقدّم ASG Academy تدريبًا مستقلًا للامتحانات دون اعتماد من NVIDIA أو AMD.",
+    "ASG Academy menyediakan persiapan ujian independen tanpa dukungan resmi NVIDIA atau AMD."
+  ],
+  [
+    "Where does the heat go?",
+    "Куда уходит тепло?",
+    "¿Adónde va el calor?",
+    "Nhiệt đi đâu?",
+    "Para onde vai o calor?",
+    "أين تذهب الحرارة؟",
+    "Ke mana panas mengalir?"
+  ],
+  [
+    "A rack releases 120 kW of heat. Change the share removed by liquid cooling.",
+    "Стойка выделяет 120 кВт тепла. Измените долю, которую отводит жидкость.",
+    "Un rack genera 120 kW de calor. Cambia el porcentaje que extrae el líquido.",
+    "Một tủ máy tỏa nhiệt 120 kW. Thay đổi tỷ lệ nhiệt do chất lỏng mang đi.",
+    "Um rack libera 120 kW de calor. Altere a parcela removida pelo líquido.",
+    "يولّد الرف 120 كيلوواط من الحرارة. غيّر النسبة التي يزيلها السائل.",
+    "Rak menghasilkan panas 120 kW. Ubah bagian yang diserap cairan."
+  ],
+  [
+    "Liquid cooling",
+    "Жидкостное охлаждение",
+    "Refrigeración líquida",
+    "Làm mát bằng chất lỏng",
+    "Refrigeração líquida",
+    "التبريد بالسائل",
+    "Pendinginan cair"
+  ],
+  [
+    "Air cooling",
+    "Воздушное охлаждение",
+    "Refrigeración por aire",
+    "Làm mát bằng không khí",
+    "Refrigeração a ar",
+    "التبريد بالهواء",
+    "Pendinginan udara"
+  ],
+  [
+    "Rack calculator",
+    "Расчёт стойки",
+    "Calculadora de racks",
+    "Máy tính công suất tủ máy",
+    "Calculadora de racks",
+    "حاسبة الرفوف",
+    "Kalkulator rak"
+  ],
+  [
+    "Team training",
+    "Обучение команд",
+    "Formación de equipos",
+    "Đào tạo đội ngũ",
+    "Treinamento de equipes",
+    "تدريب الفرق",
+    "Pelatihan tim"
+  ],
+  [
+    "Run a 30-day pilot to identify gaps in your team’s skills and plan the next training cycle.",
+    "За 30 дней оцените навыки команды и составьте план обучения.",
+    "En 30 días, identifica las habilidades que faltan y planifica la formación.",
+    "Đánh giá kỹ năng của nhóm và lập kế hoạch đào tạo trong 30 ngày.",
+    "Em 30 dias, identifique lacunas na equipe e planeje o treinamento.",
+    "قيّم مهارات فريقك وخطط للتدريب خلال 30 يومًا.",
+    "Nilai keterampilan tim dan susun rencana pelatihan dalam 30 hari."
+  ],
+  [
+    "Universities and research institutes",
+    "Университеты и научные институты",
+    "Universidades e institutos de investigación",
+    "Đại học và viện nghiên cứu",
+    "Universidades e institutos de pesquisa",
+    "الجامعات ومعاهد البحث",
+    "Universitas dan lembaga riset"
+  ],
+  [
+    "Plan a semester project with a lab brief and grading criteria.",
+    "Подготовьте семестровый проект с лабораторным заданием и критериями оценки.",
+    "Diseña un proyecto semestral con práctica y criterios de evaluación.",
+    "Lên kế hoạch dự án học kỳ với bài thực hành và tiêu chí chấm điểm.",
+    "Planeje um projeto semestral com prática e critérios de avaliação.",
+    "خطط لمشروع فصلي مع تجربة عملية ومعايير للتقييم.",
+    "Susun proyek semester dengan tugas praktik dan kriteria penilaian."
+  ],
+  [
+    "Technology partners",
+    "Технологические партнёры",
+    "Socios tecnológicos",
+    "Đối tác công nghệ",
+    "Parceiros de tecnologia",
+    "شركاء التقنية",
+    "Mitra teknologi"
+  ],
+  [
+    "Propose a lab based on your public documentation and review the results with our team.",
+    "Предложите лабораторную работу по вашей открытой документации и проверьте результаты вместе с нами.",
+    "Propón una práctica basada en tu documentación pública y revisa los resultados con nosotros.",
+    "Đề xuất bài thực hành dựa trên tài liệu công khai và cùng đánh giá kết quả.",
+    "Proponha uma prática com sua documentação pública e avalie os resultados conosco.",
+    "اقترح تجربة تستند إلى وثائقك العامة وراجع النتائج معنا.",
+    "Usulkan praktik berdasarkan dokumentasi publik Anda dan tinjau hasilnya bersama kami."
+  ],
+  [
+    "Instructor guide (English)",
+    "Задание для преподавателя (EN)",
+    "Guía docente (inglés)",
+    "Hướng dẫn giảng viên (tiếng Anh)",
+    "Guia docente (inglês)",
+    "دليل المدرّس (بالإنجليزية)",
+    "Panduan pengajar (Inggris)"
+  ],
+  [
+    "Engineering resources",
+    "Инженерные материалы",
+    "Recursos de ingeniería",
+    "Tài liệu kỹ thuật",
+    "Recursos de engenharia",
+    "مراجع هندسية",
+    "Sumber teknik"
+  ],
+  [
+    "Rack power and cooling",
+    "Питание и охлаждение стойки",
+    "Energía y refrigeración",
+    "Điện và làm mát tủ máy",
+    "Energia e refrigeração",
+    "طاقة الرف وتبريده",
+    "Daya dan pendinginan rak"
+  ],
+  [
+    "Team licenses cover 2 to 500 seats.",
+    "Лицензия для команд рассчитана на количество от 2 до 500 мест.",
+    "Licencias para equipos de 2 a 500 personas.",
+    "Giấy phép cho nhóm từ 2 đến 500 người.",
+    "Licenças para equipes de 2 a 500 pessoas.",
+    "تراخيص للفرق من شخصين إلى 500 شخص.",
+    "Lisensi tim untuk 2 hingga 500 pengguna."
+  ],
+  [
+    "Coming soon",
+    "Скоро",
+    "Próximamente",
+    "Sắp ra mắt",
+    "Em breve",
+    "قريبًا",
+    "Segera hadir"
+  ],
+  [
+    "Choose a topic to see calculations, diagrams and design notes.",
+    "Выберите тему, чтобы посмотреть расчёты, схемы и примеры проектирования.",
+    "Elige un tema para ver cálculos, diagramas y notas.",
+    "Chọn chủ đề để xem phép tính, sơ đồ và ghi chú.",
+    "Escolha um tema para ver cálculos, diagramas e notas.",
+    "اختر موضوعًا لعرض الحسابات والمخططات والملاحظات.",
+    "Pilih topik untuk melihat perhitungan, diagram, dan catatan."
+  ],
+  [
+    "Select a language to read the articles.",
+    "Выберите язык статей.",
+    "Elige el idioma de los artículos.",
+    "Chọn ngôn ngữ bài viết.",
+    "Escolha o idioma dos artigos.",
+    "اختر لغة المقالات.",
+    "Pilih bahasa artikel."
+  ],
+  [
+    "Contact us",
+    "Связаться с нами",
+    "Contáctanos",
+    "Liên hệ",
+    "Fale conosco",
+    "تواصل معنا",
+    "Hubungi kami"
+  ],
+  [
+    "Course duration includes independent practice.",
+    "Время обучения включает самостоятельную практику.",
+    "La duración incluye práctica autónoma.",
+    "Thời lượng gồm cả tự luyện tập.",
+    "A duração inclui a prática individual.",
+    "تشمل المدة التدريب الفردي.",
+    "Durasi termasuk latihan mandiri."
+  ],
+  [
+    "Exam guide",
+    "Требования экзамена",
+    "Guía del examen",
+    "Hướng dẫn thi",
+    "Guia do exame",
+    "دليل الامتحان",
+    "Panduan ujian"
+  ],
+  [
+    "Teaching model",
+    "Учебная модель",
+    "Modelo didáctico",
+    "Mô hình minh họa",
+    "Modelo didático",
+    "نموذج تعليمي",
+    "Model pembelajaran"
+  ]
+];
+  for (const [en, ...values] of academyCopy) {
+    ['ru','es','vi','pt','ar','id'].forEach((code, i) => { UI[code][en] = values[i]; });
+  }
+  Object.assign(UI.vi, {
+    'Request a 30-day pilot':'Đăng ký thử nghiệm 30 ngày',
+    'Internal final test':'Bài thi nội bộ cuối khóa',
+    'Final test':'Bài thi cuối khóa',
+    'Factory practicum':'Thực hành tại cơ sở',
+    'Team training':'Đào tạo đội ngũ'
+  });
+  for (const [code,unit,hour,exam] of [['vi','mô-đun','giờ','câu hỏi'],['es','módulos','horas','preguntas']]) {
+    for(const n of [32,35,25,16,22,33,23]) UI[code][n+' modules']=n+' '+unit;
+    for(const n of [10,12,14,16]) UI[code]['~'+n+' hours']='~'+n+' '+hour;
+    for(const n of [30,50,60]) UI[code][n+'-question exam']=n+' '+exam;
+  }
   const originals = new WeakMap();
 
   function t(en) {
@@ -1204,6 +1527,14 @@
   }
 
   function mount() {
+    const nav = document.getElementById('primary-nav');
+    if (nav && !nav.querySelector('a[href="/ai/"]')) {
+      const link = document.createElement('a');
+      link.href = '/ai/';
+      link.textContent = 'Academy AI';
+      const slot = nav.querySelector('a[href="/guides/"]');
+      if (slot) slot.replaceWith(link); else nav.append(link);
+    }
     const cta = document.querySelector('.nav-cta');
     if (!cta) return;
     const existing = cta.querySelector('[data-lang-switch]');
@@ -1247,6 +1578,7 @@
     applyLegal();
     pinPageLang();
     mount();
+    window.dispatchEvent(new CustomEvent('academy-language', {detail: lang}));
   }
 
   function setLang(next) {
