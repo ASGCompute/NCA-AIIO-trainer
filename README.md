@@ -28,7 +28,9 @@
 
 Чистый HTML/CSS/JS без сборки. Схемы собираются заранее: `node figs-src/build.mjs` (добавьте `--audit`, чтобы проверить геометрию) пишет `figs/*.js` и строки переводов. Схемы сделаны на наборе [anatomy](https://github.com/wheresryan22/anatomy) (MIT) и грузятся только при открытии. Деплой на GitHub Pages через `.github/workflows/pages.yml`. Живой сайт: https://learn.asgcompute.com/.
 
-Запуск локально: `python3 -m http.server` в корне репозитория.
+Корень сайта — флагманская витрина (`index.html`). Интерактивное приложение живёт на `/app/` (`app/index.html`). Telegram Mini App, `?startapp=`, `?app=1`, `#/app` и старые deep link (`?go=`, `?pro_session=`, `#pro`) сразу открывают приложение.
+
+Запуск локально: `python3 -m http.server` в корне репозитория. Витрина: http://localhost:8000/ · приложение: http://localhost:8000/app/.
 
 ## ИИ-репетитор и MCP
 

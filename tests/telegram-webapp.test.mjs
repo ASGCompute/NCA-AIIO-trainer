@@ -8,7 +8,7 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(ROOT, 'telegram-webapp.js'), 'utf8');
-const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const html = readFileSync(join(ROOT, 'app/index.html'), 'utf8');
 const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
 const css = readFileSync(join(ROOT, 'style.css'), 'utf8');
 
@@ -141,9 +141,10 @@ function run(tg) {
   return { calls, window, dom, back: () => backHandler && backHandler(), WebApp };
 }
 
-test('index.html loads the Telegram script and the Mini App module', () => {
+test('app/index.html loads the Telegram script and the Mini App module', () => {
   assert.match(html, /https:\/\/telegram\.org\/js\/telegram-web-app\.js/);
   assert.match(html, /telegram-webapp\.js/);
+  assert.match(html, /<base href="\/">/);
 });
 
 test('service worker caches the Mini App module and bumps the shell version', () => {

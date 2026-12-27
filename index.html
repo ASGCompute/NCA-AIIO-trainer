@@ -1,55 +1,298 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="asg-boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ASG Academy — AI infrastructure lessons in 5 minutes a day</title>
-<meta name="description" content="Short daily lessons on GPUs, networks and AI data centers, step by step. Courses on NVIDIA, AMD and ASG Compute technologies.">
-<meta name="theme-color" content="#080808">
-<!-- Link previews when someone shares the app (Facebook, LinkedIn, X, Telegram, WhatsApp, iMessage). -->
+<title>ASG Academy — Master AI Infrastructure &amp; Data Centers</title>
+<meta name="description" content="Free interactive platform for AI infrastructure and data centers. Prepare for NCA-AIIO, practice GPU clusters, power, cooling, and AI factory design.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="ASG Academy — AI infrastructure lessons in 5 minutes a day">
-<meta property="og:description" content="Short daily lessons on GPUs, networks and AI data centers, step by step. Courses on NVIDIA, AMD and ASG Compute technologies.">
+<meta property="og:title" content="ASG Academy — Master AI Infrastructure &amp; Data Centers">
+<meta property="og:description" content="Free interactive platform for AI infrastructure and data centers. NCA-AIIO ready tracks, live exams, flashcards, and architecture diagrams.">
 <meta property="og:url" content="https://learn.asgcompute.com/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ASG Academy: AI infrastructure lessons in 5 minutes a day. Courses: NVIDIA, AMD, ASG Compute.">
+<meta property="og:image:alt" content="ASG Academy: AI infrastructure and data center learning">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ASG Academy">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="twitter:title" content="ASG Academy — Master AI Infrastructure &amp; Data Centers">
+<meta name="twitter:description" content="Free interactive platform for AI infrastructure and data centers. NCA-AIIO ready.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="icons/icon.svg?v=4" type="image/svg+xml">
-<!-- Icons are inlined so "Add to Home Screen" gets them even when the network is too slow for another request. -->
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
-<!-- Paint the dark splash before any stylesheet or script arrives. -->
-<style>html,body{margin:0;background:#080808;color:#F4F0E8}#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:600 15px/1 Inter,Arial,sans-serif;letter-spacing:.2em;color:#F4F0E8}.boot-logo{width:168px;height:auto}#boot i{width:120px;height:4px;border-radius:2px;background:#26231f;overflow:hidden;position:relative}#boot i::after{content:"";position:absolute;inset:0;width:40%;background:#FF6A13;animation:boot 1.1s ease-in-out infinite alternate}@keyframes boot{to{transform:translateX(150%)}}</style>
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=4">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="landing.css">
+<noscript><style>html.asg-boot body{visibility:visible}</style></noscript>
+<script src="landing-route.js"></script>
+<script>
+  // Telegram Mini Apps, startapp links, and existing deep links skip the storefront.
+  // Regular visitors paint immediately; a suspected Mini App stays hidden until Telegram reports in.
+  (function () {
+    try {
+      var input = { pathname: location.pathname, search: location.search, hash: location.hash, window: window };
+      if (window.ASG_LANDING && ASG_LANDING.shouldOpenApp(input)) {
+        location.replace(ASG_LANDING.appHref(location));
+        return;
+      }
+      var maybeTg = /tgWebApp/i.test(location.hash) || /Telegram/i.test(navigator.userAgent || '');
+      if (!maybeTg) document.documentElement.classList.remove('asg-boot');
+      else setTimeout(function () {
+        try {
+          if (window.ASG_LANDING && ASG_LANDING.shouldOpenApp({ pathname: location.pathname, search: location.search, hash: location.hash, window: window })) {
+            location.replace(ASG_LANDING.appHref(location));
+            return;
+          }
+        } catch (e) {}
+        document.documentElement.classList.remove('asg-boot');
+      }, 800);
+    } catch (e) {
+      document.documentElement.classList.remove('asg-boot');
+    }
+  })();
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js" data-telegram async></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      "@id": "https://learn.asgcompute.com/#org",
+      "name": "ASG Academy",
+      "url": "https://learn.asgcompute.com/",
+      "logo": "https://learn.asgcompute.com/icons/icon-512.png",
+      "parentOrganization": { "@type": "Organization", "name": "ASG Compute Inc.", "url": "https://asgcompute.com/" },
+      "sameAs": ["https://t.me/asg_academy", "https://t.me/asg_academy_en", "https://t.me/asg_academy_bot"]
+    },
+    {
+      "@type": "WebSite",
+      "name": "ASG Academy",
+      "url": "https://learn.asgcompute.com/",
+      "publisher": { "@id": "https://learn.asgcompute.com/#org" }
+    },
+    {
+      "@type": "Course",
+      "name": "NCA-AIIO: AI Infrastructure and Operations",
+      "description": "Interactive preparation for NVIDIA AI Infrastructure and Operations, covering GPU software stacks, DGX systems, networking, and operations.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "educationalLevel": "Associate",
+      "teaches": "AI infrastructure and operations"
+    },
+    {
+      "@type": "Course",
+      "name": "AI Infrastructure",
+      "description": "Foundations of AI compute, accelerators, cluster networks, data center power and cooling, and AI factory practice.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "teaches": "AI infrastructure and data centers"
+    }
+  ]
+}
+</script>
 </head>
 <body>
-<div id="app"><div id="boot"><svg class="boot-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg><span>ACADEMY</span><i></i></div></div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<div id="sr-live" class="sr" aria-live="assertive"></div>
-<canvas id="confetti" aria-hidden="true"></canvas>
-<script src="i18n.js"></script>
-<script src="course.js"></script>
-<script src="fx.js"></script>
-<script src="share.js"></script>
-<script src="notify.js"></script>
-<script src="pro.js"></script>
-<script src="ab.js"></script>
-<script src="factory.js"></script>
-<script src="career.js"></script>
-<script src="campus.js"></script>
-<script src="app.js"></script>
-<script src="agent.js"></script>
-<script src="account.js"></script>
-<script src="telegram-webapp.js"></script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg>
+      <span>ASG Academy</span>
+    </a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#tracks">Tracks</a>
+      <a href="#factory">AI Factory</a>
+      <a href="#guides">Guides</a>
+      <a href="#teams">For Teams</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="tg-link" href="https://t.me/asg_academy_bot/app">Telegram</a>
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="pill">Free interactive platform · NCA-AIIO ready</div>
+        <h1>Master AI Infrastructure &amp; Data Centers.</h1>
+        <p class="lead">Short daily lessons on GPUs, cluster networks, power, cooling, and AI factory operations. Practice with live exams, flashcards, and architecture diagrams.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/app/">Launch Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Open in Telegram</a>
+        </div>
+        <p class="ios-note">iOS App available for on-device study, with the same courses and progress.</p>
+      </div>
+      <div class="frame" aria-hidden="true">
+        <div class="frame-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><b>learn.asgcompute.com/app</b></div>
+        <div class="showcase">
+          <img src="assets/factory/factory-hero-campus.png" alt="">
+          <div class="showcase-ui">
+            <div>
+              <strong>AI Factory · Campus online</strong>
+              <span>NCA-AIIO path · 22 modules</span>
+            </div>
+            <div class="meter"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tracks">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Learning tracks</p>
+        <h2>Two flagship paths into AI infrastructure.</h2>
+        <p class="sub">Start with certification prep or with the systems that make GPU clusters run.</p>
+      </div>
+      <div class="tracks">
+        <article class="card">
+          <div class="track-art"><img src="assets/role-cards/02-ai-infra-engineer.png" alt="AI infrastructure engineer beside GPU racks"></div>
+          <p class="kicker">NCA-AIIO</p>
+          <h3>AI Infrastructure and Operations</h3>
+          <p>NVIDIA associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.</p>
+          <div class="meta"><span>22 modules</span><span>~12 hours</span><span>50-question exam</span></div>
+          <a class="btn btn-primary" href="/app/">Start Track</a>
+        </article>
+        <article class="card">
+          <div class="track-art"><img src="assets/factory/block-09-racks-pdu.png" alt="GPU racks with overhead power and cooling"></div>
+          <p class="kicker">AI Infrastructure</p>
+          <h3>Compute, facilities, and AI factories</h3>
+          <p>Accelerators, cluster fabric, power, liquid cooling, and the economics of standing up an AI factory.</p>
+          <div class="meta"><span>32 modules</span><span>~16 hours</span><span>Factory practicum</span></div>
+          <a class="btn btn-primary" href="/app/">Start Track</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="factory">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Interactive product</p>
+        <h2>See the factory, the exam, and the diagrams.</h2>
+        <p class="sub">The web app is a working trainer: build the site, sit a timed exam, and inspect the architecture.</p>
+      </div>
+      <div class="preview-tabs" role="tablist" aria-label="Product preview">
+        <button type="button" class="on" role="tab" aria-selected="true" data-preview-tab="factory">AI Factory Simulator</button>
+        <button type="button" role="tab" aria-selected="false" data-preview-tab="exam">Live Exam &amp; Flashcards</button>
+        <button type="button" role="tab" aria-selected="false" data-preview-tab="diagrams">Architecture Diagrams</button>
+      </div>
+      <div class="preview-panel" data-preview-panel="factory" role="tabpanel">
+        <img src="assets/factory/milestone-factory-online.png" alt="AI factory campus with power, cooling, and data halls">
+        <div class="preview-copy">
+          <h3>AI Factory Simulator</h3>
+          <p>Place substations, halls, CDUs, and GPU rows. Lessons install equipment; missed reviews overheat the floor.</p>
+          <a class="btn btn-primary" href="/app/">Open the simulator</a>
+        </div>
+      </div>
+      <div class="preview-panel" data-preview-panel="exam" role="tabpanel" hidden>
+        <div class="mock">
+          <p class="q">Which NVIDIA library handles multi-GPU collective communication such as all-reduce?</p>
+          <div class="choice ok">NCCL</div>
+          <div class="choice">cuDNN</div>
+          <div class="choice">DALI</div>
+          <div class="choice">TensorRT</div>
+        </div>
+        <div class="preview-copy">
+          <h3>Live Exam &amp; Flashcards</h3>
+          <p>Timed mock exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.</p>
+          <div class="flash"><div><b>MIG</b><span>Multi-Instance GPU</span></div></div>
+          <a class="btn btn-primary" href="/app/">Practice now</a>
+        </div>
+      </div>
+      <div class="preview-panel" data-preview-panel="diagrams" role="tabpanel" hidden>
+        <img src="assets/factory/block-04-data-hall.png" alt="Isometric AI data hall with GPU racks">
+        <div class="preview-copy">
+          <h3>Architecture Diagrams</h3>
+          <p>Interactive drawings for NVL72 racks, leaf-spine fabrics, liquid loops, and power chains. Step through the process, then quiz yourself on each part.</p>
+          <a class="btn btn-primary" href="/app/">Browse diagrams</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="teams">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <p class="kicker">For teams &amp; universities</p>
+          <h2>Train operators, cloud teams, and the next cohort of engineers.</h2>
+          <p class="sub">Use the same tracks for onboarding data center staff, cloud GPU teams, and technical university labs. Progress stays on the learner’s device or syncs through an ASG Academy account.</p>
+          <p style="margin-top:24px"><a class="btn btn-primary" href="mailto:academy@asgcompute.com">Request Team Access</a></p>
+        </div>
+        <ul>
+          <li><b>Data center operators</b>Power, cooling, commissioning, and AI hall operations.</li>
+          <li><b>Cloud and GPU teams</b>Clusters, fabrics, schedulers, and inference platforms.</li>
+          <li><b>Technical universities</b>A free lab companion for AI infrastructure courses.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Guides</p>
+        <h2>A knowledge base for the systems behind the models.</h2>
+        <p class="sub">Editorial notes that lead into the interactive lessons. Full articles land in the guides library.</p>
+      </div>
+      <div class="guides">
+        <a class="guide" href="/guides/#nvl72">
+          <p class="kicker">Power</p>
+          <h3>What a 130 kW NVL72 rack asks of the hall</h3>
+          <p>Density, busway, and why air cooling stops being enough.</p>
+          <span>Read guide</span>
+        </a>
+        <a class="guide" href="/guides/#fabric">
+          <p class="kicker">Networks</p>
+          <h3>Leaf-spine fabrics for training clusters</h3>
+          <p>Rail-optimized designs, InfiniBand, and RoCE in plain language.</p>
+          <span>Read guide</span>
+        </a>
+        <a class="guide" href="/guides/#liquid">
+          <p class="kicker">Cooling</p>
+          <h3>Direct-to-chip loops and CDU design</h3>
+          <p>How heat leaves the GPU and returns through the facility water.</p>
+          <span>Read guide</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Start learning anywhere</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Web App, Telegram, iOS.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+          <span class="btn btn-ghost" aria-disabled="true">iOS App</span>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="https://t.me/asg_academy">@asg_academy</a>
+        <a href="https://t.me/asg_academy_en">@asg_academy_en</a>
+        <a href="https://asgcompute.com/">ASG Compute Inc.</a>
+        <a href="/ai/">MCP &amp; agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study platform. NVIDIA, NCA-AIIO, and related marks belong to their owners. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="landing.js"></script>
 </body>
 </html>

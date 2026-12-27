@@ -1,6 +1,6 @@
 // Offline-first app shell. Bump VERSION on every deploy that changes files.
-const VERSION = 'aiio-path-v119';
-const SHELL = ['./', './index.html', './style.css', './fonts.css', './telegram-webapp.js', './app.js', './agent.js', './account.js', './data.js', './course.js', './pro.js', './ab.js', './factory.js', './career.js', './campus.js', './fx.js', './share.js', './notify.js', './mapart.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './dc/mapart-dc.js', './asgf/data.js', './asgf/map.js', './asgf/videos.js', './asgf/figs-index.js', './asgf/lang-en.js', './asgf/figs-lang-en.js', './agentic/data.js', './agentic/map.js', './agentic/videos.js', './agentic/figs-index.js', './agentic/lang-en.js', './agentic/figs-lang-en.js', './assets/role-cards/01-partner-intern.png', './assets/role-cards/02-ai-infra-engineer.png', './assets/role-cards/03-ai-app-developer.png', './assets/role-cards/04-dc-builder-operator.png', './manifest.webmanifest', './icons/icon.svg?v=4', './icons/tensor-body.webp',
+const VERSION = 'aiio-path-v120';
+const SHELL = ['./', './index.html', './app/', './app/index.html', './landing.css', './landing.js', './landing-route.js', './guides/', './guides/index.html', './style.css', './fonts.css', './telegram-webapp.js', './app.js', './agent.js', './account.js', './data.js', './course.js', './pro.js', './ab.js', './factory.js', './career.js', './campus.js', './fx.js', './share.js', './notify.js', './mapart.js', './map.js', './videos.js', './figs/index.js', './i18n.js', './lang/en.js', './dc/mapart-dc.js', './asgf/data.js', './asgf/map.js', './asgf/videos.js', './asgf/figs-index.js', './asgf/lang-en.js', './asgf/figs-lang-en.js', './agentic/data.js', './agentic/map.js', './agentic/videos.js', './agentic/figs-index.js', './agentic/lang-en.js', './agentic/figs-lang-en.js', './assets/role-cards/01-partner-intern.png', './assets/role-cards/02-ai-infra-engineer.png', './assets/role-cards/03-ai-app-developer.png', './assets/role-cards/04-dc-builder-operator.png', './manifest.webmanifest', './icons/icon.svg?v=4', './icons/tensor-body.webp',
   './fonts/Inter-vietnamese.woff2', './fonts/Inter-latin.woff2', './fonts/Inter-latin-ext.woff2', './fonts/Inter-cyrillic.woff2', './fonts/DejaVuSansMono.woff2', './fonts/Exo2-cyrillic-46be12.woff2', './fonts/Exo2-latin-32270d.woff2', './fonts/Exo2-latin-ext-5a1f43.woff2', './fonts/JetBrainsMono-cyrillic-b1b041.woff2', './fonts/JetBrainsMono-latin-480c06.woff2', './fonts/JetBrainsMono-latin-ext-ba1653.woff2', './fonts/Manrope-cyrillic-ffb0f3.woff2', './fonts/Manrope-latin-cf48e3.woff2', './fonts/Manrope-latin-ext-b4290e.woff2'];
 // Spanish and the figures (incl. the 3D rack) are cached in the background right after install, so the whole app works offline
 // without making the first launch heavier. Add every new file under figs/ to this list.
@@ -27,13 +27,18 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  // Only navigations to the app itself get the cached shell; other pages on the site (e.g. ai/) load normally.
-  if (req.mode === 'navigate' && !(url.pathname === new URL('./', location.href).pathname || url.pathname.endsWith('/index.html') && url.pathname.split('/').length === new URL('./', location.href).pathname.split('/').length)) return;
-  const key = req.mode === 'navigate' ? './index.html' : req;
+  // Navigations to the storefront or the interactive app get the matching cached shell.
+  // Other pages on the site (ai/, legal/, guides/) load normally.
+  const root = new URL('./', location.href).pathname;
+  const appRoot = new URL('./app/', location.href).pathname;
+  const isLanding = url.pathname === root || url.pathname === root + 'index.html';
+  const isApp = url.pathname === appRoot || url.pathname === appRoot.slice(0, -1) || url.pathname === appRoot + 'index.html';
+  if (req.mode === 'navigate' && !isLanding && !isApp) return;
+  const key = req.mode === 'navigate' ? (isApp ? './app/index.html' : './index.html') : req;
   e.respondWith(caches.open(VERSION).then(c => c.match(key, { ignoreSearch: req.mode === 'navigate' }).then(hit => hit || fetch(req).then(res => {
     if (res.ok) c.put(req, res.clone());
     return res;
-  }).catch(() => req.mode === 'navigate' ? c.match('./index.html') : Response.error()))));
+  }).catch(() => req.mode === 'navigate' ? c.match(isApp ? './app/index.html' : './index.html') : Response.error()))));
 });
 
 // Daily reminder without a server: Chrome wakes the installed app about twice a day (Periodic Background Sync).
@@ -55,7 +60,7 @@ async function remind() {
 self.addEventListener('periodicsync', e => { if (e.tag === 'aiio-remind') e.waitUntil(remind().catch(() => {})); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const url = new URL((e.notification.data && e.notification.data.url) || './app/', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     // An open app is brought forward and told where to go (a review or the next lesson); otherwise it opens there.
     const w = list.find(c => c.url.startsWith(self.registration.scope));
