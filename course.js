@@ -104,8 +104,8 @@ const CERTS = [
   // AMD ROCm Certified (developer.amd.com/rocm-certified): Associate is live and free; Professional and Expert are announced.
   { zone: 'AMD ROCm Certified', vendor: 'AMD', items: [
     { code: 'ROCM-CA', name: 'ROCm Certified Associate', lvl: 'Associate', price: tr('Бесплатно'), dur: tr('1 ч'), vendor: 'AMD' },
-    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: '—', dur: tr('с I кв. 2027'), vendor: 'AMD' },
-    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: '—', dur: tr('капстоун, 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: tr('скоро'), dur: tr('с I кв. 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: tr('скоро'), dur: tr('капстоун, 2027'), vendor: 'AMD' },
   ] },
 ];
 const COURSE = (() => {
