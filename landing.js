@@ -21,6 +21,10 @@
     }
   }
 
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   applyTheme(currentTheme());
 
   function enterApp() {
@@ -67,7 +71,11 @@
     themeToggle.addEventListener('click', () => {
       const next = currentTheme() === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-      applyTheme(next);
+      if (!reduceMotion() && document.startViewTransition) {
+        document.startViewTransition(() => applyTheme(next));
+      } else {
+        applyTheme(next);
+      }
     });
   }
 
@@ -88,21 +96,6 @@
       if (e.key === 'Escape') setMenu(false);
     });
   }
-
-  const tabs = [...document.querySelectorAll('[data-preview-tab]')];
-  const panels = [...document.querySelectorAll('[data-preview-panel]')];
-  function showPreview(id) {
-    tabs.forEach(tab => {
-      const on = tab.dataset.previewTab === id;
-      tab.classList.toggle('on', on);
-      tab.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    panels.forEach(panel => {
-      const on = panel.dataset.previewPanel === id;
-      panel.hidden = !on;
-    });
-  }
-  tabs.forEach(tab => tab.addEventListener('click', () => showPreview(tab.dataset.previewTab)));
 
   const iosModal = document.querySelector('[data-ios-modal]');
   function setIosModal(open) {

@@ -55,6 +55,73 @@
       'Open Web App': 'Открыть веб-приложение',
       Close: 'Закрыть',
       'Master AI Infrastructure & Data Centers.': 'Освойте ИИ-инфраструктуру и дата-центры.',
+      'ASG Academy trainer': 'Тренажёр ASG Academy',
+      'Go from GPU basics to a certification exam.': 'От основ GPU до сертификационного экзамена.',
+      'Short daily lessons, timed mock exams, flashcards, and architecture diagrams for NVIDIA, AMD, and data center tracks.':
+        'Короткие ежедневные уроки, пробные экзамены на время, карточки и схемы архитектуры для треков NVIDIA, AMD и дата-центров.',
+      'Start free': 'Начать',
+      'See where to start': 'С чего начать',
+      'Free to start': 'Можно начать бесплатно',
+      'EN, ES, RU, VI': 'EN, ES, RU, VI',
+      'Timed mock exams in English': 'Пробные экзамены на время на английском',
+      '8 live tracks': '8 открытых треков',
+      'Timed NCA-AIIO mock exam': 'Пробный экзамен NCA-AIIO на время',
+      'Where to start': 'С чего начать',
+      'Pick the path that matches your role.': 'Выберите путь под свою роль.',
+      'New learners start with foundations. Certification and facility tracks come after that base.':
+        'Новички начинают с основ. Сертификационные и инфраструктурные треки идут после этой базы.',
+      'Step 1': 'Шаг 1',
+      'Step 2': 'Шаг 2',
+      'Step 3': 'Шаг 3',
+      'New to AI infrastructure': 'Новичок в ИИ-инфраструктуре',
+      'Start with ASG Compute Foundations: accelerators, cluster networks, power, cooling, and how an AI factory is stood up.':
+        'Начните с ASG Compute Foundations: ускорители, сети кластеров, питание, охлаждение и запуск ИИ-фабрики.',
+      'Open foundations': 'Открыть основы',
+      'Preparing for a vendor exam': 'Готовлюсь к экзамену вендора',
+      'Take NCA-AIIO, NCA-AMAD, or ROCm Certified Associate after the foundations, with a timed mock exam in the trainer.':
+        'После основ берите NCA-AIIO, NCA-AMAD или ROCm Certified Associate с пробным экзаменом на время.',
+      'See certification tracks': 'Смотреть сертификационные треки',
+      'Building or running a hall': 'Строю или эксплуатирую зал',
+      'Move to Data Center Design and Construction, then AI Factory Design and Build for power, cooling, and day-2 operations.':
+        'Дальше: Data Center Design and Construction, затем AI Factory Design and Build: питание, охлаждение и эксплуатация.',
+      'See facility tracks': 'Смотреть инфраструктурные треки',
+      'Start with foundations, then choose a certification or facility track.':
+        'Начните с основ, затем выберите сертификационный или инфраструктурный трек.',
+      'Eight tracks across ASG Compute, NVIDIA, AMD, and AI factories. The recommended first track is marked below.':
+        'Восемь треков: ASG Compute, NVIDIA, AMD и ИИ-фабрики. Рекомендуемый первый трек отмечен ниже.',
+      'Recommended start · ASG-CF': 'Рекомендуемый старт · ASG-CF',
+      'Trainer in use': 'Тренажёр в работе',
+      'Build the factory, sit the exam, inspect the diagram.': 'Соберите фабрику, сдайте экзамен, разберите схему.',
+      'These are live screens from the web trainer. Each tool stays visible on this page.':
+        'Это живые экраны веб-тренажёра. Каждый инструмент виден на этой странице.',
+      'Place halls, power, cooling, and GPU rows as you learn.': 'Ставьте залы, питание, охлаждение и ряды GPU по мере учёбы.',
+      'Lessons install equipment on the Factory tab. Missed reviews leave the hall unfinished, so progress stays tied to the site.':
+        'Уроки ставят оборудование на вкладке Factory. Пропущенные повторения оставляют зал недостроенным.',
+      'Live Exam and Flashcards': 'Живой экзамен и карточки',
+      'Sit a timed mock exam, then review every miss.': 'Сдайте пробный экзамен на время и разберите каждую ошибку.',
+      'NCA-AIIO uses 50 questions in 60 minutes. Flashcards use FSRS. Exam questions stay in English, matching the associate exams.':
+        'NCA-AIIO: 50 вопросов за 60 минут. Карточки на FSRS. Вопросы экзамена остаются на английском, как на Associate.',
+      'Step through NVL72, fabrics, liquid loops, and the software stack.':
+        'Пройдите NVL72, сети, жидкостные контуры и программный стек по шагам.',
+      'Open a drawing, tap a part, and check yourself. The trainer currently includes 25 interactive diagrams on the NCA-AIIO path.':
+        'Откройте чертёж, нажмите деталь и проверьте себя. В тренажёре сейчас 25 интерактивных схем пути NCA-AIIO.',
+      'One program for operators, cloud GPU teams, universities, and vendor partners. Write to the academy desk for seats, a campus pilot, or a partnership.':
+        'Одна программа для операторов, облачных GPU-команд, вузов и партнёров. Пишите в академию по местам, пилоту кампуса или партнёрству.',
+      'University labs and workforce cohorts use the same tracks':
+        'Лаборатории вузов и кадровые группы учатся по тем же трекам',
+      'Vendor and operator partnerships start at the same academy desk':
+        'Партнёрства с вендорами и операторами начинаются с той же почты академии',
+      'Associate tracks are live. Professional exams come next.':
+        'Треки Associate уже открыты. Дальше профессиональные экзамены.',
+      'Professional NVIDIA and AMD exams are the next published steps after the current associate paths.':
+        'Профессиональные экзамены NVIDIA и AMD: следующий опубликованный шаг после текущих путей Associate.',
+      'Read the hall, fabric, and cooling notes before the lesson.':
+        'Прочитайте заметки про зал, сеть и охлаждение до урока.',
+      'Start the foundations track in the browser.': 'Начните трек основ в браузере.',
+      'Open the trainer, take the first lesson, and keep progress on this device.':
+        'Откройте тренажёр, пройдите первый урок и сохраните прогресс на этом устройстве.',
+      'ASG Academy has a native iOS app with the same courses and progress as the web trainer.':
+        'У ASG Academy есть нативное приложение iOS с теми же курсами и прогрессом, что и в веб-тренажёре.',
       'Short daily lessons on GPUs, cluster networks, power, cooling, and AI factory operations. Practice with live exams, flashcards, and architecture diagrams.':
         'Короткие ежедневные уроки про GPU, сети кластеров, питание, охлаждение и работу ИИ-фабрик. Практика: живые экзамены, карточки и схемы архитектуры.',
       'Launch Web App': 'Открыть веб-приложение',
@@ -324,6 +391,73 @@
     'Open Web App': 'Abrir app web',
     Close: 'Cerrar',
     'Master AI Infrastructure & Data Centers.': 'Domina la infraestructura de IA y los centros de datos.',
+    'ASG Academy trainer': 'Entrenador ASG Academy',
+    'Go from GPU basics to a certification exam.': 'De los fundamentos de GPU al examen de certificación.',
+    'Short daily lessons, timed mock exams, flashcards, and architecture diagrams for NVIDIA, AMD, and data center tracks.':
+      'Lecciones diarias cortas, simulacros cronometrados, tarjetas y diagramas para las rutas NVIDIA, AMD y centros de datos.',
+    'Start free': 'Empezar',
+    'See where to start': 'Ver por dónde empezar',
+    'Free to start': 'Puedes empezar gratis',
+    'EN, ES, RU, VI': 'EN, ES, RU, VI',
+    'Timed mock exams in English': 'Simulacros cronometrados en inglés',
+    '8 live tracks': '8 rutas activas',
+    'Timed NCA-AIIO mock exam': 'Simulacro NCA-AIIO cronometrado',
+    'Where to start': 'Por dónde empezar',
+    'Pick the path that matches your role.': 'Elige la ruta que corresponde a tu rol.',
+    'New learners start with foundations. Certification and facility tracks come after that base.':
+      'Quien empieza parte de los fundamentos. Las rutas de certificación e instalaciones vienen después.',
+    'Step 1': 'Paso 1',
+    'Step 2': 'Paso 2',
+    'Step 3': 'Paso 3',
+    'New to AI infrastructure': 'Nuevo en infraestructura de IA',
+    'Start with ASG Compute Foundations: accelerators, cluster networks, power, cooling, and how an AI factory is stood up.':
+      'Empieza con ASG Compute Foundations: aceleradores, redes de clúster, energía, refrigeración y puesta en marcha de una fábrica de IA.',
+    'Open foundations': 'Abrir fundamentos',
+    'Preparing for a vendor exam': 'Preparando un examen de fabricante',
+    'Take NCA-AIIO, NCA-AMAD, or ROCm Certified Associate after the foundations, with a timed mock exam in the trainer.':
+      'Después de los fundamentos, toma NCA-AIIO, NCA-AMAD o ROCm Certified Associate, con un simulacro cronometrado.',
+    'See certification tracks': 'Ver rutas de certificación',
+    'Building or running a hall': 'Construyendo u operando una sala',
+    'Move to Data Center Design and Construction, then AI Factory Design and Build for power, cooling, and day-2 operations.':
+      'Sigue con Data Center Design and Construction y luego AI Factory Design and Build: energía, refrigeración y operación.',
+    'See facility tracks': 'Ver rutas de instalaciones',
+    'Start with foundations, then choose a certification or facility track.':
+      'Empieza por los fundamentos y luego elige una ruta de certificación o de instalaciones.',
+    'Eight tracks across ASG Compute, NVIDIA, AMD, and AI factories. The recommended first track is marked below.':
+      'Ocho rutas: ASG Compute, NVIDIA, AMD y fábricas de IA. La primera ruta recomendada está marcada abajo.',
+    'Recommended start · ASG-CF': 'Inicio recomendado · ASG-CF',
+    'Trainer in use': 'Entrenador en uso',
+    'Build the factory, sit the exam, inspect the diagram.': 'Construye la fábrica, haz el examen e inspecciona el diagrama.',
+    'These are live screens from the web trainer. Each tool stays visible on this page.':
+      'Estas son pantallas reales del entrenador web. Cada herramienta queda visible en esta página.',
+    'Place halls, power, cooling, and GPU rows as you learn.': 'Coloca salas, energía, refrigeración y filas de GPU mientras aprendes.',
+    'Lessons install equipment on the Factory tab. Missed reviews leave the hall unfinished, so progress stays tied to the site.':
+      'Las lecciones instalan equipo en la pestaña Factory. Las revisiones omitidas dejan la sala incompleta.',
+    'Live Exam and Flashcards': 'Examen en vivo y tarjetas',
+    'Sit a timed mock exam, then review every miss.': 'Haz un simulacro cronometrado y revisa cada error.',
+    'NCA-AIIO uses 50 questions in 60 minutes. Flashcards use FSRS. Exam questions stay in English, matching the associate exams.':
+      'NCA-AIIO usa 50 preguntas en 60 minutos. Las tarjetas usan FSRS. Las preguntas del examen siguen en inglés.',
+    'Step through NVL72, fabrics, liquid loops, and the software stack.':
+      'Recorre NVL72, redes, circuitos líquidos y la pila de software.',
+    'Open a drawing, tap a part, and check yourself. The trainer currently includes 25 interactive diagrams on the NCA-AIIO path.':
+      'Abre un plano, toca una pieza y comprueba. El entrenador incluye 25 diagramas interactivos en la ruta NCA-AIIO.',
+    'One program for operators, cloud GPU teams, universities, and vendor partners. Write to the academy desk for seats, a campus pilot, or a partnership.':
+      'Un solo programa para operadores, equipos GPU cloud, universidades y partners. Escribe a la academia por plazas, un piloto de campus o una alianza.',
+    'University labs and workforce cohorts use the same tracks':
+      'Los laboratorios universitarios y los grupos laborales usan las mismas rutas',
+    'Vendor and operator partnerships start at the same academy desk':
+      'Las alianzas con fabricantes y operadores empiezan en el mismo correo de la academia',
+    'Associate tracks are live. Professional exams come next.':
+      'Las rutas Associate ya están activas. Después vienen los exámenes profesionales.',
+    'Professional NVIDIA and AMD exams are the next published steps after the current associate paths.':
+      'Los exámenes profesionales de NVIDIA y AMD son el siguiente paso publicado tras las rutas Associate.',
+    'Read the hall, fabric, and cooling notes before the lesson.':
+      'Lee las notas de sala, red y refrigeración antes de la lección.',
+    'Start the foundations track in the browser.': 'Empieza la ruta de fundamentos en el navegador.',
+    'Open the trainer, take the first lesson, and keep progress on this device.':
+      'Abre el entrenador, haz la primera lección y guarda el progreso en este dispositivo.',
+    'ASG Academy has a native iOS app with the same courses and progress as the web trainer.':
+      'ASG Academy tiene una app nativa de iOS con los mismos cursos y progreso que el entrenador web.',
     'Short daily lessons on GPUs, cluster networks, power, cooling, and AI factory operations. Practice with live exams, flashcards, and architecture diagrams.':
       'Lecciones diarias cortas sobre GPU, redes de clúster, energía, refrigeración y operación de fábricas de IA. Practica con exámenes, tarjetas y diagramas.',
     'Launch Web App': 'Abrir app web',
@@ -460,6 +594,73 @@
     'Open Web App': 'Mở ứng dụng web',
     Close: 'Đóng',
     'Master AI Infrastructure & Data Centers.': 'Làm chủ hạ tầng AI và trung tâm dữ liệu.',
+    'ASG Academy trainer': 'Trình luyện ASG Academy',
+    'Go from GPU basics to a certification exam.': 'Từ nền tảng GPU đến kỳ thi chứng chỉ.',
+    'Short daily lessons, timed mock exams, flashcards, and architecture diagrams for NVIDIA, AMD, and data center tracks.':
+      'Bài học ngắn mỗi ngày, đề thi thử tính giờ, thẻ ghi nhớ và sơ đồ kiến trúc cho lộ trình NVIDIA, AMD và trung tâm dữ liệu.',
+    'Start free': 'Bắt đầu',
+    'See where to start': 'Xem nên bắt đầu từ đâu',
+    'Free to start': 'Bắt đầu miễn phí',
+    'EN, ES, RU, VI': 'EN, ES, RU, VI',
+    'Timed mock exams in English': 'Đề thi thử tính giờ bằng tiếng Anh',
+    '8 live tracks': '8 lộ trình đang mở',
+    'Timed NCA-AIIO mock exam': 'Đề thi thử NCA-AIIO tính giờ',
+    'Where to start': 'Bắt đầu từ đâu',
+    'Pick the path that matches your role.': 'Chọn lộ trình khớp với vai trò của bạn.',
+    'New learners start with foundations. Certification and facility tracks come after that base.':
+      'Người mới bắt đầu từ nền tảng. Lộ trình chứng chỉ và hạ tầng đến sau phần nền đó.',
+    'Step 1': 'Bước 1',
+    'Step 2': 'Bước 2',
+    'Step 3': 'Bước 3',
+    'New to AI infrastructure': 'Mới với hạ tầng AI',
+    'Start with ASG Compute Foundations: accelerators, cluster networks, power, cooling, and how an AI factory is stood up.':
+      'Bắt đầu với ASG Compute Foundations: bộ tăng tốc, mạng cụm, điện, làm mát và cách dựng nhà máy AI.',
+    'Open foundations': 'Mở phần nền tảng',
+    'Preparing for a vendor exam': 'Đang luyện thi hãng',
+    'Take NCA-AIIO, NCA-AMAD, or ROCm Certified Associate after the foundations, with a timed mock exam in the trainer.':
+      'Sau phần nền tảng, học NCA-AIIO, NCA-AMAD hoặc ROCm Certified Associate, kèm đề thi thử tính giờ.',
+    'See certification tracks': 'Xem lộ trình chứng chỉ',
+    'Building or running a hall': 'Xây hoặc vận hành phòng máy',
+    'Move to Data Center Design and Construction, then AI Factory Design and Build for power, cooling, and day-2 operations.':
+      'Tiếp theo là Data Center Design and Construction, rồi AI Factory Design and Build: điện, làm mát và vận hành.',
+    'See facility tracks': 'Xem lộ trình hạ tầng',
+    'Start with foundations, then choose a certification or facility track.':
+      'Bắt đầu từ nền tảng, rồi chọn lộ trình chứng chỉ hoặc hạ tầng.',
+    'Eight tracks across ASG Compute, NVIDIA, AMD, and AI factories. The recommended first track is marked below.':
+      'Tám lộ trình: ASG Compute, NVIDIA, AMD và nhà máy AI. Lộ trình đầu tiên được đề xuất nằm ngay bên dưới.',
+    'Recommended start · ASG-CF': 'Nên bắt đầu · ASG-CF',
+    'Trainer in use': 'Trình luyện đang chạy',
+    'Build the factory, sit the exam, inspect the diagram.': 'Dựng nhà máy, làm bài thi, xem sơ đồ.',
+    'These are live screens from the web trainer. Each tool stays visible on this page.':
+      'Đây là màn hình thật của trình luyện web. Mỗi công cụ đều hiện trên trang này.',
+    'Place halls, power, cooling, and GPU rows as you learn.': 'Đặt phòng máy, điện, làm mát và hàng GPU trong lúc học.',
+    'Lessons install equipment on the Factory tab. Missed reviews leave the hall unfinished, so progress stays tied to the site.':
+      'Bài học lắp thiết bị trên tab Factory. Bỏ ôn tập thì phòng máy còn dở.',
+    'Live Exam and Flashcards': 'Đề thi và thẻ ghi nhớ',
+    'Sit a timed mock exam, then review every miss.': 'Làm đề thi thử tính giờ, rồi xem lại từng câu sai.',
+    'NCA-AIIO uses 50 questions in 60 minutes. Flashcards use FSRS. Exam questions stay in English, matching the associate exams.':
+      'NCA-AIIO gồm 50 câu trong 60 phút. Thẻ ghi nhớ dùng FSRS. Câu hỏi thi giữ tiếng Anh như kỳ thi Associate.',
+    'Step through NVL72, fabrics, liquid loops, and the software stack.':
+      'Đi từng bước qua NVL72, mạng, vòng làm mát chất lỏng và ngăn xếp phần mềm.',
+    'Open a drawing, tap a part, and check yourself. The trainer currently includes 25 interactive diagrams on the NCA-AIIO path.':
+      'Mở bản vẽ, chạm vào chi tiết và tự kiểm tra. Trình luyện hiện có 25 sơ đồ tương tác trên lộ trình NCA-AIIO.',
+    'One program for operators, cloud GPU teams, universities, and vendor partners. Write to the academy desk for seats, a campus pilot, or a partnership.':
+      'Một chương trình cho vận hành, nhóm GPU cloud, đại học và đối tác. Viết cho học viện để xin chỗ, thí điểm campus hoặc hợp tác.',
+    'University labs and workforce cohorts use the same tracks':
+      'Phòng lab đại học và nhóm lao động dùng cùng lộ trình',
+    'Vendor and operator partnerships start at the same academy desk':
+      'Hợp tác với hãng và nhà vận hành bắt đầu từ cùng hộp thư học viện',
+    'Associate tracks are live. Professional exams come next.':
+      'Lộ trình Associate đã mở. Tiếp theo là kỳ thi chuyên nghiệp.',
+    'Professional NVIDIA and AMD exams are the next published steps after the current associate paths.':
+      'Kỳ thi chuyên nghiệp NVIDIA và AMD là bước công bố tiếp theo sau các lộ trình Associate hiện tại.',
+    'Read the hall, fabric, and cooling notes before the lesson.':
+      'Đọc ghi chú về phòng máy, mạng và làm mát trước bài học.',
+    'Start the foundations track in the browser.': 'Bắt đầu lộ trình nền tảng trên trình duyệt.',
+    'Open the trainer, take the first lesson, and keep progress on this device.':
+      'Mở trình luyện, học bài đầu và giữ tiến độ trên thiết bị này.',
+    'ASG Academy has a native iOS app with the same courses and progress as the web trainer.':
+      'ASG Academy có ứng dụng iOS gốc với cùng khóa học và tiến độ như trình luyện web.',
     'Launch Web App': 'Mở ứng dụng web',
     'Open in Telegram': 'Mở trong Telegram',
     'Learning tracks': 'Lộ trình học',
