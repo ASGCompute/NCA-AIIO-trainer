@@ -41,6 +41,8 @@ test('Settings cards keep even padding and reminder controls share a 44px row', 
   assert.match(css, /\.set-card \{[^}]*padding: 16px 18px/);
   assert.match(css, /\.remind-ctl input\[type="time"\][^}]*height: 44px/);
   assert.match(app, /class="row remind-ctl"/);
+  assert.match(css, /\.set-card \{[^}]*min-width: 0/);
+  assert.match(css, /@media \(max-width: 430px\) \{\s*\.remind-ctl \{ flex-wrap: wrap; \}/);
 });
 
 test('Header Settings gear appears only on the Profile tab', () => {
