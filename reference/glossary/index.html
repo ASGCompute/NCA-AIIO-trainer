@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI infrastructure glossary | ASG Academy</title>
 <meta name="description" content="Focused reference pages on NVLink, InfiniBand, Spectrum-X, DCGM, MIG, NCCL, CDU sizing, PUE, and related cluster terms.">
-<meta name="theme-color" content="#08090C">
+<meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/reference/glossary/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
@@ -23,22 +23,50 @@
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/landing.css">
 <link rel="stylesheet" href="/reference.css">
+<script src="/scroll-top.js"></script>
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI infrastructure glossary","description":"Focused reference pages on NVLink, InfiniBand, Spectrum-X, DCGM, MIG, NCCL, CDU sizing, PUE, and related cluster terms.","url":"https://learn.asgcompute.com/reference/glossary/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this the in-app glossary?","acceptedAnswer":{"@type":"Answer","text":"The trainer still has flashcards. These pages are public, indexable notes with sources and related links."}},{"@type":"Question","name":"How often do terms change?","acceptedAnswer":{"@type":"Answer","text":"When a new GPU or NIC generation ships. Rebuild the hub from the catalog after you update the structured data."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav>
   <div class="wrap nav-in">
-    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
-    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
-    <nav class="nav-links" aria-label="Primary">
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <span class="wordmark-asg">ASG</span>
+      <span class="wordmark-academy">Academy</span>
+    </a>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary">
+      <a href="/#tracks">Tracks</a>
       <a href="/reference/">Reference</a>
-      <a href="/reference/compare/">Comparisons</a>
-      <a href="/reference/glossary/">Glossary</a>
-      <a href="/reference/rack-power-calculator/">Calculator</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
     </nav>
     <div class="nav-cta">
+      <a class="tg-link" href="https://t.me/asg_academy_bot/app"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
       <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -96,24 +124,49 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <p class="kicker">Practice the same systems</p>
-        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <a class="wordmark" href="/" aria-label="ASG Academy home">
+          <span class="wordmark-asg">ASG</span>
+          <span class="wordmark-academy">Academy</span>
+        </a>
+        <p class="kicker foot-kicker">Start learning anywhere</p>
+        <h2 class="foot-title">Web App, Telegram, iOS.</h2>
         <div class="platforms">
           <a class="btn btn-primary" href="/app/">Web App</a>
-          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram Mini App</a>
+          <button class="btn btn-ghost" type="button" data-ios-open><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> iOS App</button>
         </div>
       </div>
-      <div class="foot-links">
-        <a href="/">ASG Academy</a>
-        <a href="/reference/">Reference hub</a>
-        <a href="/guides/">Guides</a>
-        <a href="/ai/">MCP and agents</a>
-        <a href="/legal/privacy.html">Privacy</a>
+      <div class="foot-side">
+        <div class="foot-links">
+          <a href="/">ASG Academy</a>
+          <a href="/about/">About</a>
+          <a href="/teams/">Teams</a>
+          <a href="/reference/">Reference hub</a>
+          <a href="/guides/">Guides</a>
+          <a href="/reference/rack-power-calculator/">Rack calculator</a>
+          <a href="/ai/">MCP and agents</a>
+          <a href="https://asgcompute.com/">ASG Compute Inc.</a>
+          <a href="/legal/privacy.html">Privacy</a>
+          <a href="/legal/terms.html">Terms</a>
+          <a href="/legal/refunds.html">Refunds</a>
+        </div>
       </div>
     </div>
-    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+    <p class="legal">NVIDIA, AMD, and related trademarks are the property of their respective owners. Independent educational platform.</p>
   </div>
 </footer>
+<div class="modal-backdrop" data-ios-modal hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <p class="kicker">iOS App</p>
+    <h2 id="ios-title">iPhone and iPad study app</h2>
+    <p>ASG Academy has a native iOS app with the same courses and progress as the web trainer. A public App Store listing is not linked from this site yet.</p>
+    <p>Use the Web App or Telegram Mini App now. For TestFlight access or a device rollout, write to <a href="mailto:aidar@asgcompute.com">aidar@asgcompute.com</a>.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="/app/">Open Web App</a>
+      <button class="btn btn-ghost" type="button" data-ios-close>Close</button>
+    </div>
+  </div>
+</div>
 <script src="/reference.js"></script>
 </body>
 </html>

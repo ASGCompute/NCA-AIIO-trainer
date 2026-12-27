@@ -32,10 +32,25 @@
   font-size: 24px;
   letter-spacing: -.03em;
 }
-.ref-body p, .ref-body li { color: #D5DBE6; }
+.ref-body p, .ref-body li { color: var(--mute); }
 .ref-body p { margin: 0 0 14px; }
 .ref-body ul, .ref-body ol { margin: 0 0 16px; padding-left: 1.2em; }
 .ref-body a { color: var(--ember-2); }
+.ref-body a.btn,
+.ref-body a.btn-primary,
+.ref-body a.btn-ghost {
+  color: inherit;
+}
+.ref-body a.btn-primary,
+.cta-box a.btn-primary {
+  color: #08090C;
+  background: var(--ember);
+}
+.ref-body a.btn-primary:hover,
+.cta-box a.btn-primary:hover {
+  color: #08090C;
+  background: var(--ember-2);
+}
 .ref-note {
   margin: 18px 0 0;
   padding: 12px 14px;

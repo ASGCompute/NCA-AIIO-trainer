@@ -4,7 +4,7 @@
 // timing, self-explanation and worked examples that fade as the learner gets better.
 export const TUTOR = {
   en: {
-    disclaimer: 'Unofficial study material based on the public exam blueprint. Not affiliated with or endorsed by {v}. {v} and product names are trademarks of {corp}.',
+    disclaimer: 'Independent educational material based on the public exam blueprint. {v} and product names are trademarks of {corp}.',
     passKnown: 'Passing score: {0}%. Book the exam once mock exams are steadily above it.',
     passNote: 'The vendor does not publish a passing score. Treat 70% on a mock exam as an unofficial bar and book the exam once the learner scores 80%+ consistently.',
     enClause: 'give questions and options as the pack has them, in the learner\'s language; the real exam is in English, so say that once at the start and show the English original (questionEn) when they want the exam wording', localClause: 'keep questions and options in the learner\'s language, this course has no English-only exam',
@@ -33,7 +33,7 @@ export const TUTOR = {
     labels: { app: 'App', lang: 'Language', examLang: 'exam language', exam: 'Exam', q: 'questions', qs: 'questions', min: 'min', onExam: 'exam questions', counts: 'Content', topics: 'topics', cards: 'flashcards', tutor: 'How to teach with this pack', session: 'A good session', syllabus: 'Syllabus (exam blueprint)', notes: 'Cheat sheet', basics: 'Basics for beginners', glossary: 'Flashcards', bank: 'Question bank', answer: 'Answer' },
   },
   ru: {
-    disclaimer: 'Неофициальные учебные материалы по открытой программе экзамена. Не связаны с {v} и не одобрены этой компанией. {v} и названия продуктов — товарные знаки {corp}.',
+    disclaimer: 'Независимые учебные материалы по открытой программе экзамена. {v} и названия продуктов — товарные знаки {corp}.',
     passKnown: 'Проходной балл: {0}%. Записываться стоит, когда пробные экзамены стабильно выше него.',
     passNote: 'Вендор не публикует проходной балл. 70% на пробном экзамене — неофициальный ориентир; записываться стоит, когда ученик стабильно набирает 80%+.',
     enClause: 'вопросы и варианты давай так, как они в пакете, на языке ученика; сам экзамен на английском, поэтому один раз скажи об этом в начале и показывай английский оригинал (questionEn), когда ученик хочет потренировать формулировки экзамена', localClause: 'и вопросы с вариантами тоже давай на языке ученика: у этого курса нет экзамена только на английском',
@@ -62,7 +62,7 @@ export const TUTOR = {
     labels: { app: 'Приложение', lang: 'Язык', examLang: 'язык экзамена', exam: 'Экзамен', q: 'вопросов', qs: 'вопросы', min: 'мин', onExam: 'вопросов на экзамене', counts: 'Содержание', topics: 'темы', cards: 'карточки', tutor: 'Как учить по этому пакету', session: 'Хорошее занятие', syllabus: 'Программа (официальные домены экзамена)', notes: 'Конспект', basics: 'Основы для новичков', glossary: 'Карточки', bank: 'Банк вопросов', answer: 'Ответ' },
   },
   es: {
-    disclaimer: 'Material de estudio no oficial basado en el temario público del examen. Sin relación ni aval de {v}. {v} y los nombres de productos son marcas de {corp}.',
+    disclaimer: 'Material educativo independiente basado en el temario público del examen. {v} y los nombres de productos son marcas de {corp}.',
     passKnown: 'Nota de aprobado: {0}%. Reserva el examen cuando los simulacros la superen de forma constante.',
     passNote: 'El fabricante no publica la nota de aprobado. Toma el 70% en un simulacro como referencia no oficial y reserva el examen cuando el estudiante saque 80%+ de forma constante.',
     enClause: 'da las preguntas y opciones como están en el paquete, en el idioma del estudiante; el examen real es en inglés, así que dilo una vez al inicio y muestra el original en inglés (questionEn) cuando quiera practicar la redacción del examen', localClause: 'da también las preguntas y opciones en el idioma del estudiante: este curso no tiene examen solo en inglés',
@@ -91,7 +91,7 @@ export const TUTOR = {
     labels: { app: 'App', lang: 'Idioma', examLang: 'idioma del examen', exam: 'Examen', q: 'preguntas', qs: 'preguntas', min: 'min', onExam: 'preguntas en el examen', counts: 'Contenido', topics: 'temas', cards: 'tarjetas', tutor: 'Cómo enseñar con este paquete', session: 'Una buena sesión', syllabus: 'Temario (dominios oficiales del examen)', notes: 'Resumen', basics: 'Conceptos básicos', glossary: 'Tarjetas', bank: 'Banco de preguntas', answer: 'Respuesta' },
   },
   vi: {
-    disclaimer: 'Tài liệu học không chính thức dựa trên đề cương công khai của kỳ thi. Không liên kết hay được {v} chứng thực. {v} và tên sản phẩm là thương hiệu của {corp}.',
+    disclaimer: 'Tài liệu giáo dục độc lập dựa trên đề cương công khai của kỳ thi. {v} và tên sản phẩm là thương hiệu của {corp}.',
     passKnown: 'Điểm đậu: {0}%. Hãy đăng ký thi khi đề thử ổn định trên mức này.',
     passNote: 'Nhà cung cấp không công bố điểm đậu. Hãy lấy 70% trên đề thử làm mốc không chính thức và đăng ký thi khi học viên ổn định từ 80% trở lên.',
     enClause: 'đưa câu hỏi và đáp án đúng như trong gói, bằng ngôn ngữ của học viên; kỳ thi thật bằng tiếng Anh, nên nói điều đó một lần lúc đầu và hiện bản gốc tiếng Anh (questionEn) khi họ muốn luyện cách diễn đạt của đề', localClause: 'cũng đưa câu hỏi và đáp án bằng ngôn ngữ của học viên: khóa này không có kỳ thi chỉ bằng tiếng Anh',

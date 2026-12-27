@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en" class="asg-boot" data-theme="dark">
 <head>
+<script src="scroll-top.js"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ASG Academy — Master AI Infrastructure &amp; Data Centers</title>
@@ -99,8 +101,24 @@
     },
     {
       "@type": "Course",
+      "name": "ASG Compute Foundations",
+      "description": "Foundations of AI compute, accelerators, cluster networks, data center power and cooling, and AI factory practice.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "teaches": "AI infrastructure and data centers"
+    },
+    {
+      "@type": "Course",
+      "name": "ASG Agentic Foundations",
+      "description": "AI agents, MCP, Agent Cloud, and machine payment flows for partner and staff onboarding.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "teaches": "Agentic AI infrastructure"
+    },
+    {
+      "@type": "Course",
       "name": "NCA-AIIO: AI Infrastructure and Operations",
-      "description": "Interactive preparation for NVIDIA AI Infrastructure and Operations, covering GPU software stacks, DGX systems, networking, and operations.",
+      "description": "Preparation for NVIDIA AI Infrastructure and Operations, covering GPU software stacks, DGX systems, networking, and operations.",
       "provider": { "@id": "https://learn.asgcompute.com/#org" },
       "isAccessibleForFree": true,
       "educationalLevel": "Associate",
@@ -108,11 +126,46 @@
     },
     {
       "@type": "Course",
-      "name": "AI Infrastructure",
-      "description": "Foundations of AI compute, accelerators, cluster networks, data center power and cooling, and AI factory practice.",
+      "name": "NCA-AMAD: AI Model and Application Development",
+      "description": "Preparation for NVIDIA AI Model and Application Development, covering agents, inference, fine-tuning, and physical AI.",
       "provider": { "@id": "https://learn.asgcompute.com/#org" },
       "isAccessibleForFree": true,
-      "teaches": "AI infrastructure and data centers"
+      "educationalLevel": "Associate",
+      "teaches": "AI model and application development"
+    },
+    {
+      "@type": "Course",
+      "name": "ROCm Certified Associate",
+      "description": "Preparation for AMD ROCm Certified Associate, covering the ROCm stack, Instinct architecture, HIP, and profiling.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "educationalLevel": "Associate",
+      "teaches": "AMD ROCm GPU computing"
+    },
+    {
+      "@type": "Course",
+      "name": "ROCm Certified Professional prep",
+      "description": "Preparation for the announced AMD ROCm Certified Professional exam, covering multi-GPU training, serving, and fleet operations.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "educationalLevel": "Professional",
+      "teaches": "AMD ROCm professional operations"
+    },
+    {
+      "@type": "Course",
+      "name": "Data Center Design and Construction",
+      "description": "Independent course on data center site, power, cooling, cabling, commissioning, and operations.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "teaches": "Data center design and construction"
+    },
+    {
+      "@type": "Course",
+      "name": "AI Factory Design and Build",
+      "description": "Independent course on GPU rack density, liquid cooling, AI hall layout, and factory operations.",
+      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "isAccessibleForFree": true,
+      "teaches": "AI factory design and operations"
     }
   ]
 }
@@ -128,10 +181,10 @@
     </a>
     <nav class="nav-links" id="primary-nav" aria-label="Primary">
       <a href="#tracks">Tracks</a>
-      <a href="#factory">AI Factory</a>
-      <a href="#guides">Guides</a>
       <a href="/reference/">Reference</a>
-      <a href="#teams">For Teams</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
     </nav>
     <div class="nav-cta">
       <a class="tg-link" href="https://t.me/asg_academy_bot/app">
@@ -182,32 +235,9 @@
         </div>
         <p class="ios-note">
           <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-          iOS App available for on-device study, with the same courses and progress.
+          <button type="button" data-ios-open>iOS app for iPhone and iPad. Public App Store listing is not linked yet.</button>
         </p>
       </div>
-      <figure class="product-preview">
-        <div class="frame">
-          <div class="frame-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><b>learn.asgcompute.com/app</b></div>
-          <div class="product-ui">
-            <div class="product-top">
-              <strong>NCA-AIIO</strong>
-              <span>Path · 22 modules</span>
-            </div>
-            <ol class="path-list">
-              <li class="done"><span>01</span> GPU architecture</li>
-              <li class="now"><span>02</span> Cluster networking</li>
-              <li><span>03</span> Storage and pipelines</li>
-              <li><span>04</span> Cluster operations</li>
-            </ol>
-            <div class="lesson-card">
-              <p class="kicker">Today</p>
-              <strong>Rail-optimized leaf-spine</strong>
-              <p>8 questions · 12 minutes</p>
-            </div>
-          </div>
-        </div>
-        <figcaption class="sr-only">Preview of the ASG Academy trainer path and today’s lesson.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -215,23 +245,107 @@
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Learning tracks</p>
-        <h2>Two flagship paths into AI infrastructure.</h2>
-        <p class="sub">Start with certification prep or with the systems that make GPU clusters run.</p>
+        <h2>Eight tracks across ASG Compute, NVIDIA, AMD, and AI factories.</h2>
+        <p class="sub">Start with foundations, then take the certification or facility path that matches the role.</p>
       </div>
-      <div class="tracks">
-        <article class="card">
-          <p class="kicker">NCA-AIIO</p>
-          <h3>AI Infrastructure and Operations</h3>
-          <p>NVIDIA associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.</p>
-          <div class="meta"><span>22 modules</span><span>~12 hours</span><span>50-question exam</span></div>
-          <a class="btn btn-primary" href="/app/">Start Track</a>
+      <div class="track-groups">
+        <div class="track-group">
+          <h3 class="group-title">ASG Compute</h3>
+          <div class="tracks">
+            <article class="card">
+              <p class="kicker">ASG-CF</p>
+              <h3>ASG Compute Foundations</h3>
+              <p>AI compute, accelerators, cluster networks, data center power and cooling, and how an AI factory is stood up.</p>
+              <div class="meta"><span>32 modules</span><span>~16 hours</span><span>Internal final test</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+            <article class="card">
+              <p class="kicker">ASG-AF</p>
+              <h3>ASG Agentic Foundations</h3>
+              <p>AI agents, MCP, Agent Cloud, machine payments, and the operating model around agent workloads.</p>
+              <div class="meta"><span>35 modules</span><span>~16 hours</span><span>Internal final test</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+            <article class="card">
+              <p class="kicker">DC-BUILD</p>
+              <h3>Data Center Design and Construction</h3>
+              <p>Site, building, power chain, cooling plant, cabling, fire protection, commissioning, and operations.</p>
+              <div class="meta"><span>25 modules</span><span>~14 hours</span><span>Final test</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+            <article class="card">
+              <p class="kicker">DC-AI</p>
+              <h3>AI Factory Design and Build</h3>
+              <p>GPU rack density, 800 VDC and busway, liquid loops, AI hall layout, and day-2 factory operations.</p>
+              <div class="meta"><span>16 modules</span><span>~10 hours</span><span>Factory practicum</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+          </div>
+        </div>
+        <div class="track-group">
+          <h3 class="group-title">NVIDIA</h3>
+          <div class="tracks">
+            <article class="card">
+              <p class="kicker">NCA-AIIO</p>
+              <h3>AI Infrastructure and Operations</h3>
+              <p>Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.</p>
+              <div class="meta"><span>22 modules</span><span>~12 hours</span><span>50-question exam</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+            <article class="card">
+              <p class="kicker">NCA-AMAD</p>
+              <h3>AI Model and Application Development</h3>
+              <p>Associate path: agents, data flywheels, inference, fine-tuning, NVIDIA AI Enterprise, and physical AI.</p>
+              <div class="meta"><span>33 modules</span><span>~16 hours</span><span>60-question exam</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+          </div>
+        </div>
+        <div class="track-group">
+          <h3 class="group-title">AMD</h3>
+          <div class="tracks">
+            <article class="card">
+              <p class="kicker">ROCM-CA</p>
+              <h3>ROCm Certified Associate</h3>
+              <p>ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.</p>
+              <div class="meta"><span>23 modules</span><span>~12 hours</span><span>30-question exam</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+            <article class="card">
+              <p class="kicker">ROCM-CP <span class="soon-tag">Prep</span></p>
+              <h3>ROCm Certified Professional</h3>
+              <p>Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.</p>
+              <div class="meta"><span>20 modules</span><span>~12 hours</span><span>Prep track</span></div>
+              <a class="btn btn-primary" href="/app/">Start Track</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Roadmap</p>
+        <h2>Upcoming certifications and modules.</h2>
+        <p class="sub">Associate tracks are live. Professional NVIDIA and AMD exams are the next published steps.</p>
+      </div>
+      <div class="roadmap">
+        <article>
+          <p class="kicker">NVIDIA Professional</p>
+          <h3>NCP-AII, NCP-AIO, NCP-AIN, NCP-ARI</h3>
+          <p>AI Infrastructure, Operations, Networking, and Rack and Interconnect professional exams after NCA-AIIO.</p>
         </article>
-        <article class="card">
-          <p class="kicker">AI Infrastructure</p>
-          <h3>Compute, facilities, and AI factories</h3>
-          <p>Accelerators, cluster fabric, power, liquid cooling, and the economics of standing up an AI factory.</p>
-          <div class="meta"><span>32 modules</span><span>~16 hours</span><span>Factory practicum</span></div>
-          <a class="btn btn-primary" href="/app/">Start Track</a>
+        <article>
+          <p class="kicker">AMD 2027</p>
+          <h3>ROCm Certified Professional and Expert</h3>
+          <p>Professional exam targeted for Q1 2027. Expert remains a later capstone. The prep track is already in the trainer.</p>
+        </article>
+        <article>
+          <p class="kicker">Generative AI</p>
+          <h3>NCA-GENL, NCA-GENM, NCP-GENL, NCP-AAI</h3>
+          <p>LLM, multimodal, and agentic professional paths that sit beside the current AMAD associate track.</p>
         </article>
       </div>
     </div>
@@ -300,12 +414,13 @@ Facility water → CDU → cold plates
           <p class="kicker">For teams &amp; universities</p>
           <h2>Train operators, cloud teams, and the next cohort of engineers.</h2>
           <p class="sub">Use the same tracks for onboarding data center staff, cloud GPU teams, and technical university labs. Progress stays on the learner’s device or syncs through an ASG Academy account.</p>
-          <p class="band-cta"><a class="btn btn-primary" href="mailto:academy@asgcompute.com">Request Team Access</a></p>
+          <p class="band-cta"><a class="btn btn-primary" href="/teams/">Request Team Access</a></p>
         </div>
         <ul>
           <li><b>Data center operators</b>Power, cooling, commissioning, and AI hall operations.</li>
           <li><b>Cloud and GPU teams</b>Clusters, fabrics, schedulers, and inference platforms.</li>
           <li><b>Technical universities</b>A free lab companion for AI infrastructure courses.</li>
+          <li><b>Workforce and public programs</b>Shared tracks for career-switchers, agencies, and contractor cohorts.</li>
         </ul>
       </div>
     </div>
@@ -359,10 +474,10 @@ Facility water → CDU → cold plates
             <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             Telegram Mini App
           </a>
-          <span class="btn btn-ghost" aria-disabled="true">
+          <button class="btn btn-ghost" type="button" data-ios-open>
             <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
             iOS App
-          </span>
+          </button>
         </div>
       </div>
       <div class="foot-side">
@@ -385,6 +500,8 @@ Facility water → CDU → cold plates
         </nav>
         <div class="foot-links">
           <a href="/">ASG Academy</a>
+          <a href="/about/">About</a>
+          <a href="/teams/">Teams</a>
           <a href="/reference/">Reference hub</a>
           <a href="/guides/">Guides</a>
           <a href="/reference/rack-power-calculator/">Rack calculator</a>
@@ -393,12 +510,27 @@ Facility water → CDU → cold plates
           <a href="https://asgcompute.com/">ASG Compute Inc.</a>
           <a href="/ai/">MCP &amp; agents</a>
           <a href="/legal/privacy.html">Privacy</a>
+          <a href="/legal/terms.html">Terms</a>
+          <a href="/legal/refunds.html">Refunds</a>
         </div>
       </div>
     </div>
-    <p class="legal">Unofficial study platform. NVIDIA, NCA-AIIO, and related marks belong to their owners. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+    <p class="legal">NVIDIA, AMD, and related trademarks are the property of their respective owners. Independent educational platform.</p>
   </div>
 </footer>
+
+<div class="modal-backdrop" data-ios-modal hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <p class="kicker">iOS App</p>
+    <h2 id="ios-title">iPhone and iPad study app</h2>
+    <p>ASG Academy has a native iOS app with the same courses and progress as the web trainer. A public App Store listing is not linked from this site yet.</p>
+    <p>Use the Web App or Telegram Mini App now. For TestFlight access or a device rollout, write to <a href="mailto:aidar@asgcompute.com">aidar@asgcompute.com</a>.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="/app/">Open Web App</a>
+      <button class="btn btn-ghost" type="button" data-ios-close>Close</button>
+    </div>
+  </div>
+</div>
 <script src="landing.js"></script>
 </body>
 </html>

@@ -52,6 +52,8 @@ for (const page of glossary) {
 const urls = [
   '/',
   '/app/',
+  '/about/',
+  '/teams/',
   '/guides/',
   '/ai/',
   '/legal/privacy.html',

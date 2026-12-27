@@ -760,7 +760,7 @@ export const glossary = [
       ] },
     ],
     faqs: [
-      { q: 'Is ASG Academy affiliated with NVIDIA?', a: 'No. The trainer and these notes are unofficial study material.' },
+      { q: 'Is ASG Academy affiliated with NVIDIA?', a: 'No. ASG Academy is an independent educational platform. NVIDIA names are used only to describe the exam and the systems.' },
       { q: 'Are exam questions published here?', a: 'No. These pages teach the systems. Practice questions live in the trainer.' },
     ],
   }),
