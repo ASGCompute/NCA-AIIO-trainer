@@ -135,7 +135,7 @@ test('legal, auth, and AI pages include Portuguese, Arabic, and Indonesian', () 
   assert.match(ai, /pt: \{ openApp:/);
   assert.match(ai, /ar: \{ openApp:/);
   assert.match(ai, /id: \{ openApp:/);
-  assert.match(ai, /<\/em>/);
+  assert.match(ai, /Quiz from ASG Academy in Claude, ChatGPT, or Cursor/);
   assert.match(ai, /Português/);
 });
 

@@ -26,7 +26,7 @@ function objSVG(k, lv, lb) {
   const on = i => i < [0, 3, 6, 99][lv];
   const led = (x, y, i, c = '#9be12a', r = 1.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${on(i) ? c : '#23262a'}" class="${on(i) && lv >= 2 && i % 3 === 0 ? 'blink' : ''}" style="animation-delay:${(i * .23) % 1.2}s"/>`;
   const box = (x, y, w, h, f = 'url(#hwDark)', rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="#0b0c0d" stroke-width=".8"/><rect x="${x + .6}" y="${y + .6}" width="${w - 1.2}" height="${Math.min(h * .45, 10)}" rx="${rx}" fill="url(#hwGlass)"/>`;
-  const txt = (x, y, s0, size = 7, fill = '#cfd5dc', anchor = 'middle', w = 700, s = lb && lb[s0] !== undefined ? lb[s0] : s0) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Manrope, sans-serif">${s}</text>`;
+  const txt = (x, y, s0, size = 7, fill = '#cfd5dc', anchor = 'middle', w = 700, s = lb && lb[s0] !== undefined ? lb[s0] : s0) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Inter, sans-serif">${s}</text>`;
   const mono = (x, y, s0, size = 6, fill = '#9be12a', s = lb && lb[s0] !== undefined ? lb[s0] : s0) => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="JetBrains Mono, monospace">${s}</text>`;
   const floor = (w = 120) => `<ellipse cx="80" cy="103" rx="${w / 2}" ry="5" fill="url(#hwFloor)"/>`;
   const osfp = (x, y, i) => `<rect x="${x}" y="${y}" width="6.4" height="5" rx=".6" fill="url(#hwSteel)" stroke="#2b2f34" stroke-width=".4"/><rect x="${x + 1}" y="${y + 1.2}" width="4.4" height="2.6" fill="${on(i) ? '#111' : '#3b3f45'}"/>`;

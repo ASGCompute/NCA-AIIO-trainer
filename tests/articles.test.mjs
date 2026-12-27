@@ -123,7 +123,7 @@ test('sitemap, service worker, and marketing chrome include the articles URLs', 
     assert.match(sw, new RegExp(`\\./articles/${lang.slug}/`));
     assert.match(sw, new RegExp(`\\./articles/wave-2/${lang.slug}/`));
   }
-  assert.match(sw, /aiio-path-v135/);
+  assert.match(sw, /aiio-path-v136/);
   assert.match(landing, /href="\/articles\/"/);
   assert.match(read('about/index.html'), /href="\/articles\/"/);
   assert.match(read('site-lang.js'), /data-page-lang/);
