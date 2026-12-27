@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Build static /articles pages from Wave 1 markdown editions.
+// Build static /articles pages from Wave 1 and Wave 2 markdown editions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'articles', 'src');
+const SRC_WAVE2 = join(SRC, 'wave-2');
 const ORIGIN = 'https://learn.asgcompute.com';
 const UPDATED = '2026-12-27';
 
@@ -59,6 +60,7 @@ function parseMarkdown(body) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i += 1; continue; }
+    if (/^<\/?div\b/i.test(line.trim())) { i += 1; continue; }
     if (line.startsWith('# ')) { blocks.push({ type: 'h1', text: line.slice(2).trim() }); i += 1; continue; }
     if (line.startsWith('## ')) { blocks.push({ type: 'h2', text: line.slice(3).trim() }); i += 1; continue; }
     if (line.startsWith('### ')) { blocks.push({ type: 'h3', text: line.slice(4).trim() }); i += 1; continue; }
@@ -104,7 +106,7 @@ function parseMarkdown(body) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^#{1,3} /.test(lines[i]) && !lines[i].startsWith('|') && !lines[i].startsWith('>') && !/^\d+\.\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !/^<\/?div\b/i.test(lines[i].trim()) && !/^#{1,3} /.test(lines[i]) && !lines[i].startsWith('|') && !lines[i].startsWith('>') && !/^\d+\.\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i])) {
       para.push(lines[i]);
       i += 1;
     }
@@ -154,20 +156,24 @@ function faqFrom(blocks) {
   return faq;
 }
 
-function hreflangTags(currentPath) {
-  const tags = LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${ORIGIN}/articles/${l.slug}/">`);
-  tags.push(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}/articles/en/">`);
+function articlePath(lang, wave) {
+  return wave === 2 ? `/articles/wave-2/${lang.slug}/` : `/articles/${lang.slug}/`;
+}
+
+function hreflangTags(wave = 1) {
+  const tags = LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${ORIGIN}${articlePath(l, wave)}">`);
+  tags.push(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}${articlePath(LANGS[0], wave)}">`);
   return tags.join('\n');
 }
 
-function langPills(current) {
+function langPills(current, wave = 1) {
   return `<nav class="lang-pills" aria-label="Article languages">${LANGS.map((l) => {
     const on = l.slug === current ? ' aria-current="page"' : '';
-    return `<a href="/articles/${l.slug}/" hreflang="${l.hreflang}" lang="${l.htmlLang}"${on}>${esc(l.native)}</a>`;
+    return `<a href="${articlePath(l, wave)}" hreflang="${l.hreflang}" lang="${l.htmlLang}"${on}>${esc(l.native)}</a>`;
   }).join('')}</nav>`;
 }
 
-function chromeHead({ title, description, canonical, lang, dir, ogType, extra = '' }) {
+function chromeHead({ title, description, canonical, lang, dir, ogType, extra = '', wave = 1 }) {
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}" data-theme="dark" data-page-lang="${lang}" data-page-dir="${dir}">
 <head>
@@ -179,7 +185,7 @@ function chromeHead({ title, description, canonical, lang, dir, ogType, extra = 
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="${canonical}">
-${hreflangTags(canonical)}
+${hreflangTags(wave)}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="ASG Academy">
 <meta property="og:title" content="${esc(title)}">
@@ -345,18 +351,21 @@ function write(rel, html) {
   writeFileSync(file, html);
 }
 
-const editions = LANGS.map((lang) => {
-  const raw = readFileSync(join(SRC, `${lang.slug}.md`), 'utf8');
-  if (raw.includes('\u2014')) throw new Error(`${lang.slug}.md contains an em dash`);
-  const { meta, body } = parseFrontMatter(raw);
-  const blocks = parseMarkdown(body);
-  const h1 = blocks.find((b) => b.type === 'h1');
-  if (!h1) throw new Error(`${lang.slug}: missing h1`);
-  return { lang, meta, blocks, h1: h1.text, faq: faqFrom(blocks) };
-});
+function loadEditions(srcDir, label) {
+  return LANGS.map((lang) => {
+    const raw = readFileSync(join(srcDir, `${lang.slug}.md`), 'utf8');
+    if (raw.includes('\u2014')) throw new Error(`${label}/${lang.slug}.md contains an em dash`);
+    if (/nvidia partner/i.test(raw)) throw new Error(`${label}/${lang.slug}.md contains an NVIDIA partner claim`);
+    const { meta, body } = parseFrontMatter(raw);
+    const blocks = parseMarkdown(body);
+    const h1 = blocks.find((b) => b.type === 'h1');
+    if (!h1) throw new Error(`${label}/${lang.slug}: missing h1`);
+    return { lang, meta, blocks, h1: h1.text, faq: faqFrom(blocks) };
+  });
+}
 
-for (const ed of editions) {
-  const canonical = `${ORIGIN}/articles/${ed.lang.slug}/`;
+function writeEdition(ed, wave) {
+  const canonical = `${ORIGIN}${articlePath(ed.lang, wave)}`;
   const title = ed.meta['SEO title'] || ed.h1;
   const description = ed.meta['Meta description'] || '';
   const html = `${chromeHead({
@@ -367,6 +376,7 @@ for (const ed of editions) {
     dir: ed.lang.dir,
     ogType: 'article',
     extra: articleJsonLd(ed.lang, title, description, canonical, ed.faq),
+    wave,
   })}
 ${header()}
 <main id="main">
@@ -374,7 +384,7 @@ ${header()}
     <section class="page-hero">
       <div class="wrap">
         <p class="kicker">Articles · ${esc(ed.lang.native)}</p>
-        ${langPills(ed.lang.slug)}
+        ${langPills(ed.lang.slug, wave)}
         <h1>${inline(ed.h1)}</h1>
         <p class="lead">ASG Academy</p>
       </div>
@@ -389,11 +399,30 @@ ${renderBlocks(ed.blocks.filter((b) => b.type !== 'h1'))}
   </article>
 </main>
 ${footer()}`;
-  write(`articles/${ed.lang.slug}/index.html`, html);
+  const rel = wave === 2
+    ? `articles/wave-2/${ed.lang.slug}/index.html`
+    : `articles/${ed.lang.slug}/index.html`;
+  write(rel, html);
 }
 
+function hubCards(editions, wave) {
+  return editions.map((ed) => `        <article class="guide">
+          <p class="kicker">${esc(ed.lang.native)}</p>
+          <h3>${inline(ed.h1)}</h3>
+          <p>${esc(ed.meta['Meta description'] || '')}</p>
+          <a href="${articlePath(ed.lang, wave)}">Read the ${esc(ed.lang.name)} edition</a>
+        </article>`).join('\n');
+}
+
+const editions = loadEditions(SRC, 'wave-1');
+const wave2 = loadEditions(SRC_WAVE2, 'wave-2');
+
+for (const ed of editions) writeEdition(ed, 1);
+for (const ed of wave2) writeEdition(ed, 2);
+
 const hubTitle = 'ASG Academy Articles | GPU clusters, rack physics, and certification prep';
-const hubDesc = 'Wave 1 ASG Academy articles on GPU cluster architecture, 120 kW rack physics, and NVIDIA NCA-AIIO and AMD certification prep, in seven languages.';
+const hubDesc = 'ASG Academy articles on GPU cluster architecture, 120 kW rack physics, certification prep, and the AI infrastructure engineer shortage, in seven languages.';
+const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 }))];
 const hubJson = `<script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -401,10 +430,10 @@ const hubJson = `<script type="application/ld+json">${JSON.stringify({
   description: hubDesc,
   url: `${ORIGIN}/articles/`,
   publisher: { '@type': 'Organization', name: 'ASG Compute', url: 'https://asgcompute.com/' },
-  hasPart: editions.map((ed) => ({
+  hasPart: hubParts.map(({ ed, wave }) => ({
     '@type': 'Article',
     headline: ed.meta['SEO title'] || ed.h1,
-    url: `${ORIGIN}/articles/${ed.lang.slug}/`,
+    url: `${ORIGIN}${articlePath(ed.lang, wave)}`,
     inLanguage: ed.lang.htmlLang,
     author: { '@type': 'Person', name: 'Aidar Sabirov' },
   })),
@@ -425,19 +454,25 @@ ${header()}
     <div class="wrap">
       <p class="kicker">Articles</p>
       <h1>GPU clusters, rack physics, and certification prep.</h1>
-      <p class="lead">The same Wave 1 article in seven languages. Each edition is a canonical page on learn.asgcompute.com.</p>
+      <p class="lead">Wave 1 and Wave 2 articles in seven languages. Each edition is a canonical page on learn.asgcompute.com.</p>
       ${langPills('')}
     </div>
   </section>
   <section class="section" style="padding-top:12px">
     <div class="wrap">
+      <p class="kicker">Wave 1</p>
       <div class="article-grid">
-${editions.map((ed) => `        <article class="guide">
-          <p class="kicker">${esc(ed.lang.native)}</p>
-          <h3>${inline(ed.h1)}</h3>
-          <p>${esc(ed.meta['Meta description'] || '')}</p>
-          <a href="/articles/${ed.lang.slug}/">Read the ${esc(ed.lang.name)} edition</a>
-        </article>`).join('\n')}
+${hubCards(editions, 1)}
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:12px">
+    <div class="wrap">
+      <p class="kicker">Wave 2</p>
+      <h2>The AI infrastructure engineer shortage in 2027.</h2>
+      ${langPills('', 2)}
+      <div class="article-grid">
+${hubCards(wave2, 2)}
       </div>
     </div>
   </section>
@@ -445,4 +480,4 @@ ${editions.map((ed) => `        <article class="guide">
 ${footer()}`;
 write('articles/index.html', hubHtml);
 
-console.log('Wrote articles hub and', editions.length, 'language editions');
+console.log('Wrote articles hub and', editions.length + wave2.length, 'language editions');
