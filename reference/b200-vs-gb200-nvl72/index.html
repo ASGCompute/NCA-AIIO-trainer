@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HGX B200 vs GB200 NVL72: 8-GPU node vs 72-GPU rack | ASG Academy</title>
+<meta name="description" content="Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/b200-vs-gb200-nvl72/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="HGX B200 vs GB200 NVL72: 8-GPU node vs 72-GPU rack | ASG Academy">
+<meta property="og:description" content="Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/b200-vs-gb200-nvl72/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HGX B200 vs GB200 NVL72: 8-GPU node vs 72-GPU rack | ASG Academy">
+<meta name="twitter:description" content="Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"B200 vs GB200 NVL72","description":"Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.","url":"https://learn.asgcompute.com/reference/b200-vs-gb200-nvl72/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/b200-vs-gb200-nvl72/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"B200 vs GB200 NVL72","item":"https://learn.asgcompute.com/reference/b200-vs-gb200-nvl72/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is GB200 NVL72 just nine HGX B200 servers?","acceptedAnswer":{"@type":"Answer","text":"No. The NVLink domain, Grace CPUs, liquid cooling, and rack power path are different. Scale-out networking is also designed as a rack, not as loose 8-GPU nodes."}},{"@type":"Question","name":"How much HBM is in one NVL72?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA lists 13.4 TB of HBM3e and 576 TB/s of GPU memory bandwidth for GB200 NVL72."}},{"@type":"Question","name":"What cooling does NVL72 need?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA describes GB200 NVL72 as a liquid-cooled rack-scale design. Plan CDUs, facility water, and leak detection with the rack vendor."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/compare/">Comparisons</a><span>/</span><span>B200 vs GB200 NVL72</span></nav>
+    <p class="kicker">Comparison</p>
+    <h1>B200 vs GB200 NVL72</h1>
+    <p class="lead">HGX B200 is an 8-GPU x86 server. GB200 NVL72 is a liquid-cooled rack with 72 Blackwell GPUs and 36 Grace CPUs in one NVLink domain.</p>
+  </div>
+  <div class="ref-layout">
+    <article class="ref-body">
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Spec</th><th>HGX B200 node</th><th>GB200 NVL72</th></tr></thead><tbody><tr><td>GPUs</td><td>8 Blackwell</td><td>72 Blackwell</td></tr><tr><td>CPUs</td><td>x86 host CPUs</td><td>36 Grace CPUs</td></tr><tr><td>NVLink domain</td><td>8 GPUs, 14.4 TB/s aggregate</td><td>72 GPUs, 130 TB/s</td></tr><tr><td>GPU memory</td><td>1.44 TB HBM3e</td><td>13.4 TB HBM3e</td></tr><tr><td>Cooling</td><td>Often air-cooled chassis</td><td>Liquid-cooled rack</td></tr><tr><td>Scale-out</td><td>ConnectX per GPU</td><td>ConnectX and BlueField per tray</td></tr></tbody></table></div>
+      <h2>Domain size is the product</h2><p>On HGX B200, NVLink 5 and NVSwitch connect eight GPUs. Tensor parallel groups larger than eight leave the node and hit InfiniBand or Ethernet.</p><p>GB200 NVL72 keeps 72 GPUs inside one NVLink domain at 130 TB/s. That is why trillion-parameter inference and wide MoE routing prefer the rack, not a pile of 8-GPU servers.</p>
+<h2>CPU and memory model</h2><p>GB200 pairs one Grace CPU with two Blackwell GPUs on NVLink-C2C. Host memory is LPDDR5X on Grace, not a classic dual-socket x86 map.</p><p>Operators coming from HGX need new firmware paths, new rack PDUs, and a liquid loop. The CUDA programming model stays familiar. The machine does not.</p>
+<h2>When 8-GPU nodes still win</h2><p>Smaller inference fleets, mixed tenants, and halls without facility water still fit HGX B200. Buy NVL72 when the model wants a 72-GPU NVLink domain and the hall can feed a 120 kW class rack.</p>
+      <h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Is GB200 NVL72 just nine HGX B200 servers?</summary><p>No. The NVLink domain, Grace CPUs, liquid cooling, and rack power path are different. Scale-out networking is also designed as a rack, not as loose 8-GPU nodes.</p></details><details><summary>How much HBM is in one NVL72?</summary><p>NVIDIA lists 13.4 TB of HBM3e and 576 TB/s of GPU memory bandwidth for GB200 NVL72.</p></details><details><summary>What cooling does NVL72 need?</summary><p>NVIDIA describes GB200 NVL72 as a liquid-cooled rack-scale design. Plan CDUs, facility water, and leak detection with the rack vendor.</p></details></div>
+      <h2>Sources</h2><ul><li><a href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/" rel="noopener noreferrer">NVIDIA GB200 NVL72 product page</a></li><li><a href="https://www.nvidia.com/en-us/data-center/hgx/" rel="noopener noreferrer">NVIDIA HGX platform page</a></li></ul>
+      <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
+    </article>
+    <aside class="side">
+    <div class="cta-box">
+      <p>These notes sit next to the interactive lessons. Open the trainer when you want diagrams, flashcards, and a mock exam.</p>
+      <a class="btn btn-primary" href="/app/">Open the trainer</a>
+    </div>
+    <div class="side-card">
+      <h2>Related pages</h2>
+      <a href="/reference/gb200-nvl72/">GB200 NVL72</a>
+      <a href="/reference/nvswitch/">NVSwitch</a>
+      <a href="/reference/liquid-cooling-vs-air-cooling/">Liquid vs air cooling</a>
+      <a href="/reference/rack-power-120kw-cdu/">120 kW rack power and CDU sizing</a>
+      <a href="/reference/grace-cpu/">Grace CPU</a>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

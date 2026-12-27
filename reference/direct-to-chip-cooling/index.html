@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direct-to-chip liquid cooling for GPUs | ASG Academy</title>
+<meta name="description" content="Direct-to-chip cooling puts cold plates on GPUs and CPUs and moves heat through a secondary loop to a CDU.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/direct-to-chip-cooling/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="Direct-to-chip liquid cooling for GPUs | ASG Academy">
+<meta property="og:description" content="Direct-to-chip cooling puts cold plates on GPUs and CPUs and moves heat through a secondary loop to a CDU.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/direct-to-chip-cooling/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Direct-to-chip liquid cooling for GPUs | ASG Academy">
+<meta name="twitter:description" content="Direct-to-chip cooling puts cold plates on GPUs and CPUs and moves heat through a secondary loop to a CDU.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Direct-to-chip cooling","description":"Direct-to-chip cooling puts cold plates on GPUs and CPUs and moves heat through a secondary loop to a CDU.","url":"https://learn.asgcompute.com/reference/direct-to-chip-cooling/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/direct-to-chip-cooling/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"Direct-to-chip cooling","item":"https://learn.asgcompute.com/reference/direct-to-chip-cooling/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is immersion the same as DTC?","acceptedAnswer":{"@type":"Answer","text":"No. Immersion baths the server in dielectric fluid. DTC keeps fluid in plates and hoses."}},{"@type":"Question","name":"Does DTC remove all rack heat?","acceptedAnswer":{"@type":"Answer","text":"Usually not. Plan residual air for parts without cold plates."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/glossary/">Glossary</a><span>/</span><span>Direct-to-chip cooling</span></nav>
+    <p class="kicker">Glossary</p>
+    <h1>Direct-to-chip cooling</h1>
+    <p class="lead">Direct-to-chip, or DTC, cooling uses cold plates on the hottest chips. It is the usual liquid method for modern GPU servers and NVL racks.</p>
+  </div>
+  <div class="ref-layout">
+    <article class="ref-body">
+      
+      <h2>Loops</h2><p>The technology cooling loop runs through the rack. The CDU isolates it from facility water so chemistry and pressure stay under control.</p><p>Quick disconnects, drip trays, and leak sensors are part of the design, not accessories.</p>
+      <h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Is immersion the same as DTC?</summary><p>No. Immersion baths the server in dielectric fluid. DTC keeps fluid in plates and hoses.</p></details><details><summary>Does DTC remove all rack heat?</summary><p>Usually not. Plan residual air for parts without cold plates.</p></details></div>
+      
+      <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
+    </article>
+    <aside class="side">
+    <div class="cta-box">
+      <p>These notes sit next to the interactive lessons. Open the trainer when you want diagrams, flashcards, and a mock exam.</p>
+      <a class="btn btn-primary" href="/app/">Open the trainer</a>
+    </div>
+    <div class="side-card">
+      <h2>Related pages</h2>
+      <a href="/reference/cdu/">CDU coolant distribution unit</a>
+      <a href="/reference/liquid-cooling-vs-air-cooling/">Liquid vs air cooling</a>
+      <a href="/reference/rack-power-120kw-cdu/">120 kW rack power and CDU sizing</a>
+      <a href="/reference/rear-door-heat-exchanger/">Rear-door heat exchangers</a>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

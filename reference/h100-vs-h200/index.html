@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy</title>
+<meta name="description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/h100-vs-h200/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy">
+<meta property="og:description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/h100-vs-h200/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy">
+<meta name="twitter:description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H100 vs H200","description":"Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.","url":"https://learn.asgcompute.com/reference/h100-vs-h200/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h100-vs-h200/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H100 vs H200","item":"https://learn.asgcompute.com/reference/h100-vs-h200/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is H200 a new architecture?","acceptedAnswer":{"@type":"Answer","text":"No. H200 is Hopper with HBM3e. Compute generation stays Hopper. The jump is memory capacity and bandwidth."}},{"@type":"Question","name":"Does H200 need a new NVLink fabric?","acceptedAnswer":{"@type":"Answer","text":"No. H200 SXM uses NVLink 4 at 900 GB/s, the same generation as H100 SXM."}},{"@type":"Question","name":"Does the higher memory change rack power?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA lists H200 SXM TDP up to 700 W, matching H100 SXM. Confirm the OEM server power supply and inlet temperature for the exact chassis."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/compare/">Comparisons</a><span>/</span><span>H100 vs H200</span></nav>
+    <p class="kicker">Comparison</p>
+    <h1>H100 vs H200</h1>
+    <p class="lead">H200 keeps the Hopper compute die and NVLink 4 fabric of H100, then raises memory capacity and bandwidth. That is why inference and long-context jobs often move first.</p>
+  </div>
+  <div class="ref-layout">
+    <article class="ref-body">
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Spec</th><th>H100 SXM</th><th>H200 SXM</th></tr></thead><tbody><tr><td>Architecture</td><td>Hopper</td><td>Hopper</td></tr><tr><td>Memory</td><td>80 GB HBM3</td><td>141 GB HBM3e</td></tr><tr><td>Memory bandwidth</td><td>3.35 TB/s</td><td>4.8 TB/s</td></tr><tr><td>TDP</td><td>Up to 700 W</td><td>Up to 700 W</td></tr><tr><td>NVLink</td><td>NVLink 4, 900 GB/s</td><td>NVLink 4, 900 GB/s</td></tr><tr><td>8-GPU node memory</td><td>640 GB</td><td>1,128 GB</td></tr></tbody></table></div>
+      <h2>What actually changes</h2><p>H100 SXM ships with 80 GB of HBM3 at 3.35 TB/s. H200 SXM raises that to 141 GB of HBM3e at 4.8 TB/s. NVIDIA lists both SXM parts at up to 700 W, and both use NVLink 4 at 900 GB/s per GPU.</p><p>An 8-GPU HGX node therefore moves from 640 GB to 1,128 GB of GPU memory without changing the NVSwitch generation. Tensor parallel jobs that were spilling KV cache on H100 often fit on H200 with less offload.</p>
+<h2>When H100 is still the right buy</h2><p>If the cluster is already full of H100 and the models fit, the cheaper path is more of the same SKU, same NICs, and the same spare pool. H200 helps most when memory capacity or bandwidth is the limiter, not raw Tensor Core count.</p><p>Training stacks that are already tuned on H100 CUDA and Transformer Engine builds can stay put until a memory-bound inference fleet needs the extra HBM.</p>
+<h2>Hall and operations notes</h2><p>Power and cooling stay in the same class as H100 HGX. The operational change is software: MIG slices on H200 SXM are listed at 18 GB, and inventory, firmware, and DCGM dashboards need the new device IDs.</p>
+      <h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Is H200 a new architecture?</summary><p>No. H200 is Hopper with HBM3e. Compute generation stays Hopper. The jump is memory capacity and bandwidth.</p></details><details><summary>Does H200 need a new NVLink fabric?</summary><p>No. H200 SXM uses NVLink 4 at 900 GB/s, the same generation as H100 SXM.</p></details><details><summary>Does the higher memory change rack power?</summary><p>NVIDIA lists H200 SXM TDP up to 700 W, matching H100 SXM. Confirm the OEM server power supply and inlet temperature for the exact chassis.</p></details></div>
+      <h2>Sources</h2><ul><li><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components" rel="noopener noreferrer">NVIDIA HGX H100/H200/B200 reference architecture</a></li><li><a href="https://www.nvidia.com/en-us/data-center/h200/" rel="noopener noreferrer">NVIDIA H200 product page</a></li></ul>
+      <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
+    </article>
+    <aside class="side">
+    <div class="cta-box">
+      <p>These notes sit next to the interactive lessons. Open the trainer when you want diagrams, flashcards, and a mock exam.</p>
+      <a class="btn btn-primary" href="/app/">Open the trainer</a>
+    </div>
+    <div class="side-card">
+      <h2>Related pages</h2>
+      <a href="/reference/h100-vs-b200/">H100 vs B200</a>
+      <a href="/reference/h200-vs-mi300x/">H200 vs MI300X</a>
+      <a href="/reference/hbm3e/">HBM3e</a>
+      <a href="/reference/nvlink-5/">NVLink 5</a>
+      <a href="/reference/mig-vs-mps/">MIG vs MPS</a>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

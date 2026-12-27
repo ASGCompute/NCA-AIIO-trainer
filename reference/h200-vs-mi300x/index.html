@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA H200 vs AMD Instinct MI300X | ASG Academy</title>
+<meta name="description" content="H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/h200-vs-mi300x/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="NVIDIA H200 vs AMD Instinct MI300X | ASG Academy">
+<meta property="og:description" content="H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/h200-vs-mi300x/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NVIDIA H200 vs AMD Instinct MI300X | ASG Academy">
+<meta name="twitter:description" content="H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H200 vs MI300X","description":"H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.","url":"https://learn.asgcompute.com/reference/h200-vs-mi300x/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h200-vs-mi300x/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H200 vs MI300X","item":"https://learn.asgcompute.com/reference/h200-vs-mi300x/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can NCCL run on MI300X?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA NCCL is for NVIDIA GPUs. AMD platforms use RCCL for collectives."}},{"@type":"Question","name":"Which GPU has more memory?","acceptedAnswer":{"@type":"Answer","text":"MI300X has 192 GB. H200 SXM has 141 GB."}},{"@type":"Question","name":"Are the 8-GPU servers interchangeable?","acceptedAnswer":{"@type":"Answer","text":"No. Baseboards, firmware, drivers, and fabrics differ. Treat them as separate fleets."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/compare/">Comparisons</a><span>/</span><span>H200 vs MI300X</span></nav>
+    <p class="kicker">Comparison</p>
+    <h1>H200 vs MI300X</h1>
+    <p class="lead">H200 and MI300X both target large-memory inference and training, but they sit on different software stacks and scale-up fabrics.</p>
+  </div>
+  <div class="ref-layout">
+    <article class="ref-body">
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Spec</th><th>H200 SXM</th><th>MI300X</th></tr></thead><tbody><tr><td>Vendor</td><td>NVIDIA</td><td>AMD</td></tr><tr><td>Memory</td><td>141 GB HBM3e</td><td>192 GB HBM3</td></tr><tr><td>Memory bandwidth</td><td>4.8 TB/s</td><td>5.3 TB/s</td></tr><tr><td>Board power</td><td>Up to 700 W</td><td>750 W peak TBP</td></tr><tr><td>Scale-up</td><td>NVLink 4, 900 GB/s</td><td>Infinity Fabric, 128 GB/s per link</td></tr><tr><td>Software</td><td>CUDA, NCCL</td><td>ROCm, RCCL</td></tr></tbody></table></div>
+      <h2>Memory vs ecosystem</h2><p>MI300X carries 192 GB HBM3 at 5.3 TB/s and a 750 W peak board power. H200 carries 141 GB HBM3e at 4.8 TB/s and up to 700 W. On paper MI300X wins capacity. In production the stack decides more often than the datasheet.</p><p>CUDA, NCCL, and NGC containers are the default path on H200. MI300X wants ROCm, RCCL, and a team that can debug HIP kernels.</p>
+<h2>8-GPU platforms</h2><p>HGX H200 uses NVSwitch for all-to-all NVLink. The MI300X platform places eight OAMs on a UBB with Infinity Fabric links at 128 GB/s bidirectional per link.</p><p>Do not copy an NVIDIA rail-optimized NIC plan onto an Instinct platform without checking the AMD reference design.</p>
+<h2>Study note</h2><p>NCA-AIIO stays on the NVIDIA stack. AMD Instinct learners should still know HBM, Infinity Fabric, and ROCm so they can compare offers without mixing the vocabularies.</p>
+      <h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Can NCCL run on MI300X?</summary><p>NVIDIA NCCL is for NVIDIA GPUs. AMD platforms use RCCL for collectives.</p></details><details><summary>Which GPU has more memory?</summary><p>MI300X has 192 GB. H200 SXM has 141 GB.</p></details><details><summary>Are the 8-GPU servers interchangeable?</summary><p>No. Baseboards, firmware, drivers, and fabrics differ. Treat them as separate fleets.</p></details></div>
+      <h2>Sources</h2><ul><li><a href="https://www.nvidia.com/en-us/data-center/h200/" rel="noopener noreferrer">NVIDIA H200 product page</a></li><li><a href="https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html" rel="noopener noreferrer">AMD Instinct MI300X product page</a></li></ul>
+      <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
+    </article>
+    <aside class="side">
+    <div class="cta-box">
+      <p>These notes sit next to the interactive lessons. Open the trainer when you want diagrams, flashcards, and a mock exam.</p>
+      <a class="btn btn-primary" href="/app/">Open the trainer</a>
+    </div>
+    <div class="side-card">
+      <h2>Related pages</h2>
+      <a href="/reference/h100-vs-mi300x/">H100 vs MI300X</a>
+      <a href="/reference/mi300x-vs-mi325x/">MI300X vs MI325X</a>
+      <a href="/reference/rocm/">ROCm</a>
+      <a href="/reference/infinity-fabric/">AMD Infinity Fabric</a>
+      <a href="/reference/hbm3e/">HBM3e</a>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

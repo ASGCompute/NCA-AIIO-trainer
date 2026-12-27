@@ -30,6 +30,8 @@
 
 Корень сайта — флагманская витрина (`index.html`). Интерактивное приложение живёт на `/app/` (`app/index.html`). Telegram Mini App, `?startapp=`, `?app=1`, `#/app` и старые deep link (`?go=`, `?pro_session=`, `#pro`) сразу открывают приложение.
 
+Публичный справочник: `/reference/` (сравнения GPU, глоссарий, калькулятор стойки). Страницы собираются из структурированных данных: `node tools/build-reference.mjs`. Карта сайта: `sitemap.xml`.
+
 Запуск локально: `python3 -m http.server` в корне репозитория. Витрина: http://localhost:8000/ · приложение: http://localhost:8000/app/.
 
 ## ИИ-репетитор и MCP
