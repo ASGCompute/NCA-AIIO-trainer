@@ -516,6 +516,7 @@ a.btn-primary:hover,
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 22px;
+  scroll-margin-top: 84px;
 }
 .guide h3 { min-height: 3.2em; }
 .guide:hover { background: var(--elev); }

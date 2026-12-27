@@ -118,6 +118,8 @@ test('pages reset scroll to the top unless a hash anchor is present', () => {
   assert.match(js, /history\.scrollRestoration = 'manual'/);
   assert.match(js, /window\.scrollTo\(0, 0\)/);
   assert.match(js, /location\.hash/);
+  assert.match(js, /scrollIntoView/);
+  assert.match(readFileSync(join(ROOT, 'landing.css'), 'utf8'), /\.guide \{[\s\S]*scroll-margin-top: 84px/);
   for (const rel of ['index.html', 'about/index.html', 'teams/index.html', 'guides/index.html', 'legal/privacy.html', 'reference/index.html', 'app/index.html', 'ai/index.html']) {
     assert.match(readFileSync(join(ROOT, rel), 'utf8'), /scroll-top\.js/, rel);
   }
