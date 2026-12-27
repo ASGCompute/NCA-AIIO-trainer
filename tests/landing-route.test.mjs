@@ -15,9 +15,13 @@ const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
 
 test('root is the marketing storefront and /app keeps the interactive shell', () => {
-  assert.match(landing, /Master AI Infrastructure/);
-  assert.match(landing, /Launch Web App/);
-  assert.match(landing, /Open in Telegram/);
+  assert.match(landing, /Go from GPU basics to a certification exam/);
+  assert.match(landing, /Start free/);
+  assert.match(landing, /Telegram Mini App/);
+  assert.doesNotMatch(landing, /Public App Store listing is not linked yet/);
+  assert.doesNotMatch(landing, /data-preview-tab/);
+  assert.match(landing, /assets\/landing\/trainer-exam\.webp/);
+  assert.match(landing, /id="start"/);
   assert.match(landing, /application\/ld\+json/);
   assert.doesNotMatch(landing, /src="app\.js"/);
   assert.match(app, /src="app\.js"/);
@@ -73,7 +77,11 @@ test('landing header, hero, and mobile menu stay clean and accessible', () => {
   assert.match(css, /\.theme-toggle/);
   assert.match(css, /\.lsel/);
   assert.match(css, /\[data-theme="light"\]/);
+  assert.match(css, /html\[data-theme="dark"\]/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /86svh/);
   assert.match(js, /asg-academy-theme/);
+  assert.match(js, /startViewTransition/);
 });
 
 test('regular web visits stay on the landing page', () => {

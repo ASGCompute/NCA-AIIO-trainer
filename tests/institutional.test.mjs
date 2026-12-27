@@ -59,15 +59,14 @@ test('B2B conversion blocks use exact institutional copy and academy mailto CTAs
   assert.match(landing, /Request team training/);
   assert.match(landing, /Explore team programs/);
   assert.match(landing, /mailto:academy@asgcompute.com\?subject=Team%20Training%20Inquiry%20-%20ASG%20Academy/);
-  assert.match(landing, /PARTNERSHIPS &amp; ECOSYSTEM/);
-  assert.match(landing, /Partner with ASG Academy/);
-  assert.match(landing, /Discuss a partnership/);
-  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Partnership%20Inquiry%20-%20ASG%20Academy/);
   assert.match(landing, /Team training, university pilots, and vendor partnerships:/);
-  const teamBlock = landing.slice(landing.indexOf('id="team-training"'), landing.indexOf('id="roadmap"'));
-  const partnerBlock = landing.slice(landing.indexOf('id="partnerships"'), landing.indexOf('</main>'));
+  assert.match(landing, /mailto:academy@asgcompute.com/);
+  const teamBlock = landing.slice(landing.indexOf('id="teams"'), landing.indexOf('id="roadmap"'));
+  assert.match(teamBlock, /Request team training/);
+  assert.match(teamBlock, /academy@asgcompute.com/);
   assert.doesNotMatch(teamBlock, /—/);
-  assert.doesNotMatch(partnerBlock, /—/);
+  assert.doesNotMatch(landing, /id="partnerships"/);
+  assert.doesNotMatch(landing, /id="team-training"/);
   assert.doesNotMatch(teams, /—/);
   assert.match(teams, /FOR DATA CENTER &amp; AI INFRASTRUCTURE TEAMS/);
   assert.match(teams, /LOW-FRICTION EVALUATION/);
@@ -116,6 +115,9 @@ test('marketing chrome uses the official ASG compact mark and current vendor ico
 test('landing lists all eight product tracks and a roadmap', () => {
   for (const name of COURSES) assert.match(landing, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(landing, /id="roadmap"/);
+  assert.match(landing, /Recommended start/);
+  assert.match(landing, /Pick the path that matches your role/);
+  assert.doesNotMatch(landing, /—/);
   assert.match(landing, /NCP-AII/);
   assert.match(landing, /ROCm Certified Professional and Expert/);
   assert.doesNotMatch(landing, /Two flagship paths/);
