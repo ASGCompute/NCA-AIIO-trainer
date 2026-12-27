@@ -1,15 +1,45 @@
 // HTTP app for the Telegram bot: webhook, Mini App auth/sync, reminder cron, funnel events.
 import { verifyInitData } from './auth.mjs';
-import { academyButton, copy, createTelegram, langOf, reminderButtons, reminderDue, reminderText } from './bot.mjs';
+import { academyButton, awardHtml, awardKeyboard, copy, createTelegram, helpKeyboard, langOf, OG_IMAGE, progressHtml, reminderButtons, reminderDue, reminderText, sanitizeStartApp, startKeyboard, welcomeHtml, WEBAPP_URL } from './bot.mjs';
 import { clampTime, CLIENT_EVENTS } from './store.mjs';
 import { computeStats, statsToCsv } from './analytics.mjs';
+import { COURSES } from './courses.mjs';
 
 const APP_ORIGINS = new Set(['https://learn.asgcompute.com', 'http://localhost:8080', 'http://127.0.0.1:8080']);
 
-export function createApp({ store, botToken, webhookSecret = '', cronSecret = '', adminStatsSecret = '', telegram, now = () => Date.now(), log = () => {}, extraOrigins = [] }) {
+export function createApp({ store, botToken, webhookSecret = '', cronSecret = '', adminStatsSecret = '', telegram, now = () => Date.now(), log = () => {}, extraOrigins = [], webappUrl = WEBAPP_URL }) {
   const statsSecret = adminStatsSecret || cronSecret;
   extraOrigins.forEach(o => APP_ORIGINS.add(o));
   const tg = telegram || createTelegram({ token: botToken, log });
+  const html = (chatId, text, reply_markup) => tg.send(chatId, text, { parse_mode: 'HTML', reply_markup });
+  const startAppOf = u => sanitizeStartApp(u && (u.startApp || u.source) || '');
+  const menuOf = (u, lang) => startKeyboard(lang, !!(u && u.reminders && u.reminders.on), startAppOf(u), webappUrl);
+
+  async function sendAward(u, courseId) {
+    const lang = langOf(u.language);
+    const caption = awardHtml(u, courseId);
+    const extra = { parse_mode: 'HTML', caption, reply_markup: awardKeyboard(lang, courseId, startAppOf(u), webappUrl) };
+    if (typeof tg.sendPhoto === 'function') {
+      const r = await tg.sendPhoto(u.chatId, OG_IMAGE, extra);
+      if (!r || r.ok !== false) return r;
+    }
+    return tg.send(u.chatId, caption, { parse_mode: 'HTML', reply_markup: extra.reply_markup });
+  }
+
+  async function notifyNewAwards(u, beforeIds, hadCourse) {
+    if (!u) return [];
+    const after = store.completedCourses(u);
+    const sent = [];
+    for (const id of after) {
+      if (u.awards && u.awards[id]) continue;
+      const newlyFinished = !beforeIds.includes(id) && !!hadCourse[id];
+      store.markAward(u, id);
+      if (!newlyFinished) continue;
+      await sendAward(u, id);
+      sent.push(id);
+    }
+    return sent;
+  }
 
   async function sendReminders() {
     let sent = 0, skipped = 0;
@@ -34,16 +64,34 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
       const u = store.upsertFromTelegram(from, q.message && q.message.chat);
       const lang = langOf(u && u.language || from.language_code);
       const c = copy(lang);
-      if (q.data === 'reminders_off' && u) {
-        store.setReminders(u, { on: false });
-        await tg.answer(q.id, c.remOff);
-        await tg.send(u.chatId, c.remOff, { reply_markup: academyButton(lang) });
-      } else if (q.data === 'reminders_on' && u) {
-        store.setReminders(u, { on: true });
-        await tg.answer(q.id, c.remOn(u.reminders.at));
-        await tg.send(u.chatId, c.remOn(u.reminders.at), { reply_markup: reminderButtons(lang) });
-      } else {
-        await tg.answer(q.id);
+      const chatId = u && u.chatId || (q.message && q.message.chat && q.message.chat.id);
+      const messageId = q.message && q.message.message_id;
+      try {
+        if (q.data === 'toggle_reminders' && u) {
+          const on = !u.reminders.on;
+          store.setReminders(u, { on });
+          await tg.answer(q.id, on ? c.remOnShort : c.remOffShort);
+          if (messageId && typeof tg.editMarkup === 'function') {
+            await tg.editMarkup(chatId, messageId, menuOf(u, lang));
+          }
+          await html(chatId, on ? c.remOn(u.reminders.at) : c.remOff, menuOf(u, lang));
+        } else if ((q.data === 'reminders_off' || q.data === 'reminders_on') && u) {
+          const on = q.data === 'reminders_on';
+          store.setReminders(u, { on });
+          await tg.answer(q.id, on ? c.remOn(u.reminders.at) : c.remOff);
+          await tg.send(u.chatId, on ? c.remOn(u.reminders.at) : c.remOff, { reply_markup: on ? reminderButtons(lang, startAppOf(u), webappUrl) : academyButton(lang, startAppOf(u), webappUrl) });
+        } else if (q.data === 'my_progress' && u) {
+          await tg.answer(q.id);
+          await html(chatId, progressHtml(u), academyButton(lang, startAppOf(u), webappUrl));
+        } else if (q.data === 'show_help' && u) {
+          await tg.answer(q.id);
+          await html(chatId, c.help, helpKeyboard(lang, !!u.reminders.on, startAppOf(u), webappUrl));
+        } else {
+          await tg.answer(q.id);
+        }
+      } catch (e) {
+        try { await tg.answer(q.id); } catch (e2) {}
+        log(e.stack || e.message);
       }
       return;
     }
@@ -58,24 +106,33 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
     const payload = text.split(/\s+/).slice(1).join(' ').trim();
     const arg = payload.toLowerCase();
     if (cmd === '/start') {
-      if (payload) store.setSource(u, payload);
+      if (payload) {
+        store.setSource(u, payload);
+        store.setStartApp(u, payload);
+      }
       store.logEvent(u.id, 'bot_start', { source: u.source || '' });
-      await tg.send(u.chatId, c.welcome(u.firstName) + '\n\n' + c.help, { reply_markup: academyButton(lang) });
+      await html(u.chatId, welcomeHtml(u), menuOf(u, lang));
       return;
     }
     if (cmd === '/open') {
-      await tg.send(u.chatId, c.open, { reply_markup: academyButton(lang) });
+      await html(u.chatId, c.open, menuOf(u, lang));
       return;
     }
     if (cmd === '/help') {
-      await tg.send(u.chatId, c.help, { reply_markup: academyButton(lang) });
+      await html(u.chatId, c.help, helpKeyboard(lang, !!u.reminders.on, startAppOf(u), webappUrl));
+      return;
+    }
+    if (cmd === '/test_award') {
+      const sample = (store.completedCourses(u)[0]) || 'asgf';
+      if (!COURSES[sample]) return;
+      await sendAward(u, sample);
       return;
     }
     if (cmd === '/reminders') {
-      if (arg === 'on') { store.setReminders(u, { on: true }); await tg.send(u.chatId, c.remOn(u.reminders.at), { reply_markup: reminderButtons(lang) }); return; }
-      if (arg === 'off') { store.setReminders(u, { on: false }); await tg.send(u.chatId, c.remOff, { reply_markup: academyButton(lang) }); return; }
-      if (/^\d\d:\d\d$/.test(arg)) { store.setReminders(u, { at: clampTime(arg), on: true }); await tg.send(u.chatId, c.remTime(u.reminders.at), { reply_markup: reminderButtons(lang) }); return; }
-      await tg.send(u.chatId, c.remStatus(u.reminders.on, u.reminders.at), { reply_markup: u.reminders.on ? reminderButtons(lang) : academyButton(lang) });
+      if (arg === 'on') { store.setReminders(u, { on: true }); await tg.send(u.chatId, c.remOn(u.reminders.at), { reply_markup: reminderButtons(lang, startAppOf(u), webappUrl) }); return; }
+      if (arg === 'off') { store.setReminders(u, { on: false }); await tg.send(u.chatId, c.remOff, { reply_markup: academyButton(lang, startAppOf(u), webappUrl) }); return; }
+      if (/^\d\d:\d\d$/.test(arg)) { store.setReminders(u, { at: clampTime(arg), on: true }); await tg.send(u.chatId, c.remTime(u.reminders.at), { reply_markup: reminderButtons(lang, startAppOf(u), webappUrl) }); return; }
+      await tg.send(u.chatId, c.remStatus(u.reminders.on, u.reminders.at), { reply_markup: u.reminders.on ? reminderButtons(lang, startAppOf(u), webappUrl) : academyButton(lang, startAppOf(u), webappUrl) });
     }
   }
 
@@ -142,10 +199,15 @@ export function createApp({ store, botToken, webhookSecret = '', cronSecret = ''
         }
         const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
         const user = bearer ? store.userByToken(bearer[1].trim()) : null;
-        if (url.pathname === '/api/telegram/sync' && req.method === 'POST') {
+        if ((url.pathname === '/api/telegram/sync' || url.pathname === '/api/progress') && req.method === 'POST') {
           if (!user) return send(401, { ok: false, error: 'signed_out' });
           const body = JSON.parse(await readBody(req) || '{}');
-          return send(200, store.syncProgress(user, body));
+          const before = store.completedCourses(user);
+          const hadCourse = {};
+          for (const id of Object.keys(user.progress && user.progress.courses || {})) hadCourse[id] = true;
+          const result = store.syncProgress(user, body);
+          await notifyNewAwards(user, before, hadCourse);
+          return send(200, result);
         }
         if (url.pathname === '/api/telegram/reminders' && req.method === 'POST') {
           if (!user) return send(401, { ok: false, error: 'signed_out' });

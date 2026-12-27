@@ -78,6 +78,7 @@ test('Telegram bot speaks Vietnamese and maps vi language codes', () => {
   assert.equal(mapLang('vi-VN'), 'vi');
   assert.match(copy('vi').welcome('Linh'), /Xin chào Linh/);
   assert.match(copy('vi').help, /\/reminders/);
+  assert.match(copy('vi').award({ code: 'NCA-AIIO', name: 'AI Infrastructure and Operations' }, 'Hoàn thành lộ trình AIIO', { xp: 10, streak: 2 }), /Hoàn thành khóa học/);
   assert.match(reminderText({ missed: 0, streak: 4, due: 0, topic: '' }, 'vi'), /Chuỗi: 4 ngày/);
 });
 
