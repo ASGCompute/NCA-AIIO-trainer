@@ -574,16 +574,5 @@
 </div>
 <script src="../site-lang.js"></script>
 <script src="../landing.js"></script>
-<script id="legal-lang-dir">
-(function () {
-  function apply() {
-    var ar = location.hash === '#ar';
-    document.documentElement.lang = ar ? 'ar' : (location.hash === '#pt' ? 'pt-BR' : (location.hash === '#id' ? 'id' : document.documentElement.lang));
-    document.documentElement.dir = 'ltr';
-  }
-  apply();
-  window.addEventListener('hashchange', apply);
-})();
-</script>
 </body>
 </html>

@@ -105,11 +105,11 @@ test('course packs build for the new languages and keep English exam originals',
 test('marketing pages ship a compact language menu and Arabic can flip direction', () => {
   for (const rel of ['index.html', 'about/index.html', 'teams/index.html']) {
     const html = readFileSync(join(ROOT, rel), 'utf8');
-    assert.match(html, /data-lang-switch/);
-    assert.match(html, /landing-i18n\.js/);
+    assert.match(html, /site-lang\.js/);
+    assert.match(html, /data-theme-toggle/);
   }
   const css = readFileSync(join(ROOT, 'landing.css'), 'utf8');
-  assert.match(css, /\.lang-switch/);
+  assert.match(css, /\.lsel/);
   assert.match(css, /html\[dir="rtl"\]/);
   assert.match(css, /html\[dir="rtl"\] \.skip \{ left: auto; right: -999px; \}/);
   const appCss = readFileSync(join(ROOT, 'style.css'), 'utf8');
@@ -123,9 +123,7 @@ test('legal, auth, and AI pages include Portuguese, Arabic, and Indonesian', () 
     assert.match(html, /id="pt"/);
     assert.match(html, /id="ar"/);
     assert.match(html, /id="id"/);
-    assert.match(html, /Português/);
-    assert.match(html, /العربية/);
-    assert.match(html, /Bahasa Indonesia/);
+    assert.match(html, /site-lang\.js/);
     assert.match(html, /ASG Academy/);
     assert.match(html, /NVIDIA/);
   }
@@ -150,4 +148,14 @@ test('new UI dictionaries keep a few core labels translated', () => {
   assert.equal(pt['Ещё '], 'Faltam ');
   assert.match(ar['Ещё '], /متبقي/);
   assert.equal(id['Ещё '], 'Sisa ');
+});
+
+test('marketing language switcher includes Portuguese, Arabic, and Indonesian', () => {
+  const js = readFileSync(join(ROOT, 'site-lang.js'), 'utf8');
+  assert.match(js, /pt: 'Português'/);
+  assert.match(js, /ar: 'العربية'/);
+  assert.match(js, /id: 'Bahasa Indonesia'/);
+  assert.match(js, /lang === 'ar' \? 'rtl'/);
+  assert.match(js, /NVIDIA/);
+  assert.match(js, /ASG Academy/);
 });
