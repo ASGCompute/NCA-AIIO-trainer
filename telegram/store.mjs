@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { mergeAppState } from '../mcp/tutor.mjs';
+import { COURSE_IDS as SHAPE_IDS, completedCourseIds } from './courses.mjs';
 
 const sha = s => createHash('sha256').update(String(s)).digest('base64url');
 const rnd = (n = 32) => randomBytes(n).toString('base64url');
@@ -31,7 +32,9 @@ const freshUser = id => ({
   activeDays: {},
   funnel: { lessons: 0, quizzes: 0, exams: 0, shares: 0 },
   reminders: { on: false, at: '20:00', tz: 'UTC', lastSentDay: '' },
-  progress: { courses: {}, career: null, campus: null, role: '', prefs: {} },
+  progress: { courses: {}, career: null, campus: null, role: '', prefs: {}, done: [] },
+  awards: {},
+  startApp: '',
 });
 
 export function utcDay(ts = Date.now()) {
@@ -80,6 +83,10 @@ export function createStore({ dir = null, log = () => {} } = {}) {
     if (from.language_code && !u.languageManual) u.language = mapLang(from.language_code);
     if (typeof u.source !== 'string') u.source = '';
     if (!u.funnel || typeof u.funnel !== 'object') u.funnel = { lessons: 0, quizzes: 0, exams: 0, shares: 0 };
+    if (!u.awards || typeof u.awards !== 'object') u.awards = {};
+    if (!u.progress || typeof u.progress !== 'object') u.progress = { courses: {}, career: null, campus: null, role: '', prefs: {}, done: [] };
+    if (!Array.isArray(u.progress.done)) u.progress.done = [];
+    if (typeof u.startApp !== 'string') u.startApp = '';
     u.seen = Date.now();
     markActive(u, u.seen);
     dirty();
@@ -160,6 +167,10 @@ export function createStore({ dir = null, log = () => {} } = {}) {
       }
     }
     if (body.snapshot && typeof body.snapshot === 'object') u.progress.snapshot = sanitizeSnapshot(body.snapshot);
+    if (Array.isArray(body.done)) {
+      const next = [...new Set([...(u.progress.done || []), ...body.done.filter(id => SHAPE_IDS.includes(id))])];
+      u.progress.done = next;
+    }
     u.seen = Date.now();
     markActive(u, u.seen);
     dirty();
@@ -183,9 +194,31 @@ export function createStore({ dir = null, log = () => {} } = {}) {
   });
   const publicReminders = u => ({ on: !!u.reminders.on, at: u.reminders.at, tz: u.reminders.tz });
 
+  function completedCourses(u) {
+    return completedCourseIds(u && u.progress || {});
+  }
+
+  function markAward(u, courseId) {
+    if (!u || !courseId) return false;
+    if (!u.awards || typeof u.awards !== 'object') u.awards = {};
+    if (u.awards[courseId]) return false;
+    u.awards[courseId] = Date.now();
+    dirty();
+    return true;
+  }
+
+  function setStartApp(u, raw) {
+    if (!u) return '';
+    const s = String(raw || '').trim().slice(0, 64);
+    u.startApp = /^[A-Za-z0-9_-]+$/.test(s) ? s : (u.startApp || '');
+    dirty();
+    return u.startApp;
+  }
+
   return {
     db, flush, dirty, upsertFromTelegram, userById, userByTelegram, issueToken, userByToken,
     syncProgress, setReminders, publicUser, publicReminders, setSource, logEvent,
+    completedCourses, markAward, setStartApp,
     users: () => Object.values(db.users),
     events: () => db.events,
   };
