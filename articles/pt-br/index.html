@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr" data-theme="dark" data-page-lang="pt-BR" data-page-dir="ltr">
+<head>
+<script src="/scroll-top.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy</title>
+<meta name="description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<meta name="theme-color" content="#0A0B0E">
+<link rel="canonical" href="https://learn.asgcompute.com/articles/pt-br/">
+<link rel="alternate" hreflang="en" href="https://learn.asgcompute.com/articles/en/">
+<link rel="alternate" hreflang="ru" href="https://learn.asgcompute.com/articles/ru/">
+<link rel="alternate" hreflang="es" href="https://learn.asgcompute.com/articles/es/">
+<link rel="alternate" hreflang="vi" href="https://learn.asgcompute.com/articles/vi/">
+<link rel="alternate" hreflang="pt-BR" href="https://learn.asgcompute.com/articles/pt-br/">
+<link rel="alternate" hreflang="ar" href="https://learn.asgcompute.com/articles/ar/">
+<link rel="alternate" hreflang="id" href="https://learn.asgcompute.com/articles/id/">
+<link rel="alternate" hreflang="x-default" href="https://learn.asgcompute.com/articles/en/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy">
+<meta property="og:description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<meta property="og:url" content="https://learn.asgcompute.com/articles/pt-br/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy">
+<meta name="twitter:description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD","description":"Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.","inLanguage":"pt-BR","url":"https://learn.asgcompute.com/articles/pt-br/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/pt-br/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD","item":"https://learn.asgcompute.com/articles/pt-br/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual é a diferença entre NVLink e InfiniBand?","acceptedAnswer":{"@type":"Answer","text":"O NVLink conecta GPUs dentro de um nó ou de um domínio NVL, como as 72 GPUs de um GB200 NVL72. O InfiniBand, como o Ethernet com RoCEv2, conecta nós e racks. Os dois suportam RDMA."}},{"@type":"Question","name":"Por que um job de treinamento anda na velocidade do enlace mais lento?","acceptedAnswer":{"@type":"Answer","text":"O treinamento distribuído é síncrono. As GPUs trocam gradientes e esperam umas pelas outras. Se um enlace está lento ou perde pacotes, as GPUs atrás dele chegam atrasadas e o resto espera."}},{"@type":"Question","name":"Quanta potência um rack GB200 NVL72 usa em comparação com um rack padrão?","acceptedAnswer":{"@type":"Answer","text":"Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração a ar. Um rack com quatro DGX H100 chega a cerca de 40 kW. Um rack GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada métrica."}},{"@type":"Question","name":"O que o exame NVIDIA NCA-AIIO cobre?","acceptedAnswer":{"@type":"Answer","text":"Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os simulados da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+      <span class="wordmark-academy">Academy</span>
+    </a>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary">
+      <a href="/#tracks">Tracks</a>
+      <a href="/reference/">Reference</a>
+      <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="article-page" data-no-i18n>
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="kicker">Articles · Português</p>
+        <nav class="lang-pills" aria-label="Article languages"><a href="/articles/en/" hreflang="en" lang="en">English</a><a href="/articles/ru/" hreflang="ru" lang="ru">Русский</a><a href="/articles/es/" hreflang="es" lang="es">Español</a><a href="/articles/vi/" hreflang="vi" lang="vi">Tiếng Việt</a><a href="/articles/pt-br/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a><a href="/articles/ar/" hreflang="ar" lang="ar">العربية</a><a href="/articles/id/" hreflang="id" lang="id">Bahasa Indonesia</a></nav>
+        <h1>Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações de infraestrutura de IA da AMD</h1>
+        <p class="lead">ASG Academy</p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:12px">
+      <div class="wrap">
+        <div class="prose article-body">
+<p><em>Por ASG Academy</em></p>
+<h2>Resposta curta</h2>
+<p>Um cluster GPU são servidores com GPU ligados para agir como uma máquina só. Dentro de um nó ou de um domínio NVL, as GPUs conversam por NVLink. Entre nós, usam InfiniBand ou Ethernet com RoCEv2. O treinamento distribuído é síncrono, então o job anda na velocidade do enlace mais lento.</p>
+<p>Um rack corporativo padrão é projetado para cerca de 8 kW, com refrigeração a ar. Um rack com quatro NVIDIA DGX H100, de até cerca de 10,2 kW e cerca de 130 kg cada, chega a cerca de 40 kW. Um rack NVIDIA GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada.</p>
+<p>O exame NVIDIA NCA-AIIO cobre três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). A ASG Academy tem simulados de 50 questões em 60 minutos e uma trilha AMD em <a href="https://learn.asgcompute.com">learn.asgcompute.com</a>.</p>
+<h2>Como um cluster GPU é montado</h2>
+<p>Vale olhar o cluster em camadas. Embaixo fica o nó: um servidor com várias GPUs, CPUs, memória, armazenamento local e placas de rede. Acima vem o rack, com os nós, a distribuição de energia e muitas vezes os switches top-of-rack. Mais acima está a fabric, a rede que junta vários racks num cluster.</p>
+<p>Cada camada falha do seu jeito. Um nó pode perder uma GPU ou uma placa. Um rack pode estourar o orçamento de energia ou a refrigeração. A fabric pode congestionar ou perder pacotes em um único enlace. O job sente tudo isso, porque os passos são coordenados no cluster inteiro.</p>
+<p>Por isso esse trabalho fica entre facilities de data center, administração de sistemas e redes. Quem domina só uma dessas funções costuma ler errado um problema que começou em outra.</p>
+<h2>NVLink, InfiniBand e RoCEv2: qual rede faz o quê</h2>
+<p><strong>NVLink</strong> conecta as GPUs dentro de um nó e, nos sistemas NVL, dentro de um domínio em escala de rack. No GB200 NVL72, ele une as 72 GPUs do rack, que trocam dados como um único domínio.</p>
+<p><strong>InfiniBand</strong> e <strong>Ethernet com RoCEv2</strong> levam o tráfego entre nós e entre racks. Os dois suportam RDMA: uma máquina escreve na memória de outra sem passar pela CPU em cada transferência. Isso pesa em operações como all-reduce, em que cada GPU compartilha seus gradientes com as outras a cada passo.</p>
+<p>Um job de treinamento anda na velocidade do enlace mais lento. Se um cabo, uma porta ou um caminho por um switch estiver degradado, as GPUs atrás dele terminam atrasadas e as outras esperam. Centenas de GPUs saudáveis podem ficar paradas por um enlace ruim.</p>
+<p>Então, se um job está mais lento do que o esperado, olhe a fabric antes de culpar as GPUs. Procure erros de enlace, retransmissões e portas que negociaram uma velocidade abaixo da planejada.</p>
+<h2>Física do rack: de 8 kW a 120+ kW</h2>
+<p>A densidade de potência muda o resto da sala:</p>
+<div class="article-table-wrap"><table><thead><tr><th></th><th>Rack corporativo padrão</th><th>Rack com 4x NVIDIA DGX H100</th><th>Rack NVIDIA GB200 NVL72</th></tr></thead><tbody><tr><td>Potência por rack</td><td>Cerca de 8 kW</td><td>Cerca de 40 kW (4 x até cerca de 10,2 kW)</td><td>Cerca de 120+ kW</td></tr><tr><td>Refrigeração</td><td>Ar</td><td>Ar, com demanda de vazão bem maior</td><td>Refrigeração líquida</td></tr><tr><td>Peso</td><td>Cargas comuns de servidores</td><td>Cerca de 130 kg por DGX H100</td><td>Cerca de 1,4 tonelada métrica por rack</td></tr><tr><td>Rede das GPUs</td><td>Ethernet padrão</td><td>NVLink dentro de cada nó; InfiniBand ou RoCEv2 entre nós</td><td>NVLink entre as 72 GPUs do rack; InfiniBand ou Ethernet entre racks</td></tr><tr><td>Foco principal da operação</td><td>Instalação, cabeamento, monitoramento básico</td><td>Saúde das GPUs, diagnóstico da fabric, orçamento de energia do rack</td><td>Monitoramento do circuito líquido, resposta a vazamentos, carga do piso e rota de entrega</td></tr></tbody></table></div>
+<h3>Refrigeração</h3>
+<p>O ar funciona bem em 8 kW e ainda pode funcionar perto de 40 kW se a sala foi projetada para isso. Em 120+ kW por rack, o ar deixa de ser prático. Na refrigeração líquida direta no chip, placas frias sobre os chips levam o calor por uma CDU até o circuito de água do prédio. Surgem tarefas novas: acompanhar vazão e temperatura, checar vazamentos e manter a CDU.</p>
+<h3>Peso e rota de entrega</h3>
+<p>Um DGX H100 pesa cerca de 130 kg. Um rack GB200 NVL72 pesa cerca de 1,4 tonelada métrica. Pisos elevados antigos muitas vezes não aguentam essa carga. O caminho até a sala também importa: rampas, elevadores e soleiras.</p>
+<h3>Uma conta que vale fazer na mão</h3>
+<p>Uma sala de 8 kW por rack planeja colocar quatro DGX H100 no mesmo rack. Quatro vezes 10,2 kW dá 40,8 kW, cerca de cinco vezes o projeto do rack. A saída é colocar menos sistemas por rack, ou atualizar a distribuição de energia e a refrigeração. Fazer essa conta antes de o hardware chegar é habilidade básica da função.</p>
+<blockquote class="article-quote"><p>&quot;Quando um treinamento está mais lento do que deveria, eu não começo pelas GPUs. Olho a fabric atrás de um enlace fraco e verifico se o rack está batendo no limite de energia ou de refrigeração. Na maior parte das vezes, a resposta está em um desses dois lugares.&quot;</p><footer>Aidar Sabirov, Founder &amp; CEO of ASG Compute</footer></blockquote>
+<h2>Preparação para NVIDIA NCA-AIIO e certificações de infraestrutura de IA da AMD</h2>
+<p>NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO) é uma certificação de nível inicial, com conteúdo próximo do trabalho acima.</p>
+<div class="article-table-wrap"><table><thead><tr><th>Domínio</th><th>Peso</th><th>O que cobre</th></tr></thead><tbody><tr><td>Fundamentos de IA (Essential AI Knowledge)</td><td>38%</td><td>Base de IA, ML e aprendizado profundo; treinamento versus inferência; GPU versus CPU; ciclo de vida da IA; stack de software da NVIDIA</td></tr><tr><td>Infraestrutura</td><td>40%</td><td>Hardware para treinamento; escala de GPUs; energia e refrigeração; requisitos do site; componentes do cluster; redes para IA; DPUs</td></tr><tr><td>Operações</td><td>22%</td><td>Gestão e monitoramento; orquestração e escalonadores; métricas de GPU; virtualização</td></tr></tbody></table></div>
+<p>Ordem de estudo:</p>
+<ol><li>Comece pelos fundamentos de IA.</li><li>Dedique mais tempo à infraestrutura, o maior domínio (40%): energia, refrigeração, requisitos do site e redes para IA.</li><li>Termine com operações: monitoramento, escalonadores e métricas de GPU.</li><li>Faça simulados de 50 questões em 60 minutos e revise o resultado por domínio, até o mais fraco deixar de ser fraco.</li></ol>
+<p>A ASG Academy também tem uma trilha de certificação de infraestrutura de IA da AMD, para quem trabalha com aceleradores AMD.</p>
+<h2>Prática com a ASG Academy</h2>
+<p>A <a href="https://learn.asgcompute.com">ASG Academy</a> é um treinador prático de infraestrutura de IA, com aulas, questões no estilo do exame e simulados baseados na NCA-AIIO.</p>
+<p>Times de data center e universidades podem escrever para <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a>.</p>
+<p>A ASG Academy é um recurso de treinamento independente. Não é afiliada, endossada nem patrocinada pela NVIDIA ou pela AMD.</p>
+<h2>FAQ</h2>
+<h3>Qual é a diferença entre NVLink e InfiniBand?</h3>
+<p>O NVLink conecta GPUs dentro de um nó ou de um domínio NVL, como as 72 GPUs de um GB200 NVL72. O InfiniBand, como o Ethernet com RoCEv2, conecta nós e racks. Os dois suportam RDMA.</p>
+<h3>Por que um job de treinamento anda na velocidade do enlace mais lento?</h3>
+<p>O treinamento distribuído é síncrono. As GPUs trocam gradientes e esperam umas pelas outras. Se um enlace está lento ou perde pacotes, as GPUs atrás dele chegam atrasadas e o resto espera.</p>
+<h3>Quanta potência um rack GB200 NVL72 usa em comparação com um rack padrão?</h3>
+<p>Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração a ar. Um rack com quatro DGX H100 chega a cerca de 40 kW. Um rack GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada métrica.</p>
+<h3>O que o exame NVIDIA NCA-AIIO cobre?</h3>
+<p>Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os simulados da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD.</p>
+        </div>
+      </div>
+    </section>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/" aria-label="ASG Academy home">
+          <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+          <span class="wordmark-academy">Academy</span>
+        </a>
+        <p class="kicker foot-kicker">Start learning anywhere</p>
+        <h2 class="foot-title">Web App, Telegram, iOS.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram Mini App</a>
+          <button class="btn btn-ghost" type="button" data-ios-open><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> iOS App</button>
+        </div>
+      </div>
+      <div class="foot-side">
+        <div class="foot-links">
+          <a href="/">ASG Academy</a>
+          <a href="/about/">About</a>
+          <a href="/teams/">Teams</a>
+          <a href="/reference/">Reference hub</a>
+          <a href="/guides/">Guides</a>
+          <a href="/articles/">Articles</a>
+          <a href="/reference/rack-power-calculator/">Rack calculator</a>
+          <a href="/ai/">MCP &amp; agents</a>
+          <a href="https://asgcompute.com/">ASG Compute Inc.</a>
+          <a href="/legal/privacy.html">Privacy</a>
+          <a href="/legal/terms.html">Terms</a>
+          <a href="/legal/refunds.html">Refunds</a>
+        </div>
+      </div>
+    </div>
+    <p class="legal">NVIDIA, AMD, and related trademarks are the property of their respective owners. Independent educational platform.</p>
+    <p class="inst-contact">Team training, university pilots, and vendor partnerships: <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a></p>
+  </div>
+</footer>
+<div class="modal-backdrop" data-ios-modal hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <p class="kicker">iOS App</p>
+    <h2 id="ios-title">iPhone and iPad study app</h2>
+    <p>ASG Academy has a native iOS app with the same courses and progress as the web trainer. A public App Store listing is not linked from this site yet.</p>
+    <p>Use the Web App or Telegram Mini App now. For TestFlight access or a device rollout, write to <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a>.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="/app/">Open Web App</a>
+      <button class="btn btn-ghost" type="button" data-ios-close>Close</button>
+    </div>
+  </div>
+</div>
+<script src="/site-lang.js"></script>
+<script src="/landing.js"></script>
+</body>
+</html>

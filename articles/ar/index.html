@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark" data-page-lang="ar" data-page-dir="rtl">
+<head>
+<script src="/scroll-top.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بنية عناقيد GPU وفيزياء الخزائن بقدرة 120 كيلوواط والاستعداد لشهادتي NVIDIA NCA-AIIO وAMD | ASG Academy</title>
+<meta name="description" content="كيف يترابط عنقود GPU: NVLink وInfiniBand وRoCEv2، والانتقال من خزائن 8 كيلوواط المبردة بالهواء إلى خزائن DGX H100 بنحو 40 كيلوواط وخزائن GB200 NVL72 بقدرة 120+ كيلوواط المبردة بالسائل، مع خطة دراسة لشهادة NVIDIA NCA-AIIO ومسار شهادات AMD لبنية الذكاء الاصطناعي التحتية.">
+<meta name="theme-color" content="#0A0B0E">
+<link rel="canonical" href="https://learn.asgcompute.com/articles/ar/">
+<link rel="alternate" hreflang="en" href="https://learn.asgcompute.com/articles/en/">
+<link rel="alternate" hreflang="ru" href="https://learn.asgcompute.com/articles/ru/">
+<link rel="alternate" hreflang="es" href="https://learn.asgcompute.com/articles/es/">
+<link rel="alternate" hreflang="vi" href="https://learn.asgcompute.com/articles/vi/">
+<link rel="alternate" hreflang="pt-BR" href="https://learn.asgcompute.com/articles/pt-br/">
+<link rel="alternate" hreflang="ar" href="https://learn.asgcompute.com/articles/ar/">
+<link rel="alternate" hreflang="id" href="https://learn.asgcompute.com/articles/id/">
+<link rel="alternate" hreflang="x-default" href="https://learn.asgcompute.com/articles/en/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="بنية عناقيد GPU وفيزياء الخزائن بقدرة 120 كيلوواط والاستعداد لشهادتي NVIDIA NCA-AIIO وAMD | ASG Academy">
+<meta property="og:description" content="كيف يترابط عنقود GPU: NVLink وInfiniBand وRoCEv2، والانتقال من خزائن 8 كيلوواط المبردة بالهواء إلى خزائن DGX H100 بنحو 40 كيلوواط وخزائن GB200 NVL72 بقدرة 120+ كيلوواط المبردة بالسائل، مع خطة دراسة لشهادة NVIDIA NCA-AIIO ومسار شهادات AMD لبنية الذكاء الاصطناعي التحتية.">
+<meta property="og:url" content="https://learn.asgcompute.com/articles/ar/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="بنية عناقيد GPU وفيزياء الخزائن بقدرة 120 كيلوواط والاستعداد لشهادتي NVIDIA NCA-AIIO وAMD | ASG Academy">
+<meta name="twitter:description" content="كيف يترابط عنقود GPU: NVLink وInfiniBand وRoCEv2، والانتقال من خزائن 8 كيلوواط المبردة بالهواء إلى خزائن DGX H100 بنحو 40 كيلوواط وخزائن GB200 NVL72 بقدرة 120+ كيلوواط المبردة بالسائل، مع خطة دراسة لشهادة NVIDIA NCA-AIIO ومسار شهادات AMD لبنية الذكاء الاصطناعي التحتية.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"بنية عناقيد GPU وفيزياء الخزائن بقدرة 120 كيلوواط والاستعداد لشهادتي NVIDIA NCA-AIIO وAMD","description":"كيف يترابط عنقود GPU: NVLink وInfiniBand وRoCEv2، والانتقال من خزائن 8 كيلوواط المبردة بالهواء إلى خزائن DGX H100 بنحو 40 كيلوواط وخزائن GB200 NVL72 بقدرة 120+ كيلوواط المبردة بالسائل، مع خطة دراسة لشهادة NVIDIA NCA-AIIO ومسار شهادات AMD لبنية الذكاء الاصطناعي التحتية.","inLanguage":"ar","url":"https://learn.asgcompute.com/articles/ar/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/ar/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"بنية عناقيد GPU وفيزياء الخزائن بقدرة 120 كيلوواط والاستعداد لشهادتي NVIDIA NCA-AIIO وAMD","item":"https://learn.asgcompute.com/articles/ar/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ما الفرق بين NVLink وInfiniBand؟","acceptedAnswer":{"@type":"Answer","text":"يربط NVLink وحدات GPU داخل العقدة أو عبر نطاق خزانة NVL، مثل وحدات GPU الاثنتين والسبعين في GB200 NVL72. أما InfiniBand، مثل Ethernet بتقنية RoCEv2، فيربط العقد والخزائن عبر الشبكة النسيجية للعنقود. ويدعم كل من InfiniBand وRoCEv2 تقنية RDMA."}},{"@type":"Question","name":"لماذا تسير مهمة التدريب بسرعة أبطأ وصلة فيها؟","acceptedAnswer":{"@type":"Answer","text":"التدريب الموزع متزامن. تتبادل وحدات GPU التدرجات وتنتظر بعضها عند نقاط المزامنة. إذا كانت وصلة بطيئة أو تفقد حزما، تصل وحدات GPU خلفها متأخرة، وينتظر باقي العنقود."}},{"@type":"Question","name":"كم تستهلك خزانة GB200 NVL72 مقارنة بخزانة قياسية؟","acceptedAnswer":{"@type":"Answer","text":"الخزانة المؤسسية القياسية مصممة لنحو 8 كيلوواط وتستخدم التبريد بالهواء. وخزانة فيها أربعة أنظمة DGX H100 تصل إلى نحو 40 كيلوواط. وخزانة GB200 NVL72 تسحب نحو 120+ كيلوواط، وتستخدم التبريد السائل، وتزن نحو 1.4 طن متري."}},{"@type":"Question","name":"ماذا يغطي اختبار NVIDIA NCA-AIIO؟","acceptedAnswer":{"@type":"Answer","text":"ثلاثة مجالات: أساسيات الذكاء الاصطناعي (38%)، والبنية التحتية (40%)، والتشغيل (22%). وتتبع الاختبارات التجريبية في ASG Academy الأوزان نفسها، بواقع 50 سؤالا في 60 دقيقة. وتقدم ASG Academy أيضا مسار شهادات AMD للبنية التحتية للذكاء الاصطناعي."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+      <span class="wordmark-academy">Academy</span>
+    </a>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary">
+      <a href="/#tracks">Tracks</a>
+      <a href="/reference/">Reference</a>
+      <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="article-page" data-no-i18n>
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="kicker">Articles · العربية</p>
+        <nav class="lang-pills" aria-label="Article languages"><a href="/articles/en/" hreflang="en" lang="en">English</a><a href="/articles/ru/" hreflang="ru" lang="ru">Русский</a><a href="/articles/es/" hreflang="es" lang="es">Español</a><a href="/articles/vi/" hreflang="vi" lang="vi">Tiếng Việt</a><a href="/articles/pt-br/" hreflang="pt-BR" lang="pt-BR">Português</a><a href="/articles/ar/" hreflang="ar" lang="ar" aria-current="page">العربية</a><a href="/articles/id/" hreflang="id" lang="id">Bahasa Indonesia</a></nav>
+        <h1>بنية عناقيد GPU، وفيزياء الخزائن بقدرة 120 كيلوواط، والاستعداد لشهادة NVIDIA NCA-AIIO وشهادات AMD للبنية التحتية للذكاء الاصطناعي</h1>
+        <p class="lead">ASG Academy</p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:12px">
+      <div class="wrap">
+        <div class="prose article-body">
+<p><em>ASG Academy</em></p>
+<h2>الإجابة المختصرة</h2>
+<p>عنقود GPU مجموعة من خوادم GPU موصولة بحيث تعمل كآلة واحدة. داخل العقدة، أو داخل نطاق خزانة NVL، تتبادل وحدات GPU البيانات عبر NVLink. وبين العقد يمر الاتصال عبر شبكة نسيجية مبنية على InfiniBand أو Ethernet بتقنية RoCEv2. ولأن التدريب الموزع متزامن، يسير العمل بسرعة أبطأ وصلة فيه.</p>
+<p>الجانب الفيزيائي تغير بالسرعة نفسها. الخزانة المؤسسية القياسية مصممة لنحو 8 كيلوواط وتُبرَّد بالهواء. وخزانة فيها أربعة أنظمة NVIDIA DGX H100، كل منها حتى نحو 10.2 كيلوواط ونحو 130 كغ، تصل إلى نحو 40 كيلوواط. أما خزانة NVIDIA GB200 NVL72 فتسحب نحو 120+ كيلوواط، وتُبرَّد بالسائل، وتزن نحو 1.4 طن متري.</p>
+<p>للاستعداد المنظم، يغطي اختبار NVIDIA NCA-AIIO ثلاثة مجالات: أساسيات الذكاء الاصطناعي (38%)، والبنية التحتية (40%)، والتشغيل (22%). وتوفر ASG Academy اختبارات تجريبية محددة بوقت من 50 سؤالا في 60 دقيقة، إضافة إلى مسار شهادات AMD للبنية التحتية للذكاء الاصطناعي، على <a href="https://learn.asgcompute.com">learn.asgcompute.com</a>.</p>
+<h2>كيف يُبنى عنقود GPU</h2>
+<p>من المفيد رؤية العنقود على طبقات. في الأسفل العقدة: خادم فيه عدة وحدات GPU ومعالجات وذاكرة وتخزين محلي ومحولات شبكة. فوقها الخزانة، وفيها العقد وتوزيع الطاقة، وغالبا محولات أعلى الخزانة. وفوق الخزانة الشبكة النسيجية التي تربط خزائن كثيرة في عنقود واحد.</p>
+<p>لكل طبقة أعطالها. قد تفقد العقدة وحدة GPU أو محولا. وقد تنفد من الخزانة ميزانية الطاقة أو قدرة التبريد. وقد يظهر في الشبكة النسيجية ازدحام أو فقد حزم على وصلة واحدة. ومهمة التدريب تشعر بكل ذلك، لأن الخطوات تُنسَّق على مستوى العنقود كله.</p>
+<p>لذلك يقع عمل البنية التحتية للذكاء الاصطناعي بين ثلاث مهن أقدم: مرافق مركز البيانات، وإدارة الأنظمة، والشبكات. ومن يتقن واحدة منها فقط كثيرا ما يسيء قراءة مشكلة بدأت في مجال آخر.</p>
+<h2>NVLink وInfiniBand وRoCEv2: أي شبكة تفعل ماذا</h2>
+<p><strong>NVLink</strong> هو الوصل عالي السرعة بين وحدات GPU داخل العقدة، وفي أنظمة NVL بين وحدات GPU في نطاق بحجم الخزانة. في GB200 NVL72 يربط NVLink وحدات GPU الاثنتين والسبعين داخل الخزانة، فتتبادل البيانات كنطاق واحد كبير.</p>
+<p><strong>InfiniBand</strong> و<strong>Ethernet بتقنية RoCEv2</strong> ينقلان الحركة بين العقد وبين الخزائن. وكلاهما يدعم RDMA، أي الوصول المباشر إلى ذاكرة جهاز بعيد: تكتب آلة في ذاكرة آلة أخرى دون المرور بالمعالج في كل عملية نقل. وهذا مهم للعمليات الجماعية مثل all-reduce، حيث تشارك كل وحدة GPU تدرجاتها مع البقية في كل خطوة.</p>
+<p>النتيجة العملية واضحة. مهمة التدريب تسير بسرعة أبطأ وصلة فيها. إذا تدهور كابل أو منفذ أو مسار عبر محول، تنهي وحدات GPU خلفه عملها متأخرة، وتنتظر البقية عند نقطة المزامنة. وقد تبقى مئات من وحدات GPU السليمة خاملة بسبب وصلة واحدة سيئة.</p>
+<p>لذلك، إذا كان العمل أبطأ من المتوقع، افحص الشبكة النسيجية قبل اتهام وحدات GPU. ابحث عن أخطاء الوصلات، وإعادة الإرسال، والمنافذ التي تفاوضت على سرعة أقل من المخطط.</p>
+<h2>فيزياء الخزانة: من 8 كيلوواط إلى 120+ كيلوواط</h2>
+<p>كثافة الطاقة هي الرقم الذي يغير كل شيء آخر في القاعة. وهذه هي المقارنة.</p>
+<div class="article-table-wrap"><table><thead><tr><th></th><th>خزانة مؤسسية قياسية</th><th>خزانة فيها 4 أنظمة NVIDIA DGX H100</th><th>خزانة NVIDIA GB200 NVL72</th></tr></thead><tbody><tr><td>القدرة لكل خزانة</td><td>نحو 8 كيلوواط</td><td>نحو 40 كيلوواط (4 × حتى نحو 10.2 كيلوواط)</td><td>نحو 120+ كيلوواط</td></tr><tr><td>التبريد</td><td>هواء</td><td>هواء، مع طلب أعلى بكثير على تدفق الهواء</td><td>تبريد سائل</td></tr><tr><td>الوزن</td><td>أحمال خوادم معتادة</td><td>نحو 130 كغ لكل DGX H100</td><td>نحو 1.4 طن متري لكل خزانة</td></tr><tr><td>شبكة GPU</td><td>Ethernet قياسي</td><td>NVLink داخل كل عقدة؛ InfiniBand أو RoCEv2 بين العقد</td><td>NVLink بين وحدات GPU الاثنتين والسبعين في الخزانة؛ InfiniBand أو Ethernet بين الخزائن</td></tr><tr><td>محور التشغيل</td><td>التركيب والكابلات والمراقبة الأساسية</td><td>صحة GPU، وتشخيص الشبكة النسيجية، وميزانية طاقة الخزانة</td><td>مراقبة دائرة السائل، والاستجابة للتسرب، وحمل الأرضية ومسار الإدخال</td></tr></tbody></table></div>
+<h3>التبريد</h3>
+<p>الهواء يعمل جيدا عند 8 كيلوواط، وقد يعمل قرب 40 كيلوواط إذا صُممت القاعة لذلك. عند 120+ كيلوواط لكل خزانة يصبح الهواء غير عملي. في التبريد السائل المباشر للرقاقة، توضع ألواح باردة على الرقاقات وتنقل الحرارة عبر وحدة توزيع سائل التبريد (CDU) إلى دائرة مياه المبنى. وتظهر مهام جديدة: متابعة التدفق ودرجة الحرارة، وفحص التسرب، وصيانة وحدة CDU.</p>
+<h3>الوزن ومسار الإدخال</h3>
+<p>يزن نظام DGX H100 الواحد نحو 130 كغ. وتزن خزانة GB200 NVL72 نحو 1.4 طن متري. الأرضيات المرتفعة القديمة كثيرا ما لا تتحمل هذا الحمل. ومسار الدخول إلى القاعة مهم أيضا: المنحدرات والمصاعد وعتبات الأبواب ومساحة الدوران.</p>
+<h3>حساب يستحق أن يُجرى يدويا</h3>
+<p>قاعة مصممة لـ 8 كيلوواط لكل خزانة تخطط لوضع أربعة أنظمة DGX H100 في خزانة واحدة. أربعة في 10.2 كيلوواط تساوي 40.8 كيلوواط، أي نحو خمسة أضعاف تصميم الخزانة. الحل وضع أنظمة أقل في الخزانة، أو ترقية توزيع الطاقة والتبريد. إجراء هذا الحساب بسرعة، قبل وصول العتاد، مهارة أساسية في هذه المهنة.</p>
+<blockquote class="article-quote"><p>&quot;عندما يكون التدريب أبطأ مما ينبغي، لا أبدأ بوحدات GPU. أفحص الشبكة النسيجية بحثا عن وصلة ضعيفة، وأتحقق مما إذا كانت الخزانة تقترب من حد الطاقة أو التبريد. في أغلب الأحيان تكون الإجابة في أحد هذين الموضعين.&quot;</p><footer>Aidar Sabirov, Founder &amp; CEO of ASG Compute</footer></blockquote>
+<h2>الاستعداد لشهادة NVIDIA NCA-AIIO وشهادات AMD للبنية التحتية للذكاء الاصطناعي</h2>
+<p>شهادة NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO) شهادة للمستوى التأسيسي، ومخططها قريب جدا من العمل الموصوف أعلاه.</p>
+<div class="article-table-wrap"><table><thead><tr><th>المجال</th><th>الوزن</th><th>ما يغطيه</th></tr></thead><tbody><tr><td>أساسيات الذكاء الاصطناعي (Essential AI Knowledge)</td><td>38%</td><td>أساسيات الذكاء الاصطناعي والتعلم الآلي والتعلم العميق؛ التدريب مقابل الاستدلال؛ GPU مقابل CPU؛ دورة حياة الذكاء الاصطناعي؛ حزمة برمجيات NVIDIA</td></tr><tr><td>البنية التحتية</td><td>40%</td><td>عتاد التدريب؛ توسيع GPU؛ الطاقة والتبريد؛ متطلبات الموقع؛ مكونات العنقود؛ شبكات الذكاء الاصطناعي؛ وحدات DPU</td></tr><tr><td>التشغيل</td><td>22%</td><td>الإدارة والمراقبة؛ التنسيق والمجدولات؛ مقاييس GPU؛ المحاكاة الافتراضية</td></tr></tbody></table></div>
+<p>ترتيب دراسة معقول:</p>
+<ol><li>ابدأ بأساسيات الذكاء الاصطناعي لضبط المصطلحات.</li><li>خصص أكبر وقت للبنية التحتية. هذا أكبر مجال بنسبة 40%، وفيه الطاقة والتبريد ومتطلبات الموقع وشبكات الذكاء الاصطناعي.</li><li>اختم بالتشغيل: المراقبة والمجدولات ومقاييس GPU.</li><li>أدِّ اختبارات تجريبية محددة بوقت من 50 سؤالا في 60 دقيقة، ثم راجع النتيجة حسب المجال. كرر حتى لا يبقى أضعف مجال ضعيفا.</li></ol>
+<p>ولدى ASG Academy أيضا مسار شهادات AMD للبنية التحتية للذكاء الاصطناعي، حتى يستعد المهندسون العاملون على مسرعات AMD بالطريقة المنظمة نفسها.</p>
+<h2>التدريب العملي مع ASG Academy</h2>
+<p><a href="https://learn.asgcompute.com">ASG Academy</a> مدرب عملي للبنية التحتية للذكاء الاصطناعي ومراكز بيانات GPU، فيه دروس وأسئلة بأسلوب الاختبار واختبارات تجريبية محددة بوقت مبنية على مخطط NCA-AIIO.</p>
+<p>يمكن لفرق مراكز البيانات والجامعات التي تريد تدريب مجموعة مراسلة <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a>.</p>
+<p>ASG Academy مورد تدريبي مستقل. وهي غير تابعة لـ NVIDIA أو AMD، وغير معتمدة أو مدعومة منهما.</p>
+<h2>الأسئلة الشائعة</h2>
+<h3>ما الفرق بين NVLink وInfiniBand؟</h3>
+<p>يربط NVLink وحدات GPU داخل العقدة أو عبر نطاق خزانة NVL، مثل وحدات GPU الاثنتين والسبعين في GB200 NVL72. أما InfiniBand، مثل Ethernet بتقنية RoCEv2، فيربط العقد والخزائن عبر الشبكة النسيجية للعنقود. ويدعم كل من InfiniBand وRoCEv2 تقنية RDMA.</p>
+<h3>لماذا تسير مهمة التدريب بسرعة أبطأ وصلة فيها؟</h3>
+<p>التدريب الموزع متزامن. تتبادل وحدات GPU التدرجات وتنتظر بعضها عند نقاط المزامنة. إذا كانت وصلة بطيئة أو تفقد حزما، تصل وحدات GPU خلفها متأخرة، وينتظر باقي العنقود.</p>
+<h3>كم تستهلك خزانة GB200 NVL72 مقارنة بخزانة قياسية؟</h3>
+<p>الخزانة المؤسسية القياسية مصممة لنحو 8 كيلوواط وتستخدم التبريد بالهواء. وخزانة فيها أربعة أنظمة DGX H100 تصل إلى نحو 40 كيلوواط. وخزانة GB200 NVL72 تسحب نحو 120+ كيلوواط، وتستخدم التبريد السائل، وتزن نحو 1.4 طن متري.</p>
+<h3>ماذا يغطي اختبار NVIDIA NCA-AIIO؟</h3>
+<p>ثلاثة مجالات: أساسيات الذكاء الاصطناعي (38%)، والبنية التحتية (40%)، والتشغيل (22%). وتتبع الاختبارات التجريبية في ASG Academy الأوزان نفسها، بواقع 50 سؤالا في 60 دقيقة. وتقدم ASG Academy أيضا مسار شهادات AMD للبنية التحتية للذكاء الاصطناعي.</p>
+        </div>
+      </div>
+    </section>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/" aria-label="ASG Academy home">
+          <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+          <span class="wordmark-academy">Academy</span>
+        </a>
+        <p class="kicker foot-kicker">Start learning anywhere</p>
+        <h2 class="foot-title">Web App, Telegram, iOS.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram Mini App</a>
+          <button class="btn btn-ghost" type="button" data-ios-open><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> iOS App</button>
+        </div>
+      </div>
+      <div class="foot-side">
+        <div class="foot-links">
+          <a href="/">ASG Academy</a>
+          <a href="/about/">About</a>
+          <a href="/teams/">Teams</a>
+          <a href="/reference/">Reference hub</a>
+          <a href="/guides/">Guides</a>
+          <a href="/articles/">Articles</a>
+          <a href="/reference/rack-power-calculator/">Rack calculator</a>
+          <a href="/ai/">MCP &amp; agents</a>
+          <a href="https://asgcompute.com/">ASG Compute Inc.</a>
+          <a href="/legal/privacy.html">Privacy</a>
+          <a href="/legal/terms.html">Terms</a>
+          <a href="/legal/refunds.html">Refunds</a>
+        </div>
+      </div>
+    </div>
+    <p class="legal">NVIDIA, AMD, and related trademarks are the property of their respective owners. Independent educational platform.</p>
+    <p class="inst-contact">Team training, university pilots, and vendor partnerships: <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a></p>
+  </div>
+</footer>
+<div class="modal-backdrop" data-ios-modal hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <p class="kicker">iOS App</p>
+    <h2 id="ios-title">iPhone and iPad study app</h2>
+    <p>ASG Academy has a native iOS app with the same courses and progress as the web trainer. A public App Store listing is not linked from this site yet.</p>
+    <p>Use the Web App or Telegram Mini App now. For TestFlight access or a device rollout, write to <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a>.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="/app/">Open Web App</a>
+      <button class="btn btn-ghost" type="button" data-ios-close>Close</button>
+    </div>
+  </div>
+</div>
+<script src="/site-lang.js"></script>
+<script src="/landing.js"></script>
+</body>
+</html>

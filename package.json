@@ -11,6 +11,7 @@
     "telegram": "node telegram/server.mjs",
     "packs": "node tools/agent-pack.mjs",
     "reference": "node tools/build-reference.mjs",
+    "articles": "node tools/build-articles.mjs",
     "test": "node --test tests/*.test.mjs telegram/test-50-scenarios.mjs"
   },
   "repository": { "type": "git", "url": "https://github.com/ASGCompute/NCA-AIIO-trainer.git" },

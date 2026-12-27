@@ -229,6 +229,7 @@ test('internal header and footer targets exist on disk', () => {
     'index.html', 'about/index.html', 'teams/index.html', 'guides/index.html',
     'reference/index.html', 'reference/rack-power-calculator/index.html',
     'legal/privacy.html', 'legal/terms.html', 'legal/refunds.html', 'app/index.html', 'ai/index.html',
+    'articles/index.html', 'articles/en/index.html', 'articles/ar/index.html',
   ];
   for (const rel of targets) assert.equal(existsSync(join(ROOT, rel)), true, rel);
 });
