@@ -67,6 +67,8 @@ test('sitemap and robots list every reference page', () => {
   }
   assert.match(sitemap, /https:\/\/learn\.asgcompute\.com\/app\//);
   assert.match(sitemap, /https:\/\/learn\.asgcompute\.com\/guides\//);
+  assert.match(sitemap, /https:\/\/learn\.asgcompute\.com\/about\//);
+  assert.match(sitemap, /https:\/\/learn\.asgcompute\.com\/teams\//);
 });
 
 test('landing and guides link the hub without sending visitors into the app shell', () => {
@@ -100,6 +102,15 @@ test('rack calculator returns stable planning numbers', () => {
   assert.equal(r.liquidKw, 768);
   assert.ok(r.flowLpm > 1000);
   assert.equal(r.cduCount, 3);
+  assert.equal(r.cduInstalled, 3);
+  const n1 = calc.calculate({
+    racks: 8, kwPerRack: 120, pue: 1.25, cooling: 'liquid', liquidShare: 0.8,
+    deltaT: 10, cduKw: 300, airDeltaC: 12, nPlusOne: true, voltage: 415,
+  });
+  assert.equal(n1.cduInstalled, 4);
+  assert.ok(n1.designFacilityKw > n1.facilityKw);
+  assert.ok(n1.feedAmps > 0);
+  assert.ok(n1.breakerAmps >= n1.feedAmps);
   const air = calc.calculate({ racks: 2, kwPerRack: 40, cooling: 'air', pue: 1.4 });
   assert.equal(air.liquidKw, 0);
   assert.equal(air.cduCount, 0);

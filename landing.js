@@ -103,4 +103,69 @@
     });
   }
   tabs.forEach(tab => tab.addEventListener('click', () => showPreview(tab.dataset.previewTab)));
+
+  const iosModal = document.querySelector('[data-ios-modal]');
+  function setIosModal(open) {
+    if (!iosModal) return;
+    iosModal.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      const closeBtn = iosModal.querySelector('[data-ios-close]');
+      if (closeBtn) closeBtn.focus();
+    }
+  }
+  document.querySelectorAll('[data-ios-open]').forEach((btn) => {
+    btn.addEventListener('click', () => setIosModal(true));
+  });
+  if (iosModal) {
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal || e.target.closest('[data-ios-close]')) setIosModal(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !iosModal.hidden) setIosModal(false);
+    });
+  }
+
+  const form = document.querySelector('[data-team-form]');
+  const confirmCard = document.querySelector('[data-team-confirm]');
+  if (form && confirmCard) {
+    const errorEl = form.querySelector('[data-team-error]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        organization: form.organization.value.trim(),
+        role: form.role.value.trim(),
+        teamSize: form.teamSize.value.trim(),
+        tracks: [...form.querySelectorAll('input[name="tracks"]:checked')].map((el) => el.value),
+        email: form.email.value.trim(),
+        notes: form.notes ? form.notes.value.trim() : '',
+      };
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email);
+      if (!data.organization || !data.role || !data.teamSize || !data.tracks.length || !emailOk) {
+        if (errorEl) {
+          errorEl.hidden = false;
+          errorEl.textContent = 'Enter organization, role, team size, at least one track, and a work email.';
+        }
+        return;
+      }
+      if (errorEl) errorEl.hidden = true;
+      const summary = [
+        'ASG Academy team inquiry',
+        'Organization: ' + data.organization,
+        'Role: ' + data.role,
+        'Team size: ' + data.teamSize,
+        'Target tracks: ' + data.tracks.join(', '),
+        'Work email: ' + data.email,
+        data.notes ? 'Notes: ' + data.notes : '',
+      ].filter(Boolean).join('\n');
+      const mailto = 'mailto:aidar@asgcompute.com?subject=' + encodeURIComponent('ASG Academy team inquiry: ' + data.organization) + '&body=' + encodeURIComponent(summary);
+      form.hidden = true;
+      confirmCard.hidden = false;
+      const mailLink = confirmCard.querySelector('[data-team-mailto]');
+      if (mailLink) mailLink.setAttribute('href', mailto);
+      const copy = confirmCard.querySelector('[data-team-summary]');
+      if (copy) copy.textContent = summary;
+      try { window.location.href = mailto; } catch (err) {}
+    });
+  }
 })();

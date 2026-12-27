@@ -23,7 +23,7 @@ const ENG_ONLY = CM.qlang !== 'all';
 // (qru/*.js and the Spanish/Vietnamese tables) with an EN button for the original wording; English learners see the original.
 const XL = LANG !== 'en' && ENG_ONLY;
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия: товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия: товарные знаки Advanced Micro Devices, Inc.' };
-const legalLine = () => VENDOR ? tr('Неофициальный тренажёр по открытой программе экзамена {0} {1}. Не связан с {0}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов: товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
+const legalLine = () => VENDOR ? tr('Независимая образовательная платформа. Подготовка по открытой программе экзамена {0} {1}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов: товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
 const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
 
 // ── icons ──
@@ -2166,7 +2166,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }).catch(() => {});
 }
 
-document.title = VENDOR ? tr('{0}: подготовка к {1} {2} (неофициально)', CM.app, VENDOR, CM.code) : CM.app + ': ' + CM.name;
+document.title = VENDOR ? tr('{0}: подготовка к {1} {2}', CM.app, VENDOR, CM.code) : CM.app + ': ' + CM.name;
 // If anything in the saved data still breaks the first render, show a way out instead of a blank screen.
 function recovery(err) {
   let raw = brokenRaw; try { raw = raw || localStorage.getItem(LS); } catch (e) {}

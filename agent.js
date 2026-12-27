@@ -52,7 +52,7 @@ const T = {
     'Код скопирован': 'Code copied',
     'Инструменты сервера': 'Server tools',
     'Подробнее и для разработчиков': 'More, and for developers',
-    'Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Unofficial material based on the public exam blueprint. Nothing is sent anywhere: everything is copied only when you tap.',
+    'Независимые учебные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Independent educational material based on the public exam blueprint. Nothing is sent anywhere: everything is copied only when you tap.',
     'Выдели текст и скопируй вручную': 'Select the text and copy it manually',
     'Не удалось подготовить файл': 'Could not prepare the file',
     'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Connect ASG Academy to your assistant. It will give you lessons, quizzes and mock exams with cards right in the chat, and remember your progress.',
@@ -106,7 +106,7 @@ const T = {
     'Код скопирован': 'Código copiado',
     'Инструменты сервера': 'Herramientas del servidor',
     'Подробнее и для разработчиков': 'Más detalles y para desarrolladores',
-    'Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Material no oficial basado en el temario público. No se envía nada: todo se copia solo cuando tú lo pides.',
+    'Независимые учебные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.': 'Material educativo independiente basado en el temario público. No se envía nada: todo se copia solo cuando tú lo pides.',
     'Выдели текст и скопируй вручную': 'Selecciona el texto y cópialo a mano',
     'Не удалось подготовить файл': 'No se pudo preparar el archivo',
     'Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.': 'Conecta ASG Academy a tu asistente. Te dará lecciones, tests y exámenes de prueba con tarjetas en el chat y recordará tu progreso.',
@@ -160,7 +160,7 @@ const T = {
       "Код скопирован": "Đã sao chép!",
       "Инструменты сервера": "Công cụ máy chủ",
       "Подробнее и для разработчиков": "Thêm thông tin và thông tin dành cho nhà phát triển",
-      "Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.": "Tài liệu không chính thức dựa trên đề cương kỳ thi công khai. Không có gì được gửi đi đâu cả: mọi thứ chỉ được sao chép khi bạn nhấn.",
+      "Независимые учебные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.": "Tài liệu giáo dục độc lập dựa trên đề cương kỳ thi công khai. Không có gì được gửi đi đâu cả: mọi thứ chỉ được sao chép khi bạn nhấn.",
       "Выдели текст и скопируй вручную": "Chọn văn bản và sao chép thủ công",
       "Не удалось подготовить файл": "Không thể chuẩn bị tệp",
       "Подключи ASG Academy к своему ассистенту. Он сам будет давать уроки, тесты и пробные экзамены с карточками прямо в чате и помнить твой прогресс.": "Kết nối ASG Academy với trợ lý của bạn. Học viện sẽ cung cấp cho bạn các bài học, bài kiểm tra và bài thi thử với các thẻ ngay trong cuộc trò chuyện, đồng thời ghi nhớ tiến độ của bạn.",
@@ -366,7 +366,7 @@ window.renderAgent = async function renderAgent() {
     </section>
     </details>
     <a class="btn outline" href="${SITE}ai/" target="_blank" rel="noopener">${t('Подробнее и для разработчиков')} ↗</a>
-    <p class="muted small" style="text-align:center">${t('Неофициальные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.')}</p>
+    <p class="muted small" style="text-align:center">${t('Независимые учебные материалы по открытой программе экзамена. Твои данные никуда не отправляются: всё копируется только по твоей команде.')}</p>
   </div>`);
 };
 

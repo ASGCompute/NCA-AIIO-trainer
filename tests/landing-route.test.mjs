@@ -36,6 +36,9 @@ test('landing header, hero, and mobile menu stay clean and accessible', () => {
   assert.doesNotMatch(landing, /factory-hero-campus/);
   assert.doesNotMatch(landing, /role-cards\//);
   assert.doesNotMatch(landing, /assets\/factory\//);
+  assert.doesNotMatch(landing, /product-preview/);
+  assert.doesNotMatch(landing, /learn\.asgcompute\.com\/app<\/b>/);
+  assert.doesNotMatch(landing, /GPU architecture/);
   assert.match(landing, /aria-label="Open menu"/);
   assert.match(landing, /nav-toggle-icon/);
   assert.match(landing, /data-theme-toggle/);

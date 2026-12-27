@@ -63,8 +63,8 @@ export const calculator = {
   title: 'Rack power and cooling calculator',
   navTitle: 'Rack power calculator',
   seoTitle: 'Rack power and CDU calculator | ASG Academy',
-  description: 'Estimate IT load, facility load, CDU count, liquid flow, and residual airflow for GPU racks from 40 kW to NVL72 class density.',
-  lede: 'Enter rack count, kilowatts per rack, cooling mode, and CDU size. The planner returns heat, flow, and a first-pass CDU count.',
+  description: 'Estimate IT load, facility load, N+1 capacity, CDU count, liquid flow, residual airflow, and 415 V or 480 V feed current for GPU racks.',
+  lede: 'Enter rack count, kilowatts per rack, cooling mode, CDU size, and feed voltage. The planner returns heat, flow, N+1 capacity, and a first-pass breaker size.',
   related: ['rack-power-120kw-cdu', 'cdu', 'pue-wue', 'liquid-cooling-vs-air-cooling', 'direct-to-chip-cooling'],
   sections: [
     {
@@ -72,7 +72,8 @@ export const calculator = {
       p: [
         'IT load is rack count times kilowatts per rack. Almost all of that electrical load leaves the hall as heat, so heat rejection starts from the same IT kilowatts.',
         'Liquid flow uses Q = m cp delta T with water at 4.186 kJ/kg-K. A 10 C rise is a common planning start. Residual air uses air density 1.2 kg/m3 and cp 1.005 kJ/kg-K.',
-        'CDU count is liquid heat divided by nameplate capacity, rounded up, with no spare. Add N+1 units before you freeze the mechanical design.',
+        'CDU count is liquid heat divided by nameplate capacity, rounded up. N+1 adds one spare CDU and raises installed power capacity by one module.',
+        'Three-phase current uses I = P / (sqrt(3) x V x PF) at 415 V or 480 V with PF 0.95. The recommended breaker is the next standard size at 125 percent of that continuous current.',
       ],
     },
     {
