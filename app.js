@@ -438,7 +438,7 @@ function statusBar() {
     <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
     <div class="status-r">
       <button class="stat xp" data-tab="map" aria-label="${tr('Опыт')}: ${careerXP()} XP">${I.bolt}<span>${careerXP()}</span></button>
-      <button class="icon-btn" data-settings aria-label="${tr('Настройки')}">${I.gear}</button>
+      ${tab === 'profile' ? `<button class="icon-btn" data-settings aria-label="${tr('Настройки')}">${I.gear}</button>` : ''}
     </div>
   </div>`;
 }

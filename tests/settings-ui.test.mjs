@@ -42,3 +42,10 @@ test('Settings cards keep even padding and reminder controls share a 44px row', 
   assert.match(css, /\.remind-ctl input\[type="time"\][^}]*height: 44px/);
   assert.match(app, /class="row remind-ctl"/);
 });
+
+test('Header Settings gear appears only on the Profile tab', () => {
+  assert.match(app, /tab === 'profile' \? `<button class="icon-btn" data-settings/);
+  const status = app.slice(app.indexOf('function statusBar()'), app.indexOf('function tabBar()'));
+  assert.match(status, /tab === 'profile'/);
+  assert.match(status, /data-settings/);
+});
