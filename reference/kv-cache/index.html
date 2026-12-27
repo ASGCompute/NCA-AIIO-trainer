@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV cache memory on GPU inference servers | ASG Academy</title>
+<meta name="description" content="The KV cache stores attention keys and values for each token. Long context and large batches fill HBM quickly.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/kv-cache/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="KV cache memory on GPU inference servers | ASG Academy">
+<meta property="og:description" content="The KV cache stores attention keys and values for each token. Long context and large batches fill HBM quickly.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/kv-cache/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KV cache memory on GPU inference servers | ASG Academy">
+<meta name="twitter:description" content="The KV cache stores attention keys and values for each token. Long context and large batches fill HBM quickly.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"KV cache","description":"The KV cache stores attention keys and values for each token. Long context and large batches fill HBM quickly.","url":"https://learn.asgcompute.com/reference/kv-cache/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/kv-cache/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"KV cache","item":"https://learn.asgcompute.com/reference/kv-cache/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does training store a KV cache?","acceptedAnswer":{"@type":"Answer","text":"Training usually recomputes or checkpoints activations. The large persistent KV cache is an inference serving issue."}},{"@type":"Question","name":"Can the cache live in CPU memory?","acceptedAnswer":{"@type":"Answer","text":"Yes, with a latency cost. NVLink-C2C and Grace memory make that offload less painful on superchips."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/glossary/">Glossary</a><span>/</span><span>KV cache</span></nav>
+    <p class="kicker">Glossary</p>
+    <h1>KV cache</h1>
+    <p class="lead">During decode, the model reuses stored keys and values instead of recomputing the whole prefix. That cache often dominates GPU memory.</p>
+  </div>
+  <div class="ref-layout">
+    <article class="ref-body">
+      
+      <h2>Why H200 and MI300X exist in inference talks</h2><p>More HBM holds longer context or more concurrent sessions. Bandwidth decides how fast the cache can be read each token.</p><p>Paged attention and cache quantization reduce the footprint. They do not remove the need to size memory before you buy GPUs.</p>
+      <h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Does training store a KV cache?</summary><p>Training usually recomputes or checkpoints activations. The large persistent KV cache is an inference serving issue.</p></details><details><summary>Can the cache live in CPU memory?</summary><p>Yes, with a latency cost. NVLink-C2C and Grace memory make that offload less painful on superchips.</p></details></div>
+      
+      <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
+    </article>
+    <aside class="side">
+    <div class="cta-box">
+      <p>These notes sit next to the interactive lessons. Open the trainer when you want diagrams, flashcards, and a mock exam.</p>
+      <a class="btn btn-primary" href="/app/">Open the trainer</a>
+    </div>
+    <div class="side-card">
+      <h2>Related pages</h2>
+      <a href="/reference/hbm3e/">HBM3e</a>
+      <a href="/reference/h100-vs-h200/">H100 vs H200</a>
+      <a href="/reference/fp8-vs-fp4/">FP8 vs FP4</a>
+      <a href="/reference/tensor-parallelism/">Tensor parallelism</a>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU and accelerator comparisons | ASG Academy</title>
+<meta name="description" content="Side by side notes on H100, H200, B200, B300, GB200 NVL72, MI300X, MI325X, Vera Rubin, cluster fabrics, and hall cooling.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/compare/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="GPU and accelerator comparisons | ASG Academy">
+<meta property="og:description" content="Side by side notes on H100, H200, B200, B300, GB200 NVL72, MI300X, MI325X, Vera Rubin, cluster fabrics, and hall cooling.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/compare/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GPU and accelerator comparisons | ASG Academy">
+<meta name="twitter:description" content="Side by side notes on H100, H200, B200, B300, GB200 NVL72, MI300X, MI325X, Vera Rubin, cluster fabrics, and hall cooling.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"GPU and AI accelerator comparisons","description":"Side by side notes on H100, H200, B200, B300, GB200 NVL72, MI300X, MI325X, Vera Rubin, cluster fabrics, and hall cooling.","url":"https://learn.asgcompute.com/reference/compare/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/compare/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do these comparisons replace vendor datasheets?","acceptedAnswer":{"@type":"Answer","text":"No. They translate public specs into cluster and hall consequences. Keep the datasheet for the exact SKU."}},{"@type":"Question","name":"Why mix NVIDIA and AMD pages?","acceptedAnswer":{"@type":"Answer","text":"Many operators see both in RFPs. The pages keep CUDA and ROCm vocabularies separate."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><span>Comparisons</span></nav>
+    <p class="kicker">Comparisons</p>
+    <h1>GPU and AI accelerator comparisons</h1>
+    <p class="lead">Use these pages when a SKU change also changes memory, NVLink domain size, NIC generation, or the cooling plant.</p>
+  </div>
+  <div class="card-grid" style="padding-bottom:36px">
+    <a class="hub-card" href="/reference/h100-vs-h200/"><p class="kicker">Comparison</p><h3>H100 vs H200</h3><p>Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-b200/"><p class="kicker">Comparison</p><h3>H100 vs B200</h3><p>H100 vs B200 comparison covering HBM, NVLink 4 vs NVLink 5, TDP, FP8 vs FP4, and what changes in an 8-GPU HGX node.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-b300/"><p class="kicker">Comparison</p><h3>B200 vs B300</h3><p>Compare NVIDIA B200 and B300 GPUs: 180 GB vs 288 GB HBM3e, HGX memory totals, NVLink 5, and ConnectX generation.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-gb200-nvl72/"><p class="kicker">Comparison</p><h3>B200 vs GB200 NVL72</h3><p>Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h200-vs-mi300x/"><p class="kicker">Comparison</p><h3>H200 vs MI300X</h3><p>H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-mi325x/"><p class="kicker">Comparison</p><h3>B200 vs MI325X</h3><p>B200 vs MI325X comparison: 180 GB vs 256 GB HBM3e, NVLink 5 vs Infinity Fabric, CUDA vs ROCm, and 1,000 W class boards.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b300-vs-vera-rubin/"><p class="kicker">Comparison</p><h3>B300 vs Vera Rubin</h3><p>B300 vs Vera Rubin: HBM3e vs HBM4, NVLink 5 vs NVLink 6, HGX 8-GPU nodes vs Vera Rubin NVL72, and what a hall must change.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-mi300x/"><p class="kicker">Comparison</p><h3>H100 vs MI300X</h3><p>H100 vs MI300X: 80 GB vs 192 GB memory, NVLink vs Infinity Fabric, CUDA vs ROCm, and what that means for inference fleets.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/mi300x-vs-mi325x/"><p class="kicker">Comparison</p><h3>MI300X vs MI325X</h3><p>MI300X vs MI325X: 192 GB HBM3 vs 256 GB HBM3E, 5.3 vs 6 TB/s, 750 W vs 1,000 W, same CDNA 3 platform shape.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/gb200-nvl72-vs-gb300-nvl72/"><p class="kicker">Comparison</p><h3>GB200 vs GB300 NVL72</h3><p>Compare GB200 NVL72 and GB300 NVL72: Blackwell vs Blackwell Ultra, liquid-cooled 72-GPU racks, and scale-out fabric options.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nvlink-vs-infiniband-vs-rocev2/"><p class="kicker">Comparison</p><h3>NVLink vs IB vs RoCE</h3><p>When to use NVLink, InfiniBand NDR or XDR, and RoCEv2 or Spectrum-X. Scale-up vs scale-out, RDMA, and congestion control.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/liquid-cooling-vs-air-cooling/"><p class="kicker">Comparison</p><h3>Liquid vs air cooling</h3><p>Compare air cooling, rear-door heat exchangers, and direct-to-chip liquid for GPU racks from 40 kW to 120 kW class NVL72 halls.</p><span>Open page</span></a>
+  </div>
+  <article class="ref-body" style="padding-bottom:72px"><h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Do these comparisons replace vendor datasheets?</summary><p>No. They translate public specs into cluster and hall consequences. Keep the datasheet for the exact SKU.</p></details><details><summary>Why mix NVIDIA and AMD pages?</summary><p>Many operators see both in RFPs. The pages keep CUDA and ROCm vocabularies separate.</p></details></div></article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>

@@ -3,10 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASG Academy Guides — AI infrastructure knowledge base</title>
-<meta name="description" content="Guides on GPU racks, cluster networks, and liquid cooling for AI data centers. Full articles are coming; start the interactive lessons now.">
+<title>ASG Academy Guides | AI infrastructure knowledge base</title>
+<meta name="description" content="Guides on GPU racks, cluster networks, and liquid cooling. The full reference hub lives at /reference/, with a path into the interactive trainer.">
 <meta name="theme-color" content="#08090C">
 <link rel="canonical" href="https://learn.asgcompute.com/guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="ASG Academy Guides">
+<meta property="og:description" content="Guides on GPU racks, cluster networks, and liquid cooling for AI data centers.">
+<meta property="og:url" content="https://learn.asgcompute.com/guides/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="../icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../landing.css">
@@ -19,6 +25,7 @@
       <span>ASG Academy</span>
     </a>
     <div class="nav-cta" style="margin-left:auto">
+      <a class="btn btn-ghost btn-sm" href="/reference/">Reference hub</a>
       <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
     </div>
   </div>
@@ -28,28 +35,29 @@
     <div class="section-head">
       <p class="kicker">Guides</p>
       <h1 style="margin:0 0 12px;font-size:42px;letter-spacing:-.035em">Knowledge base</h1>
-      <p class="sub">Long-form guides are being written. Each topic already has an interactive lesson in the web app.</p>
+      <p class="sub">These notes now live in the reference hub. Old anchors still land on the matching topic.</p>
     </div>
     <div class="guides">
       <article class="guide" id="nvl72">
         <p class="kicker">Power</p>
-        <h3>What a 130 kW NVL72 rack asks of the hall</h3>
-        <p>Coming soon. The DC-AI track already covers rack density, busway, and 800 VDC distribution.</p>
-        <a href="/app/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the lesson track</a>
+        <h3>What a 120 kW GPU rack asks of the hall</h3>
+        <p>Density, busway, CDU sizing, and why air cooling stops being enough.</p>
+        <a href="/reference/rack-power-120kw-cdu/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
       <article class="guide" id="fabric">
         <p class="kicker">Networks</p>
-        <h3>Leaf-spine fabrics for training clusters</h3>
-        <p>Coming soon. NCA-AIIO modules 2.7–2.9 cover rail-optimized leaf, spine, and InfiniBand.</p>
-        <a href="/app/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the lesson track</a>
+        <h3>NVLink, InfiniBand, and RoCE in one cluster</h3>
+        <p>Scale-up versus scale-out, rail mapping, and leaf-spine fabrics.</p>
+        <a href="/reference/nvlink-vs-infiniband-vs-rocev2/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
       <article class="guide" id="liquid">
         <p class="kicker">Cooling</p>
         <h3>Direct-to-chip loops and CDU design</h3>
-        <p>Coming soon. The AI factory track walks through cold plates, CDUs, and facility water.</p>
-        <a href="/app/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the lesson track</a>
+        <p>How heat leaves the GPU and returns through the facility water.</p>
+        <a href="/reference/liquid-cooling-vs-air-cooling/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
     </div>
+    <p style="margin-top:28px"><a class="btn btn-primary" href="/reference/">Browse all reference pages</a></p>
   </div>
 </main>
 </body>

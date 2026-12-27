@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI infrastructure reference hub | ASG Academy</title>
+<meta name="description" content="Comparisons, glossary pages, and a rack power calculator for GPU data centers, NCA-AIIO study, and AMD Instinct clusters.">
+<meta name="theme-color" content="#08090C">
+<link rel="canonical" href="https://learn.asgcompute.com/reference/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ASG Academy">
+<meta property="og:title" content="AI infrastructure reference hub | ASG Academy">
+<meta property="og:description" content="Comparisons, glossary pages, and a rack power calculator for GPU data centers, NCA-AIIO study, and AMD Instinct clusters.">
+<meta property="og:url" content="https://learn.asgcompute.com/reference/">
+<meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI infrastructure reference hub | ASG Academy">
+<meta name="twitter:description" content="Comparisons, glossary pages, and a rack power calculator for GPU data centers, NCA-AIIO study, and AMD Instinct clusters.">
+<meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
+<link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/reference.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI infrastructure reference hub","description":"Comparisons, glossary pages, and a rack power calculator for GPU data centers, NCA-AIIO study, and AMD Instinct clusters.","url":"https://learn.asgcompute.com/reference/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who is this reference hub for?","acceptedAnswer":{"@type":"Answer","text":"GPU data center engineers, career switchers, NCA-AIIO learners, and AMD Instinct operators who need short technical pages beside the interactive trainer."}},{"@type":"Question","name":"Are the GPU numbers official?","acceptedAnswer":{"@type":"Answer","text":"They follow public NVIDIA and AMD datasheets. SKUs change, so confirm the order sheet before you buy hardware."}},{"@type":"Question","name":"Where do I practice after reading?","acceptedAnswer":{"@type":"Answer","text":"Open the trainer at /app/ for lessons, diagrams, flashcards, and a mock exam."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="lockup" href="/" aria-label="ASG Academy home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg><span>ASG Academy</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">Menu</button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/reference/">Reference</a>
+      <a href="/reference/compare/">Comparisons</a>
+      <a href="/reference/glossary/">Glossary</a>
+      <a href="/reference/rack-power-calculator/">Calculator</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="ref-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Reference</span></nav>
+    <p class="kicker">Reference</p>
+    <h1>AI infrastructure reference hub</h1>
+    <p class="lead">Structured notes for people who size racks, pick accelerators, and keep training clusters online. Each page links to the interactive trainer when you want diagrams and exam practice.</p>
+  </div>
+  <section class="section" style="padding-top:12px">
+    <div class="section-head"><p class="kicker">Tools</p><h2>Start with a comparison or the rack calculator.</h2></div>
+    <div class="hub-grid"><a class="hub-card" href="/reference/rack-power-calculator/"><p class="kicker">Calculator</p><h3>Rack power calculator</h3><p>Estimate IT load, facility load, CDU count, liquid flow, and residual airflow for GPU racks from 40 kW to NVL72 class density.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-h200/"><p class="kicker">Comparison</p><h3>H100 vs H200</h3><p>Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-mi300x/"><p class="kicker">Comparison</p><h3>H100 vs MI300X</h3><p>H100 vs MI300X: 80 GB vs 192 GB memory, NVLink vs Infinity Fabric, CUDA vs ROCm, and what that means for inference fleets.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/dcgm/"><p class="kicker">Glossary</p><h3>DCGM</h3><p>DCGM collects NVIDIA GPU health, utilization, ECC, and NVLink metrics and exports them for cluster monitoring.</p><span>Open page</span></a></div>
+  </section>
+  <section class="section" id="compare">
+    <div class="section-head"><p class="kicker">Comparisons</p><h2>GPU, fabric, and cooling choices.</h2></div>
+    <div class="card-grid"><a class="hub-card" href="/reference/h100-vs-h200/"><p class="kicker">Comparison</p><h3>H100 vs H200</h3><p>Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-b200/"><p class="kicker">Comparison</p><h3>H100 vs B200</h3><p>H100 vs B200 comparison covering HBM, NVLink 4 vs NVLink 5, TDP, FP8 vs FP4, and what changes in an 8-GPU HGX node.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-b300/"><p class="kicker">Comparison</p><h3>B200 vs B300</h3><p>Compare NVIDIA B200 and B300 GPUs: 180 GB vs 288 GB HBM3e, HGX memory totals, NVLink 5, and ConnectX generation.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-gb200-nvl72/"><p class="kicker">Comparison</p><h3>B200 vs GB200 NVL72</h3><p>Compare an 8-GPU HGX B200 server with a GB200 NVL72 rack: NVLink domain size, Grace CPUs, liquid cooling, and scale-out networking.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h200-vs-mi300x/"><p class="kicker">Comparison</p><h3>H200 vs MI300X</h3><p>H200 vs MI300X: 141 GB HBM3e vs 192 GB HBM3, NVLink vs Infinity Fabric, CUDA vs ROCm, and 8-GPU platform shape.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b200-vs-mi325x/"><p class="kicker">Comparison</p><h3>B200 vs MI325X</h3><p>B200 vs MI325X comparison: 180 GB vs 256 GB HBM3e, NVLink 5 vs Infinity Fabric, CUDA vs ROCm, and 1,000 W class boards.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/b300-vs-vera-rubin/"><p class="kicker">Comparison</p><h3>B300 vs Vera Rubin</h3><p>B300 vs Vera Rubin: HBM3e vs HBM4, NVLink 5 vs NVLink 6, HGX 8-GPU nodes vs Vera Rubin NVL72, and what a hall must change.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/h100-vs-mi300x/"><p class="kicker">Comparison</p><h3>H100 vs MI300X</h3><p>H100 vs MI300X: 80 GB vs 192 GB memory, NVLink vs Infinity Fabric, CUDA vs ROCm, and what that means for inference fleets.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/mi300x-vs-mi325x/"><p class="kicker">Comparison</p><h3>MI300X vs MI325X</h3><p>MI300X vs MI325X: 192 GB HBM3 vs 256 GB HBM3E, 5.3 vs 6 TB/s, 750 W vs 1,000 W, same CDNA 3 platform shape.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/gb200-nvl72-vs-gb300-nvl72/"><p class="kicker">Comparison</p><h3>GB200 vs GB300 NVL72</h3><p>Compare GB200 NVL72 and GB300 NVL72: Blackwell vs Blackwell Ultra, liquid-cooled 72-GPU racks, and scale-out fabric options.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nvlink-vs-infiniband-vs-rocev2/"><p class="kicker">Comparison</p><h3>NVLink vs IB vs RoCE</h3><p>When to use NVLink, InfiniBand NDR or XDR, and RoCEv2 or Spectrum-X. Scale-up vs scale-out, RDMA, and congestion control.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/liquid-cooling-vs-air-cooling/"><p class="kicker">Comparison</p><h3>Liquid vs air cooling</h3><p>Compare air cooling, rear-door heat exchangers, and direct-to-chip liquid for GPU racks from 40 kW to 120 kW class NVL72 halls.</p><span>Open page</span></a></div>
+  </section>
+  <section class="section" id="glossary">
+    <div class="section-head"><p class="kicker">Glossary</p><h2>Terms that show up on the hall floor and on the exam.</h2></div>
+    <div class="card-grid"><a class="hub-card" href="/reference/nvlink-5/"><p class="kicker">Glossary</p><h3>NVLink 5</h3><p>NVLink 5 gives Blackwell GPUs 1.8 TB/s of GPU-to-GPU bandwidth and feeds NVSwitch domains in HGX and NVL72 systems.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nvswitch/"><p class="kicker">Glossary</p><h3>NVSwitch</h3><p>NVSwitch turns NVLink into an all-to-all fabric so every GPU in an HGX node or NVL72 rack can talk at full bandwidth.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/infiniband-ndr/"><p class="kicker">Glossary</p><h3>InfiniBand NDR</h3><p>NDR InfiniBand runs at 400 Gb/s per port on Quantum-2 switches and ConnectX-7 adapters, a common Hopper and early Blackwell scale-out fabric.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/infiniband-xdr/"><p class="kicker">Glossary</p><h3>InfiniBand XDR</h3><p>XDR InfiniBand is the 800 Gb/s Quantum-X800 generation used with ConnectX-8 and large Blackwell and Rubin clusters.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/spectrum-x/"><p class="kicker">Glossary</p><h3>Spectrum-X</h3><p>Spectrum-X is NVIDIA Ethernet for AI: Spectrum switches, SuperNICs, RoCE, and congestion control aimed at GPU collectives.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/gpudirect-rdma/"><p class="kicker">Glossary</p><h3>GPUDirect RDMA</h3><p>GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/slurm-vs-kubernetes-gpu/"><p class="kicker">Glossary</p><h3>Slurm vs Kubernetes for GPU clusters</h3><p>Compare Slurm and Kubernetes for GPU training clusters: batch queues, MPI jobs, device plugins, MIG, and day-2 operations.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/dcgm/"><p class="kicker">Glossary</p><h3>DCGM</h3><p>DCGM collects NVIDIA GPU health, utilization, ECC, and NVLink metrics and exports them for cluster monitoring.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/base-command-manager/"><p class="kicker">Glossary</p><h3>Base Command Manager</h3><p>Base Command Manager provisions DGX and GPU nodes, manages images, and runs cluster lifecycle tasks under NVIDIA AI enterprise stacks.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/rack-power-120kw-cdu/"><p class="kicker">Glossary</p><h3>120 kW rack power and CDU sizing</h3><p>How a 120 kW class GPU rack changes busway, PDUs, CDU capacity, liquid flow, and residual air cooling in an AI hall.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/pue-wue/"><p class="kicker">Glossary</p><h3>PUE and WUE</h3><p>PUE measures facility energy overhead. WUE measures water use. Both matter when GPU halls add liquid cooling and high rack density.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nccl-allreduce/"><p class="kicker">Glossary</p><h3>NCCL AllReduce</h3><p>NCCL AllReduce sums gradients across GPUs. Performance depends on NVLink domain size, NIC topology, and message size.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/fp8-vs-fp4/"><p class="kicker">Glossary</p><h3>FP8 vs FP4</h3><p>FP8 is the Hopper and Blackwell training workhorse. FP4 and NVFP4 arrive on Blackwell and Rubin for denser inference math.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/mig-vs-mps/"><p class="kicker">Glossary</p><h3>MIG vs MPS</h3><p>MIG partitions an NVIDIA GPU into isolated instances. MPS lets processes share a GPU with less isolation. Pick based on tenancy and QoS.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/hbm3e/"><p class="kicker">Glossary</p><h3>HBM3e</h3><p>HBM3e is the stacked memory on H200, Blackwell, and MI325X. Capacity and bandwidth often limit LLM inference more than peak TFLOPS.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nvlink-c2c/"><p class="kicker">Glossary</p><h3>NVLink-C2C</h3><p>NVLink-C2C connects Grace or Vera CPUs to NVIDIA GPUs with coherent high bandwidth, used in GH200, GB200, and Vera Rubin modules.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/grace-cpu/"><p class="kicker">Glossary</p><h3>Grace CPU</h3><p>Grace is the Arm Neoverse CPU NVIDIA pairs with Hopper and Blackwell GPUs over NVLink-C2C in superchip and NVL72 designs.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/connectx-nics/"><p class="kicker">Glossary</p><h3>ConnectX NICs and SuperNICs</h3><p>ConnectX adapters carry InfiniBand or Ethernet scale-out traffic. Generation usually tracks the GPU platform: CX-7, CX-8, then CX-9.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/bluefield-3/"><p class="kicker">Glossary</p><h3>BlueField-3 DPU</h3><p>BlueField-3 offloads networking, storage, and security from the host CPU and appears in DGX, HGX, and NVL designs.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/rail-optimized-fabric/"><p class="kicker">Glossary</p><h3>Rail-optimized fabric</h3><p>Rail-optimized designs give each GPU a matching NIC and leaf path so NCCL traffic stays balanced across the cluster.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/leaf-spine/"><p class="kicker">Glossary</p><h3>Leaf-spine fabrics</h3><p>Leaf-spine, or Clos, fabrics give GPU nodes equal hop counts. AI clusters add rail mapping, RDMA, and congestion control on top.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/direct-to-chip-cooling/"><p class="kicker">Glossary</p><h3>Direct-to-chip cooling</h3><p>Direct-to-chip cooling puts cold plates on GPUs and CPUs and moves heat through a secondary loop to a CDU.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/rear-door-heat-exchanger/"><p class="kicker">Glossary</p><h3>Rear-door heat exchangers</h3><p>A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/800vdc/"><p class="kicker">Glossary</p><h3>800 VDC rack power</h3><p>800 VDC distribution is a proposed path for 100 kW class GPU racks, cutting current and copper versus low-voltage AC.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/busway/"><p class="kicker">Glossary</p><h3>Busway for GPU halls</h3><p>Overhead busway feeds GPU racks without a forest of floor whips. High density rows need tap-off boxes sized for the rack current.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/mission-control/"><p class="kicker">Glossary</p><h3>NVIDIA Mission Control</h3><p>Mission Control is NVIDIA operations software for DGX and rack-scale systems, covering cluster health, automation, and lifecycle tasks.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/cuda-stack/"><p class="kicker">Glossary</p><h3>CUDA software stack</h3><p>The NVIDIA GPU stack runs from driver and CUDA toolkit through NCCL, frameworks, and NGC containers. The driver stays on the host.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/rocm/"><p class="kicker">Glossary</p><h3>ROCm</h3><p>ROCm is the AMD GPU compute stack: drivers, HIP, RCCL, and libraries used on Instinct MI300X and MI325X platforms.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/infinity-fabric/"><p class="kicker">Glossary</p><h3>AMD Infinity Fabric</h3><p>Infinity Fabric links Instinct GPUs on a UBB platform. MI300X and MI325X list 128 GB/s bidirectional links between OAMs.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/tensor-parallelism/"><p class="kicker">Glossary</p><h3>Tensor parallelism</h3><p>Tensor parallelism splits matrix math across GPUs. It wants the fastest scale-up fabric, usually NVLink or Infinity Fabric.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/pipeline-parallelism/"><p class="kicker">Glossary</p><h3>Pipeline parallelism</h3><p>Pipeline parallelism places different layers on different GPUs and streams microbatches. It trades bubble time for memory fit.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/kv-cache/"><p class="kicker">Glossary</p><h3>KV cache</h3><p>The KV cache stores attention keys and values for each token. Long context and large batches fill HBM quickly.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/transformer-engine/"><p class="kicker">Glossary</p><h3>Transformer Engine</h3><p>Transformer Engine chooses FP8 or newer formats per tensor when it is safe, raising throughput on Hopper, Blackwell, and Rubin GPUs.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/sharp-in-network/"><p class="kicker">Glossary</p><h3>SHARP in-network computing</h3><p>SHARP runs aggregation and reduction inside InfiniBand or NVLink switches so collectives move fewer bytes across the fabric.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/cdu/"><p class="kicker">Glossary</p><h3>CDU coolant distribution unit</h3><p>A CDU isolates the rack liquid loop from facility water and sets flow, temperature, and pressure for direct-to-chip GPU cooling.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/gb200-nvl72/"><p class="kicker">Glossary</p><h3>GB200 NVL72</h3><p>GB200 NVL72 packs 36 Grace CPUs and 72 Blackwell GPUs into one liquid-cooled NVLink domain with 130 TB/s of GPU fabric.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/vera-rubin/"><p class="kicker">Glossary</p><h3>Vera Rubin platform</h3><p>Vera Rubin pairs Rubin GPUs with HBM4, Vera CPUs, NVLink 6, ConnectX-9, and BlueField-4 in NVL72 racks shipping in the second half of 2026.</p><span>Open page</span></a>
+<a class="hub-card" href="/reference/nca-aiio/"><p class="kicker">Glossary</p><h3>NVIDIA NCA-AIIO exam map</h3><p>Map NCA-AIIO study topics to GPU stack, DGX hardware, InfiniBand, DCGM, and operations terms used in this reference hub.</p><span>Open page</span></a></div>
+  </section>
+  <article class="ref-body" style="padding-bottom:72px"><h2>Questions engineers ask</h2>
+  <div class="faq"><details><summary>Who is this reference hub for?</summary><p>GPU data center engineers, career switchers, NCA-AIIO learners, and AMD Instinct operators who need short technical pages beside the interactive trainer.</p></details><details><summary>Are the GPU numbers official?</summary><p>They follow public NVIDIA and AMD datasheets. SKUs change, so confirm the order sheet before you buy hardware.</p></details><details><summary>Where do I practice after reading?</summary><p>Open the trainer at /app/ for lessons, diagrams, flashcards, and a mock exam.</p></details></div></article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="kicker">Practice the same systems</p>
+        <h2 style="margin:0;font-size:28px;letter-spacing:-.03em">Open the interactive trainer.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app">Telegram Mini App</a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="/">ASG Academy</a>
+        <a href="/reference/">Reference hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/ai/">MCP and agents</a>
+        <a href="/legal/privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="legal">Unofficial study notes. NVIDIA, AMD, NCA-AIIO, and related marks belong to their owners. Specs follow public vendor datasheets and can change. ASG Academy is not affiliated with NVIDIA or AMD.</p>
+  </div>
+</footer>
+<script src="/reference.js"></script>
+</body>
+</html>
