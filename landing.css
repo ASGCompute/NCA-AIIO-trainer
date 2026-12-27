@@ -144,6 +144,84 @@ button { font: inherit; }
   align-items: center;
   gap: 10px;
 }
+.flag {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.flag svg { display: block; width: 100%; height: 100%; }
+.flag::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .14));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+  pointer-events: none;
+}
+.lsel { position: relative; }
+.lsel summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 10px 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+.lsel summary::-webkit-details-marker { display: none; }
+.lsel summary b { font-weight: 750; }
+.lsel .chev { width: 14px; height: 14px; color: var(--mute); transition: transform .15s; }
+.lsel[open] .chev { transform: rotate(180deg); }
+.lmenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  min-width: 188px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 2px;
+}
+.lmenu button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.lmenu button:hover,
+.lmenu button:focus-visible { background: var(--elev); }
+.lmenu button.on { color: var(--ember); }
 .nav-toggle {
   display: none;
   width: 44px;
@@ -420,15 +498,6 @@ a.btn-primary:hover,
   padding: 22px;
 }
 .preview-panel[hidden] { display: none; }
-.nav-cta .tg-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--mute);
-  text-decoration: none;
-  font-size: 14px;
-}
-.nav-cta .tg-link:hover { color: var(--ink); }
 .preview-copy h3 { margin: 0 0 10px; font-size: 24px; letter-spacing: -.03em; }
 .preview-copy p { margin: 0 0 18px; color: var(--mute); }
 .ops-board {
@@ -702,7 +771,6 @@ a.btn-primary:hover,
   }
   .nav-cta { margin-left: auto; }
   .nav-toggle { display: inline-flex; }
-  .nav-cta .tg-link { display: none; }
   .hero { min-height: 0; padding-top: 48px; }
   .hero-scrim {
     background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 48%, color-mix(in srgb, var(--bg) 28%, transparent) 100%);
@@ -724,8 +792,8 @@ a.btn-primary:hover,
   .wordmark { font-size: 16px; }
   .wordmark-asg { height: 16px; }
   .b2b-cta .btn { width: 100%; }
-  .nav-cta .btn-sm { display: none; }
   .theme-toggle { width: 62px; height: 34px; }
+  .lsel summary { min-height: 34px; padding: 0 8px 0 8px; }
   [data-theme="light"] .theme-toggle-thumb { transform: translateX(28px); }
   .theme-toggle-thumb { width: 26px; height: 26px; }
   .hero-bg { object-position: 58% 58%; }
