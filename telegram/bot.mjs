@@ -1,17 +1,11 @@
-// Telegram Bot API helpers and the study-reminder texts, matching the iOS / PWA reminder rules.
-const APP_URL = 'https://learn.asgcompute.com';
+// Telegram Bot API helpers, HTML copy, keyboards, and study-reminder texts.
+import { COURSES, progressStats } from './courses.mjs';
+
+export const WEBAPP_URL = process.env.WEBAPP_URL || 'https://learn.asgcompute.com';
+export const CHANNEL_URL = 'https://t.me/asg_academy';
+export const MINI_APP_SHARE = 'https://t.me/asg_academy_bot/app';
+export const OG_IMAGE = 'https://learn.asgcompute.com/icons/og-v3.png';
 const SEND_ON_MISSED = [0, 1, 2, 4, 7, 14, 30];
-
-export function academyButton(lang = 'en') {
-  const label = lang === 'ru' ? 'Открыть Академию' : lang === 'es' ? 'Abrir Academy' : 'Open Academy';
-  return { inline_keyboard: [[{ text: label, web_app: { url: APP_URL } }]] };
-}
-
-export function reminderButtons(lang = 'en') {
-  const open = academyButton(lang).inline_keyboard[0];
-  const off = lang === 'ru' ? 'Выключить напоминания' : lang === 'es' ? 'Apagar recordatorios' : 'Turn reminders off';
-  return { inline_keyboard: [open, [{ text: off, callback_data: 'reminders_off' }]] };
-}
 
 export function langOf(code) {
   const c = String(code || 'en').toLowerCase();
@@ -20,37 +14,164 @@ export function langOf(code) {
   return 'en';
 }
 
+export function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+export function sanitizeStartApp(raw) {
+  const s = String(raw || '').trim().slice(0, 64);
+  if (!s || !/^[A-Za-z0-9_-]+$/.test(s)) return '';
+  return s;
+}
+
+export function webAppUrl(startapp = '', base = WEBAPP_URL) {
+  const param = sanitizeStartApp(startapp);
+  if (!param) return base;
+  try {
+    const u = new URL(base);
+    u.searchParams.set('tgWebAppStartParam', param);
+    u.searchParams.set('startapp', param);
+    return u.toString();
+  } catch (e) {
+    return base;
+  }
+}
+
+const BTN = {
+  en: { open: '🚀 Open Academy', remOn: '🔔 Reminders: ON', remOff: '🔔 Reminders: OFF', channel: '📢 Channel', progress: '🏆 My Progress', help: '❓ Help', share: '📤 Share Award', cont: '🚀 Continue Learning' },
+  ru: { open: '🚀 Открыть Академию', remOn: '🔔 Напоминания: ВКЛ', remOff: '🔔 Напоминания: ВЫКЛ', channel: '📢 Канал', progress: '🏆 Мой прогресс', help: '❓ Помощь', share: '📤 Поделиться', cont: '🚀 Продолжить учёбу' },
+  es: { open: '🚀 Abrir Academy', remOn: '🔔 Avisos: ON', remOff: '🔔 Avisos: OFF', channel: '📢 Canal', progress: '🏆 Mi progreso', help: '❓ Ayuda', share: '📤 Compartir logro', cont: '🚀 Seguir aprendiendo' },
+};
+
+const labels = lang => BTN[langOf(lang)] || BTN.en;
+
+export function academyButton(lang = 'en', startapp = '', base = WEBAPP_URL) {
+  return { inline_keyboard: [[{ text: labels(lang).open, web_app: { url: webAppUrl(startapp, base) } }]] };
+}
+
+export function reminderButtons(lang = 'en', startapp = '', base = WEBAPP_URL) {
+  const open = academyButton(lang, startapp, base).inline_keyboard[0];
+  const off = langOf(lang) === 'ru' ? 'Выключить напоминания' : langOf(lang) === 'es' ? 'Apagar recordatorios' : 'Turn reminders off';
+  return { inline_keyboard: [open, [{ text: off, callback_data: 'reminders_off' }]] };
+}
+
+export function startKeyboard(lang = 'en', remindersOn = false, startapp = '', base = WEBAPP_URL) {
+  const L = labels(lang);
+  return {
+    inline_keyboard: [
+      [{ text: L.open, web_app: { url: webAppUrl(startapp, base) } }],
+      [
+        { text: remindersOn ? L.remOn : L.remOff, callback_data: 'toggle_reminders' },
+        { text: L.channel, url: CHANNEL_URL },
+      ],
+      [
+        { text: L.progress, callback_data: 'my_progress' },
+        { text: L.help, callback_data: 'show_help' },
+      ],
+    ],
+  };
+}
+
+export function helpKeyboard(lang = 'en', remindersOn = false, startapp = '', base = WEBAPP_URL) {
+  const L = labels(lang);
+  return {
+    inline_keyboard: [
+      [{ text: L.open, web_app: { url: webAppUrl(startapp, base) } }],
+      [
+        { text: remindersOn ? L.remOn : L.remOff, callback_data: 'toggle_reminders' },
+        { text: L.channel, url: CHANNEL_URL },
+      ],
+    ],
+  };
+}
+
+export function awardShareUrl(lang, courseId) {
+  const meta = COURSES[courseId] || COURSES.asgf;
+  const L = langOf(lang);
+  const text = L === 'ru'
+    ? `Я прошёл курс ${meta.code} · ${meta.name} в ASG Academy 🏆 Короткие уроки про GPU, кластеры и дата-центры.`
+    : L === 'es'
+      ? `Terminé el curso ${meta.code} · ${meta.name} en ASG Academy 🏆 Lecciones cortas sobre GPU, clústeres y centros de datos.`
+      : `I finished ${meta.code} · ${meta.name} in ASG Academy 🏆 Short lessons on GPUs, clusters and data centers.`;
+  return 'https://t.me/share/url?url=' + encodeURIComponent(MINI_APP_SHARE) + '&text=' + encodeURIComponent(text);
+}
+
+export function awardKeyboard(lang = 'en', courseId = 'asgf', startapp = '', base = WEBAPP_URL) {
+  const L = labels(lang);
+  return {
+    inline_keyboard: [
+      [{ text: L.share, url: awardShareUrl(lang, courseId) }],
+      [{ text: L.cont, web_app: { url: webAppUrl(startapp, base) } }],
+    ],
+  };
+}
+
 const T = {
   en: {
-    welcome: (name) => `Hi${name ? ' ' + name : ''}. ASG Academy is ready.\n\nShort daily lessons on GPUs, networks and AI data centers. Open the Academy inside Telegram and your progress stays with this account.`,
-    help: 'Commands:\n/start — welcome and open Academy\n/open — open Academy\n/reminders — daily study and streak reminders\n/reminders on — turn reminders on\n/reminders off — turn reminders off\n/help — this list',
-    open: 'Open ASG Academy:',
+    welcome: (name) => `⚡️ <b>Hi${name ? ' ' + escapeHtml(name) : ''}!</b> Welcome to ASG Academy.\n\n🎯 Short daily lessons on GPUs, AI clusters and data centers.\n🚀 Interactive quizzes, with progress saved to this Telegram account.`,
+    help: '<b>❓ ASG Academy help</b>\n\nOpen the Mini App for lessons and quizzes. Use the buttons below for reminders, the channel, or your progress.\n\n<code>/start</code> welcome\n<code>/open</code> open Academy\n<code>/reminders</code> daily study pings\n<code>/help</code> this note',
+    open: '<b>🚀 ASG Academy</b>\nOpen the Mini App and pick up where you left off.',
     remOn: (at) => `Reminders are on. I will write once a day at ${at}, only if today's lesson is still open.`,
     remOff: 'Reminders are off. Send /reminders on to turn them back on.',
     remStatus: (on, at) => on ? `Reminders are on, at ${at}.\n/reminders off to stop.\n/reminders 19:30 to change the time.` : 'Reminders are off.\n/reminders on to get one study reminder a day.',
     remTime: (at) => `Reminder time set to ${at}.`,
+    remOnShort: 'Reminders on',
+    remOffShort: 'Reminders off',
+    progressEmpty: '<b>🏆 My Progress</b>\n\nNo lessons yet. Open Academy and finish your first short lesson — XP and streak will show up here.',
+    progress: (s) => `<b>🏆 My Progress</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Streak: <b>${s.streak}</b> day${s.streak === 1 ? '' : 's'}\n📘 Lessons: <b>${s.lessons}</b>\n🎓 Courses completed: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>Course complete!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Award: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Streak: <b>${s.streak}</b>\n\nShare the award, or keep going with the next lesson.`,
   },
   ru: {
-    welcome: (name) => `Привет${name ? ', ' + name : ''}. ASG Academy готова.\n\nКороткие ежедневные уроки про GPU, сети и ИИ дата-центры. Открой Академию прямо в Telegram — прогресс сохранится за этим аккаунтом.`,
-    help: 'Команды:\n/start — приветствие и открыть Академию\n/open — открыть Академию\n/reminders — ежедневные напоминания об учёбе и серии\n/reminders on — включить\n/reminders off — выключить\n/help — этот список',
-    open: 'Открыть ASG Academy:',
+    welcome: (name) => `⚡️ <b>Привет${name ? ', ' + escapeHtml(name) : ''}!</b> Это ASG Academy.\n\n🎯 Короткие ежедневные уроки про GPU, ИИ-кластеры и дата-центры.\n🚀 Интерактивные квизы, прогресс сохраняется за этим Telegram-аккаунтом.`,
+    help: '<b>❓ Помощь ASG Academy</b>\n\nОткрой Mini App — там уроки и квизы. Кнопки ниже: напоминания, канал и прогресс.\n\n<code>/start</code> приветствие\n<code>/open</code> открыть Академию\n<code>/reminders</code> ежедневные напоминания\n<code>/help</code> эта справка',
+    open: '<b>🚀 ASG Academy</b>\nОткрой Mini App и продолжи с того места, где остановился.',
     remOn: (at) => `Напоминания включены. Напишу раз в день в ${at}, только если сегодняшний урок ещё не пройден.`,
     remOff: 'Напоминания выключены. /reminders on — включить снова.',
     remStatus: (on, at) => on ? `Напоминания включены, в ${at}.\n/reminders off — выключить.\n/reminders 19:30 — сменить время.` : 'Напоминания выключены.\n/reminders on — одно напоминание в день.',
     remTime: (at) => `Время напоминания: ${at}.`,
+    remOnShort: 'Напоминания включены',
+    remOffShort: 'Напоминания выключены',
+    progressEmpty: '<b>🏆 Мой прогресс</b>\n\nПока нет уроков. Открой Академию и пройди первый короткий урок — здесь появятся XP и серия.',
+    progress: (s) => `<b>🏆 Мой прогресс</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Серия: <b>${s.streak}</b> дн.\n📘 Уроки: <b>${s.lessons}</b>\n🎓 Курсов пройдено: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>Курс пройден!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Награда: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Серия: <b>${s.streak}</b>\n\nПоделись наградой или продолжай следующий урок.`,
   },
   es: {
-    welcome: (name) => `Hola${name ? ' ' + name : ''}. ASG Academy está lista.\n\nLecciones cortas cada día sobre GPU, redes y centros de datos de IA. Abre Academy dentro de Telegram y el progreso queda en esta cuenta.`,
-    help: 'Comandos:\n/start — bienvenida y abrir Academy\n/open — abrir Academy\n/reminders — recordatorios diarios de estudio y racha\n/reminders on — activar\n/reminders off — desactivar\n/help — esta lista',
-    open: 'Abrir ASG Academy:',
+    welcome: (name) => `⚡️ <b>¡Hola${name ? ' ' + escapeHtml(name) : ''}!</b> Bienvenido a ASG Academy.\n\n🎯 Lecciones cortas cada día sobre GPU, clústeres de IA y centros de datos.\n🚀 Quizzes interactivos; el progreso queda en esta cuenta de Telegram.`,
+    help: '<b>❓ Ayuda de ASG Academy</b>\n\nAbre la Mini App para lecciones y quizzes. Los botones de abajo: avisos, canal y progreso.\n\n<code>/start</code> bienvenida\n<code>/open</code> abrir Academy\n<code>/reminders</code> avisos diarios\n<code>/help</code> esta nota',
+    open: '<b>🚀 ASG Academy</b>\nAbre la Mini App y sigue donde lo dejaste.',
     remOn: (at) => `Recordatorios activados. Escribiré una vez al día a las ${at}, solo si la lección de hoy sigue pendiente.`,
     remOff: 'Recordatorios desactivados. Envía /reminders on para volver a activarlos.',
     remStatus: (on, at) => on ? `Recordatorios activados, a las ${at}.\n/reminders off para parar.\n/reminders 19:30 para cambiar la hora.` : 'Recordatorios desactivados.\n/reminders on para un aviso de estudio al día.',
     remTime: (at) => `Hora del recordatorio: ${at}.`,
+    remOnShort: 'Avisos activados',
+    remOffShort: 'Avisos desactivados',
+    progressEmpty: '<b>🏆 Mi progreso</b>\n\nAún no hay lecciones. Abre Academy y termina la primera lección corta: aquí verás XP y racha.',
+    progress: (s) => `<b>🏆 Mi progreso</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Racha: <b>${s.streak}</b> día${s.streak === 1 ? '' : 's'}\n📘 Lecciones: <b>${s.lessons}</b>\n🎓 Cursos terminados: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>¡Curso completado!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Premio: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Racha: <b>${s.streak}</b>\n\nComparte el logro o sigue con la siguiente lección.`,
   },
 };
 
 export const copy = lang => T[langOf(lang)] || T.en;
+
+export function welcomeHtml(user) {
+  const lang = langOf(user && user.language);
+  return copy(lang).welcome(user && user.firstName);
+}
+
+export function progressHtml(user) {
+  const lang = langOf(user && user.language);
+  const c = copy(lang);
+  const s = progressStats(user);
+  if (!s.xp && !s.lessons && !s.completed.length) return c.progressEmpty;
+  return c.progress(s);
+}
+
+export function awardHtml(user, courseId) {
+  const lang = langOf(user && user.language);
+  const course = COURSES[courseId] || COURSES.asgf;
+  const award = course.award[lang] || course.award.en;
+  return copy(lang).award(course, award, progressStats(user));
+}
 
 export function createTelegram({ token, fetchFn = globalThis.fetch, log = () => {} }) {
   const api = async (method, body) => {
@@ -63,13 +184,15 @@ export function createTelegram({ token, fetchFn = globalThis.fetch, log = () => 
   };
   return {
     send: (chatId, text, extra = {}) => api('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true, ...extra }),
+    sendPhoto: (chatId, photo, extra = {}) => api('sendPhoto', { chat_id: chatId, photo, ...extra }),
+    editMarkup: (chatId, messageId, reply_markup) => api('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup }),
     answer: (id, text) => api('answerCallbackQuery', { callback_query_id: id, ...(text ? { text } : {}) }),
     setWebhook: (url, secret) => api('setWebhook', { url, ...(secret ? { secret_token: secret } : {}), allowed_updates: ['message', 'callback_query'] }),
     setCommands: () => api('setMyCommands', { commands: [
       { command: 'start', description: 'Open ASG Academy' },
       { command: 'open', description: 'Open the Mini App' },
       { command: 'reminders', description: 'Daily study reminders' },
-      { command: 'help', description: 'Command list' },
+      { command: 'help', description: 'Help and buttons' },
     ] }),
   };
 }

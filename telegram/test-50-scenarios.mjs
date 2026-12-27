@@ -11,6 +11,7 @@ import { verifyInitData, signInitData } from './auth.mjs';
 import { createStore } from './store.mjs';
 import { createApp } from './app.mjs';
 import { reminderDue, reminderText, langOf } from './bot.mjs';
+import { finishedCourseState } from './courses.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOKEN = '123456:TEST-TOKEN-50';
@@ -23,11 +24,19 @@ const ROLES = {
 
 function fakeTelegram() {
   const sent = [];
+  const answered = [];
+  const edits = [];
   return {
-    sent,
+    sent, answered, edits,
     send: async (chatId, text, extra = {}) => { sent.push({ chatId, text, extra }); return { ok: true }; },
-    answer: async () => ({ ok: true }),
+    sendPhoto: async (chatId, photo, extra = {}) => { sent.push({ chatId, photo, text: extra.caption, extra, kind: 'photo' }); return { ok: true }; },
+    editMarkup: async (chatId, messageId, reply_markup) => { edits.push({ chatId, messageId, reply_markup }); return { ok: true }; },
+    answer: async (id, text) => { answered.push({ id, text }); return { ok: true }; },
   };
+}
+
+function msgText(m) {
+  return (m && (m.text || (m.extra && m.extra.caption))) || '';
 }
 
 async function boot({ dir = null, now } = {}) {
@@ -455,14 +464,17 @@ test('30 later /start and reminder messages keep the manual language', async () 
 });
 
 // ── 31-41 bot commands and reminders ──
-test('31 /start replies with welcome, command list, and Open Academy button', async () => {
+test('31 /start replies with HTML welcome and Open Academy button', async () => {
   const s = await boot();
   try {
     await s.hook({ message: { text: '/start', from: { id: 1001, first_name: 'Ada', language_code: 'en' }, chat: { id: 1001 } } });
     const m = s.telegram.sent[0];
-    assert.match(m.text, /ASG Academy is ready/);
-    assert.match(m.text, /\/help/);
+    assert.match(m.text, /Welcome to ASG Academy/);
+    assert.equal(m.extra.parse_mode, 'HTML');
+    assert.doesNotMatch(m.text, /\/reminders on/);
     assert.equal(m.extra.reply_markup.inline_keyboard[0][0].web_app.url, 'https://learn.asgcompute.com');
+    assert.equal(m.extra.reply_markup.inline_keyboard[0][0].text, '🚀 Open Academy');
+    assert.equal(m.extra.reply_markup.inline_keyboard[1][0].callback_data, 'toggle_reminders');
   } finally { s.stop(); }
 });
 
@@ -470,8 +482,10 @@ test('32 /open replies with the Mini App button', async () => {
   const s = await boot();
   try {
     await s.hook({ message: { text: '/open', from: { id: 1002, language_code: 'en' }, chat: { id: 1002 } } });
-    assert.match(s.telegram.sent[0].text, /Open ASG Academy/);
-    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[0][0].text, 'Open Academy');
+    assert.match(s.telegram.sent[0].text, /ASG Academy/);
+    assert.equal(s.telegram.sent[0].extra.parse_mode, 'HTML');
+    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[0][0].text, '🚀 Open Academy');
+    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[2][0].callback_data, 'my_progress');
   } finally { s.stop(); }
 });
 
@@ -501,12 +515,15 @@ test('35 /reminders off opts the user out', async () => {
   } finally { s.stop(); }
 });
 
-test('36 /help lists the bot commands', async () => {
+test('36 /help sends HTML help with Open Academy, Reminders and Channel buttons', async () => {
   const s = await boot();
   try {
     await s.hook({ message: { text: '/help', from: { id: 1006, language_code: 'en' }, chat: { id: 1006 } } });
-    assert.match(s.telegram.sent[0].text, /\/start/);
-    assert.match(s.telegram.sent[0].text, /\/reminders/);
+    assert.match(s.telegram.sent[0].text, /ASG Academy help/);
+    assert.equal(s.telegram.sent[0].extra.parse_mode, 'HTML');
+    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[0][0].text, '🚀 Open Academy');
+    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[1][0].callback_data, 'toggle_reminders');
+    assert.equal(s.telegram.sent[0].extra.reply_markup.inline_keyboard[1][1].url, 'https://t.me/asg_academy');
   } finally { s.stop(); }
 });
 
@@ -641,6 +658,82 @@ test('50 /start@asg_academy_bot is treated as /start', async () => {
   try {
     await s.hook({ message: { text: '/start@asg_academy_bot', from: { id: 1100, first_name: 'Ada', language_code: 'en' }, chat: { id: 1100 } } });
     assert.equal(s.store.userByTelegram(1100).id, 'tg_1100');
-    assert.match(s.telegram.sent[0].text, /ASG Academy is ready/);
+    assert.match(s.telegram.sent[0].text, /Welcome to ASG Academy/);
+    assert.equal(s.telegram.sent[0].extra.parse_mode, 'HTML');
+  } finally { s.stop(); }
+});
+
+test('51 callback_query always answers and toggle_reminders flips the stored flag', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ message: { text: '/start', from: { id: 1201, first_name: 'Ada', language_code: 'en' }, chat: { id: 1201 } } });
+    await s.hook({ callback_query: { id: 't1', data: 'toggle_reminders', from: { id: 1201, language_code: 'en' }, message: { message_id: 3, chat: { id: 1201 } } } });
+    assert.equal(s.store.userByTelegram(1201).reminders.on, true);
+    assert.equal(s.telegram.answered[0].id, 't1');
+    assert.equal(s.telegram.edits[0].reply_markup.inline_keyboard[1][0].text, '🔔 Reminders: ON');
+    await s.hook({ callback_query: { id: 't2', data: 'toggle_reminders', from: { id: 1201, language_code: 'en' }, message: { message_id: 3, chat: { id: 1201 } } } });
+    assert.equal(s.store.userByTelegram(1201).reminders.on, false);
+    assert.equal(s.telegram.answered.length, 2);
+  } finally { s.stop(); }
+});
+
+test('52 my_progress shows synced XP and a start prompt when empty', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ callback_query: { id: 'p0', data: 'my_progress', from: { id: 1202, first_name: 'Ada', language_code: 'en' }, message: { message_id: 4, chat: { id: 1202 } } } });
+    assert.match(msgText(s.telegram.sent.at(-1)), /No lessons yet/);
+    const a = await authUser(s, 1202);
+    await s.j('/api/telegram/sync', { method: 'POST', headers: { authorization: 'Bearer ' + a.token }, body: JSON.stringify({ states: { aiio: courseState(88, { lessons: 4, streakCount: 3 }) } }) });
+    await s.hook({ callback_query: { id: 'p1', data: 'my_progress', from: { id: 1202, language_code: 'en' }, message: { message_id: 4, chat: { id: 1202 } } } });
+    assert.match(msgText(s.telegram.sent.at(-1)), /XP: <b>88<\/b>/);
+    assert.match(msgText(s.telegram.sent.at(-1)), /Streak: <b>3<\/b>/);
+    assert.equal(s.telegram.sent.at(-1).extra.reply_markup.inline_keyboard[0][0].text, '🚀 Open Academy');
+  } finally { s.stop(); }
+});
+
+test('53 show_help callback sends HTML help and answers the query', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ callback_query: { id: 'h1', data: 'show_help', from: { id: 1203, first_name: 'Ada', language_code: 'ru' }, message: { message_id: 5, chat: { id: 1203 } } } });
+    assert.equal(s.telegram.answered[0].id, 'h1');
+    assert.match(msgText(s.telegram.sent.at(-1)), /Помощь ASG Academy/);
+    assert.equal(s.telegram.sent.at(-1).extra.reply_markup.inline_keyboard[1][1].url, 'https://t.me/asg_academy');
+  } finally { s.stop(); }
+});
+
+test('54 newly completed course sends one shareable award and never repeats', async () => {
+  const s = await boot();
+  try {
+    const a = await authUser(s, 1204, 'en', 'Ada');
+    await s.j('/api/telegram/sync', { method: 'POST', headers: { authorization: 'Bearer ' + a.token }, body: JSON.stringify({ states: { dcai: courseState(12) } }) });
+    assert.equal(s.telegram.sent.length, 0);
+    await s.j('/api/progress', { method: 'POST', headers: { authorization: 'Bearer ' + a.token }, body: JSON.stringify({ states: { dcai: finishedCourseState('dcai', { xp: 300, streakCount: 4 }) } }) });
+    const award = s.telegram.sent.at(-1);
+    assert.equal(award.kind, 'photo');
+    assert.match(msgText(award), /DC-AI/);
+    assert.match(award.extra.reply_markup.inline_keyboard[0][0].url, /share\/url/);
+    await s.j('/api/telegram/sync', { method: 'POST', headers: { authorization: 'Bearer ' + a.token }, body: JSON.stringify({ states: { dcai: finishedCourseState('dcai', { xp: 310 }) } }) });
+    assert.equal(s.telegram.sent.filter(m => m.kind === 'photo').length, 1);
+  } finally { s.stop(); }
+});
+
+test('55 /test_award sends a sample course award with Share and Continue buttons', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ message: { text: '/test_award', from: { id: 1205, first_name: 'Aidar', language_code: 'ru' }, chat: { id: 1205 } } });
+    const award = s.telegram.sent[0];
+    assert.equal(award.kind, 'photo');
+    assert.match(msgText(award), /Курс пройден/);
+    assert.equal(award.extra.reply_markup.inline_keyboard[0][0].text, '📤 Поделиться');
+    assert.equal(award.extra.reply_markup.inline_keyboard[1][0].text, '🚀 Продолжить учёбу');
+  } finally { s.stop(); }
+});
+
+test('56 /start payload is forwarded as Mini App startapp without dropping source tracking', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ message: { text: '/start post_42', from: { id: 1206, first_name: 'Ada', language_code: 'en' }, chat: { id: 1206 } } });
+    assert.equal(s.store.userByTelegram(1206).source, 'post_42');
+    assert.match(s.telegram.sent[0].extra.reply_markup.inline_keyboard[0][0].web_app.url, /startapp=post_42/);
   } finally { s.stop(); }
 });
