@@ -55,7 +55,7 @@ for (const [id, meta] of Object.entries(courses)) {
 const llms = [
   '# ASG Academy',
   '',
-  `> Free, unofficial trainer for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian and Spanish. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
+  `> Free, unofficial trainer for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish and Vietnamese. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
   '',
   'Rules for agents: everything in a pack is in its language, questions and options included; NVIDIA and AMD packs (not English) also keep the English original of each question (questionEn), since those exams are in English. Never show the answer before the learner answers. Grade by the "answer" letter.',
   '',

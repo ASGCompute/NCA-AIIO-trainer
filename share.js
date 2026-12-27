@@ -33,6 +33,10 @@
       'Сохранить картинку': 'Guardar imagen', 'Скопировать ссылку': 'Copiar enlace', 'Ссылка скопирована': 'Enlace copiado', 'Картинка сохранена': 'Imagen guardada',
       'Закрыть': 'Cerrar', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
       'Размер для соцсети': 'Tamaño para la red' },
+    vi: { 'Поделиться': 'Chia sẻ', 'Поделиться достижением': 'Chia sẻ thành tích', 'Сторис': 'Story', 'Пост': 'Bài đăng', 'Квадрат': 'Vuông', 'Ссылка': 'Rộng',
+      'Сохранить картинку': 'Lưu ảnh', 'Скопировать ссылку': 'Sao chép liên kết', 'Ссылка скопирована': 'Đã sao chép liên kết', 'Картинка сохранена': 'Đã lưu ảnh',
+      'Закрыть': 'Đóng', 'Сохрани картинку и добавь её в пост': 'Lưu ảnh rồi thêm vào bài đăng',
+      'Размер для соцсети': 'Kích thước cho mạng xã hội' },
   };
   const lang = typeof LANG !== 'undefined' ? LANG : 'en';
   if (T[lang] && typeof DICT !== 'undefined') Object.assign(DICT, T[lang]);

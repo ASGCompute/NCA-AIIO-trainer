@@ -2,321 +2,385 @@
  {
   "ru": "Схема",
   "en": "Diagram",
-  "es": "Diagrama"
+  "es": "Diagrama",
+  "vi": "sơ đồ"
  },
  {
   "ru": "Схемы",
   "en": "Diagrams",
-  "es": "Diagramas"
+  "es": "Diagramas",
+  "vi": "sơ đồ"
  },
  {
   "ru": "Разобрать на схеме",
   "en": "See it on the diagram",
-  "es": "Verlo en el diagrama"
+  "es": "Verlo en el diagrama",
+  "vi": "Xem trên biểu đồ"
  },
  {
   "ru": "Разобрать",
   "en": "Take apart",
-  "es": "Desmontar"
+  "es": "Desmontar",
+  "vi": "Bỏ ra"
  },
  {
   "ru": "Собрать",
   "en": "Put back",
-  "es": "Montar"
+  "es": "Montar",
+  "vi": "Để lại"
  },
  {
   "ru": "Детали",
   "en": "Parts",
-  "es": "Piezas"
+  "es": "Piezas",
+  "vi": "Phần"
  },
  {
   "ru": "Стрелки выбирают деталь",
   "en": "Arrow keys pick a part",
-  "es": "Las flechas eligen una pieza"
+  "es": "Las flechas eligen una pieza",
+  "vi": "Phím mũi tên chọn một phần"
  },
  {
   "ru": "Схема загружается…",
   "en": "Loading the diagram…",
-  "es": "Cargando el diagrama…"
+  "es": "Cargando el diagrama…",
+  "vi": "Đang tải biểu đồ..."
  },
  {
   "ru": "Наведите или нажмите на деталь",
   "en": "Hover or tap a part",
-  "es": "Pasa el cursor o toca una pieza"
+  "es": "Pasa el cursor o toca una pieza",
+  "vi": "Hover hoặc tap một phần"
  },
  {
   "ru": "Не удалось загрузить схему. Проверьте интернет и попробуйте ещё раз.",
   "en": "Couldn't load the diagram. Check your connection and try again.",
-  "es": "No se pudo cargar el diagrama. Revisa la conexión e inténtalo de nuevo."
+  "es": "No se pudo cargar el diagrama. Revisa la conexión e inténtalo de nuevo.",
+  "vi": "Không thể tải biểu đồ. Kiểm tra kết nối và thử lại."
  },
  {
   "ru": "Интерактивная схема темы",
   "en": "Interactive diagram for this topic",
-  "es": "Diagrama interactivo del tema"
+  "es": "Diagrama interactivo del tema",
+  "vi": "Biểu đồ tương tác cho chủ đề này"
  },
  {
   "ru": "+5 XP за схему",
   "en": "+5 XP for the diagram",
-  "es": "+5 XP por el diagrama"
+  "es": "+5 XP por el diagrama",
+  "vi": "+ 5 XP cho sơ đồ"
  },
  {
   "ru": "Интерактивные схемы",
   "en": "Interactive diagrams",
-  "es": "Diagramas interactivos"
+  "es": "Diagramas interactivos",
+  "vi": "Sơ đồ tương tác"
  },
  {
   "ru": "{0} схемы · просмотрено {1}",
   "en": "{0} diagrams · {1} viewed",
-  "es": "{0} diagramas · {1} vistos"
+  "es": "{0} diagramas · {1} vistos",
+  "vi": "Sơ đồ {0}/ {1} xem"
  },
  {
   "ru": "Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена. За первый просмотр схемы <b>+5 XP</b>.",
   "en": "Every topic comes apart like a real device: tap a part to see its exam numbers. You get <b>+5 XP</b> the first time you open each diagram.",
-  "es": "Cada tema se desmonta como un aparato real: toca una pieza para ver sus cifras del examen. La primera vez que abres cada diagrama ganas <b>+5 XP</b>."
+  "es": "Cada tema se desmonta como un aparato real: toca una pieza para ver sus cifras del examen. La primera vez que abres cada diagrama ganas <b>+5 XP</b>.",
+  "vi": "Mỗi chủ đề bị tách ra như một thiết bị thật: gõ một phần để xem số kiểm tra của nó. Bạn có <b>+5 XP</b> lần đầu tiên bạn mở mỗi biểu đồ."
  },
  {
   "ru": "Схемы раздела",
   "en": "Diagrams in this section",
-  "es": "Diagramas de la sección"
+  "es": "Diagramas de la sección",
+  "vi": "Biểu đồ trong phần này"
  },
  {
   "ru": "Задания и магазин",
   "en": "Quests and shop",
-  "es": "Misiones y tienda"
+  "es": "Misiones y tienda",
+  "vi": "Tìm of cải và mua sắm"
  },
  {
   "ru": "Задания дня, сундук и магазин за кристаллы",
   "en": "Daily quests, the chest and the gem shop",
-  "es": "Misiones del día, el cofre y la tienda de gemas"
+  "es": "Misiones del día, el cofre y la tienda de gemas",
+  "vi": "Nhiệm vụ hàng ngày, rương và cửa hàng đá quý"
  },
  {
   "ru": "Запустить процесс",
   "en": "Play the process",
-  "es": "Ver el proceso"
+  "es": "Ver el proceso",
+  "vi": "Chơi tiến trình"
  },
  {
   "ru": "Пауза",
   "en": "Pause",
-  "es": "Pausa"
+  "es": "Pausa",
+  "vi": "Tạm dừng"
  },
  {
   "ru": "Продолжить",
   "en": "Continue",
-  "es": "Continuar"
+  "es": "Continuar",
+  "vi": "Tiếp tục"
  },
  {
   "ru": "Шаг",
   "en": "Step",
-  "es": "Paso"
+  "es": "Paso",
+  "vi": "Step"
  },
  {
   "ru": "Назад",
   "en": "Back",
-  "es": "Atrás"
+  "es": "Atrás",
+  "vi": "Mặt sau"
  },
  {
   "ru": "Дальше",
   "en": "Next",
-  "es": "Siguiente"
+  "es": "Siguiente",
+  "vi": "Kế tiếp"
  },
  {
   "ru": "Нажмите «Запустить процесс», чтобы увидеть по шагам, как это работает.",
   "en": "Press “Play the process” to see how it works, step by step.",
-  "es": "Pulsa «Ver el proceso» para ver paso a paso cómo funciona."
+  "es": "Pulsa «Ver el proceso» para ver paso a paso cómo funciona.",
+  "vi": "Hãy nhấn mạnh: “Hãy chơi trò chơi điện tử để xem nó hoạt động như thế nào, từng bước một."
  },
  {
   "ru": "Нажмите на деталь или номер",
   "en": "Tap a part or a number",
-  "es": "Toca una pieza o un número"
+  "es": "Toca una pieza o un número",
+  "vi": "Gõ một phần hay một số"
  },
  {
   "ru": "Вместе",
   "en": "Together",
-  "es": "En conjunto"
+  "es": "En conjunto",
+  "vi": "Cùng nhau"
  },
  {
   "ru": "Новое",
   "en": "New",
-  "es": "Nuevo"
+  "es": "Nuevo",
+  "vi": "Mới"
  },
  {
   "ru": "Стойка GB200 NVL72 в 3D",
   "en": "The GB200 NVL72 rack in 3D",
-  "es": "El rack GB200 NVL72 en 3D"
+  "es": "El rack GB200 NVL72 en 3D",
+  "vi": "Khung GB200 NVL72 3D"
  },
  {
   "ru": "3D-модель стойки GB200 NVL72",
   "en": "3D model of the GB200 NVL72 rack",
-  "es": "Modelo 3D del rack GB200 NVL72"
+  "es": "Modelo 3D del rack GB200 NVL72",
+  "vi": "Mô hình 3D của khung GB200 NVL72"
  },
  {
   "ru": "Общий вид",
   "en": "Full view",
-  "es": "Vista general"
+  "es": "Vista general",
+  "vi": "Toàn cảnh"
  },
  {
   "ru": "Разборка лотка",
   "en": "Take the tray apart",
-  "es": "Desmontar la bandeja"
+  "es": "Desmontar la bandeja",
+  "vi": "Bỏ khay ra"
  },
  {
   "ru": "Модель упрощена и построена по открытым спецификациям GB200 NVL72. Это не официальная модель NVIDIA. Подача — по образцу открытой библиотеки 3D-ассетов NVIDIA SimReady.",
   "en": "A simplified model built from public GB200 NVL72 specs. Not an official NVIDIA model. Presented in the style of NVIDIA's open SimReady 3D asset library.",
-  "es": "Modelo simplificado a partir de especificaciones públicas del GB200 NVL72. No es un modelo oficial de NVIDIA. Presentado al estilo de la biblioteca abierta de recursos 3D SimReady de NVIDIA."
+  "es": "Modelo simplificado a partir de especificaciones públicas del GB200 NVL72. No es un modelo oficial de NVIDIA. Presentado al estilo de la biblioteca abierta de recursos 3D SimReady de NVIDIA.",
+  "vi": "Một mô hình đơn giản được xây dựng từ các quang số GB200 NVL72. Không phải mẫu NVIDIA chính thức. Được giới thiệu theo kiểu thư viện tài sản 3D của NVIDIA."
  },
  {
   "ru": "Не удалось запустить 3D на этом устройстве.",
   "en": "3D couldn't start on this device.",
-  "es": "No se pudo iniciar el 3D en este dispositivo."
+  "es": "No se pudo iniciar el 3D en este dispositivo.",
+  "vi": "3D không thể khởi động thiết bị này."
  },
  {
   "ru": "72 GPU + 36 CPU · ~120 кВт · ~1,4 т · 48U · GB300: Blackwell Ultra, 288 ГБ HBM3e на GPU",
   "en": "72 GPUs + 36 CPUs · ~120 kW · ~1.4 t · 48U · GB300: Blackwell Ultra, 288 GB HBM3e per GPU",
-  "es": "72 GPU + 36 CPU · ~120 kW · ~1,4 t · 48U · GB300: Blackwell Ultra, 288 GB HBM3e por GPU"
+  "es": "72 GPU + 36 CPU · ~120 kW · ~1,4 t · 48U · GB300: Blackwell Ultra, 288 GB HBM3e por GPU",
+  "vi": "72 GPUs + 36 CPUs* ~120 kW* ~1.4 t· 48U · GB300: Blackwell, 288 GTERM52X/ GPU"
  },
  {
   "ru": "18 лотков по 1U · в каждом 2 суперчипа GB200 = 2 Grace + 4 Blackwell",
   "en": "18 trays of 1U · each holds 2 GB200 superchips = 2 Grace + 4 Blackwell",
-  "es": "18 bandejas de 1U · cada una con 2 superchips GB200 = 2 Grace + 4 Blackwell"
+  "es": "18 bandejas de 1U · cada una con 2 superchips GB200 = 2 Grace + 4 Blackwell",
+  "vi": "18 khay 1 U· Mỗi cái chứa 2 superchips X X = 2 Grace + 4 Blackwell"
  },
  {
   "ru": "Cold plates на каждом чипе · быстросъёмные разъёмы · коллекторы сзади · CDU",
   "en": "Cold plates on every chip · quick-disconnects · manifolds at the back · CDU",
-  "es": "Cold plates en cada chip · conectores rápidos · colectores atrás · CDU"
+  "es": "Cold plates en cada chip · conectores rápidos · colectores atrás · CDU",
+  "vi": "Biển số lạnh trên mỗi chip e· nhanh chóng-disconnects · đa thức ở mặt sau . CDU"
  },
  {
   "ru": "Два кристалла в одном корпусе · 8 стеков HBM3e · 186 ГБ (GB200), 288 ГБ (GB300)",
   "en": "Two dies in one package · 8 HBM3e stacks · 186 GB (GB200), 288 GB (GB300)",
-  "es": "Dos chips en un encapsulado · 8 pilas HBM3e · 186 GB (GB200), 288 GB (GB300)"
+  "es": "Dos chips en un encapsulado · 8 pilas HBM3e · 186 GB (GB200), 288 GB (GB300)",
+  "vi": "Hai người chết trong một gói, 288 GB (GB300)"
  },
  {
   "ru": "72 ядра Arm Neoverse V2 · 480 ГБ LPDDR5X · NVLink-C2C с GPU: 900 ГБ/с",
   "en": "72 Arm Neoverse V2 cores · 480 GB LPDDR5X · NVLink-C2C to the GPUs: 900 GB/s",
-  "es": "72 núcleos Arm Neoverse V2 · 480 GB LPDDR5X · NVLink-C2C con las GPU: 900 GB/s"
+  "es": "72 núcleos Arm Neoverse V2 · 480 GB LPDDR5X · NVLink-C2C con las GPU: 900 GB/s",
+  "vi": "72 cánh tay Neover V2 lõis· 480 GB LPDDR5X* NVLink-C2C để GPUs: 900 GB/s"
  },
  {
   "ru": "Тысячи медных пар сзади стойки: все 72 GPU со всеми, без оптики и трансиверов",
   "en": "Thousands of copper pairs at the back: all 72 GPUs to all, no optics or transceivers",
-  "es": "Miles de pares de cobre atrás: las 72 GPU con todas, sin óptica ni transceptores"
+  "es": "Miles de pares de cobre atrás: las 72 GPU con todas, sin óptica ni transceptores",
+  "vi": "Hàng ngàn cặp đồng ở phía sau: cả 72 cặp GPUs cho tất cả, không có quang học hay máy thu quang học"
  },
  {
   "ru": "Силовые полки по 33 кВт сверху и снизу · общая шина 54 В DC сзади",
   "en": "33 kW power shelves top and bottom · a shared 54 V DC busbar at the back",
-  "es": "Estantes de 33 kW arriba y abajo · barra común de 54 V CC atrás"
+  "es": "Estantes de 33 kW arriba y abajo · barra común de 54 V CC atrás",
+  "vi": "33 kW kệ điện phía trên và dưới· một thanh busbar 54 V ở phía sau"
  },
  {
   "ru": "Свой порт на каждый GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3",
   "en": "One port per GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3",
-  "es": "Un puerto por GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3"
+  "es": "Un puerto por GPU: 400G ConnectX-7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3",
+  "vi": "Một cổng trên GPU: 400G ConnectX7 (GB200), 800G ConnectX-8 (GB300) · BlueField-3"
  },
  {
   "ru": "Это GB200 NVL72: одна стойка, 72 GPU Blackwell и 36 CPU Grace, связанные NVLink в один домен. Около 120 кВт, ~1,4 тонны, охлаждение только жидкостью.",
   "en": "This is the GB200 NVL72: one rack, 72 Blackwell GPUs and 36 Grace CPUs joined by NVLink into one domain. About 120 kW, ~1.4 tonnes, liquid cooling only.",
-  "es": "Este es el GB200 NVL72: un rack, 72 GPU Blackwell y 36 CPU Grace unidas por NVLink en un dominio. Unos 120 kW, ~1,4 toneladas, solo refrigeración líquida."
+  "es": "Este es el GB200 NVL72: un rack, 72 GPU Blackwell y 36 CPU Grace unidas por NVLink en un dominio. Unos 120 kW, ~1,4 toneladas, solo refrigeración líquida.",
+  "vi": "Đây là GB200 NVL72: một giá treo, 72 Blackwell GPUs và 36 Grace CPUs tham gia vào một miền. Khoảng 120 kW, ~1.4 tấn, chỉ làm mát bằng chất lỏng."
  },
  {
   "ru": "В стойке 18 вычислительных лотков по 1U. Выдвигаем один на рельсах — внутри два суперчипа GB200.",
   "en": "The rack holds 18 compute trays of 1U. Slide one out on its rails: inside are two GB200 superchips.",
-  "es": "El rack tiene 18 bandejas de cómputo de 1U. Sacamos una por sus guías: dentro hay dos superchips GB200."
+  "es": "El rack tiene 18 bandejas de cómputo de 1U. Sacamos una por sus guías: dentro hay dos superchips GB200.",
+  "vi": "Cái giá giữ 18 khay tính toán của 1 U. Slide một trên đường ray của nó: bên trong là hai GB200 superchips."
  },
  {
   "ru": "Снимаем крышку. Каждый суперчип — 1 Grace и 2 Blackwell на одной плате. Сверху на чипах стоят медные cold plates со шлангами.",
   "en": "Lid off. Each superchip is 1 Grace and 2 Blackwell on one board. Copper cold plates with hoses sit on top of the chips.",
-  "es": "Quitamos la tapa. Cada superchip son 1 Grace y 2 Blackwell en una placa. Encima de los chips van cold plates de cobre con mangueras."
+  "es": "Quitamos la tapa. Cada superchip son 1 Grace y 2 Blackwell en una placa. Encima de los chips van cold plates de cobre con mangueras.",
+  "vi": "Biến đi. Mỗi superchip là 1 Grace và 2 Blackwell trên một bảng. Biển số lạnh bằng đồng với ống nước nằm trên khoai tây chiên."
  },
  {
   "ru": "Поднимаем пластины: по шлангам к каждому чипу идёт жидкость. Сзади лоток подключается к коллекторам стойки быстросъёмными разъёмами без капель.",
   "en": "Lift the plates: coolant runs to every chip through the hoses. At the back the tray plugs into the rack manifolds with drip-free quick-disconnects.",
-  "es": "Levantamos las placas: el líquido llega a cada chip por las mangueras. Atrás la bandeja se conecta a los colectores del rack con conectores rápidos sin goteo."
+  "es": "Levantamos las placas: el líquido llega a cada chip por las mangueras. Atrás la bandeja se conecta a los colectores del rack con conectores rápidos sin goteo.",
+  "vi": "Nâng đĩa lên: nước làm mát chạy đến mọi con chip qua ống. Ở phía sau khay cắm vào bao Tasks với các đường dẫn nhanh."
  },
  {
   "ru": "Под пластиной — GPU Blackwell: два кристалла в одном корпусе работают как один GPU, по бокам 8 стеков HBM3e — 186 ГБ в GB200, 288 ГБ в GB300.",
   "en": "Under the plate is a Blackwell GPU: two dies in one package act as one GPU, with 8 HBM3e stacks alongside — 186 GB in GB200, 288 GB in GB300.",
-  "es": "Bajo la placa está la GPU Blackwell: dos chips en un encapsulado actúan como una GPU, con 8 pilas HBM3e a los lados: 186 GB en GB200, 288 GB en GB300."
+  "es": "Bajo la placa está la GPU Blackwell: dos chips en un encapsulado actúan como una GPU, con 8 pilas HBM3e a los lados: 186 GB en GB200, 288 GB en GB300.",
+  "vi": "Dưới đĩa là một chồng Blackwell GPU: hai cái chết trong một gói hoạt động như là một GPU, với 8 chồng HBM3e bên cạnh — 186 GB in GB200, 288 GTERM57X."
  },
  {
   "ru": "Рядом CPU Grace: 72 ядра Arm и 480 ГБ памяти LPDDR5X. С двумя своими GPU он связан NVLink-C2C на 900 ГБ/с.",
   "en": "Next to it, the Grace CPU: 72 Arm cores and 480 GB of LPDDR5X. It links to its two GPUs over NVLink-C2C at 900 GB/s.",
-  "es": "Al lado, la CPU Grace: 72 núcleos Arm y 480 GB de LPDDR5X. Se une a sus dos GPU por NVLink-C2C a 900 GB/s."
+  "es": "Al lado, la CPU Grace: 72 núcleos Arm y 480 GB de LPDDR5X. Se une a sus dos GPU por NVLink-C2C a 900 GB/s.",
+  "vi": "Kế bên, Grace CPU: 72 trung tâm cánh tay và 480 GDR5X. heifer liên kết với 2 GPUs trên NVLink-C2C ở 900 GB/s."
  },
  {
   "ru": "Задвигаем лоток. В середине стойки 9 лотков NVLink Switch, по 2 чипа в каждом: 1,8 ТБ/с на каждый GPU, 130 ТБ/с на стойку.",
   "en": "Slide the tray back. Nine NVLink Switch trays sit mid-rack, 2 chips each: 1.8 TB/s per GPU, 130 TB/s per rack.",
-  "es": "Metemos la bandeja. En medio del rack hay 9 bandejas NVLink Switch, con 2 chips cada una: 1,8 TB/s por GPU, 130 TB/s por rack."
+  "es": "Metemos la bandeja. En medio del rack hay 9 bandejas NVLink Switch, con 2 chips cada una: 1,8 TB/s por GPU, 130 TB/s por rack.",
+  "vi": "Kéo khay lại. Chín khay chuyển đổi NVLink nằm ở giữa, 2 thẻ mỗi người: 1,8 lao /s trên GPU, 130 lao/s trên một giá."
  },
  {
   "ru": "Сзади — медный NVLink-spine: тысячи пар проводов соединяют все лотки со всеми коммутаторами. Без оптики: медь дешевле и не тратит энергию на трансиверы.",
   "en": "At the back is the copper NVLink spine: thousands of wire pairs link every tray to every switch. No optics: copper is cheaper and spends no power on transceivers.",
-  "es": "Atrás está el spine NVLink de cobre: miles de pares de cables unen cada bandeja con cada switch. Sin óptica: el cobre es más barato y no gasta energía en transceptores."
+  "es": "Atrás está el spine NVLink de cobre: miles de pares de cables unen cada bandeja con cada switch. Sin óptica: el cobre es más barato y no gasta energía en transceptores.",
+  "vi": "Ở phía sau là cột sống NVLink bằng đồng: hàng ngàn cặp dây nối mỗi khay tới mỗi công tắc. Không có quang học: đồng rẻ hơn và không xài điện cho máy thu phát."
  },
  {
   "ru": "Там же коллекторы: холодная жидкость идёт вниз к лоткам, горячая поднимается и уходит в CDU, а тот отдаёт тепло контуру здания.",
   "en": "The manifolds are there too: cold coolant runs down to the trays, hot coolant rises and goes to the CDU, which hands the heat to the building loop.",
-  "es": "Ahí están también los colectores: el líquido frío baja a las bandejas, el caliente sube y va a la CDU, que pasa el calor al circuito del edificio."
+  "es": "Ahí están también los colectores: el líquido frío baja a las bandejas, el caliente sube y va a la CDU, que pasa el calor al circuito del edificio.",
+  "vi": "Các đa số cũng có: nước làm mát chạy xuống khay, nước làm mát nóng tăng lên và đi đến CDU, nơi đưa nhiệt vào vòng lặp xây dựng."
  },
  {
   "ru": "Питание: силовые полки по 33 кВт сверху и снизу. Ток идёт по медной шине 54 В постоянного тока вдоль задней стенки.",
   "en": "Power: 33 kW shelves top and bottom. Current runs along a 54 V DC copper busbar down the back.",
-  "es": "Energía: estantes de 33 kW arriba y abajo. La corriente va por una barra de cobre de 54 V CC a lo largo de la parte trasera."
+  "es": "Energía: estantes de 33 kW arriba y abajo. La corriente va por una barra de cobre de 54 V CC a lo largo de la parte trasera.",
+  "vi": "Quyền lực: 33 kW kệ trên và dưới. Hiện tại chạy dọc theo thanh đồng của V DC ở phía sau."
  },
  {
   "ru": "Итог: в DGX H100 NVLink-домен — 8 GPU в сервере, здесь — 72 GPU в стойке. Tensor parallelism помещается в стойку, и она работает как один огромный GPU.",
   "en": "So: in a DGX H100 the NVLink domain is 8 GPUs in a server; here it is 72 GPUs in a rack. Tensor parallelism fits in the rack, which works like one giant GPU.",
-  "es": "En resumen: en un DGX H100 el dominio NVLink son 8 GPU en un servidor; aquí son 72 GPU en un rack. El paralelismo de tensores cabe en el rack, que funciona como una GPU gigante."
+  "es": "En resumen: en un DGX H100 el dominio NVLink son 8 GPU en un servidor; aquí son 72 GPU en un rack. El paralelismo de tensores cabe en el rack, que funciona como una GPU gigante.",
+  "vi": "Vì vậy: trong một DGX H100 miền NVLink là 8 GPUs trong một máy chủ; ở đây nó là 72 GPU Operator trong một giá treo. Sự song song 10 tầng khớp với cái giá treo, hoạt động như một GPU khổng lồ."
  },
  {
   "ru": "Вся стойка",
   "en": "The whole rack",
-  "es": "Todo el rack"
+  "es": "Todo el rack",
+  "vi": "Cả cái giá"
  },
  {
   "ru": "Нажмите на деталь, номер или шаг процесса",
   "en": "Tap a part, a number or a step",
-  "es": "Toca una pieza, un número o un paso"
+  "es": "Toca una pieza, un número o un paso",
+  "vi": "Gõ một phần, một số hoặc một bước"
  },
  {
   "ru": "Крутите пальцем, сводите для зума",
   "en": "Drag to turn, pinch to zoom",
-  "es": "Gira con el dedo, pellizca para zoom"
+  "es": "Gira con el dedo, pellizca para zoom",
+  "vi": "Kéo để quay, ấn để thu nhỏ"
  },
  {
   "ru": "3D-модель: {0}",
   "en": "3D model: {0}",
-  "es": "Modelo 3D: {0}"
+  "es": "Modelo 3D: {0}",
+  "vi": "Mô hình 3D: {0}"
  },
  {
   "ru": "Проверь себя",
   "en": "Check yourself",
-  "es": "Ponte a prueba"
+  "es": "Ponte a prueba",
+  "vi": "Kiểm tra lại đi."
  },
  {
   "ru": "Найди на модели",
   "en": "Find it on the model",
-  "es": "Encuéntralo en el modelo"
+  "es": "Encuéntralo en el modelo",
+  "vi": "Tìm nó trên người mẫu"
  },
  {
   "ru": "{0} из {1} с первой попытки",
   "en": "{0} of {1} on the first try",
-  "es": "{0} de {1} al primer intento"
+  "es": "{0} de {1} al primer intento",
+  "vi": "{0} của {1} trong lần thử đầu tiên"
  },
  {
   "ru": "Ещё раз",
   "en": "Again",
-  "es": "Otra vez"
+  "es": "Otra vez",
+  "vi": "Lại"
  },
  {
   "ru": "Хватит",
   "en": "Stop",
-  "es": "Basta"
+  "es": "Basta",
+  "vi": "Dừng"
  },
  {
   "ru": "Упрощённая 3D-модель ASG Academy по открытым данным. Пропорции и числа — для учёбы, не для проекта.",
   "en": "A simplified ASG Academy 3D model built from public data. Proportions and numbers are for learning, not for design.",
-  "es": "Modelo 3D simplificado de ASG Academy basado en datos públicos. Proporciones y cifras para aprender, no para proyectar."
+  "es": "Modelo 3D simplificado de ASG Academy basado en datos públicos. Proporciones y cifras para aprender, no para proyectar.",
+  "vi": "Một mô hình ASG Academy 3D đơn giản được xây dựng từ dữ liệu công cộng. Tỷ lệ và số là để học, không phải để thiết kế."
  },
  {
   "ru": "3D-модель: крутите пальцем",
   "en": "3D model: turn it with a finger",
-  "es": "Modelo 3D: gíralo con el dedo"
+  "es": "Modelo 3D: gíralo con el dedo",
+  "vi": "Mô hình 3D: quay nó với một ngón tay"
  }
 ]

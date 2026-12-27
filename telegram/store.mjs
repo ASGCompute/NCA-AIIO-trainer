@@ -161,7 +161,7 @@ export function createStore({ dir = null, log = () => {} } = {}) {
       u.progress.prefs = { ...u.progress.prefs, ...body.prefs };
       if (typeof body.prefs.remindAt === 'string' && /^\d\d:\d\d$/.test(body.prefs.remindAt)) u.reminders.at = clampTime(body.prefs.remindAt);
       if (typeof body.prefs.tz === 'string' && body.prefs.tz.length < 64) u.reminders.tz = body.prefs.tz;
-      if (body.prefs.langManual && ['en', 'ru', 'es'].includes(body.prefs.lang)) {
+      if (body.prefs.langManual && ['en', 'ru', 'es', 'vi'].includes(body.prefs.lang)) {
         u.language = body.prefs.lang;
         u.languageManual = true;
       }
@@ -228,6 +228,7 @@ export function mapLang(code) {
   const c = String(code || '').toLowerCase();
   if (c.startsWith('ru')) return 'ru';
   if (c.startsWith('es')) return 'es';
+  if (c.startsWith('vi')) return 'vi';
   return 'en';
 }
 
