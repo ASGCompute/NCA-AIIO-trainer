@@ -295,7 +295,7 @@ const CSS = `
 .ag-cl button{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 10px;border-radius:12px;background:var(--surface-2,#1b1b1b);border:1px solid var(--line,#2a2a2a);font-weight:800;color:var(--ink,#fff)}
 .ag-cl button:active{transform:scale(.98)}.ag-cl i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:.7rem;font-weight:900;background:var(--surface-3,#242424)}.ag-cl i.lg{background:none;width:24px;height:24px}.ag-cl i.lg svg{width:100%;height:100%;display:block}
 .ag-hint{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--green,#76b900) 12%,transparent);font-size:.86rem;line-height:1.4}
-.ag-panel{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:var(--r,18px);background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--green,#76b900) 20%,transparent),transparent 55%),var(--surface,#121212);border:1px solid var(--line,#2a2a2a);color:inherit;font:inherit;cursor:pointer}
+.ag-panel{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;padding:16px 18px;border-radius:var(--r,18px);background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--green,#76b900) 20%,transparent),transparent 55%),var(--surface,#121212);border:1px solid var(--line,#2a2a2a);color:inherit;font:inherit;cursor:pointer}
 .ag-panel .ag-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--green,#76b900);color:var(--on-green,#050505)}
 .ag-panel .ag-ic svg,.ag-hero svg{width:28px;height:28px}
 .ag-panel h3{margin:0 0 2px;font-size:1.02rem}

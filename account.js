@@ -150,7 +150,7 @@ let cssDone = false;
 function css() {
   if (cssDone) return; cssDone = true;
   const s = document.createElement('style');
-  s.textContent = `.acct-card{display:grid;gap:10px;padding:14px;border-radius:var(--r,18px);background:var(--surface,#121212);border:1px solid var(--line,#2a2a2a)}
+  s.textContent = `.acct-card{display:grid;gap:10px;padding:16px 18px;border-radius:var(--r,18px);background:var(--surface,#121212);border:1px solid var(--line,#2a2a2a)}
 .acct-me{display:flex;gap:12px;align-items:center}.acct-me>span:last-child{display:grid;min-width:0}.acct-me b{overflow:hidden;text-overflow:ellipsis}
 .acct-av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--green,#76b900);color:var(--on-green,#050505);font-weight:900}
 .acct-row{display:flex;gap:8px}.acct-row .btn{flex:1;width:auto}

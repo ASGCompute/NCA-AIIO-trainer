@@ -419,7 +419,7 @@ function perfectWeek() { let k = today(); if (!S.activeDays[k]) k = yesterday();
 function checkBadges() { BADGES.forEach(([id, , , t]) => { if (!S.badges.includes(id) && t()) S.badges.push(id); }); }
 
 // ── chrome ──
-let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, deferredPrompt = null, onb = { step: 0 }, settingsFrom = 'profile';
+let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, onb = { step: 0 }, settingsFrom = 'profile';
 // "Reset progress" clears everything this device learned: every course, the shared career (Factory), finished courses,
 // the chosen career path and one-time notices. Settings (language, sound, drawing theme, reminders) stay. The page then
 // reloads so nothing kept in memory (S, career totals read once at load) can bring the old progress back.
@@ -870,9 +870,9 @@ async function remindToggle(on) {
 function remindBlock() {
   const st = window.NOTIFY ? NOTIFY.status() : 'unsupported';
   const time = `<input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}">`;
-  if (st === 'native' || st === 'unsupported') return `<div class="row">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
-  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
-  return `<div class="row">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
+  if (st === 'native' || st === 'unsupported') return `<div class="row remind-ctl">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
+  if (st === 'on') return `<div class="row remind-ctl">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
+  return `<div class="row remind-ctl">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
 }
 // Asked in the app first, after the first finished lesson, never on the first screen; "not now" asks again 3 lessons later.
 function remindAsk() {
@@ -1483,8 +1483,6 @@ function renderProfile() {
   view = 'profile'; tab = 'profile';
   const b = careerBuilt();
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   page(`<h1 class="section-title">${tr('Профиль')}</h1>
     ${typeof PRO !== 'undefined' ? PRO.profileCard() : ''}
     <button class="card career-card" data-tab="map">
@@ -1497,7 +1495,6 @@ function renderProfile() {
       <div class="stat-box"><b style="color:var(--green)">${S.stats.lessons}</b><span>${tr('Уроков пройдено')}</span></div>
       <div class="stat-box"><b>${acc}%</b><span>${tr('Точность ответов')}</span></div>
     </div>
-    ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span>${canShare() ? `<button class="share-i" type="button" data-share="badge:${id}" aria-label="${tr('Поделиться')}: ${esc(n)}">${SHARE.icon}</button>` : ''}</div>`).join('')}</div>` : ''}
     <h2 style="margin:24px 0 12px">${tr('Курс')}</h2>${coursePick()}
@@ -1511,21 +1508,20 @@ function renderSettings() {
   view = 'settings';
   const dl = examDaysLeft(), ft = (() => { try { return localStorage.getItem('aiio-figtheme') === 'light' ? 'light' : 'blueprint'; } catch (e) { return 'blueprint'; } })();
   const acct = typeof accountPanel === 'function' ? accountPanel() : '';
-  full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Назад')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Настройки')}</h2><span></span></div>
+  full(`<div class="lesson-top set-top"><button class="x" data-back aria-label="${tr('Назад')}">${I.x}</button><h2>${tr('Настройки')}</h2>${langMenu()}</div>
     <div class="settings">
-    <section class="set-g"><h2 class="set-h">${tr('Язык')}</h2><div class="set-card">${langPick()}</div></section>
     <section class="set-g"><h2 class="set-h">${VENDOR ? tr('Дата экзамена') : tr('Дата итогового теста')}</h2>
-    <div class="set-card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><input type="date" id="examDate" value="${S.examDate}" min="${today()}" aria-describedby="examDateHint"></label>${S.examDate ? '' : `<p class="muted small set-note" id="examDateHint">${tr('Выбери дату, и план покажет, сколько заниматься каждый день.')}</p>`}
-      <p class="muted small set-note">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
-      ${S.examDate ? `<button class="btn sm dark" data-examdate-clear style="margin:8px 0 12px">${tr('Убрать дату')}</button>` : ''}</div></section>
+    <div class="set-card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><span class="date-field${S.examDate ? '' : ' is-empty'}"><input type="date" id="examDate" value="${S.examDate}" min="${today()}" aria-describedby="examDateHint">${S.examDate ? '' : `<span class="date-ph">${I.cal}<span>${tr('Выбрать дату')}</span></span>`}</span></label>
+      <p class="muted small set-note" id="examDateHint">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
+      ${S.examDate ? `<button class="btn sm dark" data-examdate-clear>${tr('Убрать дату')}</button>` : ''}</div></section>
     <section class="set-g"><h2 class="set-h">${tr('Цель дня')}</h2>
     <div class="set-card"><div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
-    <p class="muted small set-note" style="margin-bottom:12px">${tr('Урок даёт около 15–20 XP. 30 XP это 2 урока, примерно 10 минут.')}</p></div></section>
+    <p class="muted small set-note">${tr('Урок даёт около 15–20 XP. 30 XP это 2 урока, примерно 10 минут.')}</p></div></section>
     <section class="set-g"><h2 class="set-h">${tr('Напоминание')}</h2>
-    <div class="set-card" style="padding-top:12px;padding-bottom:14px">${remindBlock()}</div></section>
+    <div class="set-card">${remindBlock()}</div></section>
     <section class="set-g"><h2 class="set-h">${tr('Чертежи')}</h2>
     <div class="set-card"><div class="seg2" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme-set="blueprint" aria-pressed="${ft === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme-set="light" aria-pressed="${ft === 'light'}">${tr('Иллюстрация')}</button></div>
-    <p class="muted small set-note" style="margin-bottom:12px">${tr('«Чертёж»: синий инженерный лист со штампом. «Иллюстрация»: светлая бумага. Переключается и прямо на схеме.')}</p></div></section>
+    <p class="muted small set-note">${tr('«Чертёж»: синий инженерный лист со штампом. «Иллюстрация»: светлая бумага. Переключается и прямо на схеме.')}</p></div></section>
     <section class="set-g"><h2 class="set-h">${tr('Обучение')}</h2>
     <div class="set-card">
       <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span class="set-ic">${I.sound}</span><span class="set-tx">${tr('Звуки')}</span><i class="sw"></i></button>
@@ -1537,7 +1533,7 @@ function renderSettings() {
     ${ab ? `<section class="set-g"><h2 class="set-h">${tr('Конфиденциальность')}</h2><div class="set-card">${ab.panel()}</div></section>` : ''}
     ${typeof agentPanel === 'function' ? `<section class="set-g"><h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}</section>` : ''}
     <section class="set-g"><h2 class="set-h">${tr('Перенос прогресса')}</h2>
-    <div class="set-card" style="padding-top:14px;padding-bottom:16px;gap:12px">
+    <div class="set-card">
       <p class="muted small">${tr('Прогресс хранится на этом устройстве. Чтобы перенести на другое, скопируй код и вставь его там.')}</p>
       <div class="row"><button class="btn sm dark" data-export>${tr('Скопировать код')}</button><button class="btn sm dark" data-import>${tr('Вставить код')}</button></div>
       <textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Здесь появится код прогресса, или вставь сюда код с другого устройства')}" hidden></textarea>
@@ -1673,8 +1669,7 @@ function rolePick() {
   const route = picked ? '' : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
   return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div>`;
 }
-// Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
-const langPick = () => `<details class="lsel lsel-set"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<span class="lsel-name">${LANGS[LANG]}</span><span class="lsel-code">${LANG.toUpperCase()}</span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
+// Compact flag menu for the start screen and the Settings header.
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
 
 const ab = typeof AB !== 'undefined' ? AB : null;
@@ -2083,7 +2078,6 @@ $app.addEventListener('click', e => {
   if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderSettings(); }
   if ('examdateClear' in d) { S.examDate = ''; save(); return renderSettings(); }
   if (d.figthemeSet) { try { localStorage.setItem('aiio-figtheme', d.figthemeSet); } catch (e) {} return renderSettings(); }
-  if ('install' in d && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; renderProfile(); }); return; }
   if ('export' in d) {
     const json = JSON.stringify(S), code = btoa(unescape(encodeURIComponent(JSON.stringify({ s: S, k: codeSum(json) }))));
     const ta = document.getElementById('xfer'); ta.hidden = false; ta.value = code; ta.select();
@@ -2150,7 +2144,6 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft' && exam.i > 0) { exam.i--; exam.confirm = false; storeExam(); renderExam(); }
   }
 });
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (view === 'profile') renderProfile(); });
 const ROOT = () => ['learn', 'map', 'practice', 'exam', 'profile'].includes(view);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return remindSoon(); sync(); if (ROOT()) { settleStreak(); refresh(); } });
 window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) refresh(); });

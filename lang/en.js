@@ -1745,6 +1745,7 @@ Object.assign(DICT, {
 "Дата экзамена": "Exam date",
 "Дата итогового теста": "Final test date",
 "Когда сдаёшь": "When you take it",
+"Выбрать дату": "Select date",
 "Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.": "Set a date and the home screen shows a plan for each day: how many new topics and reviews you need to be ready in time.",
 "Дата прошла. Укажи новую, если пересдаёшь.": "That date has passed. Set a new one if you're retaking.",
 "До экзамена {0}. План на день показан на главном экране.": "{0} to the exam. Today's plan is on the home screen.",

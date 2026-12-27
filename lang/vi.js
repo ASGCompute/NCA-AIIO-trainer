@@ -2760,6 +2760,7 @@ Object.assign(DICT, {
 "Дата экзамена": "Ngày thi",
 "Дата итогового теста": "Ngày kiểm tra cuối khóa",
 "Когда сдаёшь": "Khi nào bạn thi",
+"Выбрать дату": "Chọn ngày",
 "Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.": "Chọn ngày, màn hình chính sẽ hiện kế hoạch từng ngày: bao nhiêu chủ đề mới và phần ôn để kịp.",
 "Дата прошла. Укажи новую, если пересдаёшь.": "Ngày đã qua. Chọn ngày mới nếu bạn thi lại.",
 "До экзамена {0}. План на день показан на главном экране.": "Còn {0} đến kỳ thi. Kế hoạch trong ngày hiện trên màn hình chính.",
