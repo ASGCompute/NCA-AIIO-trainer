@@ -376,6 +376,15 @@ test('24 /start with language_code es stores es and sends Spanish welcome', asyn
   } finally { s.stop(); }
 });
 
+test('24b /start with language_code vi stores vi and sends Vietnamese welcome', async () => {
+  const s = await boot();
+  try {
+    await s.hook({ message: { text: '/start', from: { id: 912, first_name: 'Linh', language_code: 'vi' }, chat: { id: 912 } } });
+    assert.equal(s.store.userByTelegram(912).language, 'vi');
+    assert.match(s.telegram.sent[0].text, /Xin chào Linh/);
+  } finally { s.stop(); }
+});
+
 test('25 /start with language_code en stores en and sends English welcome', async () => {
   const s = await boot();
   try {
@@ -385,14 +394,17 @@ test('25 /start with language_code en stores en and sends English welcome', asyn
   } finally { s.stop(); }
 });
 
-test('26 ru-RU and es-MX map to supported Academy languages', async () => {
+test('26 ru-RU, es-MX and vi-VN map to supported Academy languages', async () => {
   const s = await boot();
   try {
     await s.hook({ message: { text: '/start', from: { id: 904, first_name: 'Ira', language_code: 'ru-RU' }, chat: { id: 904 } } });
     await s.hook({ message: { text: '/start', from: { id: 905, first_name: 'Mia', language_code: 'es-MX' }, chat: { id: 905 } } });
+    await s.hook({ message: { text: '/start', from: { id: 913, first_name: 'Minh', language_code: 'vi-VN' }, chat: { id: 913 } } });
     assert.equal(s.store.userByTelegram(904).language, 'ru');
     assert.equal(s.store.userByTelegram(905).language, 'es');
+    assert.equal(s.store.userByTelegram(913).language, 'vi');
     assert.equal(langOf('ru-RU'), 'ru');
+    assert.equal(langOf('vi-VN'), 'vi');
   } finally { s.stop(); }
 });
 
@@ -425,7 +437,9 @@ test('28 Mini App defaults to Telegram language until a manual choice exists', (
   };
   assert.equal(run('', 'ru'), 'ru');
   assert.equal(run('', 'es-MX'), 'es');
+  assert.equal(run('', 'vi-VN'), 'vi');
   assert.equal(run('es', 'ru'), 'es');
+  assert.equal(run('vi', 'ru'), 'vi');
 });
 
 test('29 manual in-app language is persisted on the Telegram profile', async () => {
@@ -634,6 +648,9 @@ test('49 normal web language still follows the browser, not Telegram', () => {
   const ctx = { window: { Telegram: { WebApp: { initData: '', platform: 'unknown', initDataUnsafe: { user: { language_code: 'ru' } } } } }, localStorage: { getItem: () => null }, navigator: { language: 'es-ES', languages: ['es-ES'] }, document: { documentElement: {}, write() {} }, location: { reload() {} } };
   vm.runInNewContext(src + '\nthis.LANG = LANG;', ctx);
   assert.equal(ctx.LANG, 'es');
+  const vi = { window: { Telegram: { WebApp: { initData: '', platform: 'unknown', initDataUnsafe: { user: { language_code: 'ru' } } } } }, localStorage: { getItem: () => null }, navigator: { language: 'vi-VN', languages: ['vi-VN'] }, document: { documentElement: {}, write() {} }, location: { reload() {} } };
+  vm.runInNewContext(src + '\nthis.LANG = LANG;', vi);
+  assert.equal(vi.LANG, 'vi');
 });
 
 test('50 /start@asg_academy_bot is treated as /start', async () => {

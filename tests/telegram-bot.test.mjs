@@ -124,8 +124,10 @@ test('reminders on/off and cron send one localized study message with the Mini A
     assert.equal(u.reminders.on, true);
     u.reminders.at = '00:00';
     u.reminders.tz = 'UTC';
-    u.progress.snapshot = { day: '2026-12-26', done: false, lastDay: '2026-12-25', streak: 4, due: 0, topic: 'Tokens', code: 'ASG-CF' };
-    const noon = Date.parse('2026-12-26T12:00:00Z');
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    u.progress.snapshot = { day: today, done: false, lastDay: yesterday, streak: 4, due: 0, topic: 'Tokens', code: 'ASG-CF' };
+    const noon = Date.parse(today + 'T12:00:00Z');
     const due = reminderDue(u, noon);
     assert.equal(due.skip, false);
     assert.match(reminderText(due, 'en'), /Streak: 4 days/);
@@ -170,7 +172,11 @@ test('Mini App language defaults to Telegram language_code until the learner cho
   };
   assert.equal(run('', 'ru'), 'ru');
   assert.equal(run('', 'es-MX'), 'es');
+  assert.equal(run('', 'vi'), 'vi');
+  assert.equal(run('', 'vi-VN'), 'vi');
   assert.equal(run('', 'de'), 'en');
   assert.equal(run('es', 'ru'), 'es');
+  assert.equal(run('vi', 'ru'), 'vi');
   assert.equal(langOf('ru-RU'), 'ru');
+  assert.equal(langOf('vi-VN'), 'vi');
 });

@@ -3,7 +3,7 @@
 import { PLANS, FREE_FEATURES, FEATURES, isPlan } from './plans.mjs';
 import { issueToken, readToken } from './token.mjs';
 
-const LANGS = new Set(['en', 'ru', 'es']);
+const LANGS = new Set(['en', 'ru', 'es', 'vi']);
 const COURSES = /^[a-z0-9-]{2,24}$/;
 const CACHE_MS = 5 * 60 * 1000;
 

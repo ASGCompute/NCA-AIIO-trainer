@@ -3,13 +3,13 @@ const APP_URL = 'https://learn.asgcompute.com';
 const SEND_ON_MISSED = [0, 1, 2, 4, 7, 14, 30];
 
 export function academyButton(lang = 'en') {
-  const label = lang === 'ru' ? 'Открыть Академию' : lang === 'es' ? 'Abrir Academy' : 'Open Academy';
+  const label = lang === 'ru' ? 'Открыть Академию' : lang === 'es' ? 'Abrir Academy' : lang === 'vi' ? 'Mở Academy' : 'Open Academy';
   return { inline_keyboard: [[{ text: label, web_app: { url: APP_URL } }]] };
 }
 
 export function reminderButtons(lang = 'en') {
   const open = academyButton(lang).inline_keyboard[0];
-  const off = lang === 'ru' ? 'Выключить напоминания' : lang === 'es' ? 'Apagar recordatorios' : 'Turn reminders off';
+  const off = lang === 'ru' ? 'Выключить напоминания' : lang === 'es' ? 'Apagar recordatorios' : lang === 'vi' ? 'Tắt nhắc học' : 'Turn reminders off';
   return { inline_keyboard: [open, [{ text: off, callback_data: 'reminders_off' }]] };
 }
 
@@ -17,6 +17,7 @@ export function langOf(code) {
   const c = String(code || 'en').toLowerCase();
   if (c.startsWith('ru')) return 'ru';
   if (c.startsWith('es')) return 'es';
+  if (c.startsWith('vi')) return 'vi';
   return 'en';
 }
 
@@ -47,6 +48,15 @@ const T = {
     remOff: 'Recordatorios desactivados. Envía /reminders on para volver a activarlos.',
     remStatus: (on, at) => on ? `Recordatorios activados, a las ${at}.\n/reminders off para parar.\n/reminders 19:30 para cambiar la hora.` : 'Recordatorios desactivados.\n/reminders on para un aviso de estudio al día.',
     remTime: (at) => `Hora del recordatorio: ${at}.`,
+  },
+  vi: {
+    welcome: (name) => `Xin chào${name ? ' ' + name : ''}. ASG Academy đã sẵn sàng.\n\nBài học ngắn mỗi ngày về GPU, mạng và trung tâm dữ liệu AI. Mở Academy ngay trong Telegram, tiến độ sẽ gắn với tài khoản này.`,
+    help: 'Lệnh:\n/start — chào và mở Academy\n/open — mở Academy\n/reminders — nhắc học và chuỗi ngày\n/reminders on — bật nhắc\n/reminders off — tắt nhắc\n/help — danh sách này',
+    open: 'Mở ASG Academy:',
+    remOn: (at) => `Đã bật nhắc học. Tôi sẽ nhắn một lần mỗi ngày lúc ${at}, chỉ khi bài hôm nay vẫn chưa xong.`,
+    remOff: 'Đã tắt nhắc học. Gửi /reminders on để bật lại.',
+    remStatus: (on, at) => on ? `Nhắc học đang bật, lúc ${at}.\n/reminders off để dừng.\n/reminders 19:30 để đổi giờ.` : 'Nhắc học đang tắt.\n/reminders on để nhận một lời nhắc mỗi ngày.',
+    remTime: (at) => `Giờ nhắc học: ${at}.`,
   },
 };
 
@@ -112,24 +122,29 @@ export function reminderText(info, lang = 'en') {
   if (info.missed >= 3) {
     if (L === 'ru') return info.missed >= 14 ? 'Курс ждёт тебя. Короткое повторение на 5 минут вернёт ритм.' : `${info.missed} дн. без занятий. Один урок вернёт ритм.`;
     if (L === 'es') return info.missed >= 14 ? 'El curso te espera. Un repaso de 5 minutos recupera el ritmo.' : `${info.missed} días sin estudiar. Una lección recupera el ritmo.`;
+    if (L === 'vi') return info.missed >= 14 ? 'Khóa học đang chờ bạn. Ôn 5 phút là lấy lại nhịp.' : `${info.missed} ngày chưa học. Một bài ngắn sẽ lấy lại nhịp.`;
     return info.missed >= 14 ? 'Your course is waiting. A 5-minute review brings the rhythm back.' : `${info.missed} days without a lesson. One short lesson brings the rhythm back.`;
   }
   if (info.streak >= 2) {
     if (L === 'ru') return `Серия: ${info.streak} дн. Один урок сегодня продлит её до ${info.streak + 1}.`;
     if (L === 'es') return `Racha: ${info.streak} días. Una lección hoy la alarga a ${info.streak + 1}.`;
+    if (L === 'vi') return `Chuỗi: ${info.streak} ngày. Một bài hôm nay sẽ kéo lên ${info.streak + 1}.`;
     return `Streak: ${info.streak} days. One lesson today takes it to ${info.streak + 1}.`;
   }
   if (info.due >= 5) {
     if (L === 'ru') return `Пора повторить: ${info.due} вопросов. Память ещё держит их.`;
     if (L === 'es') return `Toca repasar: ${info.due} preguntas. La memoria aún las sostiene.`;
+    if (L === 'vi') return `Đến lúc ôn: ${info.due} câu. Trí nhớ vẫn còn giữ chúng.`;
     return `Time to review: ${info.due} questions. Memory still holds them.`;
   }
   if (info.topic) {
     if (L === 'ru') return `Следующая тема: «${info.topic}». Займёт 5 минут.`;
     if (L === 'es') return `Siguiente tema: «${info.topic}». Unos 5 minutos.`;
+    if (L === 'vi') return `Chủ đề tiếp theo: «${info.topic}». Khoảng 5 phút.`;
     return `Next topic: "${info.topic}". About 5 minutes.`;
   }
   if (L === 'ru') return 'Твои 5 минут. Один короткий урок сегодня.';
   if (L === 'es') return 'Tus 5 minutos. Una lección corta hoy.';
+  if (L === 'vi') return '5 phút của bạn. Một bài ngắn hôm nay.';
   return 'Your 5 minutes. One short lesson today.';
 }

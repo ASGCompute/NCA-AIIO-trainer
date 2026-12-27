@@ -34,9 +34,9 @@ const AB = (() => {
   const DAY = 864e5;
   const L = typeof LANG === 'string' ? LANG : 'en';
   const T = {
-    title: { en: 'Help improve the app', ru: 'Помогать улучшать приложение', es: 'Ayudar a mejorar la app' },
-    sub: { en: 'Sends anonymous counters such as “a lesson was finished”. No name, email, device id or answers.', ru: 'Отправляет анонимные счётчики вроде «урок пройден». Без имени, почты, номера устройства и ответов.', es: 'Envía contadores anónimos como «lección terminada». Sin nombre, correo, id del dispositivo ni respuestas.' },
-    qa: { en: 'Test mode: variants forced on this device, nothing is sent.', ru: 'Режим проверки: варианты заданы вручную, ничего не отправляется.', es: 'Modo prueba: variantes forzadas, no se envía nada.' },
+    title: { en: 'Help improve the app', ru: 'Помогать улучшать приложение', es: 'Ayudar a mejorar la app', vi: 'Giúp cải thiện ứng dụng' },
+    sub: { en: 'Sends anonymous counters such as “a lesson was finished”. No name, email, device id or answers.', ru: 'Отправляет анонимные счётчики вроде «урок пройден». Без имени, почты, номера устройства и ответов.', es: 'Envía contadores anónimos como «lección terminada». Sin nombre, correo, id del dispositivo ni respuestas.', vi: 'Gửi bộ đếm ẩn danh như “đã xong một bài”. Không có tên, email, ID thiết bị hay câu trả lời.' },
+    qa: { en: 'Test mode: variants forced on this device, nothing is sent.', ru: 'Режим проверки: варианты заданы вручную, ничего не отправляется.', es: 'Modo prueba: variantes forzadas, no se envía nada.', vi: 'Chế độ thử: biến thể bị ép trên thiết bị này, không gửi gì.' },
   };
   const t = k => (T[k] && (T[k][L] || T[k].en)) || k;
   const dk = (ms = Date.now()) => { const d = new Date(ms); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };

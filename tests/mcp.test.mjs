@@ -36,10 +36,12 @@ test('every course builds in every language with valid questions', () => {
 });
 
 test('question ids are the app ids and stay the same in every language', () => {
-  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses });
+  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses }), vi = buildPack('aiio', 'vi', { courses });
   assert.deepEqual(en.questions.map(q => q.id), ru.questions.map(q => q.id));
   assert.deepEqual(en.questions.map(q => q.id + q.answer), es.questions.map(q => q.id + q.answer));
+  assert.deepEqual(en.questions.map(q => q.id + q.answer), vi.questions.map(q => q.id + q.answer));
   assert.ok(es.questions.some(q => q.questionEn), 'Spanish keeps the English original');
+  assert.ok(vi.questions.some(q => q.questionEn), 'Vietnamese keeps the English original');
   assert.equal('q' + hash('Which NVIDIA component is the parallel computing platform and programming model that lets developers use GPUs for general-purpose processing?'), en.questions[0].id);
 });
 
@@ -160,7 +162,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.match(ui.text, /ui\/initialize/);
     assert.doesNotMatch(ui.text, /<script[^>]+src=|<link[^>]+href="http/, 'UI is self-contained');
     const res2 = (await c.call('resources/list', {})).result.resources;
-    assert.ok(res2.length >= 1 + Object.keys(courses).length * 3);
+    assert.ok(res2.length >= 1 + Object.keys(courses).length * 4);
     const pr = (await c.call('prompts/get', { name: 'tutor_session', arguments: { course: 'amad', lang: 'es' } })).result;
     assert.match(pr.messages[0].content.text, /Habla en español/);
     assert.equal((await c.call('nope/method', {})).error.code, -32601);
@@ -230,6 +232,7 @@ test('anonymous progress survives restarts and follows the personal link', async
     assert.ok(!(await call('get_progress', { course: 'dcb' }, {}, u2)).structuredContent.examNotice, 'not for courses taught in the learner language');
     assert.ok(!(await call('start_learning', { course: 'rocm', lang: 'en' }, {}, u2)).structuredContent.examNotice, 'not for English');
     assert.ok(!(await call('start_learning', { course: 'amad', lang: 'es' }, {}, u2)).structuredContent.examNotice, 'not for Spanish');
+    assert.ok(!(await call('start_learning', { course: 'amad', lang: 'vi' }, {}, u2)).structuredContent.examNotice, 'not for Vietnamese');
     assert.equal(sl2.personal, true); assert.doesNotMatch(JSON.stringify(sl2), /sign in/i);
   } finally { p.kill(); }
 });

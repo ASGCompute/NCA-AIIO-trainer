@@ -43,7 +43,7 @@ const LEARNER = { type: 'string', pattern: '^[\\w-]{16,64}$', description: 'Lear
 const S = (props, required = []) => ({ type: 'object', properties: { ...props, learner: LEARNER }, required, additionalProperties: false });
 const P = {
   course: { type: 'string', description: 'Course id, e.g. "aiio" (NCA-AIIO, default) or "amad" (NCA-AMAD). See list_courses.' },
-  lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru or es (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
+  lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru, es or vi (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
   topic: { type: 'string', description: 'Topic id from get_syllabus, e.g. "2.3".' },
   domain: { type: 'string', description: 'Domain id from get_syllabus, e.g. "d2".' },
 };
@@ -143,7 +143,7 @@ async function callTool(name, a, ctx) {
     case 'start_learning': {
       if (!a.lang && !st.lang) {
         const list = courseIds().map(id => { const p = pack(id, 'en'); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: 0, answered: 0, dueNow: 0 }; });
-        return { structured: { kind: 'courses', askLang: true, lang: 'en', courses: list }, text: 'The learner\'s language is unknown. If their message shows it, call start_learning again with lang (en, ru or es). Otherwise ask, in one short line, which language they want to study in: English, Русский or Español (the card shows these buttons).' };
+        return { structured: { kind: 'courses', askLang: true, lang: 'en', courses: list }, text: 'The learner\'s language is unknown. If their message shows it, call start_learning again with lang (en, ru, es or vi). Otherwise ask, in one short line, which language they want to study in: English, Русский, Español or Tiếng Việt (the card shows these buttons).' };
       }
       const miss = a.course && !findCourse(a.course);
       const picked = miss ? null : findCourse(a.course) || st.lastCourse || null;
@@ -154,7 +154,7 @@ async function callTool(name, a, ctx) {
       const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
       const fresh = !r.answered;
-      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Everything, questions included, comes in the learner's language; talk in it too.${COURSES[c].vendor !== null ? ' Each question also carries the English original (questionEn): show it when the learner asks.' : ''}`;
+      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${({ en: 'English', ru: 'Russian', es: 'Spanish', vi: 'Vietnamese' })[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Everything, questions included, comes in the learner's language; talk in it too.${COURSES[c].vendor !== null ? ' Each question also carries the English original (questionEn): show it when the learner asks.' : ''}`;
       if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
       const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in Russian and each question has the English original folded under it (the card shows this notice once).` : '';
       return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.learner ? `\nLearner id: ${ctx.learner}. Pass learner="${ctx.learner}" in every tool call so progress is kept even if the connection resets.` : ''}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
@@ -272,7 +272,7 @@ async function callTool(name, a, ctx) {
 
 // ── prompts ──
 const PROMPTS = [
-  { name: 'tutor_session', title: 'Study session with a tutor', description: 'A 15-minute evidence-based session: reviews, a new topic, a quiz and a recap.', arguments: [{ name: 'course', description: 'aiio, amad, ...', required: false }, { name: 'topic', description: 'Topic id, optional', required: false }, { name: 'lang', description: 'en, ru or es', required: false }] },
+  { name: 'tutor_session', title: 'Study session with a tutor', description: 'A 15-minute evidence-based session: reviews, a new topic, a quiz and a recap.', arguments: [{ name: 'course', description: 'aiio, amad, ...', required: false }, { name: 'topic', description: 'Topic id, optional', required: false }, { name: 'lang', description: 'en, ru, es or vi', required: false }] },
   { name: 'mock_exam', title: 'Mock exam with debrief', description: 'Run a full timed mock exam, then go through the mistakes.', arguments: [{ name: 'course', required: false }, { name: 'lang', required: false }] },
   { name: 'explain_simply', title: 'Explain a concept simply', description: 'Explain one term for a beginner with an analogy, then check understanding with one question.', arguments: [{ name: 'concept', required: true }, { name: 'lang', required: false }] },
 ];
@@ -301,13 +301,13 @@ function readResource(uri) {
     UI_HTML = UI_HTML || readFileSync(join(HERE, 'ui', 'tutor.html'), 'utf8').replace('/*FIGCSS*/', () => { try { return readFileSync(join(HERE, '..', 'figs', 'view.css'), 'utf8').replace(/<\/style/gi, ''); } catch (e) { return ''; } });
     return { contents: [{ uri, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetPrefersBorder': true, 'openai/widgetDescription': 'Interactive study cards for the ASG Academy tutor.' } }] };
   }
-  const m = /^asg-academy:\/\/packs\/([\w-]+)\/(en|ru|es)\.md$/.exec(uri);
+  const m = /^asg-academy:\/\/packs\/([\w-]+)\/(en|ru|es|vi)\.md$/.exec(uri);
   if (m && COURSES[m[1]]) return { contents: [{ uri, mimeType: 'text/markdown', text: packMarkdown(pack(m[1], m[2])) }] };
   throw Object.assign(new Error('Resource not found: ' + uri), { code: -32002 });
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `Never show internal ids (domain ids like d1, question ids) to the learner; use names. ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru or es); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
+const INSTRUCTIONS = `Never show internal ids (domain ids like d1, question ids) to the learner; use names. ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru, es or vi); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });
