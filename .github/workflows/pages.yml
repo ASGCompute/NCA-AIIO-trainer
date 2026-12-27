@@ -31,6 +31,8 @@ jobs:
         run: node tools/agent-pack.mjs
       - name: Build reference hub
         run: node tools/build-reference.mjs
+      - name: Build article pages
+        run: node tools/build-articles.mjs
       - name: Test packs and MCP server
         run: node --test tests/*.test.mjs
       - uses: actions/upload-pages-artifact@v3

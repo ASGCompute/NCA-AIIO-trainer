@@ -129,7 +129,7 @@ button { font: inherit; }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
   margin-left: auto;
 }
 .nav-links a {
@@ -828,6 +828,76 @@ a.btn-primary:hover,
 .prose p, .prose li { color: var(--mute); }
 .prose p { margin: 0 0 14px; }
 .prose ul { margin: 0 0 16px; padding-left: 1.2em; }
+.prose ol { margin: 0 0 16px; padding-left: 1.2em; }
+.prose h3 { margin: 22px 0 8px; font-size: 18px; letter-spacing: -.02em; }
+.prose a { color: var(--ember); }
+.lang-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+.lang-pills a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--mute);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lang-pills a:hover,
+.lang-pills a[aria-current="page"] {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ember) 55%, var(--line));
+}
+.article-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.article-grid .guide a {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--ember);
+  font-weight: 600;
+  text-decoration: none;
+}
+.article-body { max-width: 760px; }
+.article-table-wrap { overflow-x: auto; margin: 0 0 18px; }
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: start;
+  vertical-align: top;
+  color: var(--mute);
+}
+.article-body th { color: var(--ink); background: var(--elev); font-weight: 650; }
+.article-quote {
+  margin: 24px 0;
+  padding: 16px 18px;
+  border-inline-start: 3px solid var(--ember);
+  background: var(--surface);
+  border-radius: 0 14px 14px 0;
+}
+.article-quote p { margin: 0 0 10px; color: var(--ink); }
+.article-quote footer { color: var(--mute); font-size: 14px; }
+html[dir="rtl"] .article-quote { border-radius: 14px 0 0 14px; }
+html[dir="rtl"] .prose ul,
+html[dir="rtl"] .prose ol { padding-left: 0; padding-right: 1.2em; }
+@media (max-width: 960px) {
+  .article-grid { grid-template-columns: 1fr; }
+}
 .page-split {
   display: grid;
   grid-template-columns: 1.1fr .9fr;

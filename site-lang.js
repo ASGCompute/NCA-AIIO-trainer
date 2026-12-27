@@ -26,6 +26,7 @@
       Tracks: 'Треки',
       Reference: 'Справочник',
       Guides: 'Гайды',
+      Articles: 'Статьи',
       About: 'О нас',
       Teams: 'Команды',
       'Open menu': 'Открыть меню',
@@ -296,6 +297,7 @@
     Tracks: 'Rutas',
     Reference: 'Referencia',
     Guides: 'Guías',
+    Articles: 'Artículos',
     About: 'Acerca de',
     Teams: 'Equipos',
     'Open menu': 'Abrir menú',
@@ -436,6 +438,7 @@
     Tracks: 'Lộ trình',
     Reference: 'Tài liệu',
     Guides: 'Hướng dẫn',
+    Articles: 'Bài viết',
     About: 'Giới thiệu',
     Teams: 'Nhóm',
     'Open menu': 'Mở menu',
@@ -511,6 +514,7 @@
       "Tracks": "Trilhas",
       "Reference": "Referência",
       "Guides": "Guias",
+      "Articles": "Artigos",
       "About": "Sobre",
       "Teams": "Equipes",
       "Open menu": "Abrir menu",
@@ -716,6 +720,7 @@
       "Tracks": "المسارات",
       "Reference": "المرجع",
       "Guides": "الأدلة",
+      "Articles": "المقالات",
       "About": "حول",
       "Teams": "الفرق",
       "Open menu": "افتح القائمة",
@@ -921,6 +926,7 @@
       "Tracks": "Jalur",
       "Reference": "Referensi",
       "Guides": "Panduan",
+      "Articles": "Artikel",
       "About": "Tentang",
       "Teams": "Tim",
       "Open menu": "Buka menu",
@@ -1158,6 +1164,7 @@
     const tag = node.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'TEXTAREA') return;
     if (node.matches && node.matches('[data-lang-switch]')) return;
+    if (node.hasAttribute && node.hasAttribute('data-no-i18n')) return;
     if (node.hasAttribute('aria-label')) {
       const key = 'aria:' + (node.getAttribute('data-i18n-aria') || node.getAttribute('aria-label'));
       if (!node.hasAttribute('data-i18n-aria')) node.setAttribute('data-i18n-aria', node.getAttribute('aria-label'));
@@ -1222,11 +1229,23 @@
     });
   }
 
+  function pinPageLang() {
+    const pinnedLang = document.documentElement.getAttribute('data-page-lang');
+    const pinnedDir = document.documentElement.getAttribute('data-page-dir');
+    if (!pinnedLang) {
+      document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      return;
+    }
+    document.documentElement.lang = pinnedLang;
+    document.documentElement.dir = pinnedDir || 'ltr';
+  }
+
   function apply() {
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    pinPageLang();
     translateNode(document.body);
     applyLegal();
+    pinPageLang();
     mount();
   }
 
@@ -1234,6 +1253,14 @@
     if (!has(next)) return;
     lang = next;
     try { localStorage.setItem(STORE, next); } catch (e) {}
+    const article = location.pathname.match(/^\/articles\/(en|ru|es|vi|pt-br|ar|id)\/?$/);
+    if (article) {
+      const slug = next === 'pt' ? 'pt-br' : next;
+      if (slug !== article[1]) {
+        location.href = '/articles/' + slug + '/';
+        return;
+      }
+    }
     if (LEGAL.test(location.pathname)) {
       history.replaceState(null, '', location.pathname + location.search + '#' + next);
     }

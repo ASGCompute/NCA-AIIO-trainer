@@ -43,6 +43,7 @@ function nav() {
       <a href="/#tracks">Tracks</a>
       <a href="/reference/">Reference</a>
       <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
       <a href="/about/">About</a>
       <a href="/teams/">Teams</a>
     </nav>
@@ -100,6 +101,7 @@ function footer() {
           <a href="/teams/">Teams</a>
           <a href="/reference/">Reference hub</a>
           <a href="/guides/">Guides</a>
+          <a href="/articles/">Articles</a>
           <a href="/reference/rack-power-calculator/">Rack calculator</a>
           <a href="/ai/">MCP and agents</a>
           <a href="https://asgcompute.com/">ASG Compute Inc.</a>

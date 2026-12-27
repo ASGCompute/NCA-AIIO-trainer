@@ -139,7 +139,7 @@ test('GET /api/admin/stats accepts ADMIN_STATS_SECRET or CRON_SECRET and returns
   try {
     await s.hook({ message: { text: '/start src_twitter', from: { id: 31, first_name: 'Ada', language_code: 'en' }, chat: { id: 31 } } });
     await s.hook({ message: { text: '/start', from: { id: 32, first_name: 'Bob', language_code: 'en' }, chat: { id: 32 } } });
-    const auth = await signIn(s, 31);
+    const auth = await signIn(s, 31, { auth_date: String(Math.floor(now / 1000)) });
     await s.j('/api/events', { method: 'POST', headers: { authorization: 'Bearer ' + auth.body.token }, body: JSON.stringify({ name: 'webapp_open' }) });
     await s.j('/api/events', { method: 'POST', headers: { authorization: 'Bearer ' + auth.body.token }, body: JSON.stringify({ name: 'lesson_complete' }) });
     for (let i = 0; i < 5; i++) {
