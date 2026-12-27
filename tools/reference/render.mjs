@@ -47,13 +47,11 @@ function nav() {
       <a href="/teams/">Teams</a>
     </nav>
     <div class="nav-cta">
-      <a class="tg-link" href="https://t.me/asg_academy_bot/app">${TG_ICON}<span>Telegram</span></a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
         <span class="theme-toggle-thumb" aria-hidden="true"></span>
         <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
         <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
       </button>
-      <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
       <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
         <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -263,6 +261,7 @@ ${nav()}
   </div>
 </main>
 ${footer()}
+<script src="/site-lang.js"></script>
 <script src="/reference.js"></script>
 </body>
 </html>
@@ -297,6 +296,7 @@ ${nav()}
   <article class="ref-body" style="padding-bottom:72px">${faqs(page)}</article>
 </main>
 ${footer()}
+<script src="/site-lang.js"></script>
 <script src="/reference.js"></script>
 </body>
 </html>
@@ -321,6 +321,7 @@ ${nav()}
   <article class="ref-body" style="padding-bottom:72px">${faqs(page)}</article>
 </main>
 ${footer()}
+<script src="/site-lang.js"></script>
 <script src="/reference.js"></script>
 </body>
 </html>
@@ -402,6 +403,7 @@ ${nav()}
   </article>
 </main>
 ${footer()}
+<script src="/site-lang.js"></script>
 <script src="/reference.js"></script>
 <script src="/rack-calculator.js"></script>
 </body>

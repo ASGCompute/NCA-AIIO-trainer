@@ -137,8 +137,13 @@ test('shared header and footer cover marketing, reference, and legal pages', () 
     assert.match(html, /href="\/legal\/refunds.html"/);
     assert.match(html, /href="\/legal\/privacy.html"/);
     assert.match(html, /data-theme-toggle/);
+    assert.match(html, /site-lang\.js/);
     assert.match(html, /data-ios-open/);
     assert.doesNotMatch(html, /aria-disabled="true"/);
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    assert.doesNotMatch(header, /tg-link/);
+    assert.doesNotMatch(header, /Start Learning/);
+    assert.doesNotMatch(header, /t\.me\/asg_academy_bot\/app/);
     assert.match(html, /NVIDIA, AMD, and related trademarks are the property of their respective owners\. Independent educational platform\./);
     assert.doesNotMatch(html, /Unofficial study/);
   }
@@ -199,6 +204,24 @@ test('pages reset scroll to the top unless a hash anchor is present', () => {
   for (const rel of ['index.html', 'about/index.html', 'teams/index.html', 'guides/index.html', 'legal/privacy.html', 'reference/index.html', 'app/index.html', 'ai/index.html']) {
     assert.match(readFileSync(join(ROOT, rel), 'utf8'), /scroll-top\.js/, rel);
   }
+});
+
+test('refunds policy is a complete institutional page with company contact', () => {
+  const html = readFileSync(join(ROOT, 'legal/refunds.html'), 'utf8');
+  assert.match(html, /Refund and cancellation policy/);
+  assert.match(html, /ASG Compute Inc\./);
+  assert.match(html, /8 The Green, Suite B, Dover, DE 19901, USA/);
+  assert.match(html, /mailto:academy@asgcompute.com/);
+  assert.match(html, /id="en"/);
+  assert.match(html, /id="ru"/);
+  assert.match(html, /id="es"/);
+  assert.match(html, /id="vi"/);
+  assert.match(html, /class="wordmark"/);
+  assert.match(html, /site-lang\.js/);
+  assert.doesNotMatch(html, /—/);
+  assert.doesNotMatch(html, /support@asgcompute\.com/);
+  assert.match(readFileSync(join(ROOT, 'site-lang.js'), 'utf8'), /data-lang-switch/);
+  assert.match(readFileSync(join(ROOT, 'landing.css'), 'utf8'), /\.lsel/);
 });
 
 test('internal header and footer targets exist on disk', () => {
