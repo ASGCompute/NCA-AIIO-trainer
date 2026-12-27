@@ -25,6 +25,33 @@ test('root is the marketing storefront and /app keeps the interactive shell', ()
   assert.match(app, /<base href="\/">/);
 });
 
+test('landing header, hero, and mobile menu stay clean and accessible', () => {
+  const css = readFileSync(join(ROOT, 'landing.css'), 'utf8');
+  const js = readFileSync(join(ROOT, 'landing.js'), 'utf8');
+  assert.match(landing, /class="wordmark"/);
+  assert.match(landing, /wordmark-asg">ASG</);
+  assert.match(landing, /wordmark-academy">Academy</);
+  assert.doesNotMatch(landing, /class="lockup"/);
+  assert.doesNotMatch(landing, /class="pill"/);
+  assert.doesNotMatch(landing, /factory-hero-campus/);
+  assert.doesNotMatch(landing, /role-cards\//);
+  assert.doesNotMatch(landing, /assets\/factory\//);
+  assert.match(landing, /aria-label="Open menu"/);
+  assert.match(landing, /nav-toggle-icon/);
+  assert.match(landing, /data-theme-toggle/);
+  assert.match(landing, /assets\/hero\/campus-daylight\.webp/);
+  assert.match(landing, /assets\/hero\/campus-night\.webp/);
+  assert.match(landing, /instagram\.com\/asgcompute/);
+  assert.match(landing, /x\.com\/asgcompute/);
+  assert.match(landing, /linkedin\.com\/company\/asgcompute/);
+  assert.match(landing, /github\.com\/ASGCompute/);
+  assert.match(css, /\.nav-toggle \{[\s\S]*width: 44px/);
+  assert.match(css, /\.wordmark-asg/);
+  assert.match(css, /\.theme-toggle/);
+  assert.match(css, /\[data-theme="light"\]/);
+  assert.match(js, /asg-academy-theme/);
+});
+
 test('regular web visits stay on the landing page', () => {
   assert.equal(route.shouldOpenApp({ pathname: '/', search: '', hash: '' }), false);
   assert.equal(route.appHref({ search: '', hash: '' }), '/app/');
