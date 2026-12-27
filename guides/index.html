@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASG Academy Guides | AI infrastructure knowledge base</title>
 <meta name="description" content="Guides on GPU racks, cluster networks, and liquid cooling. The full reference hub lives at /reference/, with a path into the interactive trainer.">
-<meta name="theme-color" content="#08090C">
+<meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/guides/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ASG Academy">
@@ -16,15 +16,34 @@
 <link rel="icon" href="../icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../landing.css">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
 </head>
 <body>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="lockup" href="/" aria-label="ASG Academy home">
-      <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111317"/><g transform="translate(56 222.5) scale(0.3817)"><path fill="#F97316" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></g></svg>
-      <span>ASG Academy</span>
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <span class="wordmark-asg">ASG</span>
+      <span class="wordmark-academy">Academy</span>
     </a>
     <div class="nav-cta" style="margin-left:auto">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
       <a class="btn btn-ghost btn-sm" href="/reference/">Reference hub</a>
       <a class="btn btn-primary btn-sm" href="/app/">Start Learning</a>
     </div>
@@ -42,23 +61,24 @@
         <p class="kicker">Power</p>
         <h3>What a 120 kW GPU rack asks of the hall</h3>
         <p>Density, busway, CDU sizing, and why air cooling stops being enough.</p>
-        <a href="/reference/rack-power-120kw-cdu/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
+        <a href="/reference/rack-power-120kw-cdu/" style="margin-top:18px;color:var(--ember);font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
       <article class="guide" id="fabric">
         <p class="kicker">Networks</p>
         <h3>NVLink, InfiniBand, and RoCE in one cluster</h3>
         <p>Scale-up versus scale-out, rail mapping, and leaf-spine fabrics.</p>
-        <a href="/reference/nvlink-vs-infiniband-vs-rocev2/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
+        <a href="/reference/nvlink-vs-infiniband-vs-rocev2/" style="margin-top:18px;color:var(--ember);font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
       <article class="guide" id="liquid">
         <p class="kicker">Cooling</p>
         <h3>Direct-to-chip loops and CDU design</h3>
         <p>How heat leaves the GPU and returns through the facility water.</p>
-        <a href="/reference/liquid-cooling-vs-air-cooling/" style="margin-top:18px;color:#F97316;font-weight:600;text-decoration:none">Open the reference page</a>
+        <a href="/reference/liquid-cooling-vs-air-cooling/" style="margin-top:18px;color:var(--ember);font-weight:600;text-decoration:none">Open the reference page</a>
       </article>
     </div>
     <p style="margin-top:28px"><a class="btn btn-primary" href="/reference/">Browse all reference pages</a></p>
   </div>
 </main>
+<script src="../landing.js"></script>
 </body>
 </html>
