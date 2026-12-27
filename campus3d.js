@@ -55,7 +55,7 @@
   const solar = () => canvasTex('c-solar', 128, 128, (g, w, h) => { g.fillStyle = '#1b2a44'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4b6a95'; g.lineWidth = 1; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, h); g.moveTo(0, i * h / 8); g.lineTo(w, i * h / 8); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 0, w, h / 3); }, [16, 1]);
   const rackFace = () => canvasTex('c-rack', 64, 128, (g, w, h) => { g.fillStyle = '#16171a'; g.fillRect(0, 0, w, h); for (let y = 6; y < h - 10; y += 12) { g.fillStyle = '#2a2c30'; g.fillRect(5, y, w - 10, 9); g.fillStyle = '#FF6A13'; g.fillRect(w - 13, y + 3, 5, 3); } });
   function labelTex(text, fg, bg) {
-    return canvasTex('c-lbl-' + text + fg + bg, 512, 112, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; let fs = 54; do { g.font = `800 ${fs}px Inter, "DejaVu Sans", system-ui, sans-serif`; fs -= 2; } while (fs > 18 && g.measureText(text).width > w - 50); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
+    return canvasTex('c-lbl-' + text + fg + bg, 512, 112, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; let fs = 54; do { g.font = `800 ${fs}px Inter, system-ui, sans-serif`; fs -= 2; } while (fs > 18 && g.measureText(text).width > w - 50); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
   }
   const skyTex = () => canvasTex('c-sky', 16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5f97cf'); gr.addColorStop(0.55, '#a9c9e4'); gr.addColorStop(0.85, '#e9eef0'); gr.addColorStop(1, '#f6efe3'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 

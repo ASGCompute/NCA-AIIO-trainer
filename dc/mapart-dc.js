@@ -7,7 +7,7 @@ const DC_ART = (() => {
       on,
       led: (x, y, i, c = '#9be12a', r = 1.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${on(i) ? c : '#23262a'}" class="${on(i) && lv >= 2 && i % 3 === 0 ? 'blink' : ''}" style="animation-delay:${(i * .23) % 1.2}s"/>`,
       box: (x, y, w, h, f = 'url(#hwDark)', rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="#0b0c0d" stroke-width=".8"/><rect x="${x + .6}" y="${y + .6}" width="${w - 1.2}" height="${Math.min(h * .45, 10)}" rx="${rx}" fill="url(#hwGlass)"/>`,
-      txt: (x, y, s0, size = 7, fill = '#cfd5dc', anchor = 'middle', w = 700) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Manrope, sans-serif">${lb && lb[s0] !== undefined ? lb[s0] : s0}</text>`,
+      txt: (x, y, s0, size = 7, fill = '#cfd5dc', anchor = 'middle', w = 700) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Inter, sans-serif">${lb && lb[s0] !== undefined ? lb[s0] : s0}</text>`,
       mono: (x, y, s0, size = 6, fill = '#9be12a') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="JetBrains Mono, monospace">${lb && lb[s0] !== undefined ? lb[s0] : s0}</text>`,
       floor: (w = 120) => `<ellipse cx="80" cy="103" rx="${w / 2}" ry="5" fill="url(#hwFloor)"/>`,
       g: s => `<g filter="drop-shadow(0 3px 4px rgba(0,0,0,.5))">${s}</g>`,

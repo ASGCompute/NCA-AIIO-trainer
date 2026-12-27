@@ -15,8 +15,8 @@ const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
 
 test('root is the marketing storefront and /app keeps the interactive shell', () => {
-  assert.match(landing, /Master AI Infrastructure/);
-  assert.match(landing, /Launch Web App/);
+  assert.match(landing, /Learn AI infrastructure and data centers/);
+  assert.match(landing, /Open the app/);
   assert.match(landing, /Open in Telegram/);
   assert.match(landing, /application\/ld\+json/);
   assert.doesNotMatch(landing, /src="app\.js"/);
