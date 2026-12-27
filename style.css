@@ -21,6 +21,9 @@ html[data-vendor="nvidia"] { --vendor: #76b900; --on-vendor: #0b0f06; }
 html[data-vendor="amd"] { --vendor: #ED1C24; --on-vendor: #ffffff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f); font-weight: 600; font-size: 100%; line-height: 1.45; font-feature-settings: "calt" 0, "liga" 0; }
+html[dir="rtl"] { --f-display: "Noto Sans Arabic", "Inter", Arial, sans-serif; --f: "Noto Sans Arabic", "Inter", Arial, sans-serif; letter-spacing: 0; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .eyebrow, html[dir="rtl"] .qtype, html[dir="rtl"] .unit .k, html[dir="rtl"] .btn, html[dir="rtl"] .tab, html[dir="rtl"] .logo b { letter-spacing: 0; }
+html[dir="rtl"] body { font-family: var(--f); }
 body { min-height: 100dvh; overscroll-behavior-y: none;
  }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
@@ -1320,3 +1323,24 @@ html.tg-webapp .n3-in {
 }
 html.tg-webapp .figv-max .figv-card { padding: var(--tg-inset-top) var(--tg-inset-right) var(--tg-inset-bottom) var(--tg-inset-left); }
 html.tg-webapp .figv-max .figv-tools { top: calc(10px + var(--tg-inset-top)); right: calc(10px + var(--tg-inset-right)); }
+
+/* Arabic layout: mirror chrome, keep diagrams, code and exam letters left-to-right. */
+html[dir="rtl"] .lmenu { right: auto; left: 0; }
+html[dir="rtl"] .lmenu button { text-align: right; }
+html[dir="rtl"] .choice, html[dir="rtl"] .chip.def, html[dir="rtl"] .prac, html[dir="rtl"] .fact { text-align: right; }
+html[dir="rtl"] .choice .mk { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .notes ul { padding-left: 0; padding-right: 20px; }
+html[dir="rtl"] .fact { border-left: 0; border-right: 3px solid var(--green); }
+html[dir="rtl"] .bld { margin-right: 0; margin-left: 6px; }
+html[dir="rtl"] .bubble::before { left: auto; right: -8px; border-right: 0; border-left: 8px solid transparent; border-left-color: var(--line-2); }
+html[dir="rtl"] .bubble::after { left: auto; right: -6px; border-right: 0; border-left: 7px solid transparent; border-left-color: var(--surface); }
+html[dir="rtl"] .onbtop { justify-content: flex-start; }
+html[dir="rtl"] .lesson-top.set-top .x { justify-self: end; }
+html[dir="rtl"] .lesson-top.set-top .lsel { justify-self: start; }
+html[dir="rtl"] .qtext, html[dir="rtl"] .choice span, html[dir="rtl"] .sheet, html[dir="rtl"] .modal { unicode-bidi: plaintext; }
+html[dir="rtl"] code, html[dir="rtl"] .mono, html[dir="rtl"] pre, html[dir="rtl"] .qtext[lang="en"], html[dir="rtl"] .choices[lang="en"] { direction: ltr; unicode-bidi: isolate; text-align: left; }
+html[dir="rtl"] .qtype { font-family: var(--f); letter-spacing: 0; }
+html[dir="rtl"] .tab .dot { right: auto; left: 6px; }
+
+html[dir="rtl"] .set-card, html[dir="rtl"] .set-row, html[dir="rtl"] .acct-card { text-align: right; }
+html[dir="rtl"] .lesson-top { direction: rtl; }

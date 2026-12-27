@@ -144,7 +144,7 @@
       if (!data.organization || !data.role || !data.teamSize || !data.tracks.length || !emailOk) {
         if (errorEl) {
           errorEl.hidden = false;
-          errorEl.textContent = 'Enter organization, role, team size, at least one track, and a work email.';
+          errorEl.textContent = window.ASG_LANDING_FORM_ERROR || 'Enter organization, role, team size, at least one track, and a work email.';
         }
         return;
       }

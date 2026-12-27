@@ -222,6 +222,21 @@ button { font: inherit; }
 .lmenu button:hover,
 .lmenu button:focus-visible { background: var(--elev); }
 .lmenu button.on { color: var(--ember); }
+html[dir="rtl"] .lmenu { right: auto; left: 0; }
+html[dir="rtl"] .lmenu button { text-align: right; }
+html[dir="rtl"] .nav-cta { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] body { font-family: "Noto Sans Arabic", var(--sans); }
+html[dir="rtl"] .hero-scrim { transform: scaleX(-1); }
+html[dir="rtl"] .skip { left: auto; right: -999px; }
+html[dir="rtl"] .skip:focus { left: auto; right: 16px; }
+html[dir="rtl"] .theme-toggle { direction: ltr; }
+html[dir="rtl"] .kicker, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .hero h1 { letter-spacing: 0; }
+html[dir="rtl"] .nav-links { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .nav-links a, html[dir="rtl"] .card, html[dir="rtl"] .band, html[dir="rtl"] .modal, html[dir="rtl"] footer { text-align: right; }
+html[dir="rtl"] .nav.open .nav-links { align-items: flex-start; }
+html[dir="rtl"] .cta-row, html[dir="rtl"] .b2b-cta { justify-content: flex-start; }
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: right; }
+
 .nav-toggle {
   display: none;
   width: 44px;

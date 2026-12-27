@@ -12,6 +12,9 @@ export function langOf(code) {
   if (c.startsWith('ru')) return 'ru';
   if (c.startsWith('es')) return 'es';
   if (c.startsWith('vi')) return 'vi';
+  if (c.startsWith('pt')) return 'pt';
+  if (c.startsWith('ar')) return 'ar';
+  if (c.startsWith('id') || c.startsWith('in')) return 'id';
   return 'en';
 }
 
@@ -43,6 +46,9 @@ const BTN = {
   ru: { open: '🚀 Открыть Академию', remOn: '🔔 Напоминания: ВКЛ', remOff: '🔔 Напоминания: ВЫКЛ', channel: '📢 Канал', progress: '🏆 Мой прогресс', help: '❓ Помощь', share: '📤 Поделиться', cont: '🚀 Продолжить учёбу' },
   es: { open: '🚀 Abrir Academy', remOn: '🔔 Avisos: ON', remOff: '🔔 Avisos: OFF', channel: '📢 Canal', progress: '🏆 Mi progreso', help: '❓ Ayuda', share: '📤 Compartir logro', cont: '🚀 Seguir aprendiendo' },
   vi: { open: '🚀 Mở Academy', remOn: '🔔 Nhắc học: BẬT', remOff: '🔔 Nhắc học: TẮT', channel: '📢 Kênh', progress: '🏆 Tiến độ của tôi', help: '❓ Trợ giúp', share: '📤 Chia sẻ thành tích', cont: '🚀 Học tiếp' },
+  pt: { open: '🚀 Abrir Academy', remOn: '🔔 Lembretes: ON', remOff: '🔔 Lembretes: OFF', channel: '📢 Canal', progress: '🏆 Meu progresso', help: '❓ Ajuda', share: '📤 Compartilhar conquista', cont: '🚀 Continuar estudando' },
+  ar: { open: '🚀 افتح Academy', remOn: '🔔 التذكير: تشغيل', remOff: '🔔 التذكير: إيقاف', channel: '📢 القناة', progress: '🏆 تقدّمي', help: '❓ مساعدة', share: '📤 مشاركة الإنجاز', cont: '🚀 متابعة التعلّم' },
+  id: { open: '🚀 Buka Academy', remOn: '🔔 Pengingat: ON', remOff: '🔔 Pengingat: OFF', channel: '📢 Saluran', progress: '🏆 Progres saya', help: '❓ Bantuan', share: '📤 Bagikan pencapaian', cont: '🚀 Lanjut belajar' },
 };
 
 const labels = lang => BTN[langOf(lang)] || BTN.en;
@@ -53,7 +59,8 @@ export function academyButton(lang = 'en', startapp = '', base = WEBAPP_URL) {
 
 export function reminderButtons(lang = 'en', startapp = '', base = WEBAPP_URL) {
   const open = academyButton(lang, startapp, base).inline_keyboard[0];
-  const off = langOf(lang) === 'ru' ? 'Выключить напоминания' : langOf(lang) === 'es' ? 'Apagar recordatorios' : langOf(lang) === 'vi' ? 'Tắt nhắc học' : 'Turn reminders off';
+  const offMap = { ru: 'Выключить напоминания', es: 'Apagar recordatorios', vi: 'Tắt nhắc học', pt: 'Desligar lembretes', ar: 'إيقاف التذكير', id: 'Matikan pengingat' };
+  const off = offMap[langOf(lang)] || 'Turn reminders off';
   return { inline_keyboard: [open, [{ text: off, callback_data: 'reminders_off' }]] };
 }
 
@@ -96,7 +103,13 @@ export function awardShareUrl(lang, courseId) {
       ? `Terminé el curso ${meta.code} · ${meta.name} en ASG Academy 🏆 Lecciones cortas sobre GPU, clústeres y centros de datos.`
       : L === 'vi'
         ? `Tôi đã hoàn thành khóa ${meta.code} · ${meta.name} trên ASG Academy 🏆 Bài học ngắn về GPU, cụm máy và trung tâm dữ liệu.`
-        : `I finished ${meta.code} · ${meta.name} in ASG Academy 🏆 Short lessons on GPUs, clusters and data centers.`;
+        : L === 'pt'
+          ? `Concluí o curso ${meta.code} · ${meta.name} na ASG Academy 🏆 Lições curtas sobre GPU, clusters e data centers.`
+          : L === 'ar'
+            ? `أنهيت دورة ${meta.code} · ${meta.name} في ASG Academy 🏆 دروس قصيرة عن GPU والعناقيد ومراكز البيانات.`
+            : L === 'id'
+              ? `Saya menyelesaikan kursus ${meta.code} · ${meta.name} di ASG Academy 🏆 Pelajaran singkat tentang GPU, klaster, dan pusat data.`
+              : `I finished ${meta.code} · ${meta.name} in ASG Academy 🏆 Short lessons on GPUs, clusters and data centers.`;
   return 'https://t.me/share/url?url=' + encodeURIComponent(MINI_APP_SHARE) + '&text=' + encodeURIComponent(text);
 }
 
@@ -166,6 +179,48 @@ const T = {
     progressEmpty: '<b>🏆 Tiến độ của tôi</b>\n\nChưa có bài học. Mở Academy và hoàn thành bài ngắn đầu tiên — XP và chuỗi ngày sẽ hiện ở đây.',
     progress: (s) => `<b>🏆 Tiến độ của tôi</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Chuỗi: <b>${s.streak}</b> ngày\n📘 Bài học: <b>${s.lessons}</b>\n🎓 Khóa đã xong: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
     award: (course, award, s) => `🏆 <b>Hoàn thành khóa học!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Thành tích: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Chuỗi: <b>${s.streak}</b>\n\nChia sẻ thành tích, hoặc học tiếp bài sau.`,
+  },
+  pt: {
+    welcome: (name) => `⚡️ <b>Olá${name ? ' ' + escapeHtml(name) : ''}!</b> Bem-vindo à ASG Academy.\n\n🎯 Lições curtas todos os dias sobre GPU, clusters de IA e data centers.\n🚀 Quizzes interativos, com o progresso salvo nesta conta do Telegram.`,
+    help: '<b>❓ Ajuda da ASG Academy</b>\n\nAbra o Mini App para lições e quizzes. Os botões abaixo: lembretes, canal e progresso.\n\n<code>/start</code> boas-vindas\n<code>/open</code> abrir Academy\n<code>/reminders</code> lembretes diários\n<code>/help</code> esta nota',
+    open: '<b>🚀 ASG Academy</b>\nAbra o Mini App e continue de onde parou.',
+    remOn: (at) => `Lembretes ligados. Escrevo uma vez por dia às ${at}, só se a lição de hoje ainda estiver aberta.`,
+    remOff: 'Lembretes desligados. Envie /reminders on para ligar de novo.',
+    remStatus: (on, at) => on ? `Lembretes ligados, às ${at}.\n/reminders off para parar.\n/reminders 19:30 para mudar o horário.` : 'Lembretes desligados.\n/reminders on para um lembrete de estudo por dia.',
+    remTime: (at) => `Horário do lembrete: ${at}.`,
+    remOnShort: 'Lembretes ligados',
+    remOffShort: 'Lembretes desligados',
+    progressEmpty: '<b>🏆 Meu progresso</b>\n\nAinda não há lições. Abra a Academy e termine a primeira lição curta: XP e sequência aparecem aqui.',
+    progress: (s) => `<b>🏆 Meu progresso</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Sequência: <b>${s.streak}</b> dia${s.streak === 1 ? '' : 's'}\n📘 Lições: <b>${s.lessons}</b>\n🎓 Cursos concluídos: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>Curso concluído!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Conquista: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Sequência: <b>${s.streak}</b>\n\nCompartilhe a conquista ou siga para a próxima lição.`,
+  },
+  ar: {
+    welcome: (name) => `⚡️ <b>مرحبًا${name ? ' ' + escapeHtml(name) : ''}!</b> أهلًا بك في ASG Academy.\n\n🎯 دروس قصيرة يوميًا عن GPU وعناقيد الذكاء الاصطناعي ومراكز البيانات.\n🚀 اختبارات تفاعلية، ويُحفظ التقدّم على حساب Telegram هذا.`,
+    help: '<b>❓ مساعدة ASG Academy</b>\n\nافتح Mini App للدروس والاختبارات. الأزرار أدناه: التذكير والقناة والتقدّم.\n\n<code>/start</code> ترحيب\n<code>/open</code> فتح Academy\n<code>/reminders</code> تذكير يومي\n<code>/help</code> هذه الملاحظة',
+    open: '<b>🚀 ASG Academy</b>\nافتح Mini App وتابع من حيث توقفت.',
+    remOn: (at) => `التذكير مفعّل. سأكتب مرة يوميًا عند ${at}، فقط إذا كان درس اليوم ما زال مفتوحًا.`,
+    remOff: 'التذكير متوقف. أرسل /reminders on لإعادة تشغيله.',
+    remStatus: (on, at) => on ? `التذكير مفعّل عند ${at}.\n/reminders off للإيقاف.\n/reminders 19:30 لتغيير الوقت.` : 'التذكير متوقف.\n/reminders on لتذكير دراسي واحد يوميًا.',
+    remTime: (at) => `وقت التذكير: ${at}.`,
+    remOnShort: 'التذكير مفعّل',
+    remOffShort: 'التذكير متوقف',
+    progressEmpty: '<b>🏆 تقدّمي</b>\n\nلا دروس بعد. افتح Academy وأنهِ أول درس قصير، وستظهر XP والسلسلة هنا.',
+    progress: (s) => `<b>🏆 تقدّمي</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 السلسلة: <b>${s.streak}</b>\n📘 الدروس: <b>${s.lessons}</b>\n🎓 الدورات المكتملة: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>اكتملت الدورة!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 الإنجاز: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 السلسلة: <b>${s.streak}</b>\n\nشارك الإنجاز أو تابع الدرس التالي.`,
+  },
+  id: {
+    welcome: (name) => `⚡️ <b>Halo${name ? ' ' + escapeHtml(name) : ''}!</b> Selamat datang di ASG Academy.\n\n🎯 Pelajaran singkat setiap hari tentang GPU, klaster AI, dan pusat data.\n🚀 Kuis interaktif, progres tersimpan di akun Telegram ini.`,
+    help: '<b>❓ Bantuan ASG Academy</b>\n\nBuka Mini App untuk pelajaran dan kuis. Tombol di bawah: pengingat, saluran, dan progres.\n\n<code>/start</code> sambutan\n<code>/open</code> buka Academy\n<code>/reminders</code> pengingat harian\n<code>/help</code> catatan ini',
+    open: '<b>🚀 ASG Academy</b>\nBuka Mini App dan lanjutkan dari terakhir kali.',
+    remOn: (at) => `Pengingat aktif. Saya menulis sekali sehari pukul ${at}, hanya jika pelajaran hari ini masih terbuka.`,
+    remOff: 'Pengingat nonaktif. Kirim /reminders on untuk menyalakan lagi.',
+    remStatus: (on, at) => on ? `Pengingat aktif, pukul ${at}.\n/reminders off untuk berhenti.\n/reminders 19:30 untuk ganti waktu.` : 'Pengingat nonaktif.\n/reminders on untuk satu pengingat belajar sehari.',
+    remTime: (at) => `Waktu pengingat: ${at}.`,
+    remOnShort: 'Pengingat aktif',
+    remOffShort: 'Pengingat nonaktif',
+    progressEmpty: '<b>🏆 Progres saya</b>\n\nBelum ada pelajaran. Buka Academy dan selesaikan pelajaran singkat pertama. XP dan streak akan muncul di sini.',
+    progress: (s) => `<b>🏆 Progres saya</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Streak: <b>${s.streak}</b> hari\n📘 Pelajaran: <b>${s.lessons}</b>\n🎓 Kursus selesai: <b>${s.completed.length}</b>${s.completed.length ? '\n' + s.completed.map(id => '• ' + escapeHtml((COURSES[id] && COURSES[id].code) || id)).join('\n') : ''}`,
+    award: (course, award, s) => `🏆 <b>Kursus selesai!</b>\n\n<b>${escapeHtml(course.code)} · ${escapeHtml(course.name)}</b>\n🎖 Penghargaan: <b>${escapeHtml(award)}</b>\n\n⭐️ XP: <b>${s.xp}</b>\n🔥 Streak: <b>${s.streak}</b>\n\nBagikan penghargaan, atau lanjut ke pelajaran berikutnya.`,
   },
 };
 
@@ -254,28 +309,43 @@ export function reminderText(info, lang = 'en') {
     if (L === 'ru') return info.missed >= 14 ? 'Курс ждёт тебя. Короткое повторение на 5 минут вернёт ритм.' : `${info.missed} дн. без занятий. Один урок вернёт ритм.`;
     if (L === 'es') return info.missed >= 14 ? 'El curso te espera. Un repaso de 5 minutos recupera el ritmo.' : `${info.missed} días sin estudiar. Una lección recupera el ritmo.`;
     if (L === 'vi') return info.missed >= 14 ? 'Khóa học đang chờ bạn. Ôn 5 phút là lấy lại nhịp.' : `${info.missed} ngày chưa học. Một bài ngắn sẽ lấy lại nhịp.`;
+    if (L === 'pt') return info.missed >= 14 ? 'O curso está esperando. Uma revisão de 5 minutos recupera o ritmo.' : `${info.missed} dias sem lição. Uma lição curta recupera o ritmo.`;
+    if (L === 'ar') return info.missed >= 14 ? 'الدورة بانتظارك. مراجعة لخمس دقائق تعيد الإيقاع.' : `${info.missed} أيام بلا درس. درس قصير يعيد الإيقاع.`;
+    if (L === 'id') return info.missed >= 14 ? 'Kursus menunggu Anda. Ulasan 5 menit mengembalikan ritme.' : `${info.missed} hari tanpa pelajaran. Satu pelajaran singkat mengembalikan ritme.`;
     return info.missed >= 14 ? 'Your course is waiting. A 5-minute review brings the rhythm back.' : `${info.missed} days without a lesson. One short lesson brings the rhythm back.`;
   }
   if (info.streak >= 2) {
     if (L === 'ru') return `Серия: ${info.streak} дн. Один урок сегодня продлит её до ${info.streak + 1}.`;
     if (L === 'es') return `Racha: ${info.streak} días. Una lección hoy la alarga a ${info.streak + 1}.`;
     if (L === 'vi') return `Chuỗi: ${info.streak} ngày. Một bài hôm nay sẽ kéo lên ${info.streak + 1}.`;
+    if (L === 'pt') return `Sequência: ${info.streak} dias. Uma lição hoje leva a ${info.streak + 1}.`;
+    if (L === 'ar') return `السلسلة: ${info.streak} أيام. درس اليوم يرفعها إلى ${info.streak + 1}.`;
+    if (L === 'id') return `Streak: ${info.streak} hari. Satu pelajaran hari ini menaikkannya ke ${info.streak + 1}.`;
     return `Streak: ${info.streak} days. One lesson today takes it to ${info.streak + 1}.`;
   }
   if (info.due >= 5) {
     if (L === 'ru') return `Пора повторить: ${info.due} вопросов. Память ещё держит их.`;
     if (L === 'es') return `Toca repasar: ${info.due} preguntas. La memoria aún las sostiene.`;
     if (L === 'vi') return `Đến lúc ôn: ${info.due} câu. Trí nhớ vẫn còn giữ chúng.`;
+    if (L === 'pt') return `Hora de revisar: ${info.due} perguntas. A memória ainda as guarda.`;
+    if (L === 'ar') return `حان وقت المراجعة: ${info.due} أسئلة. الذاكرة ما زالت تحتفظ بها.`;
+    if (L === 'id') return `Waktunya mengulang: ${info.due} pertanyaan. Ingatan masih menyimpannya.`;
     return `Time to review: ${info.due} questions. Memory still holds them.`;
   }
   if (info.topic) {
     if (L === 'ru') return `Следующая тема: «${info.topic}». Займёт 5 минут.`;
     if (L === 'es') return `Siguiente tema: «${info.topic}». Unos 5 minutos.`;
     if (L === 'vi') return `Chủ đề tiếp theo: «${info.topic}». Khoảng 5 phút.`;
+    if (L === 'pt') return `Próximo tema: «${info.topic}». Cerca de 5 minutos.`;
+    if (L === 'ar') return `الموضوع التالي: «${info.topic}». نحو 5 دقائق.`;
+    if (L === 'id') return `Topik berikutnya: «${info.topic}». Sekitar 5 menit.`;
     return `Next topic: "${info.topic}". About 5 minutes.`;
   }
   if (L === 'ru') return 'Твои 5 минут. Один короткий урок сегодня.';
   if (L === 'es') return 'Tus 5 minutos. Una lección corta hoy.';
   if (L === 'vi') return '5 phút của bạn. Một bài ngắn hôm nay.';
+  if (L === 'pt') return 'Seus 5 minutos. Uma lição curta hoje.';
+  if (L === 'ar') return 'دقائقك الخمس. درس قصير اليوم.';
+  if (L === 'id') return '5 menit Anda. Satu pelajaran singkat hari ini.';
   return 'Your 5 minutes. One short lesson today.';
 }
