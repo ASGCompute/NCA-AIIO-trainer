@@ -802,14 +802,15 @@ button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(
 .set-card .opts4, .set-card .seg2 { margin: 0; }
 .set-card .row { align-items: center; gap: 12px; }
 .remind-ctl { display: flex; align-items: center; gap: 12px; }
-.remind-ctl input[type="time"] { flex: 0 0 124px; width: 124px; min-height: 44px; height: 44px; padding: 0 12px; border-radius: 12px; font: 700 1rem var(--mono); }
+.remind-ctl input[type="time"] { flex: 0 0 136px; width: 136px; min-height: 44px; height: 44px; padding: 0 12px; border-radius: 12px; font: 700 1rem var(--mono); }
 .remind-ctl .btn.sm { flex: 1; min-width: 0; min-height: 44px; height: 44px; padding: 0 12px; border-radius: 12px; white-space: nowrap; }
 @media (max-width: 359px) {
   .remind-ctl { flex-wrap: wrap; }
-  .remind-ctl input[type="time"] { flex: 1 1 124px; width: auto; }
+  .remind-ctl input[type="time"] { flex: 1 1 136px; width: auto; }
   .remind-ctl .btn.sm { flex: 1 1 100%; white-space: normal; }
 }
 .remind-ctl + p { margin-top: 2px; }
+.set-card .link-row { margin: 2px -10px 0; }
 .date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; min-height: 44px; }
 .date-row > span:first-child { flex: 1; min-width: 0; }
 .date-field { position: relative; flex: 0 1 176px; min-width: 148px; }
