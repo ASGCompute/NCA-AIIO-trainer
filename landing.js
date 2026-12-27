@@ -158,7 +158,7 @@
         'Work email: ' + data.email,
         data.notes ? 'Notes: ' + data.notes : '',
       ].filter(Boolean).join('\n');
-      const mailto = 'mailto:aidar@asgcompute.com?subject=' + encodeURIComponent('ASG Academy team inquiry: ' + data.organization) + '&body=' + encodeURIComponent(summary);
+      const mailto = 'mailto:academy@asgcompute.com?subject=' + encodeURIComponent('Team Training Inquiry - ASG Academy') + '&body=' + encodeURIComponent(summary);
       form.hidden = true;
       confirmCard.hidden = false;
       const mailLink = confirmCard.querySelector('[data-team-mailto]');

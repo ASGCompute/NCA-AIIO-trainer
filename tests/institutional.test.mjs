@@ -47,9 +47,70 @@ test('about and teams pages exist with founder, methodology, and inquiry form', 
   assert.match(teams, /name="role"/);
   assert.match(teams, /name="teamSize"/);
   assert.match(teams, /name="email"/);
-  assert.match(teams, /aidar@asgcompute.com/);
-  assert.doesNotMatch(landing, /mailto:academy@asgcompute.com/);
+  assert.match(teams, /academy@asgcompute.com/);
+  assert.match(landing, /mailto:academy@asgcompute.com/);
   assert.match(landing, /href="\/teams\/"/);
+});
+
+test('B2B conversion blocks use exact institutional copy and academy mailto CTAs', () => {
+  assert.match(landing, /FOR DATA CENTER &amp; AI INFRASTRUCTURE TEAMS/);
+  assert.match(landing, /Train your engineering team on real AI infrastructure/);
+  assert.match(landing, /Team licenses for 10 to 100\+ engineers/);
+  assert.match(landing, /Request team training/);
+  assert.match(landing, /Explore team programs/);
+  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Team%20Training%20Inquiry%20-%20ASG%20Academy/);
+  assert.match(landing, /PARTNERSHIPS &amp; ECOSYSTEM/);
+  assert.match(landing, /Partner with ASG Academy/);
+  assert.match(landing, /Discuss a partnership/);
+  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Partnership%20Inquiry%20-%20ASG%20Academy/);
+  assert.match(landing, /Team training, university pilots, and vendor partnerships:/);
+  const teamBlock = landing.slice(landing.indexOf('id="team-training"'), landing.indexOf('id="roadmap"'));
+  const partnerBlock = landing.slice(landing.indexOf('id="partnerships"'), landing.indexOf('</main>'));
+  assert.doesNotMatch(teamBlock, /—/);
+  assert.doesNotMatch(partnerBlock, /—/);
+  assert.doesNotMatch(teams, /—/);
+  assert.match(teams, /FOR DATA CENTER &amp; AI INFRASTRUCTURE TEAMS/);
+  assert.match(teams, /LOW-FRICTION EVALUATION/);
+  assert.match(teams, /Start with a 30-day team readiness pilot/);
+  assert.match(teams, /Request a 30-day pilot/);
+  assert.match(teams, /mailto:academy@asgcompute.com\?subject=30-Day%20Team%20Pilot%20-%20ASG%20Academy/);
+  assert.match(teams, /PARTNERSHIPS &amp; ECOSYSTEM/);
+  assert.match(about, /Team training, university pilots, and vendor partnerships:/);
+  assert.match(about, /mailto:academy@asgcompute.com/);
+  assert.match(css, /\.b2b-banner/);
+  assert.match(css, /\.inst-contact/);
+});
+
+test('marketing chrome uses the official ASG compact mark and current vendor icon paths', () => {
+  const asg = readFileSync(join(ROOT, 'assets/brand/asg.svg'), 'utf8');
+  const nvidia = readFileSync(join(ROOT, 'assets/brand/nvidia.svg'), 'utf8');
+  const amd = readFileSync(join(ROOT, 'assets/brand/amd.svg'), 'utf8');
+  const apple = readFileSync(join(ROOT, 'assets/brand/apple.svg'), 'utf8');
+  const x = readFileSync(join(ROOT, 'assets/brand/x.svg'), 'utf8');
+  assert.match(asg, /viewBox="0 0 1047\.84 265"/);
+  assert.match(asg, /#FF6A13/);
+  assert.match(asg, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.match(landing, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.match(about, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.match(teams, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.doesNotMatch(landing, /wordmark-asg">ASG/);
+  assert.doesNotMatch(about, /wordmark-asg">ASG/);
+  assert.doesNotMatch(teams, /wordmark-asg">ASG/);
+  const nvidiaPath = nvidia.match(/ d="([^"]+)"/)[1];
+  const amdPath = amd.match(/ d="([^"]+)"/)[1];
+  const applePath = apple.match(/ d="([^"]+)"/)[1];
+  const xPath = x.match(/ d="([^"]+)"/)[1];
+  assert.match(landing, new RegExp(nvidiaPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(landing, new RegExp(amdPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(landing, new RegExp(applePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(landing, new RegExp(xPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(landing, /M18\.901 1\.153h3\.68/);
+  const app = readFileSync(join(ROOT, 'app.js'), 'utf8');
+  const appHtml = readFileSync(join(ROOT, 'app/index.html'), 'utf8');
+  assert.match(app, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.match(appHtml, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.match(app, new RegExp(nvidiaPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(app, new RegExp(amdPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
 test('landing lists all eight product tracks and a roadmap', () => {
@@ -99,6 +160,21 @@ test('calculator CTA keeps dark text on the orange button', () => {
   assert.match(calcPage, /data-export-csv/);
   assert.match(calcPage, /name="nPlusOne"/);
   assert.match(calcPage, /415 V/);
+});
+
+test('public pages use academy@ and never the founder mailbox', () => {
+  const files = [
+    'index.html', 'about/index.html', 'teams/index.html', 'guides/index.html',
+    'legal/privacy.html', 'legal/terms.html', 'legal/refunds.html',
+    'app.js', 'landing.js', 'tools/reference/render.mjs',
+    ...walkHtml(join(ROOT, 'reference')).map((p) => p.slice(ROOT.length + 1)),
+  ];
+  for (const rel of files) {
+    const html = readFileSync(join(ROOT, rel), 'utf8');
+    assert.doesNotMatch(html, /aidar@asgcompute\.com/, rel);
+  }
+  assert.match(readFileSync(join(ROOT, 'index.html'), 'utf8'), /mailto:academy@asgcompute\.com/);
+  assert.match(readFileSync(join(ROOT, 'tools/reference/render.mjs'), 'utf8'), /mailto:academy@asgcompute\.com/);
 });
 
 test('public marketing pages do not call the platform unofficial', () => {
