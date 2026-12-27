@@ -177,7 +177,7 @@ const TG_API = (() => {
 const TG_KEY = 'asg-tg-account';
 
 function savedLang() {
-  try { const l = localStorage.getItem('aiio-lang'); return l === 'en' || l === 'ru' || l === 'es' || l === 'vi' ? l : ''; } catch (e) { return ''; }
+  try { const l = localStorage.getItem('aiio-lang'); return l === 'en' || l === 'ru' || l === 'es' || l === 'vi' || l === 'pt' || l === 'ar' || l === 'id' ? l : ''; } catch (e) { return ''; }
 }
 
 function courseEntries() {

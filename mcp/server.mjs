@@ -43,7 +43,7 @@ const LEARNER = { type: 'string', pattern: '^[\\w-]{16,64}$', description: 'Lear
 const S = (props, required = []) => ({ type: 'object', properties: { ...props, learner: LEARNER }, required, additionalProperties: false });
 const P = {
   course: { type: 'string', description: 'Course id, e.g. "aiio" (NCA-AIIO, default) or "amad" (NCA-AMAD). See list_courses.' },
-  lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru, es or vi (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
+  lang: { type: 'string', enum: LANGS, description: 'Always pass the language the learner writes in: en, ru, es, vi, pt, ar or id (closest one for any other language). Questions, options, notes and explanations all come in this language.' },
   topic: { type: 'string', description: 'Topic id from get_syllabus, e.g. "2.3".' },
   domain: { type: 'string', description: 'Domain id from get_syllabus, e.g. "d2".' },
 };
@@ -143,7 +143,7 @@ async function callTool(name, a, ctx) {
     case 'start_learning': {
       if (!a.lang && !st.lang) {
         const list = courseIds().map(id => { const p = pack(id, 'en'); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: 0, answered: 0, dueNow: 0 }; });
-        return { structured: { kind: 'courses', askLang: true, lang: 'en', courses: list }, text: 'The learner\'s language is unknown. If their message shows it, call start_learning again with lang (en, ru, es or vi). Otherwise ask, in one short line, which language they want to study in: English, Русский, Español or Tiếng Việt (the card shows these buttons).' };
+        return { structured: { kind: 'courses', askLang: true, lang: 'en', courses: list }, text: 'The learner\'s language is unknown. If their message shows it, call start_learning again with lang (en, ru, es, vi, pt, ar or id). Otherwise ask, in one short line, which language they want to study in: English, Русский, Español, Tiếng Việt, Português, العربية or Bahasa Indonesia (the card shows these buttons).' };
       }
       const miss = a.course && !findCourse(a.course);
       const picked = miss ? null : findCourse(a.course) || st.lastCourse || null;
@@ -272,7 +272,7 @@ async function callTool(name, a, ctx) {
 
 // ── prompts ──
 const PROMPTS = [
-  { name: 'tutor_session', title: 'Study session with a tutor', description: 'A 15-minute evidence-based session: reviews, a new topic, a quiz and a recap.', arguments: [{ name: 'course', description: 'aiio, amad, ...', required: false }, { name: 'topic', description: 'Topic id, optional', required: false }, { name: 'lang', description: 'en, ru, es or vi', required: false }] },
+  { name: 'tutor_session', title: 'Study session with a tutor', description: 'A 15-minute evidence-based session: reviews, a new topic, a quiz and a recap.', arguments: [{ name: 'course', description: 'aiio, amad, ...', required: false }, { name: 'topic', description: 'Topic id, optional', required: false }, { name: 'lang', description: 'en, ru, es, vi, pt, ar or id', required: false }] },
   { name: 'mock_exam', title: 'Mock exam with debrief', description: 'Run a full timed mock exam, then go through the mistakes.', arguments: [{ name: 'course', required: false }, { name: 'lang', required: false }] },
   { name: 'explain_simply', title: 'Explain a concept simply', description: 'Explain one term for a beginner with an analogy, then check understanding with one question.', arguments: [{ name: 'concept', required: true }, { name: 'lang', required: false }] },
 ];
@@ -307,7 +307,7 @@ function readResource(uri) {
 }
 
 // ── JSON-RPC ──
-const INSTRUCTIONS = `Never show internal ids (domain ids like d1, question ids) to the learner; use names. ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru, es or vi); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
+const INSTRUCTIONS = `Never show internal ids (domain ids like d1, question ids) to the learner; use names. ASG Academy is the learner's tutor for IT certification exams (${courseIds().map(c => COURSES[c].code).join(', ')}). No setup prompt is needed: whenever the learner wants to study, says "teach me" / "учи меня" / "quiz me", or names an exam, call start_learning first and follow the playbook it returns. Teach with get_lesson, quiz with get_quiz and grade EVERY answer with check_answer (it schedules spaced repetition). One question at a time, ask only for the letter, never reveal answers early, everything in the learner's language: always pass lang = the language of the learner's own message (en, ru, es, vi, pt, ar or id); if they write in another language, use lang=en and explain in their language. For NVIDIA and AMD courses tell a Russian-speaking learner once that the real exam is in English (start_learning flags it). The tools show interactive cards (quiz, lesson, exam, progress) where the chat supports them; otherwise present their text.`;
 async function handle(msg, ctx) {
   const { id, method, params = {} } = msg;
   const ok = result => (id === undefined ? null : { jsonrpc: '2.0', id, result });

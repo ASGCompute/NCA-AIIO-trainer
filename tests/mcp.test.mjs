@@ -36,10 +36,11 @@ test('every course builds in every language with valid questions', () => {
 });
 
 test('question ids are the app ids and stay the same in every language', () => {
-  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses }), vi = buildPack('aiio', 'vi', { courses });
+  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses }), vi = buildPack('aiio', 'vi', { courses }), pt = buildPack('aiio', 'pt', { courses });
   assert.deepEqual(en.questions.map(q => q.id), ru.questions.map(q => q.id));
   assert.deepEqual(en.questions.map(q => q.id + q.answer), es.questions.map(q => q.id + q.answer));
   assert.deepEqual(en.questions.map(q => q.id + q.answer), vi.questions.map(q => q.id + q.answer));
+  assert.deepEqual(en.questions.map(q => q.id + q.answer), pt.questions.map(q => q.id + q.answer));
   assert.ok(es.questions.some(q => q.questionEn), 'Spanish keeps the English original');
   assert.ok(vi.questions.some(q => q.questionEn), 'Vietnamese keeps the English original');
   assert.equal('q' + hash('Which NVIDIA component is the parallel computing platform and programming model that lets developers use GPUs for general-purpose processing?'), en.questions[0].id);

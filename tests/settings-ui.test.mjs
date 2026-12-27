@@ -11,6 +11,9 @@ const css = readFileSync(join(ROOT, 'style.css'), 'utf8');
 const en = readFileSync(join(ROOT, 'lang/en.js'), 'utf8');
 const es = readFileSync(join(ROOT, 'lang/es.js'), 'utf8');
 const vi = readFileSync(join(ROOT, 'lang/vi.js'), 'utf8');
+const pt = readFileSync(join(ROOT, 'lang/pt.js'), 'utf8');
+const ar = readFileSync(join(ROOT, 'lang/ar.js'), 'utf8');
+const id = readFileSync(join(ROOT, 'lang/id.js'), 'utf8');
 
 test('Settings puts the compact language menu in the header and drops the Language card', () => {
   assert.match(app, /class="lesson-top set-top"/);
@@ -28,6 +31,9 @@ test('Final test date card uses one helper sentence and a visible empty-date pla
   assert.match(en, /"Выбрать дату": "Select date"/);
   assert.match(es, /"Выбрать дату": "Elegir fecha"/);
   assert.match(vi, /"Выбрать дату": "Chọn ngày"/);
+  assert.match(pt, /"Выбрать дату": "Selecione a data"/);
+  assert.match(ar, /"Выбрать дату": "اختر التاريخ"/);
+  assert.match(id, /"Выбрать дату": "Pilih tanggal"/);
   assert.match(css, /\.date-field\.is-empty \.date-ph/);
 });
 
