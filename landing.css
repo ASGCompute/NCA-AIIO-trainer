@@ -108,8 +108,8 @@ button { font: inherit; }
 }
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.38em;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
   font-size: 17px;
   line-height: 1;
@@ -117,8 +117,10 @@ button { font: inherit; }
   white-space: nowrap;
 }
 .wordmark-asg {
-  color: #FF6A13;
-  font-weight: 700;
+  display: block;
+  height: 18px;
+  width: auto;
+  flex: 0 0 auto;
 }
 .wordmark-academy {
   color: var(--wordmark);
@@ -333,6 +335,9 @@ a.btn-primary:hover,
 
 .track-groups { display: grid; gap: 36px; }
 .track-group h3.group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 16px;
   font-size: 15px;
   letter-spacing: .08em;
@@ -340,6 +345,15 @@ a.btn-primary:hover,
   color: var(--mute);
   font-weight: 600;
 }
+.track-group h3.group-title svg {
+  display: block;
+  height: 18px;
+  width: auto;
+  flex: 0 0 auto;
+}
+.track-group h3.group-title .vendor-nvidia { color: #76B900; height: 20px; }
+.track-group h3.group-title .vendor-amd { color: var(--ink); height: 14px; }
+.track-group h3.group-title .vendor-asg { height: 12px; }
 .tracks {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -579,10 +593,96 @@ a.btn-primary:hover,
   line-height: 1.45;
   opacity: .58;
 }
+.inst-contact {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.inst-contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.inst-contact a:hover { color: var(--ember); }
+
+.b2b-section { padding-top: 0; }
+.b2b-banner,
+.b2b-hero,
+.b2b-pilot,
+.b2b-partner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px;
+}
+.b2b-banner {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 32px;
+  align-items: start;
+}
+.b2b-banner h2,
+.b2b-hero h1,
+.b2b-pilot h2,
+.b2b-partner h2 {
+  margin: 0 0 12px;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  font-weight: 650;
+}
+.b2b-banner h2,
+.b2b-pilot h2,
+.b2b-partner h2 { font-size: clamp(28px, 3.4vw, 42px); }
+.b2b-hero h1 {
+  font-size: clamp(34px, 4.6vw, 54px);
+  letter-spacing: -.04em;
+  line-height: 1.05;
+}
+.b2b-banner .sub,
+.b2b-hero .lead,
+.b2b-pilot .sub,
+.b2b-partner .sub {
+  margin: 0;
+  color: var(--mute);
+  font-size: 17px;
+}
+.b2b-hero .lead { font-size: 18px; max-width: 46em; }
+.b2b-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.b2b-points li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--elev);
+  color: var(--ink);
+}
+.b2b-cta { margin-top: 24px; }
+.b2b-hero { padding: 8px 0 0; background: transparent; border: 0; border-radius: 0; }
+.b2b-pilot { margin-top: 0; }
+.b2b-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+.b2b-grid article {
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+.b2b-grid h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  letter-spacing: -.03em;
+}
+.b2b-grid p { margin: 0; color: var(--mute); font-size: 14px; }
 
 @media (max-width: 960px) {
   :root { --rhythm: 88px; }
-  .hero-grid, .tracks, .tracks.three, .preview-panel, .band, .foot-grid, .roadmap, .page-split, .form-grid { grid-template-columns: 1fr; }
+  .hero-grid, .tracks, .tracks.three, .preview-panel, .band, .foot-grid, .roadmap, .page-split, .form-grid, .b2b-banner, .b2b-grid { grid-template-columns: 1fr; }
   .hero-copy { max-width: 38em; }
   .guides { grid-template-columns: 1fr 1fr; }
   .nav-in { gap: 12px; }
@@ -620,8 +720,10 @@ a.btn-primary:hover,
   .hero-grid { gap: 32px; }
   .guides { grid-template-columns: 1fr; }
   .cta-row .btn { width: 100%; }
-  .card, .band, .preview-panel { padding: 20px; }
+  .card, .band, .preview-panel, .b2b-banner, .b2b-pilot, .b2b-partner { padding: 20px; }
   .wordmark { font-size: 16px; }
+  .wordmark-asg { height: 16px; }
+  .b2b-cta .btn { width: 100%; }
   .nav-cta .btn-sm { display: none; }
   .theme-toggle { width: 62px; height: 34px; }
   [data-theme="light"] .theme-toggle-thumb { transform: translateX(28px); }
@@ -750,5 +852,5 @@ a.btn-primary:hover,
   .roadmap, .page-split, .form-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .roadmap, .page-split, .form-grid { grid-template-columns: 1fr; }
+  .roadmap, .page-split, .form-grid, .b2b-banner, .b2b-grid { grid-template-columns: 1fr; }
 }

@@ -29,7 +29,11 @@ test('landing header, hero, and mobile menu stay clean and accessible', () => {
   const css = readFileSync(join(ROOT, 'landing.css'), 'utf8');
   const js = readFileSync(join(ROOT, 'landing.js'), 'utf8');
   assert.match(landing, /class="wordmark"/);
-  assert.match(landing, /wordmark-asg">ASG</);
+  assert.match(landing, /class="wordmark-asg"/);
+  assert.match(landing, /viewBox="0 0 1047\.84 265"/);
+  assert.match(landing, /fill="#FF6A13"/);
+  assert.match(landing, /M 205\.38 0\.00 L 0\.00 265\.00/);
+  assert.doesNotMatch(landing, /wordmark-asg">ASG</);
   assert.match(landing, /wordmark-academy">Academy</);
   assert.doesNotMatch(landing, /class="lockup"/);
   assert.doesNotMatch(landing, /class="pill"/);
