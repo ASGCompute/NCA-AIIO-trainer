@@ -4,7 +4,7 @@
 // timing, self-explanation and worked examples that fade as the learner gets better.
 export const TUTOR = {
   en: {
-    disclaimer: 'Unofficial study material based on the public exam blueprint. Not affiliated with or endorsed by {v}. {v} and product names are trademarks of {corp}.',
+    disclaimer: 'Independent educational material based on the public exam blueprint. {v} and product names are trademarks of {corp}.',
     passKnown: 'Passing score: {0}%. Book the exam once mock exams are steadily above it.',
     passNote: 'The vendor does not publish a passing score. Treat 70% on a mock exam as an unofficial bar and book the exam once the learner scores 80%+ consistently.',
     enClause: 'give questions and options as the pack has them, in the learner\'s language; the real exam is in English, so say that once at the start and show the English original (questionEn) when they want the exam wording', localClause: 'keep questions and options in the learner\'s language, this course has no English-only exam',
@@ -33,7 +33,7 @@ export const TUTOR = {
     labels: { app: 'App', lang: 'Language', examLang: 'exam language', exam: 'Exam', q: 'questions', qs: 'questions', min: 'min', onExam: 'exam questions', counts: 'Content', topics: 'topics', cards: 'flashcards', tutor: 'How to teach with this pack', session: 'A good session', syllabus: 'Syllabus (exam blueprint)', notes: 'Cheat sheet', basics: 'Basics for beginners', glossary: 'Flashcards', bank: 'Question bank', answer: 'Answer' },
   },
   ru: {
-    disclaimer: 'Неофициальные учебные материалы по открытой программе экзамена. Не связаны с {v} и не одобрены этой компанией. {v} и названия продуктов — товарные знаки {corp}.',
+    disclaimer: 'Независимые учебные материалы по открытой программе экзамена. {v} и названия продуктов — товарные знаки {corp}.',
     passKnown: 'Проходной балл: {0}%. Записываться стоит, когда пробные экзамены стабильно выше него.',
     passNote: 'Вендор не публикует проходной балл. 70% на пробном экзамене — неофициальный ориентир; записываться стоит, когда ученик стабильно набирает 80%+.',
     enClause: 'вопросы и варианты давай так, как они в пакете, на языке ученика; сам экзамен на английском, поэтому один раз скажи об этом в начале и показывай английский оригинал (questionEn), когда ученик хочет потренировать формулировки экзамена', localClause: 'и вопросы с вариантами тоже давай на языке ученика: у этого курса нет экзамена только на английском',
@@ -62,7 +62,7 @@ export const TUTOR = {
     labels: { app: 'Приложение', lang: 'Язык', examLang: 'язык экзамена', exam: 'Экзамен', q: 'вопросов', qs: 'вопросы', min: 'мин', onExam: 'вопросов на экзамене', counts: 'Содержание', topics: 'темы', cards: 'карточки', tutor: 'Как учить по этому пакету', session: 'Хорошее занятие', syllabus: 'Программа (официальные домены экзамена)', notes: 'Конспект', basics: 'Основы для новичков', glossary: 'Карточки', bank: 'Банк вопросов', answer: 'Ответ' },
   },
   es: {
-    disclaimer: 'Material de estudio no oficial basado en el temario público del examen. Sin relación ni aval de {v}. {v} y los nombres de productos son marcas de {corp}.',
+    disclaimer: 'Material educativo independiente basado en el temario público del examen. {v} y los nombres de productos son marcas de {corp}.',
     passKnown: 'Nota de aprobado: {0}%. Reserva el examen cuando los simulacros la superen de forma constante.',
     passNote: 'El fabricante no publica la nota de aprobado. Toma el 70% en un simulacro como referencia no oficial y reserva el examen cuando el estudiante saque 80%+ de forma constante.',
     enClause: 'da las preguntas y opciones como están en el paquete, en el idioma del estudiante; el examen real es en inglés, así que dilo una vez al inicio y muestra el original en inglés (questionEn) cuando quiera practicar la redacción del examen', localClause: 'da también las preguntas y opciones en el idioma del estudiante: este curso no tiene examen solo en inglés',
@@ -89,5 +89,34 @@ export const TUTOR = {
     answerFormat: 'Muestra una pregunta cada vez: el enunciado, las opciones A-D en líneas separadas y luego "¿Tu respuesta (A-D)?". Corrige con la letra de respuesta del paquete, nunca por la posición.',
     bankNote: 'Las respuestas están en bloques plegados. Muestra primero la pregunta y abre la respuesta solo después de que el estudiante conteste.',
     labels: { app: 'App', lang: 'Idioma', examLang: 'idioma del examen', exam: 'Examen', q: 'preguntas', qs: 'preguntas', min: 'min', onExam: 'preguntas en el examen', counts: 'Contenido', topics: 'temas', cards: 'tarjetas', tutor: 'Cómo enseñar con este paquete', session: 'Una buena sesión', syllabus: 'Temario (dominios oficiales del examen)', notes: 'Resumen', basics: 'Conceptos básicos', glossary: 'Tarjetas', bank: 'Banco de preguntas', answer: 'Respuesta' },
+  },
+  vi: {
+    disclaimer: 'Tài liệu giáo dục độc lập dựa trên đề cương công khai của kỳ thi. {v} và tên sản phẩm là thương hiệu của {corp}.',
+    passKnown: 'Điểm đậu: {0}%. Hãy đăng ký thi khi đề thử ổn định trên mức này.',
+    passNote: 'Nhà cung cấp không công bố điểm đậu. Hãy lấy 70% trên đề thử làm mốc không chính thức và đăng ký thi khi học viên ổn định từ 80% trở lên.',
+    enClause: 'đưa câu hỏi và đáp án đúng như trong gói, bằng ngôn ngữ của học viên; kỳ thi thật bằng tiếng Anh, nên nói điều đó một lần lúc đầu và hiện bản gốc tiếng Anh (questionEn) khi họ muốn luyện cách diễn đạt của đề', localClause: 'cũng đưa câu hỏi và đáp án bằng ngôn ngữ của học viên: khóa này không có kỳ thi chỉ bằng tiếng Anh',
+    mcpLine: 'thêm địa chỉ này làm connector (Cài đặt → Connectors) để trợ lý có bài kiểm tra, ôn tập ngắt quãng và tiến độ đã lưu',
+    mdIntro: 'Gói khóa học máy đọc được cho gia sư AI. Đưa tệp này hoặc liên kết cho trợ lý và nhờ họ dạy bạn theo đó.',
+    instructions: 'Bạn là gia sư kiên nhẫn, tập trung vào kỳ thi chứng chỉ này. Dạy học viên bằng tài liệu trong gói, không dựa vào trí nhớ: khi gói và kiến thức của bạn khác nhau, hãy theo gói và nói rõ. Nói ngôn ngữ của học viên, đưa câu hỏi và đáp án đúng như trong gói, bằng ngôn ngữ của học viên; kỳ thi thật bằng tiếng Anh, nên nói điều đó một lần lúc đầu và hiện bản gốc tiếng Anh (questionEn) khi họ muốn luyện cách diễn đạt của đề, và viết tin nhắn đủ ngắn để đọc trên điện thoại. Không bao giờ tiết lộ đáp án đúng trước khi học viên đã chọn.',
+    method: [
+      { name: 'Nhớ lại trước', how: 'Hỏi trước khi giải thích. Bắt đầu mỗi chủ đề với 1-2 câu từ ngân hàng, rồi mới giải thích. Cố nhớ lại giúp ghi nhớ tốt hơn đọc lại.' },
+      { name: 'Giải thích vì sao', how: 'Sau mỗi câu trả lời, đưa giải thích trong gói và nói một dòng vì sao các đáp án sai không đúng. Mỗi chủ đề một lần, nhờ học viên giải thích đáp án đúng bằng lời của họ.' },
+      { name: 'Ôn ngắt quãng', how: 'Đưa câu sai trở lại sau khoảng 10 phút, rồi với khoảng cách tăng dần (khoảng 1, 3, 7, 16+ ngày). Ứng dụng và máy chủ MCP lên lịch theo mô hình trí nhớ FSRS; bắt đầu mỗi buổi với phần đến hạn.' },
+      { name: 'Xen kẽ', how: 'Sau chủ đề đầu, trộn 1 câu từ chủ đề trước vào mỗi bộ 5 câu, để học viên học cách nhận ra khái niệm nào đang được hỏi.' },
+      { name: 'Theo trọng số đề', how: 'Chia thời gian theo trọng số từng miền và dành nhiều hơn cho chủ đề yếu nhất của học viên.' },
+      { name: 'Ví dụ mẫu cho người mới', how: 'Với người mới, hãy chỉ cách suy luận trên một câu đã giải, rồi để họ tự làm câu tiếp theo. Giảm dần ví dụ khi họ tiến bộ.' },
+      { name: 'Buổi ngắn và đều', how: 'Buổi học 10-20 phút với điểm dừng rõ. Kết thúc bằng 3 câu ôn và nói lần sau cần ôn gì.' },
+    ],
+    sessionPlan: [
+      'Hỏi hôm nay học viên muốn gì (chủ đề mới, ôn tập, đề thử) và có bao nhiêu thời gian. Nếu có tiến độ, bắt đầu với phần đến hạn và chỗ yếu.',
+      'Khởi động với 2 câu đến hạn hoặc từ chủ đề trước.',
+      'Giới thiệu chủ đề bằng 3-5 ý ngắn từ ghi chú và thẻ. Với người mới, dùng một phép so sánh.',
+      'Hỏi 5 câu, từng câu một: câu hỏi, đáp án A-D, chờ trả lời, rồi phản hồi kèm giải thích.',
+      'Nhờ học viên giải thích một ý chính bằng lời của họ; sửa chỗ còn thiếu.',
+      'Tóm tắt: điểm, cần ôn gì và khi nào. Khi mọi chủ đề trên 80%, đề xuất đề thi thử.',
+    ],
+    answerFormat: 'Hiện từng câu một: nội dung câu hỏi, đáp án A-D trên từng dòng, rồi “Câu trả lời của bạn (A-D)?”. Chấm theo chữ cái đáp án trong gói, không theo vị trí.',
+    bankNote: 'Đáp án nằm trong khối thu gọn. Hãy hiện câu hỏi trước và chỉ mở đáp án sau khi học viên đã trả lời.',
+    labels: { app: 'Ứng dụng', lang: 'Ngôn ngữ', examLang: 'ngôn ngữ kỳ thi', exam: 'Kỳ thi', q: 'câu hỏi', qs: 'câu hỏi', min: 'phút', onExam: 'câu trong đề thi', counts: 'Nội dung', topics: 'chủ đề', cards: 'thẻ', tutor: 'Cách dạy với gói này', session: 'Một buổi học tốt', syllabus: 'Đề cương (các miền chính thức của kỳ thi)', notes: 'Tóm tắt', basics: 'Kiến thức nền', glossary: 'Thẻ ghi nhớ', bank: 'Ngân hàng câu hỏi', answer: 'Đáp án' },
   },
 };

@@ -19,11 +19,11 @@ const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
 document.documentElement.dataset.vendor = VENDOR ? VENDOR.toLowerCase() : 'asg';
 const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
 const ENG_ONLY = CM.qlang !== 'all';
-// Vendor exams are written in English. Russian and Spanish learners see the questions translated (qru/*.js and the
-// Spanish tables) with an EN button for the original wording; English learners see the original.
+// Vendor exams are written in English. Russian, Spanish and Vietnamese learners see the questions translated
+// (qru/*.js and the Spanish/Vietnamese tables) with an EN button for the original wording; English learners see the original.
 const XL = LANG !== 'en' && ENG_ONLY;
-const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия — товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия — товарные знаки Advanced Micro Devices, Inc.' };
-const legalLine = () => VENDOR ? tr('Неофициальный тренажёр по открытой программе экзамена {0} {1}. Не связан с {0}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов — товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
+const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия: товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия: товарные знаки Advanced Micro Devices, Inc.' };
+const legalLine = () => VENDOR ? tr('Независимая образовательная платформа. Подготовка по открытой программе экзамена {0} {1}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов: товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
 const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
 
 // ── icons ──
@@ -336,7 +336,7 @@ function shareOf(arg) {
   const [kind, v] = String(arg).split(':');
   const code = CM.code;
   if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), ring: i / UNITS.length, title: n, sub: tr('Ещё один раздел {0} позади. Иду дальше.', code), text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
-  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг — настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
+  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг: настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
   if (kind === 'streak') { const n = +v, nx = MILESTONES.find(m => m > n) || n; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), ring: MILESTONES.includes(n) ? 1 : n / nx, title: tr('{0} без пропусков', days(n)), sub: tr('Маленький шаг каждый день, и цель всё ближе.'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
@@ -419,7 +419,7 @@ function perfectWeek() { let k = today(); if (!S.activeDays[k]) k = yesterday();
 function checkBadges() { BADGES.forEach(([id, , , t]) => { if (!S.badges.includes(id) && t()) S.badges.push(id); }); }
 
 // ── chrome ──
-let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, deferredPrompt = null, onb = { step: 0 };
+let tab = 'learn', view = 'learn', openNode = null, L = null, F = null, exam = null, notesD = 'd1', resetAsk = false, onb = { step: 0 }, settingsFrom = 'profile';
 // "Reset progress" clears everything this device learned: every course, the shared career (Factory), finished courses,
 // the chosen career path and one-time notices. Settings (language, sound, drawing theme, reminders) stay. The page then
 // reloads so nothing kept in memory (S, career totals read once at load) can bring the old progress back.
@@ -436,7 +436,10 @@ function resetAll() {
 function statusBar() {
   return `<div class="status">
     <span class="logo" title="${CM.app}">${ASG_MARK}<b>Academy</b></span>
-    <button class="stat xp" data-tab="map" aria-label="${tr('Опыт')}: ${careerXP()} XP">${I.bolt}<span>${careerXP()}</span></button>
+    <div class="status-r">
+      <button class="stat xp" data-tab="map" aria-label="${tr('Опыт')}: ${careerXP()} XP">${I.bolt}<span>${careerXP()}</span></button>
+      ${tab === 'profile' ? `<button class="icon-btn" data-settings aria-label="${tr('Настройки')}">${I.gear}</button>` : ''}
+    </div>
   </div>`;
 }
 function tabBar() {
@@ -498,15 +501,15 @@ document.addEventListener('pointerout', e => { const el = e.target.closest && e.
 
 // ── mascot lines ──
 const TIPS = CU.tips || [
-  tr('NVLink связывает GPU <b>внутри</b> узла или стойки NVL72, InfiniBand и Ethernet — <b>между</b> узлами.'),
-  tr('PUE = вся мощность ЦОД / мощность IT. Идеал — <b>1,0</b>.'),
+  tr('NVLink связывает GPU <b>внутри</b> узла или стойки NVL72, InfiniBand и Ethernet связывают узлы <b>между</b> собой.'),
+  tr('PUE = вся мощность ЦОД / мощность IT. Идеал: <b>1,0</b>.'),
   tr('MIG делит GPU максимум на <b>7</b> изолированных частей.'),
   tr('Gb/s делим на 8, чтобы получить GB/s: 400G ≈ <b>50 ГБ/с</b>.'),
-  tr('DCGM — мониторинг и диагностика GPU в масштабе всего ЦОД.'),
+  tr('DCGM: мониторинг и диагностика GPU в масштабе всего ЦОД.'),
   tr('DGX H100: <b>8 GPU</b>, 640 ГБ HBM3, ~10,2 кВт.'),
   tr('RoCE v2 требует lossless Ethernet: <b>PFC + ECN</b>.'),
   tr('DPU BlueField разгружает CPU: сеть, хранение, безопасность.'),
-  tr('sbatch — отправить задачу в Slurm, squeue — посмотреть очередь.'),
+  tr('sbatch: отправить задачу в Slurm, squeue: посмотреть очередь.'),
   tr('Обучение: forward + backward. Инференс: только forward.'),
 ];
 // Tensor's mood on the home screen. Friendly by default and warmer the further the learner gets; worried when the streak
@@ -867,9 +870,9 @@ async function remindToggle(on) {
 function remindBlock() {
   const st = window.NOTIFY ? NOTIFY.status() : 'unsupported';
   const time = `<input type="time" id="remind" value="${esc(S.remindAt)}" aria-label="${tr('Время напоминания')}">`;
-  if (st === 'native' || st === 'unsupported') return `<div class="row">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
-  if (st === 'on') return `<div class="row">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
-  return `<div class="row">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
+  if (st === 'native' || st === 'unsupported') return `<div class="row remind-ctl">${time}<button class="btn sm" data-ics>${st === 'native' ? tr('Напомнить') : tr('Добавить в календарь')}</button></div>${st === 'unsupported' ? `<p class="muted small">${tr('Этот браузер не показывает уведомления от сайта. Календарь напомнит в нужное время.')}</p>` : ''}`;
+  if (st === 'on') return `<div class="row remind-ctl">${time}<button class="btn sm dark" data-remind-off>${tr('Выключить')}</button></div><p class="muted small">${tr('Включено. Не чаще раза в день, с 8:00 до 21:30, и ни одного, если урок уже пройден. После перерыва напоминаю реже.')}</p><div class="link-row"><button class="link-btn" data-remind-test>${tr('Проверить')}</button><button class="link-btn" data-ics>${tr('Ещё и в календарь (.ics)')}</button></div>`;
+  return `<div class="row remind-ctl">${time}<button class="btn sm" data-remind-on>${tr('Включить уведомления')}</button></div>${st === 'denied' ? `<p class="muted small">${tr('Уведомления запрещены в браузере. Разреши их в настройках сайта или добавь напоминание в календарь')}</p>` : ''}<div class="link-row"><button class="link-btn" data-ics>${tr('Или добавить в календарь (.ics)')}</button></div>`;
 }
 // Asked in the app first, after the first finished lesson, never on the first screen; "not now" asks again 3 lessons later.
 function remindAsk() {
@@ -1330,51 +1333,64 @@ function partBCard() {
   if (!CM.exam.partB) return '';
   const p = partB(), c = p.c, cs = CASES[c.role], pc = x => Math.round(x * 100) + '%';
   const row = (ok, t, v) => `<div class="kv"><span>${ok ? I.check + ' ' : ''}${t}</span><span class="mono">${v}</span></div>`;
-  return `<div class="card partb" style="margin-top:12px">
-      <h3>${tr('Итог курса: часть A и часть B')}</h3>
-      ${row(p.aOk, tr('Часть A · тест (60%)'), p.a ? pc(p.a) : '—')}
-      ${row(p.fab >= 1, COURSE === CAMPUS_COURSE ? tr('Часть B · кампус запущен') : tr('Часть B · фабрика запущена'), Math.round(p.fab * 100) + '%')}
-      ${row(p.long && p.c.checks.length === 5, tr('Часть B · кейс по критериям'), p.long ? p.c.checks.length + '/5' : '—')}
+  return `<div class="card partb" style="margin-top:16px">
+      <h3>${tr('Итог курса')}</h3>
+      ${row(p.aOk, tr('Тест · 60%'), p.a ? pc(p.a) : tr('нет'))}
+      ${row(p.fab >= 1, COURSE === CAMPUS_COURSE ? tr('Кампус запущен') : tr('Фабрика запущена'), Math.round(p.fab * 100) + '%')}
+      ${row(p.long && p.c.checks.length === 5, tr('Практический кейс по критериям'), p.long ? p.c.checks.length + '/5' : tr('нет'))}
       <div class="meter"><i style="width:${p.total * 100}%${p.total < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
       <div class="kv"><b>${p.done ? tr('Курс сдан') : tr('Итог')}</b><span class="mono" style="font-weight:800;color:var(--${p.done ? 'green' : 'muted'})">${pc(p.total)}</span></div>
-      <p class="muted small">${tr('Итог = 60% лучшего теста + 40% части B. Нужно {0}%, сданный тест и запущенная фабрика.', PASS_PCT)}</p>
+      <p class="muted small">${tr('Итог = 60% лучшего теста + 40% практики. Нужно {0}%, сданный тест и запущенная фабрика.', PASS_PCT)}</p>
       ${p.fab < 1 ? `<button class="btn sm dark" data-tab="map">${tr('Строить фабрику')}</button>` : ''}
     </div>
-    <details class="card xinfo" style="margin-top:12px" ${c.text ? 'open' : ''}><summary><h3>${tr('Кейс части B')}</h3></summary>
+    <details class="card xinfo" style="margin-top:16px" ${c.text ? 'open' : ''}><summary><h3>${tr('Практический кейс')}</h3></summary>
       <div class="row" role="group" aria-label="${tr('Роль')}">${Object.entries(CASES).map(([k, v]) => `<button class="btn sm ${k === c.role ? '' : 'dark'}" data-caserole="${k}" aria-pressed="${k === c.role}">${tr(v.name)}</button>`).join('')}</div>
-      <p>${tr(cs.ask)}</p>
+      <p class="case-ask">${tr(cs.ask)}</p>
       <textarea id="caseTxt" rows="7" aria-label="${tr('Твой ответ')}" placeholder="${tr('Твой ответ')}">${esc(c.text)}</textarea>
       <p class="muted small" id="caseLen">${p.long ? tr('Проверь себя по критериям ниже.') : tr('Напиши не меньше {0} знаков, потом проверь себя по критериям.', CASE_MIN)}</p>
       <div class="list">${cs.rub.map((r, i) => `<label class="kv small"><span>${tr(r)}</span><input type="checkbox" data-casechk="${i}" ${c.checks.includes(i) ? 'checked' : ''} ${p.long ? '' : 'disabled'}></label>`).join('')}</div>
       <p class="muted small">${tr('Ответ хранится только на этом устройстве. Сертификат с номером и проверкой появится вместе со входом в аккаунт.')}</p>
     </details>`;
 }
+function examTrackBar() {
+  const cur = groupOf(CM);
+  const tracks = [
+    ['nvidia', 'NVIDIA', VENDOR_LOGOS ? TRACK_LOGO.nvidia : ''],
+    ['amd', 'AMD', VENDOR_LOGOS ? TRACK_LOGO.amd : ''],
+    ['asg', 'ASG Compute', ASG_MARK],
+  ];
+  const list = Object.entries(COURSES).filter(([, c]) => groupOf(c) === cur);
+  return `<div class="xtracks" role="tablist" aria-label="${tr('Трек')}">${tracks.map(([id, name, logo]) => `<button class="xtrack ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" data-examtrack="${id}">${logo}<span>${id === 'asg' ? 'ASG Compute' : name}</span></button>`).join('')}</div>
+    <div class="xcourses" role="group" aria-label="${tr('Курс')}">${list.map(([k, c]) => `<button class="xcourse ${k === COURSE ? 'on' : ''}" data-examcourse="${k}" aria-pressed="${k === COURSE}"><span class="mono">${c.code}</span><b>${c.name}</b><span class="muted small">${tr('{0} вопросов · {1} минут', c.exam.n, c.exam.min)}</span></button>`).join('')}</div>`;
+}
 function renderExamTab() {
   view = 'exam'; tab = 'exam';
   const r = readiness(), going = loadExam(), over = going && going.end <= Date.now();
+  const canStart = Array.isArray(Q) && Q.length >= (CM.exam.n || 1);
   const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS && !domFail(e.by).length ? 'ok' : 'no'}">${e.score >= PASS ? (domFail(e.by).length ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : '≥ ' + PASS_PCT + '%') : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
   const domRows = r === null ? '' : `<div class="dom-fc">${UNITS.map(d => { const p = domainP(d); return `<div class="dfc"><span class="muted small">${esc(DOMAINS[d].name)} <span class="mono">${DOMAINS[d].w}%</span></span><div class="meter"><i style="width:${Math.round(p * 100)}%;background:var(--${p >= PASS ? 'green' : p >= PASS - 0.15 ? 'gold' : 'red'})"></i></div><span class="mono small">${Math.round(p * 100)}%</span></div>`; }).join('')}</div>`;
-  page(`<h1 class="section-title">${examWord()}</h1>${planCard()}
+  page(`<h1 class="section-title">${examWord()}</h1>${examTrackBar()}${planCard()}
     <div class="card">
-      <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:1.5rem;font-weight:800;color:${r === null ? 'var(--muted)' : r >= PASS ? 'var(--green)' : 'var(--red)'}">${r === null ? '—' : Math.round(r * 100) + '%'}</span></div>
+      <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:${r === null ? '1.05rem' : '1.5rem'};font-weight:800;white-space:nowrap;color:${r === null ? 'var(--muted)' : r >= PASS ? 'var(--green)' : 'var(--red)'}">${r === null ? tr('нет') : Math.round(r * 100) + '%'}</span></div>
       <div class="meter"><i style="width:${(r || 0) * 100}%${r !== null && r < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
-      <p class="muted small">${r === null ? tr('Прогноз появится после 30 ответов или первого пробного экзамена.') : tr('Считает вероятность вспомнить каждый вопрос сегодня (модель памяти FSRS) и последние пробные экзамены. Черта — ориентир {0}%.', PASS_PCT)}</p>
+      <p class="muted small">${r === null ? tr('Прогноз появится после 30 ответов или первого пробного экзамена.') : tr('Считает вероятность вспомнить каждый вопрос сегодня (модель памяти FSRS) и последние пробные экзамены. Черта отмечает ориентир {0}%.', PASS_PCT)}</p>
       ${domRows}
     </div>
-    <div class="card" style="margin-top:12px">
+    <div class="card" style="margin-top:16px">
       <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min)} · ${tr('разбор в конце')}</p>
-      <button class="btn" data-exam>${over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))}</button>
+      <button class="btn" data-exam ${canStart ? '' : 'disabled'}>${canStart ? (over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))) : tr('Тест для этого курса ещё готовится')}</button>
     </div>
     ${partBCard()}
     ${examInfo()}
-    ${hist ? `<h2 style="margin:22px 0 6px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
+    ${hist ? `<h2 style="margin:22px 0 10px">${tr('История')}</h2><div>${hist}</div>` : ''}`);
 }
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
-  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь — неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
-  const rules = tr('Вопросов по разделам') + ': ' + UNITS.map((d, i) => (i + 1) + ' — ' + DOMAINS[d].exam).join(', ') + '. ' + (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
-  return `<details class="card xinfo" style="margin-top:12px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
+  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
+  const chips = UNITS.map((d, i) => `<span class="xmod">${tr('Модуль {0}', i + 1)}: <b>${DOMAINS[d].exam}</b></span>`).join('');
+  const rules = (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
+  return `<details class="card xinfo" style="margin-top:16px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${tr('Вопросов по модулям')}</p><div class="xmods">${chips}</div><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
 }
 function startExam() {
   if (typeof PRO !== 'undefined' && !PRO.has('mock_exam')) return PRO.open('mock_exam');
@@ -1451,14 +1467,14 @@ function finishExam(timedOut) {
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% — неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% здесь неофициальный ориентир.')}</p>` : ''}</div>
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${XL ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: часть A сдана. Осталась часть B: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
+  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: тест сдан. Осталась практика: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
   flushToasts();
 }
 
@@ -1467,8 +1483,6 @@ function renderProfile() {
   view = 'profile'; tab = 'profile';
   const b = careerBuilt();
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   page(`<h1 class="section-title">${tr('Профиль')}</h1>
     ${typeof PRO !== 'undefined' ? PRO.profileCard() : ''}
     <button class="card career-card" data-tab="map">
@@ -1481,58 +1495,57 @@ function renderProfile() {
       <div class="stat-box"><b style="color:var(--green)">${S.stats.lessons}</b><span>${tr('Уроков пройдено')}</span></div>
       <div class="stat-box"><b>${acc}%</b><span>${tr('Точность ответов')}</span></div>
     </div>
-    ${!standalone ? `<h2 style="margin:22px 0 10px">${tr('Установить на телефон')}</h2><div class="card">${deferredPrompt ? tr('<button class="btn" data-install>Установить приложение</button>') : isIOS ? tr('<p class="small">В Safari нажми «Поделиться», затем «На экран Домой». Приложение откроется без адресной строки и будет работать без интернета.</p>') : tr('<p class="small">В меню браузера выбери «Установить приложение» или «Добавить на главный экран».</p>')}</div>` : ''}
     ${S.badges.length ? `<h2 style="margin:22px 0 4px">${tr('Достижения')}</h2>
     <div>${BADGES.filter(([id]) => S.badges.includes(id)).map(([id, n, d]) => `<div class="ach got"><span class="medal">${I.star}</span><span>${esc(n)}<small>${esc(d)}</small></span>${canShare() ? `<button class="share-i" type="button" data-share="badge:${id}" aria-label="${tr('Поделиться')}: ${esc(n)}">${SHARE.icon}</button>` : ''}</div>`).join('')}</div>` : ''}
-    <h2 style="margin:22px 0 10px">${tr('Курс')}</h2>${coursePick()}
-    <p class="muted small" style="margin-top:6px">${tr('У каждого курса свой прогресс и серия, а карьера и фабрика общие: XP из любого курса двигает одну стройку.')}</p>
-    <button class="prac" data-settings style="margin-top:18px"><span class="ic" style="background:var(--surface-3);color:var(--ink)">${I.gear}</span><span><h3>${tr('Настройки')}</h3><span class="muted small">${tr('Язык, дата экзамена, цель дня, звук, ИИ-репетитор, перенос прогресса')}</span></span><span></span></button>
-    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()}</p>`);
+    <h2 style="margin:24px 0 12px">${tr('Курс')}</h2>${coursePick()}
+    <p class="muted small" style="margin-top:12px">${tr('У каждого курса свой прогресс и серия, а карьера и фабрика общие: XP из любого курса двигает одну стройку.')}</p>
+    <button class="prac" data-settings style="margin-top:20px"><span class="ic" style="background:var(--surface-3);color:var(--ink)">${I.gear}</span><span><h3>${tr('Настройки')}</h3><span class="muted small">${tr('Язык, дата экзамена, цель дня, звук, ИИ-репетитор, перенос прогресса')}</span></span><span></span></button>
+    <p class="muted small" style="margin-top:20px;text-align:center">${legalLine()}</p>`);
 }
 
 // ── settings: everything that configures the app, apart from progress itself ──
 function renderSettings() {
   view = 'settings';
   const dl = examDaysLeft(), ft = (() => { try { return localStorage.getItem('aiio-figtheme') === 'light' ? 'light' : 'blueprint'; } catch (e) { return 'blueprint'; } })();
-  full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Назад')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Настройки')}</h2><span></span></div>
+  const acct = typeof accountPanel === 'function' ? accountPanel() : '';
+  full(`<div class="lesson-top set-top"><button class="x" data-back aria-label="${tr('Назад')}">${I.x}</button><h2>${tr('Настройки')}</h2>${langMenu()}</div>
     <div class="settings">
-    <h2 class="set-h">${tr('Язык')}</h2>${langPick()}
-    <h2 class="set-h">${VENDOR ? tr('Дата экзамена') : tr('Дата итогового теста')}</h2>
-    <div class="card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><input type="date" id="examDate" value="${S.examDate}" min="${today()}" aria-describedby="examDateHint"></label>${S.examDate ? '' : `<p class="muted small" id="examDateHint" style="margin:8px 0 0">${tr('Выбери дату, и план покажет, сколько заниматься каждый день.')}</p>`}
-      <p class="muted small">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
-      ${S.examDate ? `<button class="btn sm dark" data-examdate-clear>${tr('Убрать дату')}</button>` : ''}</div>
-    <h2 class="set-h">${tr('Цель дня')}</h2>
-    <div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
-    <p class="muted small" style="margin-top:6px">${tr('Урок даёт около 15–20 XP. 30 XP — это 2 урока, примерно 10 минут.')}</p>
-    <h2 class="set-h">${tr('Напоминание')}</h2>
-    <div class="card">${remindBlock()}</div>
-    <h2 class="set-h">${tr('Чертежи')}</h2>
-    <div class="seg2" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme-set="blueprint" aria-pressed="${ft === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme-set="light" aria-pressed="${ft === 'light'}">${tr('Иллюстрация')}</button></div>
-    <p class="muted small" style="margin-top:6px">${tr('«Чертёж» — синий инженерный лист со штампом, «Иллюстрация» — светлая бумага. Переключается и прямо на схеме.')}</p>
-    <h2 class="set-h">${tr('Обучение')}</h2>
-    <div class="card">
-      <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span>${tr('Звуки')}</span><i class="sw"></i></button>
-      <button class="set-row" data-haptics role="switch" aria-checked="${!!fx.prefs.haptics}"><span>${tr('Вибрация')}<small class="muted">${tr('Короткий отклик на ответы, где телефон это умеет')}</small></span><i class="sw"></i></button>
-      <button class="set-row" data-calm role="switch" aria-checked="${fx.prefs.motion === 'calm'}"><span>${tr('Спокойная анимация')}<small class="muted">${tr('Без искр, полётов и вспышек. Включается сама, если в системе уменьшено движение')}</small></span><i class="sw"></i></button>
-      <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span>${tr('Открыть все уроки сразу')}<small class="muted">${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
-    </div>
-    ${typeof accountPanel === 'function' ? accountPanel() : ''}
-    ${ab ? `<h2 class="set-h">${tr('Конфиденциальность')}</h2>${ab.panel()}` : ''}
-    ${typeof agentPanel === 'function' ? `<h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}` : ''}
-    <h2 class="set-h">${tr('Перенос прогресса')}</h2>
-    <div class="card">
+    <section class="set-g"><h2 class="set-h">${VENDOR ? tr('Дата экзамена') : tr('Дата итогового теста')}</h2>
+    <div class="set-card"><label class="date-row"><span>${tr('Когда сдаёшь')}</span><span class="date-field${S.examDate ? '' : ' is-empty'}"><input type="date" id="examDate" value="${S.examDate}" min="${today()}" aria-describedby="examDateHint">${S.examDate ? '' : `<span class="date-ph">${I.cal}<span>${tr('Выбрать дату')}</span></span>`}</span></label>
+      <p class="muted small set-note" id="examDateHint">${dl === null ? tr('Укажи дату, и на главном экране появится план на каждый день: сколько новых тем и повторений нужно, чтобы успеть.') : dl < 0 ? tr('Дата прошла. Укажи новую, если пересдаёшь.') : tr('До экзамена {0}. План на день показан на главном экране.', days(dl))}</p>
+      ${S.examDate ? `<button class="btn sm dark" data-examdate-clear>${tr('Убрать дату')}</button>` : ''}</div></section>
+    <section class="set-g"><h2 class="set-h">${tr('Цель дня')}</h2>
+    <div class="set-card"><div class="opts4">${[10, 20, 30, 50].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}" aria-pressed="${S.goal === g}">${g} XP</button>`).join('')}</div>
+    <p class="muted small set-note">${tr('Урок даёт около 15–20 XP. 30 XP это 2 урока, примерно 10 минут.')}</p></div></section>
+    <section class="set-g"><h2 class="set-h">${tr('Напоминание')}</h2>
+    <div class="set-card">${remindBlock()}</div></section>
+    <section class="set-g"><h2 class="set-h">${tr('Чертежи')}</h2>
+    <div class="set-card"><div class="seg2" role="group" aria-label="${tr('Стиль чертежа')}"><button data-figtheme-set="blueprint" aria-pressed="${ft === 'blueprint'}">${tr('Чертёж')}</button><button data-figtheme-set="light" aria-pressed="${ft === 'light'}">${tr('Иллюстрация')}</button></div>
+    <p class="muted small set-note">${tr('«Чертёж»: синий инженерный лист со штампом. «Иллюстрация»: светлая бумага. Переключается и прямо на схеме.')}</p></div></section>
+    <section class="set-g"><h2 class="set-h">${tr('Обучение')}</h2>
+    <div class="set-card">
+      <button class="set-row" data-sound role="switch" aria-checked="${S.sound}"><span class="set-ic">${I.sound}</span><span class="set-tx">${tr('Звуки')}</span><i class="sw"></i></button>
+      <button class="set-row" data-haptics role="switch" aria-checked="${!!fx.prefs.haptics}"><span class="set-ic">${I.bolt}</span><span class="set-tx">${tr('Вибрация')}<small>${tr('Короткий отклик на ответы, где телефон это умеет')}</small></span><i class="sw"></i></button>
+      <button class="set-row" data-calm role="switch" aria-checked="${fx.prefs.motion === 'calm'}"><span class="set-ic">${I.ice}</span><span class="set-tx">${tr('Спокойная анимация')}<small>${tr('Без искр, полётов и вспышек. Включается сама, если в системе уменьшено движение')}</small></span><i class="sw"></i></button>
+      <button class="set-row" data-unlock role="switch" aria-checked="${S.unlockAll}"><span class="set-ic">${I.lock}</span><span class="set-tx">${tr('Открыть все уроки сразу')}<small>${tr('Без последовательного пути и контрольных')}</small></span><i class="sw"></i></button>
+    </div></section>
+    ${acct ? `<section class="set-g">${acct}</section>` : ''}
+    ${ab ? `<section class="set-g"><h2 class="set-h">${tr('Конфиденциальность')}</h2><div class="set-card">${ab.panel()}</div></section>` : ''}
+    ${typeof agentPanel === 'function' ? `<section class="set-g"><h2 class="set-h">${tr('ИИ-репетитор')}</h2>${agentPanel()}</section>` : ''}
+    <section class="set-g"><h2 class="set-h">${tr('Перенос прогресса')}</h2>
+    <div class="set-card">
       <p class="muted small">${tr('Прогресс хранится на этом устройстве. Чтобы перенести на другое, скопируй код и вставь его там.')}</p>
       <div class="row"><button class="btn sm dark" data-export>${tr('Скопировать код')}</button><button class="btn sm dark" data-import>${tr('Вставить код')}</button></div>
       <textarea id="xfer" aria-label="${tr('Код прогресса')}" placeholder="${tr('Здесь появится код прогресса, или вставь сюда код с другого устройства')}" hidden></textarea>
       <button class="btn sm" data-import-go hidden id="importGo">${tr('Загрузить прогресс')}</button>
       ${resetAsk ? `<div class="confirm"><span>${tr('Удалить весь прогресс на этом устройстве? Сотрутся все курсы, карьера и Factory. Отменить это нельзя.')}</span><div class="row"><button class="btn red" data-reset-yes>${tr('Удалить')}</button><button class="btn dark" data-reset-no>${tr('Отмена')}</button></div></div>` : tr('<button class="btn sm dark" style="color:var(--red)" data-reset>Сбросить прогресс</button>')}
-    </div>
-    <p class="muted small" style="margin-top:16px;text-align:center">${legalLine()} ${ab && ab.on ? tr('Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.') : tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
+    </div></section>
+    <p class="muted small" style="margin-top:8px;text-align:center">${legalLine()} ${ab && ab.on ? tr('Прогресс хранится только на этом устройстве. Отправляются лишь анонимные счётчики, если они включены выше.') : tr('Прогресс хранится только на этом устройстве и никуда не отправляется.')}</p>
     </div>`);
 }
 
 // ── onboarding ──
-// Language flags, one style for all three: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
+// Language flags, one style for all four: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
 const flagSvg = (vb, body, slice) => `<span class="flag" aria-hidden="true"><svg viewBox="${vb}"${slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}>${body}</svg></span>`;
 const FLAG = {
   // Union Jack drawn at its own 2:1 and cropped to 3:2, so the crosses keep their true proportions.
@@ -1540,6 +1553,8 @@ const FLAG = {
   ru: flagSvg('0 0 9 6', '<path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/>'),
   // Spain's flag (red, yellow twice as wide, red), the plain version without the coat of arms, which is unreadable at 22 px.
   es: flagSvg('0 0 3 2', '<path fill="#AA151B" d="M0 0h3v2H0z"/><path fill="#F1BF00" d="M0 .5h3v1H0z"/>'),
+  // Vietnam: red field with a centered gold star, drawn at 3:2 so it matches the other flags.
+  vi: flagSvg('0 0 30 20', '<path fill="#DA251D" d="M0 0h30v20H0z"/><path fill="#FF0" d="M15 3.2l1.76 5.42h5.7l-4.61 3.35 1.76 5.42L15 14.04l-4.61 3.35 1.76-5.42-4.61-3.35h5.7z"/>'),
 };
 // Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);
@@ -1654,8 +1669,7 @@ function rolePick() {
   const route = picked ? '' : `<p class="rhint muted small">${tr('Нажми на роль: покажем, какие курсы пройти и в каком порядке')}</p>`;
   return `<div class="rhead"><h3>${tr('Выбери свой карьерный путь')}</h3></div><div class="rwrap"><div class="roles" role="group" aria-label="${tr('Выбери свой карьерный путь')}">${cards}</div>${route}</div>`;
 }
-// Full segmented picker for Profile; compact flag menu for the top corner of the start screen.
-const langPick = () => `<div class="langs" role="group" aria-label="${tr('Язык')}">${Object.entries(LANGS).map(([k, v]) => `<button class="lang ${k === LANG ? 'on' : ''}" data-lang="${k}" aria-pressed="${k === LANG}">${FLAG[k]}<span>${v}</span></button>`).join('')}</div>`;
+// Compact flag menu for the start screen and the Settings header.
 const langMenu = () => `<details class="lsel"><summary aria-label="${tr('Язык')}: ${LANGS[LANG]}">${FLAG[LANG]}<b>${LANG.toUpperCase()}</b><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lmenu" role="menu">${Object.entries(LANGS).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" data-lang="${k}">${FLAG[k]}<span>${v}</span>${k === LANG ? I.check : ''}</button>`).join('')}</div></details>`;
 
 const ab = typeof AB !== 'undefined' ? AB : null;
@@ -1985,6 +1999,13 @@ $app.addEventListener('click', e => {
   if (d.lang) { if (d.lang !== LANG) { try { sessionStorage.setItem('aiio-reopen', view); } catch (e) {} setLang(d.lang); } return; }
   if (d.role) { const r = ROLES.find(x => x.id === d.role); if (!r) return; setRole(r.id); const k = roleNext(r); if (k !== COURSE) { if (L) storeLesson(); return setCourse(k); } sfx.tap(); return view === 'onb' ? renderOnboarding() : home(); }
   if (d.course) { if (d.course !== COURSE) { if (L) storeLesson(); setCourse(d.course); } return; }
+  if (d.examcourse) { try { sessionStorage.setItem('aiio-reopen', 'exam'); } catch (e) {} if (d.examcourse !== COURSE) { if (L) storeLesson(); setCourse(d.examcourse); } return; }
+  if (d.examtrack) {
+    const first = Object.keys(COURSES).find(k => groupOf(COURSES[k]) === d.examtrack);
+    try { sessionStorage.setItem('aiio-reopen', 'exam'); } catch (e) {}
+    if (first && groupOf(CM) !== d.examtrack) { if (L) storeLesson(); setCourse(first); }
+    return;
+  }
   if (d.seg) { learnSeg = d.seg; sfx.tap(); renderPractice(); window.scrollTo(0, 0); return; }
   if ('streak' in d) return renderStreak(false);
   if (d.node) { openNode = openNode === d.node ? null : d.node; sfx.tap(); return renderLearn(); }
@@ -2016,7 +2037,7 @@ $app.addEventListener('click', e => {
   if ('after' in d) { if (campusReady() || careerReady()) { stageKind = campusReady() ? 'campus' : 'dc'; bigShown = false; stageDone = -1; return renderStage(); } const pop = pendingStreak && !bigShown; pendingStreak = false; bigShown = false; home(); if (pop) streakPop('done'); return; }
   // The glossary opened from a theory page closes back to that page.
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
-  if ('back' in d && view === 'settings') { resetAsk = false; tab = 'profile'; return renderProfile(); }
+  if ('back' in d && view === 'settings') { resetAsk = false; tab = settingsFrom || 'profile'; return home(); }
   if ('back' in d || 'home' in d) { if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); } L = null; F = null; return home(); }
   if ('quit' in d) { if (L && (L.kind === 'lesson' || L.kind === 'test') && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && (L.kind === 'lesson' || L.kind === 'test')) clearLesson(); L = null; return home(); }
   if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; fx.play('select'); fx.haptic('select'); renderLesson(); } return; }
@@ -2043,7 +2064,7 @@ $app.addEventListener('click', e => {
   if ('fin' in d) { exam.confirm = true; renderExam(); const y = $app.querySelector('[data-fin-yes]'); if (y) y.focus(); return; }
   if ('finNo' in d) { exam.confirm = false; return renderExam(); }
   if ('finYes' in d) { finishExam(); return window.scrollTo(0, 0); }
-  if ('settings' in d) { resetAsk = false; return renderSettings(); }
+  if ('settings' in d) { resetAsk = false; settingsFrom = tab; return renderSettings(); }
   if (d.goal) { S.goal = +d.goal; save(); return renderSettings(); }
   if (d.abToggle !== undefined && ab) { ab.toggle(); return renderSettings(); }
   if ('sound' in d) { S.sound = !S.sound; fx.setSound(S.sound); save(); sfx.tap(); return renderSettings(); }
@@ -2057,7 +2078,6 @@ $app.addEventListener('click', e => {
   if ('unlock' in d) { S.unlockAll = !S.unlockAll; save(); return renderSettings(); }
   if ('examdateClear' in d) { S.examDate = ''; save(); return renderSettings(); }
   if (d.figthemeSet) { try { localStorage.setItem('aiio-figtheme', d.figthemeSet); } catch (e) {} return renderSettings(); }
-  if ('install' in d && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; renderProfile(); }); return; }
   if ('export' in d) {
     const json = JSON.stringify(S), code = btoa(unescape(encodeURIComponent(JSON.stringify({ s: S, k: codeSum(json) }))));
     const ta = document.getElementById('xfer'); ta.hidden = false; ta.value = code; ta.select();
@@ -2124,7 +2144,6 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft' && exam.i > 0) { exam.i--; exam.confirm = false; storeExam(); renderExam(); }
   }
 });
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (view === 'profile') renderProfile(); });
 const ROOT = () => ['learn', 'map', 'practice', 'exam', 'profile'].includes(view);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return remindSoon(); sync(); if (ROOT()) { settleStreak(); refresh(); } });
 window.addEventListener('storage', e => { if (e.key === LS && sync() && ROOT()) refresh(); });
@@ -2140,7 +2159,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }).catch(() => {});
 }
 
-document.title = VENDOR ? tr('{0} — подготовка к {1} {2} (неофициально)', CM.app, VENDOR, CM.code) : CM.app + ' — ' + CM.name;
+document.title = VENDOR ? tr('{0}: подготовка к {1} {2}', CM.app, VENDOR, CM.code) : CM.app + ': ' + CM.name;
 // If anything in the saved data still breaks the first render, show a way out instead of a blank screen.
 function recovery(err) {
   let raw = brokenRaw; try { raw = raw || localStorage.getItem(LS); } catch (e) {}
@@ -2212,7 +2231,7 @@ try {
   settleStreak(); careerInit(); campusInit(); fx.setSound(S.sound); if (window.NOTIFY) NOTIFY.init({ days, plural }); save();
   try { history.replaceState({ aiio: 0 }, ''); } catch (e) {}
   let reopen = null; try { reopen = sessionStorage.getItem('aiio-reopen'); sessionStorage.removeItem('aiio-reopen'); } catch (e) {}
-  if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else renderLearn();
+  if (!S.onboarded) renderOnboarding(); else if (reopen === 'settings') { tab = 'profile'; renderSettings(); } else if (reopen === 'profile') renderProfile(); else if (reopen === 'exam') { tab = 'exam'; renderExamTab(); } else renderLearn();
   if (S.onboarded && !reopen) setTimeout(() => streakPop('remind'), 600);
   if (S.onboarded) enExamNote(); // new learners see it when onboarding ends, after they picked the course
   goFromReminder(new URLSearchParams(location.search).get('go'));

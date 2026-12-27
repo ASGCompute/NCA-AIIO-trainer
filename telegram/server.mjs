@@ -18,6 +18,7 @@ const app = createApp({
   cronSecret: process.env.CRON_SECRET || '',
   adminStatsSecret: process.env.ADMIN_STATS_SECRET || process.env.CRON_SECRET || '',
   extraOrigins: (process.env.EXTRA_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
+  webappUrl: process.env.WEBAPP_URL || undefined,
   log,
 });
 

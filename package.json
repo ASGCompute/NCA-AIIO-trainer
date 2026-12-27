@@ -1,7 +1,7 @@
 {
   "name": "asg-academy-mcp",
   "version": "1.0.0",
-  "description": "ASG Academy: MCP tutor server and machine-readable course packs for AI infrastructure certification exams (NVIDIA, AMD and more). Unofficial.",
+  "description": "ASG Academy: MCP tutor server and machine-readable course packs for AI infrastructure certification exams (NVIDIA, AMD and more). Independent educational platform.",
   "license": "MIT",
   "bin": { "asg-academy-mcp": "mcp/server.mjs" },
   "engines": { "node": ">=18" },
@@ -10,6 +10,7 @@
     "mcp:http": "node mcp/server.mjs --http",
     "telegram": "node telegram/server.mjs",
     "packs": "node tools/agent-pack.mjs",
+    "reference": "node tools/build-reference.mjs",
     "test": "node --test tests/*.test.mjs telegram/test-50-scenarios.mjs"
   },
   "repository": { "type": "git", "url": "https://github.com/ASGCompute/NCA-AIIO-trainer.git" },

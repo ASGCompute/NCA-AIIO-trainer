@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
+<script src="../scroll-top.js"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASG Academy — Privacy policy</title>
@@ -17,12 +19,57 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#0A0B0E">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../landing.css">
 <link rel="stylesheet" href="legal.css">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('asg-academy-theme');
+      var theme = stored === 'light' || stored === 'dark'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+
 </head>
 <body>
-<main>
-<nav><a href="#en">English</a><a href="#ru">Русский</a><a href="#es">Español</a><span class="muted">·</span><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="../">ASG Academy</a></nav>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="wordmark" href="/" aria-label="ASG Academy home">
+      <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+      <span class="wordmark-academy">Academy</span>
+    </a>
+    <nav class="nav-links" id="primary-nav" aria-label="Primary">
+      <a href="/#tracks">Tracks</a>
+      <a href="/reference/">Reference</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about/">About</a>
+      <a href="/teams/">Teams</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.6M19.4 12H21M4.9 19.1 6 18M18 6l1.1-1.1"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 13.2A6.4 6.4 0 0 1 10.8 4.8 7.2 7.2 0 1 0 19.2 14a6.3 6.3 0 0 1-2.7-.8z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <svg class="nav-toggle-icon icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="nav-toggle-icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<nav><a href="#en">English</a><a href="#ru">Русский</a><a href="#es">Español</a><a href="#vi">Tiếng Việt</a><span class="muted">·</span><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="../">ASG Academy</a></nav>
 
 <section id="en" lang="en">
 <h1>ASG Academy: privacy policy and support</h1>
@@ -86,7 +133,7 @@
 <p>Questions, mistakes in a question or feature requests: <a href="mailto:support@asgcompute.com">support@asgcompute.com</a> or <a href="https://github.com/ASGCompute/NCA-AIIO-trainer/issues">GitHub issues</a>.</p>
 
 <h2>Disclaimer</h2>
-<p>ASG Academy is an independent, unofficial study app by ASG Compute. It is not affiliated with, endorsed or sponsored by NVIDIA Corporation or AMD. NVIDIA, AMD and the names of their certifications are trademarks of their owners and are used only to describe the exams this app helps you prepare for.</p>
+<p>ASG Academy is an independent educational platform by ASG Compute. It is not affiliated with, endorsed or sponsored by NVIDIA Corporation or AMD. NVIDIA, AMD and the names of their certifications are trademarks of their owners and are used only to describe the exams this app helps you prepare for.</p>
 </section>
 
 <section id="ru" lang="ru">
@@ -151,7 +198,7 @@
 <p>Вопросы, ошибки в заданиях и пожелания: <a href="mailto:support@asgcompute.com">support@asgcompute.com</a> или <a href="https://github.com/ASGCompute/NCA-AIIO-trainer/issues">GitHub issues</a>.</p>
 
 <h2>Отказ от ответственности</h2>
-<p>ASG Academy — независимое неофициальное учебное приложение ASG Compute. Оно не связано с NVIDIA Corporation или AMD и не одобрено ими. NVIDIA, AMD и названия их сертификаций — товарные знаки их владельцев и используются только для указания экзаменов.</p>
+<p>ASG Academy — независимая образовательная платформа ASG Compute. Она не связана с NVIDIA Corporation или AMD и не одобрена ими. NVIDIA, AMD и названия их сертификаций — товарные знаки их владельцев и используются только для указания экзаменов.</p>
 </section>
 
 <section id="es" lang="es">
@@ -216,8 +263,123 @@
 <p>Preguntas, errores o sugerencias: <a href="mailto:support@asgcompute.com">support@asgcompute.com</a> o <a href="https://github.com/ASGCompute/NCA-AIIO-trainer/issues">GitHub issues</a>.</p>
 
 <h2>Aviso</h2>
-<p>ASG Academy es una app de estudio independiente y no oficial de ASG Compute. No está afiliada, respaldada ni patrocinada por NVIDIA Corporation ni AMD. NVIDIA, AMD y los nombres de sus certificaciones son marcas de sus propietarios y se usan solo para describir los exámenes.</p>
+<p>ASG Academy es una plataforma educativa independiente de ASG Compute. No está afiliada, respaldada ni patrocinada por NVIDIA Corporation ni AMD. NVIDIA, AMD y los nombres de sus certificaciones son marcas de sus propietarios y se usan solo para describir los exámenes.</p>
+</section>
+
+<section id="vi" lang="vi">
+<h1>ASG Academy: quyền riêng tư và hỗ trợ</h1>
+<p class="muted">Cập nhật ngày 25 tháng 12 năm 2026. Chính sách này áp dụng cho website ASG Academy và ứng dụng trên iPhone, iPad. Nếu các bản dịch khác nhau, bản tiếng Anh được ưu tiên.</p>
+
+<h2>Chúng tôi là ai</h2>
+<p>ASG Academy do ASG Compute Inc. vận hành, một công ty tại Delaware (8 The Green, Ste B, Dover, DE 19901, USA). Liên hệ: <a href="mailto:support@asgcompute.com">support@asgcompute.com</a>.</p>
+
+<h2>Tóm tắt</h2>
+<ul>
+<li>Tài khoản là tùy chọn. Việc học miễn phí và không cần cung cấp dữ liệu cá nhân.</li>
+<li>Nếu không đăng nhập, tiến độ, cài đặt và chuỗi ngày chỉ lưu trên thiết bị của bạn. Nếu đăng nhập, chúng tôi giữ một bản sao để đồng bộ giữa các thiết bị và trợ lý AI của bạn.</li>
+<li>Không quảng cáo, không theo dõi, không phân tích bên thứ ba. Chúng tôi không bán hay chia sẻ dữ liệu để tiếp thị. Nhiều nhất chỉ có bộ đếm sử dụng ẩn danh mà bạn có thể tắt.</li>
+<li>Nếu bạn mua Pro, Stripe xử lý thanh toán. Chúng tôi chỉ giữ những gì cần để xác nhận giao dịch.</li>
+</ul>
+
+<h2>Dữ liệu ở lại trên thiết bị</h2>
+<p>Tiến độ, câu trả lời, lịch ôn, chuỗi ngày, cài đặt, ngôn ngữ và khóa Pro được lưu trong bộ nhớ cục bộ của trình duyệt hoặc ứng dụng. Trừ khi bạn đăng nhập, chúng không được gửi cho chúng tôi. Nếu bạn xóa dữ liệu trang hoặc gỡ ứng dụng, chúng cũng bị xóa. Dùng “Sao chép mã” trong Hồ sơ để giữ bản sao lưu.</p>
+<p>Nhắc học trong ứng dụng iOS là thông báo được lên lịch trên thiết bị. Không có thông báo đẩy và không có token thông báo.</p>
+
+<h2>Nếu bạn tạo tài khoản</h2>
+<p>Bạn có thể đăng nhập bằng email (chúng tôi gửi mã dùng một lần) hoặc bằng Google (chúng tôi chỉ nhận địa chỉ email từ Google). Chúng tôi lưu địa chỉ email, cách bạn đăng nhập, thời điểm tạo và dùng tài khoản lần cuối, tiến độ đã đồng bộ của từng khóa (câu trả lời, lịch ôn, XP, chuỗi ngày, cài đặt), khóa Pro nếu có, và những trợ lý AI bạn đã kết nối. Mã đăng nhập và token truy cập chỉ được lưu dưới dạng băm một chiều. Dữ liệu này nằm trên máy chủ của chúng tôi tại Fly.io ở Frankfurt, Đức, và chỉ dùng để đồng bộ tiến độ và để trợ lý AI dạy bạn. Dữ liệu không dùng cho quảng cáo và không chia sẻ với bên khác.</p>
+<p>Bạn có thể xóa tài khoản bất cứ lúc nào trong Cài đặt → Tài khoản → Xóa tài khoản. Việc này xóa ngay tài khoản, tiến độ đã đồng bộ và mọi kết nối trợ lý khỏi máy chủ. Tiến độ trên thiết bị vẫn còn cho đến khi bạn xóa.</p>
+
+<h2>Bộ đếm sử dụng ẩn danh</h2>
+<p>Để biết bài học và màn hình nào hữu ích, ứng dụng có thể gửi bộ đếm ẩn danh tới máy chủ của chúng tôi (asg-aiio-billing.fly.dev), ví dụ “đã xong một bài” hoặc bạn thấy phiên bản màn hình nào. Mỗi bộ đếm gửi tối đa một lần trên mỗi thiết bị. Chúng không chứa tên, email, ID thiết bị, câu trả lời hay tiến độ. Phiên bản màn hình được chọn ngẫu nhiên và giữ trên thiết bị. Địa chỉ IP không được lưu; chúng chỉ nằm trong bộ nhớ trong thời gian ngắn để giới hạn số yêu cầu mỗi phút. Bạn có thể tắt bộ đếm trong Cài đặt → Quyền riêng tư, và chúng tự tắt nếu trình duyệt gửi Do Not Track hoặc Global Privacy Control.</p>
+
+<h2>Nếu bạn mua Pro hoặc chỗ cho nhóm</h2>
+<p>Thanh toán do <a href="https://stripe.com/privacy">Stripe</a> xử lý. Trên trang thanh toán của Stripe, bạn cung cấp email, thông tin thẻ, tên trên thẻ và quốc gia. Chúng tôi không bao giờ thấy hay lưu số thẻ. Stripe bán Pro với tư cách merchant of record (Stripe Managed Payments), nên họ cũng dùng dữ liệu thanh toán theo chính sách riêng, ví dụ để kiểm tra thuế và gian lận.</p>
+<p>Từ Stripe, chúng tôi nhận và giữ trong tài khoản Stripe: địa chỉ email, quốc gia, gói bạn mua, giá, ngày và trạng thái thanh toán, cùng vài dấu hiệu kỹ thuật (gói, ngày hết hạn, ID thanh toán, và giao dịch có bị hoàn tiền hay tranh chấp không). Với gói nhóm, chúng tôi cũng giữ số chỗ đã cấp và chỗ đã thu hồi.</p>
+<p>Sau khi mua, bạn nhận khóa Pro. Đó là mã đã ký, chứa ID khách hàng Stripe, gói và ngày hết hạn. Khóa của thành viên nhóm có thể chứa tên ngắn mà quản trị viên nhập khi cấp. Tên nhân viên không được lưu trên máy chủ của chúng tôi; danh sách tên ở lại trên thiết bị của quản trị viên.</p>
+<p>Khi ứng dụng kiểm tra khóa còn hiệu lực, nó gửi khóa tới dịch vụ thanh toán (asg-aiio-billing.fly.dev). Chúng tôi chỉ dùng việc này để xác nhận quyền truy cập, hủy quyền sau khi hoàn tiền, và để bạn quản lý đăng ký trên cổng khách hàng của Stripe.</p>
+<p>Chúng tôi giữ hồ sơ mua hàng theo thời hạn kế toán và thuế, 7 năm.</p>
+
+<h2>Nhà cung cấp dịch vụ</h2>
+<ul>
+<li><b>GitHub Pages</b> lưu trữ website. GitHub có thể ghi địa chỉ IP khi bạn tải trang (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">tuyên bố quyền riêng tư của GitHub</a>).</li>
+<li><b>Fly.io</b> lưu trữ dịch vụ thanh toán tại Frankfurt, Đức. Nhật ký yêu cầu có thể chứa địa chỉ IP trong thời gian ngắn.</li>
+<li><b>Stripe</b> xử lý thanh toán và lưu hồ sơ thanh toán.</li>
+<li><b>Resend</b> gửi email mã đăng nhập; họ nhận địa chỉ email và mã của bạn.</li>
+<li><b>Google</b>, nếu bạn chọn “Tiếp tục với Google”, xác nhận địa chỉ email với chúng tôi.</li>
+</ul>
+<p>Một số nhà cung cấp ở Hoa Kỳ, nên dữ liệu có thể được xử lý tại đó theo biện pháp bảo vệ của họ.</p>
+
+<h2>Liên kết tới trang khác</h2>
+<p>Liên kết video mở YouTube trên trình duyệt hoặc ứng dụng YouTube, liên kết kỳ thi mở trang NVIDIA hoặc AMD. Chính sách quyền riêng tư của họ áp dụng tại đó.</p>
+
+<h2>Tác nhân AI và máy chủ MCP</h2>
+<p>Nếu bạn kết nối trợ lý AI của mình (ví dụ Claude hoặc ChatGPT) với ASG Academy, nhà cung cấp trợ lý xử lý hội thoại theo chính sách của họ. Khi kết nối, bạn đăng nhập tài khoản ASG Academy và cho phép trợ lý đọc cũng như cập nhật tiến độ; máy chủ của chúng tôi gửi nội dung khóa học, bài kiểm tra và tiến độ, đồng thời ghi câu trả lời. Bạn có thể ngắt kết nối trợ lý trong Cài đặt → Tài khoản.</p>
+
+<h2>Quyền của bạn</h2>
+<p>Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu mua hàng chúng tôi đang giữ, hoặc phản đối việc sử dụng, bằng cách viết tới <a href="mailto:support@asgcompute.com">support@asgcompute.com</a>. Chúng tôi có thể cần giữ một số hồ sơ để tuân thủ luật thuế. Nếu bạn ở EU, Vương quốc Anh hoặc khu vực có luật bảo vệ dữ liệu, bạn cũng có thể khiếu nại tới cơ quan bảo vệ dữ liệu địa phương. Cơ sở pháp lý để xử lý dữ liệu mua hàng: thực hiện hợp đồng với bạn và nghĩa vụ pháp lý.</p>
+
+<h2>Trẻ em</h2>
+<p>ASG Academy dành cho người chuẩn bị kỳ thi CNTT chuyên nghiệp. Việc mua dành cho người lớn hoặc khi có sự cho phép của phụ huynh.</p>
+
+<h2>Thay đổi</h2>
+<p>Nếu chính sách này thay đổi, chúng tôi sẽ cập nhật ngày ở trên và, với thay đổi quan trọng, báo trong ứng dụng.</p>
+
+<h2>Hỗ trợ</h2>
+<p>Câu hỏi, lỗi trong đề hoặc đề xuất tính năng: <a href="mailto:support@asgcompute.com">support@asgcompute.com</a> hoặc <a href="https://github.com/ASGCompute/NCA-AIIO-trainer/issues">GitHub issues</a>.</p>
+
+<h2>Tuyên bố</h2>
+<p>ASG Academy là nền tảng giáo dục độc lập của ASG Compute. Ứng dụng không liên kết, không được NVIDIA Corporation hay AMD chứng thực hoặc tài trợ. NVIDIA, AMD và tên các chứng chỉ của họ là thương hiệu của chủ sở hữu và chỉ dùng để mô tả các kỳ thi mà ứng dụng giúp bạn chuẩn bị.</p>
 </section>
 </main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wordmark" href="/" aria-label="ASG Academy home">
+          <svg class="wordmark-asg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047.84 265" aria-hidden="true" focusable="false"><path fill="#FF6A13" d="M 205.38 0.00 L 0.00 265.00 L 70.85 265.00 L 205.38 91.42 L 339.90 265.00 L 410.75 265.00 Z M 725.50 5.00 L 725.50 61.00 L 506.90 61.00 C 487.90 61.00 479.90 69.00 479.90 83.00 C 479.90 97.00 488.90 105.00 507.90 105.00 L 635.50 105.00 C 694.50 105.00 725.50 133.00 725.50 184.00 C 725.50 235.00 692.50 265.00 633.50 265.00 L 423.90 265.00 L 380.50 209.00 L 633.50 209.00 C 657.50 209.00 669.50 201.00 669.50 185.00 C 669.50 168.00 658.50 161.00 635.50 161.00 L 507.90 161.00 C 452.90 161.00 423.90 133.00 423.90 83.00 C 423.90 34.00 454.90 5.00 506.90 5.00 L 725.50 5.00 Z M 1047.84 5.00 L 1047.84 61.00 L 872.84 61.00 C 821.84 61.00 794.84 89.00 794.84 135.00 C 794.84 181.00 822.84 209.00 872.84 209.00 L 991.84 209.00 L 991.84 160.00 L 893.84 160.00 L 893.84 107.00 L 1047.84 107.00 L 1047.84 265.00 L 872.84 265.00 C 789.84 265.00 738.84 214.00 738.84 135.00 C 738.84 56.00 789.84 5.00 872.84 5.00 L 1047.84 5.00 Z"/></svg>
+          <span class="wordmark-academy">Academy</span>
+        </a>
+        <p class="kicker foot-kicker">Start learning anywhere</p>
+        <h2 class="foot-title">Web App, Telegram, iOS.</h2>
+        <div class="platforms">
+          <a class="btn btn-primary" href="/app/">Web App</a>
+          <a class="btn btn-ghost" href="https://t.me/asg_academy_bot/app"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram Mini App</a>
+          <button class="btn btn-ghost" type="button" data-ios-open><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> iOS App</button>
+        </div>
+      </div>
+      <div class="foot-side">
+        <div class="foot-links">
+          <a href="/">ASG Academy</a>
+          <a href="/about/">About</a>
+          <a href="/teams/">Teams</a>
+          <a href="/reference/">Reference hub</a>
+          <a href="/guides/">Guides</a>
+          <a href="/reference/rack-power-calculator/">Rack calculator</a>
+          <a href="/ai/">MCP &amp; agents</a>
+          <a href="https://asgcompute.com/">ASG Compute Inc.</a>
+          <a href="/legal/privacy.html">Privacy</a>
+          <a href="/legal/terms.html">Terms</a>
+          <a href="/legal/refunds.html">Refunds</a>
+        </div>
+      </div>
+    </div>
+    <p class="legal">NVIDIA, AMD, and related trademarks are the property of their respective owners. Independent educational platform.</p>
+    <p class="inst-contact">Team training, university pilots, and vendor partnerships: <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a></p>
+  </div>
+</footer>
+<div class="modal-backdrop" data-ios-modal hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <p class="kicker">iOS App</p>
+    <h2 id="ios-title">iPhone and iPad study app</h2>
+    <p>ASG Academy has a native iOS app with the same courses and progress as the web trainer. A public App Store listing is not linked from this site yet.</p>
+    <p>Use the Web App or Telegram Mini App now. For TestFlight access or a device rollout, write to <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a>.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="/app/">Open Web App</a>
+      <button class="btn btn-ghost" type="button" data-ios-close>Close</button>
+    </div>
+  </div>
+</div>
+<script src="../site-lang.js"></script>
+<script src="../landing.js"></script>
 </body>
 </html>

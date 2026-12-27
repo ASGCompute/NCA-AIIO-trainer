@@ -104,8 +104,8 @@ const CERTS = [
   // AMD ROCm Certified (developer.amd.com/rocm-certified): Associate is live and free; Professional and Expert are announced.
   { zone: 'AMD ROCm Certified', vendor: 'AMD', items: [
     { code: 'ROCM-CA', name: 'ROCm Certified Associate', lvl: 'Associate', price: tr('Бесплатно'), dur: tr('1 ч'), vendor: 'AMD' },
-    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: '—', dur: tr('с I кв. 2027'), vendor: 'AMD' },
-    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: '—', dur: tr('капстоун, 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CP', name: 'ROCm Certified Professional', lvl: 'Professional', price: tr('скоро'), dur: tr('с I кв. 2027'), vendor: 'AMD' },
+    { code: 'ROCM-CE', name: 'ROCm Certified Expert', lvl: 'Expert', price: tr('скоро'), dur: tr('капстоун, 2027'), vendor: 'AMD' },
   ] },
 ];
 const COURSE = (() => {
@@ -119,4 +119,5 @@ function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
 // qru: Russian translations of a vendor course's English exam questions and options (Russian learners only).
+// Spanish and Vietnamese question translations live in lang/es.js, lang/vi.js and each course's lang-es.js / lang-vi.js.
 (CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.qru && LANG === 'ru' ? [CM.qru] : [], CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));

@@ -9,7 +9,7 @@ import { packFromRaw, packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION } fro
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export { packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION };
-export const LANGS = ['en', 'ru', 'es'];
+export const LANGS = ['en', 'ru', 'es', 'vi'];
 
 const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 

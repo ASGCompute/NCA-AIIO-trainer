@@ -3,7 +3,7 @@
   "short_name": "ASG Academy",
   "description": "AI infrastructure lessons in 5 minutes a day: GPUs, networks and AI data centers, step by step. Courses on NVIDIA, AMD and ASG Compute technologies.",
   "lang": "en",
-  "start_url": "./",
+  "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

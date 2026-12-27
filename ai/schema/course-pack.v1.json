@@ -18,7 +18,7 @@
         "name": { "type": "string" },
         "vendor": { "type": ["string", "null"] },
         "track": { "type": ["string", "null"] },
-        "language": { "enum": ["en", "ru", "es"], "description": "Language of explanations, notes and flashcards." },
+        "language": { "enum": ["en", "ru", "es", "vi"], "description": "Language of explanations, notes and flashcards." },
         "examLanguage": { "type": "string" },
         "exam": { "type": "object", "properties": { "questions": { "type": ["integer", "null"] }, "minutes": { "type": ["integer", "null"] }, "url": { "type": ["string", "null"] }, "officialCourse": { "type": ["string", "null"] }, "passingScoreNote": { "type": "string" } } },
         "counts": { "type": "object" },
