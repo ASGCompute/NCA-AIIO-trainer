@@ -1049,6 +1049,7 @@ function check() {
   const r = (Date.now() - (L.qAt || L.t0)) / 1000 > 30 ? 2 : 3;
   if (it.type === 'mcq') { ok = it.order[L.sel] === 0; grade(it.id, ok, r); }
   else { ok = (L.sel === 0) === it.truth; grade(it.g, ok, r); }
+  try { if (window.ASGAnalytics) { const q = QBY[it.id] || QBY[it.g] || {}; ASGAnalytics.track('quiz_answer', { course: COURSE, topic: q.t || '', correct: !!ok }); } } catch (e) {}
   L.conf = '';
   resolve(ok);
 }
@@ -1410,6 +1411,7 @@ function startExam() {
     exam = { items: shuffle(items).map(x => ({ id: x.id, order: shuffle([0, 1, 2, 3]), a: null, f: false })), i: 0, end: Date.now() + CM.exam.min * MIN, confirm: false, grid: false, w10: false, w1: false };
     storeExam();
   }
+  try { if (window.ASGAnalytics && exam) ASGAnalytics.track('mock_exam_start', { course: COURSE, questions: exam.items.length }); } catch (e) {}
   renderExam();
 }
 let tickT;
@@ -1457,6 +1459,7 @@ function finishExam(timedOut) {
   if (counts) S.exams.push({ at: Date.now(), score, by });
   S.stats.answered += answered.length; S.stats.correct += correct;
   const dfail = domFail(by), pass = score >= PASS && !dfail.length;
+  try { if (window.ASGAnalytics) ASGAnalytics.track('mock_exam_submit', { course: COURSE, score: Math.round(score * 1000) / 1000, passed: pass, timed_out: !!timedOut }); } catch (e) {}
   if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
   if (counts && typeof PRO !== 'undefined') PRO.moment('exam', { pass, score });
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.

@@ -10,7 +10,8 @@ const CACHE_MS = 5 * 60 * 1000;
 export function createApp({ stripe, secret, webhookSecret, appUrl, origins = [], now = () => Date.now(), log = console, ab = null, trialDays }) {
   if (!stripe) throw new Error('stripe client required');
   if (!secret || secret.length < 32) throw new Error('LICENSE_SECRET must be at least 32 characters');
-  const allowed = new Set([new URL(appUrl).origin, ...origins]);
+  // Both public Academy origins are always allowed, whatever APP_URL is set to on Fly.
+  const allowed = new Set([new URL(appUrl).origin, 'https://learn.asgcompute.com', 'https://asgcompute.github.io', ...origins]);
   const cache = new Map(); // customer id -> Map(plan:until -> { at, pro, plan, until, reason })
   const priceCache = new Map(); // lookup key -> price
   const upgradeUrl = appUrl.replace(/#.*$/, '') + '#pro';
