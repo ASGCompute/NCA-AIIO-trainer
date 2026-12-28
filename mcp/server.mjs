@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from '
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { academyWeb } from './academy-web.mjs';
+import { adminStats } from './stats.mjs';
 import { createServer } from 'node:http';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -494,6 +495,7 @@ function http(port) {
   createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); res.end(); return; }
+    if (adminStats(req, res, url, { users: acc.db.users })) return;
     if (academyWeb(req,res,url)) return;
     if (req.method === 'OPTIONS') return send(res, 204);
     if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, login: { email: acc.mailOn(), google: acc.googleOn() }, docs: APP_URL + 'ai/#mcp' });

@@ -147,6 +147,7 @@ async function sync({ quiet = true } = {}) {
   } finally { busy = false; }
 }
 async function signedIn(r) {
+  try { const u = r && r.user, via = u && Array.isArray(u.via) ? u.via : []; if (window.ASGAnalytics) ASGAnalytics.track(u && typeof u.created === 'number' && Date.now() - u.created < 10 * 60e3 ? 'signup' : 'login', { method: via.length === 1 ? via[0] : via.includes('google') ? 'google' : via[0] || 'unknown' }); } catch (e) {}
   acc = { token: r.token, email: r.user.email, user: r.user }; store();
   close(); toast(t('Вход выполнен'));
   if (await sync()) return location.reload(); // pick up progress from other devices
