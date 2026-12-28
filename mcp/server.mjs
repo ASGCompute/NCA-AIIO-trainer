@@ -22,7 +22,7 @@ import { authPage, pickLang, codePage } from './auth-pages.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8'));
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const UI_URI = 'ui://asg-academy/tutor.html';
+const UI_URI = 'ui://asg-academy/tutor-v2.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const LANGUAGE = { en: 'English', ru: 'Russian', es: 'Spanish', vi: 'Vietnamese', pt: 'Brazilian Portuguese', ar: 'Arabic', id: 'Indonesian' };
 const DEFAULT_LANG = LANGS.includes(process.env.NCA_LANG) ? process.env.NCA_LANG : 'en';
@@ -300,7 +300,7 @@ function resources() {
 }
 let UI_HTML = null;
 function readResource(uri) {
-  if (uri === UI_URI) {
+  if (uri === UI_URI || uri === 'ui://asg-academy/tutor.html') {
     UI_HTML = UI_HTML || readFileSync(join(HERE, 'ui', 'tutor.html'), 'utf8').replace('/*FIGCSS*/', () => { try { return readFileSync(join(HERE, '..', 'figs', 'view.css'), 'utf8').replace(/<\/style/gi, ''); } catch (e) { return ''; } });
     return { contents: [{ uri, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } }, 'openai/widgetPrefersBorder': true, 'openai/widgetDescription': 'Interactive study cards for the ASG Academy tutor.' } }] };
   }

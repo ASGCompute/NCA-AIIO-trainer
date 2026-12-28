@@ -482,11 +482,23 @@ async function demoTool(name, a) {
 // ── start ──
 pickLang(params.get('lang') || navigator.language);
 if (DEMO) { const v = params.get('view') || 'quiz'; go({ quiz: 'get_quiz', progress: 'get_progress', lesson: 'get_lesson', exam: 'start_mock_exam', courses: 'list_courses', diagram: 'get_diagram' }[v] || 'get_quiz', { count: 5, topic: params.get('topic') || undefined }); }
-else if (window.openai && window.openai.toolOutput) { theme({ theme: window.openai.theme, locale: window.openai.locale }); show(window.openai.toolOutput); }
 else {
-  rpc('ui/initialize', { appInfo: { name: 'ASG Academy tutor', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
-    .then(r => { hostReady = true; theme(r && r.hostContext); notify('ui/notifications/initialized', {}); })
-    .catch(() => { if (window.openai && window.openai.toolOutput) show(window.openai.toolOutput); });
+  // ChatGPT may prefill toolOutput and still require the standard MCP Apps handshake.
+  const fallback = () => {
+    if (!current && window.openai?.toolOutput?.kind) {
+      theme({ theme: window.openai.theme, locale: window.openai.locale });
+      show(window.openai.toolOutput);
+    }
+  };
+  rpc('ui/initialize', { appInfo: { name: 'ASG Academy tutor', version: '1.0.1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+    .then(r => {
+      hostReady = true;
+      notify('ui/notifications/initialized', {});
+      theme(r?.hostContext);
+      if (current?.lang) pickLang(current.lang);
+    }).catch(fallback);
+  window.addEventListener('openai:set_globals', () => { if (!hostReady) fallback(); });
+  setTimeout(fallback, 800);
 }
 })();
 </script>

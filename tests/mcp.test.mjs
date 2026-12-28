@@ -120,7 +120,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.ok(dg.structuredContent.parts.length > 2);
     assert.match((await c.tool('get_diagram', { course: 'dcb' })).content[0].text, /diagrams in DC-BUILD/);
     tools.forEach(t => { assert.equal(t.inputSchema.type, 'object'); assert.ok(t.description.length > 20); assert.ok(t.annotations); });
-    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor.html');
+    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor-v2.html');
 
     const quiz = await c.tool('get_quiz', { course: 'aiio', count: 3, lang: 'ru' });
     assert.equal(quiz.structuredContent.questions.length, 3);
@@ -158,7 +158,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const imp = await c.tool('import_app_progress', { code: exp.structuredContent.appCode });
     assert.equal(imp.structuredContent.course, 'aiio');
 
-    const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor.html' })).result.contents[0];
+    const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor-v2.html' })).result.contents[0];
     assert.equal(ui.mimeType, 'text/html;profile=mcp-app');
     assert.match(ui.text, /ui\/initialize/);
     assert.doesNotMatch(ui.text, /<script[^>]+src=|<link[^>]+href="http/, 'UI is self-contained');
