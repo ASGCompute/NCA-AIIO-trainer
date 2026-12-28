@@ -76,7 +76,13 @@ test('analytics.js is loaded on the landing and the app, and cached by the servi
   assert.match(sw, /'\.\/analytics\.js'/);
   assert.ok(Number(sw.match(/aiio-path-v(\d+)/)[1]) >= 140);
   const a = readFileSync(join(ROOT, 'analytics.js'), 'utf8');
-  assert.doesNotMatch(a, /googletagmanager\.com\/gtag|posthog\.init|<script/);
+  assert.match(a, /G-5HT4D6222P/);
+  assert.match(a, /phc_bJc9qHjtLfq2Fk8w421fsWPk57ZL7a9AXtfeigYUr4R/);
+  assert.match(a, /https:\/\/us\.i\.posthog\.com/);
+  const privacy = readFileSync(join(ROOT, 'legal/privacy.html'), 'utf8');
+  assert.doesNotMatch(privacy, /no third-party analytics/);
+  assert.match(privacy, /<script src="\.\.\/analytics\.js"><\/script>/);
+  assert.equal((privacy.match(/PostHog/g) || []).length >= 14, true);
 });
 
 test('analytics.js captures UTMs and records page_view without throwing when storage is blocked', () => {
@@ -110,4 +116,49 @@ test('analytics.js captures UTMs and records page_view without throwing when sto
   vm.createContext(blocked);
   vm.runInContext(code, blocked);
   assert.equal(blocked.ASGAnalytics.events()[0].event, 'page_view');
+});
+
+function vmEnv(consentValue, extra = {}) {
+  const store = {};
+  if (consentValue) store['asg-analytics-consent'] = consentValue;
+  const scripts = [];
+  const mk = () => ({ setAttribute() {}, appendChild() {}, style: {}, parentNode: null });
+  const doc = {
+    referrer: '', readyState: 'complete', documentElement: { getAttribute: () => 'en' },
+    addEventListener() {}, createElement: mk, getElementById: () => null, querySelector: () => null,
+    getElementsByTagName: () => [{ parentNode: { insertBefore: (n) => scripts.push(n.src) } }],
+    head: { appendChild: (n) => { if (n.src) scripts.push(n.src); } }, body: { appendChild() {} },
+  };
+  const win = {
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    location: { search: '?utm_source=li', pathname: '/app/', origin: 'https://learn.asgcompute.com' },
+    document: doc, navigator: {}, addEventListener() {}, dispatchEvent: () => true,
+    CustomEvent: class { constructor(n, o) { this.detail = o && o.detail; } },
+    URLSearchParams, URL, ...extra,
+  };
+  win.window = win;
+  vm.createContext(win);
+  vm.runInContext(readFileSync(join(ROOT, 'analytics.js'), 'utf8'), win);
+  return { win, store, scripts };
+}
+
+test('GA4 and PostHog load only after consent, and Decline disables both', () => {
+  const none = vmEnv(null);
+  assert.deepEqual(none.scripts, []);
+  none.win.ASGAnalytics.setConsent('granted');
+  assert.ok(none.scripts.some(s => s.includes('googletagmanager.com/gtag/js?id=G-5HT4D6222P')));
+  assert.ok(none.scripts.some(s => s.includes('us.i.posthog.com/static/array.js')));
+  const names = none.win.dataLayer.map(a => a && a[1]);
+  assert.ok(names.includes('page_view'), 'early page_view replayed to GA4');
+
+  const denied = vmEnv('denied');
+  assert.deepEqual(denied.scripts, []);
+  assert.equal(denied.win['ga-disable-G-5HT4D6222P'], true);
+
+  const granted = vmEnv('granted');
+  granted.win.ASGAnalytics.track('quiz_answer', { correct: true });
+  assert.ok(granted.win.dataLayer.some(a => a[0] === 'event' && a[1] === 'quiz_answer'));
+  granted.win.ASGAnalytics.setConsent('denied');
+  assert.equal(granted.win['ga-disable-G-5HT4D6222P'], true);
+  assert.equal(granted.store['asg-analytics-consent'], 'denied');
 });
