@@ -1,7 +1,7 @@
 // Pure pack builder shared by Node (mcp/content.mjs) and the browser (agent.js imports it). No Node APIs here.
 import { TUTOR } from './tutor-text.mjs';
 // Hosted MCP server: one address to add as a connector in Claude, ChatGPT and other assistants.
-export const MCP_URL = 'https://asg-academy-mcp.fly.dev/mcp';
+export const MCP_URL = 'https://learn.asgcompute.com/mcp';
 
 export const APP_URL = 'https://learn.asgcompute.com/';
 export const SCHEMA_VERSION = 1;

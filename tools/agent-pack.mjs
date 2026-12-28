@@ -17,7 +17,7 @@ const problems = [];
 const warn = m => problems.push(m);
 const courses = listCourses({ warn });
 const now = new Date().toISOString();
-const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { transport: 'streamable-http', url: 'https://asg-academy-mcp.fly.dev/mcp', docs: APP_URL + 'ai/#mcp' }, courses: [] };
+const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { transport: 'streamable-http', url: 'https://learn.asgcompute.com/mcp', docs: APP_URL + 'ai/#mcp' }, courses: [] };
 
 function validate(p, tag) {
   const ids = new Set();
@@ -64,7 +64,7 @@ const llms = [
   ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
   '## MCP server',
   '',
-  `- [Connect](${APP_URL}ai/#mcp): add https://asg-academy-mcp.fly.dev/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
+  `- [Connect](${APP_URL}ai/#mcp): add https://learn.asgcompute.com/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
   '',
   '## Articles',
   '',

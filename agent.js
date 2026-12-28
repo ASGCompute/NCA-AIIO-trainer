@@ -5,7 +5,7 @@
 'use strict';
 const SITE = 'https://learn.asgcompute.com/';
 // Address of the hosted MCP server; empty until it is deployed (then ChatGPT and claude.ai can connect by URL).
-const REMOTE = 'https://asg-academy-mcp.fly.dev/mcp';
+const REMOTE = 'https://learn.asgcompute.com/mcp';
 // Personal connector address: ?u= keeps the learner's progress in every new chat without an account (one id per device).
 const MY = (() => {
   try {

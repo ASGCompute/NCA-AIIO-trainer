@@ -1,10 +1,10 @@
 .git
 shots
-figs/3d
 figs-src
-fonts
-icons
-ai
 tests
-*.png
 node_modules
+**/.env*
+**/.DS_Store
+**/__pycache__
+ai/packs
+llms.txt

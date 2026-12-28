@@ -7,10 +7,17 @@ No dependencies, Node.js 18+. Docs and a live demo of the interactive cards: htt
 
 | Client | Setup |
 | --- | --- |
-| Claude Desktop, Cursor | `{"mcpServers": {"asg-academy": {"command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"], "env": {"NCA_LANG": "ru"}}}}` |
-| Claude Code | `claude mcp add asg-academy -e NCA_LANG=ru -- npx -y github:ASGCompute/NCA-AIIO-trainer` |
-| VS Code (`.vscode/mcp.json`) | `{"servers": {"asg-academy": {"type": "stdio", "command": "npx", "args": ["-y", "github:ASGCompute/NCA-AIIO-trainer"]}}}` |
-| Remote (ChatGPT, claude.ai) | Connector URL `https://asg-academy-mcp.fly.dev/mcp` (hosted on Fly.io). Self-host: `node mcp/server.mjs --http --port 8787`, then `https://<host>/mcp`; deploy with `fly deploy --local-only --config mcp/fly.toml --dockerfile mcp/Dockerfile` |
+| Claude, ChatGPT | Add `https://learn.asgcompute.com/mcp` as a remote connector. |
+| Claude Code | `claude mcp add --transport http asg-academy https://learn.asgcompute.com/mcp` |
+| Cursor | `{"mcpServers":{"asg-academy":{"url":"https://learn.asgcompute.com/mcp"}}}` |
+| VS Code | `{"servers":{"asg-academy":{"type":"http","url":"https://learn.asgcompute.com/mcp"}}}` |
+| Gemini CLI | `{"mcpServers":{"asg-academy":{"httpUrl":"https://learn.asgcompute.com/mcp"}}}` |
+
+Use the personalized URL from [Academy AI](https://learn.asgcompute.com/ai/#mcp) for persistent anonymous progress. Keep the query string private.
+
+## Production
+
+The Fly app serves the Academy website on the learn.asgcompute.com host and handles Streamable HTTP at /mcp. Browser navigation to /mcp opens the setup page. The previous Fly hostname continues to serve existing clients. The Pages workflow builds a separate copy. To publish the website and server to Fly, run `fly deploy --config mcp/fly.toml --dockerfile mcp/Dockerfile` from a clean checkout at the repository root. The image builds the article editions, reference and course packs. Keep the academy_data volume mounted at /data.
 
 Environment: `NCA_LANG` (en, ru, es, vi, pt, ar, id; language of explanations, questions stay English), `NCA_STATE` (stdio progress file, default `~/.nca-trainer/state.json`), `NCA_STATE_DIR` (HTTP: keep progress per bearer token on disk), `NCA_ENTITLEMENT_URL` / `NCA_UPGRADE_URL` (optional paid access, see `access.mjs`), `PORT`.
 
