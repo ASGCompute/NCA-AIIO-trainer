@@ -18,3 +18,12 @@ test('Academy host routes browser content, protecting the existing API host and 
   assert.equal(check('/mcp','GET').handled,false);
   assert.equal(check('/health').handled,false);
 });
+
+import {readFileSync} from 'node:fs';
+test('offline shell dependencies are available through the learn host',()=>{
+  const source=readFileSync(new URL('../sw.js',import.meta.url),'utf8').split('const META')[0];
+  const paths=Array.from(source.matchAll(/'\.(\/[^']*)'/g),m=>m[1]);
+  assert.ok(paths.includes('/mcp/pack-core.mjs'));
+  for(const path of paths)assert.equal(check(path).status,200,path);
+  assert.match(check('/mcp/tutor-text.mjs').headers['Content-Type'],/javascript/);
+});

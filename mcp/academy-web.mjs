@@ -2,7 +2,7 @@ import {createReadStream,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {extname,join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const types={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json','.js':'text/javascript','.css':'text/css','.html':'text/html','.md':'text/markdown','.txt':'text/plain','.woff2':'font/woff2','.xml':'application/xml'};
+const types={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.md':'text/markdown','.txt':'text/plain','.woff2':'font/woff2','.xml':'application/xml'};
 const dirs=new Set('about agentic ai amad app articles asgf assets dc dcai dcb figs fonts guides icons lang legal qru reference rocm rocmp teams'.split(' '));
 export function academyWeb(req,res,url){
   if(req.headers.host?.split(':')[0]!=='learn.asgcompute.com')return false;
@@ -19,7 +19,8 @@ export function academyWeb(req,res,url){
   if(!/^\/[a-zA-Z0-9_./-]*$/.test(path)||path.includes('//')||path.split('/').some(v=>v.startsWith('.')))return end(404);
   const rel=path.slice(1)+(path.endsWith('/')?'index.html':'');
   const top=rel.split('/')[0];
-  if(rel.includes('/')&&!dirs.has(top)&&rel!=='mcp/ui/tutor.html')return end(404);
+  if(extname(rel)==='.mjs'&&!['mcp/pack-core.mjs','mcp/tutor-text.mjs'].includes(rel))return end(404);
+  if(rel.includes('/')&&!dirs.has(top)&&!['mcp/ui/tutor.html','mcp/pack-core.mjs','mcp/tutor-text.mjs'].includes(rel))return end(404);
   if(rel==='package.json'||rel==='README.md')return end(404);
   const file=join(root,rel);
   const stat=statSync(file,{throwIfNoEntry:false});
