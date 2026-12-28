@@ -477,7 +477,7 @@ const AG_LOGOS = window.ASG_STORE_BUILD ? {} : {"claude": "<svg viewBox=\"0 0 24
 const CLIENTS = [
   ['claude', 'Claude', 'C', '#d97757'], ['chatgpt', 'ChatGPT', 'G', '#fff'], ['grok', 'Grok', 'X', '#fff'], ['cursor', 'Cursor', '⌘', '#fff'], ['vscode', 'VS Code', 'V', '#2f80ed'], ['gemini', 'Gemini', 'G', '#8ab4f8'],
 ];
-const CC_CMD = `claude mcp add --transport http asg-academy ${MY}`;
+const CC_CMD = `claude mcp add --transport http asg-academy '${MY}'`;
 function connectClient(k) {
   const hint = document.querySelector('[data-agent-hint]');
   const say = txt => { if (hint) { hint.textContent = txt; hint.hidden = false; } };

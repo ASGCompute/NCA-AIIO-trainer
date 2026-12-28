@@ -163,7 +163,17 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.match(ui.text, /ui\/initialize/);
     assert.doesNotMatch(ui.text, /<script[^>]+src=|<link[^>]+href="http/, 'UI is self-contained');
     const res2 = (await c.call('resources/list', {})).result.resources;
-    assert.ok(res2.length >= 1 + Object.keys(courses).length * 4);
+    assert.equal(res2.length, 1 + Object.keys(courses).length * LANGS.length);
+    for (const lang of LANGS) {
+      const uri = 'asg-academy://packs/aiio/' + lang + '.md';
+      assert.ok(res2.some(r => r.uri === uri));
+      assert.ok((await c.call('resources/read', { uri })).result.contents[0].text.length > 1000);
+      const prompt = (await c.call('prompts/get', { name: 'tutor_session', arguments: { lang } })).result;
+      assert.doesNotMatch(prompt.messages[0].content.text, /undefined/);
+      const start = (await c.call('tools/call', { name: 'start_learning', arguments: { course: 'aiio', lang } })).result;
+      assert.doesNotMatch(start.content[0].text, /undefined/);
+      assert.equal(start.structuredContent.lang, lang);
+    }
     const pr = (await c.call('prompts/get', { name: 'tutor_session', arguments: { course: 'amad', lang: 'es' } })).result;
     assert.match(pr.messages[0].content.text, /Habla en español/);
     assert.equal((await c.call('nope/method', {})).error.code, -32601);

@@ -216,9 +216,14 @@ function rpc(method, p) {
 const notify = (method, p) => { if (embedded) window.parent.postMessage({ jsonrpc: '2.0', method, params: p || {} }, '*'); };
 async function callTool(name, args) {
   if (DEMO) return demoTool(name, args);
-  if (window.openai && window.openai.callTool && !hostReady) { const r = await window.openai.callTool(name, args); return r && (r.structuredContent || r); }
-  const r = await rpc('tools/call', { name, arguments: args });
-  return r.structuredContent || null;
+  args = { ...args };
+  if (current?.learner) args.learner = current.learner;
+  if (current?.lang && !args.lang && !['grade_flashcard', 'export_app_progress', 'import_app_progress'].includes(name)) args.lang = current.lang;
+  const r = window.openai?.callTool && !hostReady
+    ? await window.openai.callTool(name, args)
+    : await rpc('tools/call', { name, arguments: args });
+  if (!r || r.isError || (!r.structuredContent && r.content)) throw new Error(r?.content?.[0]?.text || name);
+  return r.structuredContent || r;
 }
 const tellModel = text => { if (!DEMO && hostReady) rpc('ui/update-model-context', { content: [{ type: 'text', text }] }).catch(() => {}); };
 const askTutor = text => { if (DEMO) return; if (hostReady) rpc('ui/message', { role: 'user', content: { type: 'text', text } }).catch(() => {}); else if (window.openai && window.openai.sendFollowUpMessage) window.openai.sendFollowUpMessage({ prompt: text }); };
@@ -230,11 +235,12 @@ function theme(ctx) {
   if (ctx.locale) pickLang(ctx.locale);
 }
 window.addEventListener('message', e => {
+  if (e.source !== window.parent) return;
   const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
   if (m.id !== undefined && !m.method && pending[m.id]) { const p = pending[m.id]; delete pending[m.id]; m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
   if (m.method === 'ui/notifications/tool-result') { const sc = m.params && m.params.structuredContent; if (sc) show(sc); else if (m.params && m.params.isError) { $.innerHTML = head() + `<div class="card"><p>${esc((m.params.content || [])[0] && m.params.content[0].text)}</p></div>`; } return; }
   if (m.method === 'ui/notifications/tool-input') { if (!current) $.innerHTML = head() + '<div class="load"><div class="spin"></div></div>'; return; }
-  if (m.method === 'ui/notifications/host-context-changed') { theme(m.params); if (current) show(current); return; }
+  if (m.method === 'ui/notifications/host-context-changed') { theme(m.params); if (current?.lang) pickLang(current.lang); return; }
   if (m.method === 'ui/notifications/tool-cancelled') return;
   if (m.id !== undefined && m.method) { const ok = m.method === 'ping' || m.method === 'ui/resource-teardown'; window.parent.postMessage(ok ? { jsonrpc: '2.0', id: m.id, result: {} } : { jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found' } }, '*'); }
 });
@@ -397,7 +403,12 @@ $.addEventListener('click', async e => {
   if (d.opt && Q && !Q.fb) { Q.sel = d.opt; return renderQ(); }
   if ('checkq' in d && Q && Q.sel) {
     b.disabled = true; const q = Q.sc.questions[Q.i];
-    try { Q.fb = await callTool('check_answer', { question_id: q.id, answer: Q.sel, seconds: Math.round((Date.now() - Q.t0) / 1000), course: Q.sc.course }); } catch (err) { b.disabled = false; return; }
+    try { Q.fb = await callTool('check_answer', { question_id: q.id, answer: Q.sel, seconds: Math.round((Date.now() - Q.t0) / 1000), course: Q.sc.course }); } catch (err) {
+      b.disabled = false;
+      const alert = $.querySelector('[role="alert"]') || document.createElement('p');
+      alert.setAttribute('role', 'alert'); alert.textContent = err.message; b.after(alert);
+      return;
+    }
     Q.res[Q.i] = Q.fb; Q.streak = Q.fb.correct ? Q.streak + 1 : 0; renderQ(); if (Q.fb.correct) burst($.querySelector('.opt.right'));
     tellModel(`In the card the learner answered ${q.id} with ${Q.sel}: ${Q.fb.correct ? 'correct' : 'wrong, correct is ' + Q.fb.answer}.`);
     return;

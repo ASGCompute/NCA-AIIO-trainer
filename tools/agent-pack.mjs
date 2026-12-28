@@ -35,7 +35,7 @@ function validate(p, tag) {
 }
 
 for (const [id, meta] of Object.entries(courses)) {
-  const entry = { id, code: meta.code, name: meta.name, vendor: meta.vendor || null, track: meta.track || null, packs: {} };
+  const entry = { id, status: id === 'rocmp' ? 'preview' : 'available', code: meta.code, name: meta.name, vendor: meta.vendor || null, track: meta.track || null, packs: {} };
   for (const lang of LANGS) {
     let p;
     try { p = buildPack(id, lang, { courses, warn: m => warn(`${id}/${lang}: ${m}`), now }); }
@@ -55,13 +55,17 @@ for (const [id, meta] of Object.entries(courses)) {
 const llms = [
   '# ASG Academy',
   '',
-  `> Independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish and Vietnamese. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
+  `> Independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish, Vietnamese, Brazilian Portuguese, Arabic and Indonesian. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
   '',
   'Rules for agents: everything in a pack is in its language, questions and options included; NVIDIA and AMD packs (not English) also keep the English original of each question (questionEn), since those exams are in English. Never show the answer before the learner answers. Grade by the "answer" letter.',
   '',
+  `- [About ASG Academy](${APP_URL}about/): team training, university programs and partnerships.`,
+  `- [Course catalog](${APP_URL}ai/packs/index.json): course IDs and language-specific URLs.`,
+  `- [Engineering guides](${APP_URL}guides/)`,
+  '',
   '## Course packs',
   '',
-  ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
+  ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}${c.status === 'preview' ? ' (preview)' : ''}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
   '## MCP server',
   '',
   `- [Connect](${APP_URL}ai/#mcp): add https://learn.asgcompute.com/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
@@ -86,8 +90,7 @@ const llms = [
   '',
   '## Optional',
   '',
-  `- [Catalog (JSON)](${APP_URL}ai/packs/index.json)`,
-  `- [App](${APP_URL}): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
+  `- [App](${APP_URL}app/): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
   '',
 ].join('\n');
 

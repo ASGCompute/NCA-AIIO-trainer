@@ -1020,7 +1020,6 @@ html{scroll-padding-top:80px}
 .academy .intro>*{min-width:0}
 .academy .intro h1{font-size:clamp(46px,5.15vw,76px);line-height:1.04;letter-spacing:-.055em;margin:20px 0;text-wrap:balance}
 .academy .intro p{font-size:clamp(17px,1.46vw,21px);max-width:42ch}
-.academy .intro .brandline{font-size:15px;font-weight:600;color:var(--ink)}
 .academy figure{margin:0;text-align:center}
 .academy .stage{height:clamp(440px,39vw,600px);position:relative;background:radial-gradient(ellipse 40% 6% at 50% 92%,#1115,transparent),url('/assets/hero/rack.webp') center/contain no-repeat}
 .stage:has(canvas[style*="opacity: 1"]){background:radial-gradient(ellipse 40% 6% at 50% 92%,#1115,transparent)}

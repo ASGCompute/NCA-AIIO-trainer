@@ -57,7 +57,41 @@
 .tutor td a{margin-inline-end:14px}
 .tutor .pack{overflow-x:auto}.tutor summary{font-size:19px}.tutor .actions{display:flex;gap:18px;flex-wrap:wrap}
 @media(max-width:850px){.tutor .connect{grid-template-columns:100%;gap:24px}.tutor{padding-block:34px}.tutor iframe{height:590px}}
-</style></head><body><a class="skip" href="#main">Skip to content</a>
+</style><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "url": "https://learn.asgcompute.com/ai/",
+  "name": "Academy AI",
+  "description": "Turn Claude, ChatGPT or any MCP client into a tutor for AI infrastructure certification exams (NVIDIA, AMD and more): an MCP server with interactive quiz cards, and machine-readable course packs.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://learn.asgcompute.com/#website",
+    "name": "ASG Academy",
+    "url": "https://learn.asgcompute.com/"
+  },
+  "publisher": {
+    "@type": "EducationalOrganization",
+    "@id": "https://learn.asgcompute.com/#org",
+    "name": "ASG Academy",
+    "url": "https://learn.asgcompute.com/",
+    "email": "academy@asgcompute.com"
+  },
+  "mainEntity": {
+    "@type": "Service",
+    "name": "Academy AI",
+    "serviceType": "AI tutoring via Model Context Protocol",
+    "provider": {
+      "@id": "https://learn.asgcompute.com/#org"
+    },
+    "availableChannel": {
+      "@type": "ServiceChannel",
+      "serviceUrl": "https://learn.asgcompute.com/mcp"
+    }
+  }
+}
+</script>
+</head><body><a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav>
   <div class="wrap nav-in">
     <a class="wordmark" href="/" aria-label="ASG Academy home">
@@ -92,17 +126,18 @@
 
 
 <main class="tutor academy wrap" id="main" data-no-i18n>
-<h1>Academy AI</h1><p id="lead"></p>
-<div class="actions"><a class="btn btn-primary" href="#mcp" id="connect"></a><a href="#packs" id="get"></a></div>
+<h1>Academy AI</h1><p id="lead">Practice with your AI assistant. Connect a course, answer questions and review your mistakes.</p>
+<div class="actions"><a class="btn btn-primary" href="#mcp" id="connect">Connect MCP</a><a href="#packs" id="get">Course files</a></div>
 <section id="mcp" class="connect"><div class="panel">
-<div id="clients"></div><h3 id="name"></h3><p id="where"></p>
-<pre id="snippet" dir="ltr"></pre><button class="copy" id="copy"></button><span role="status" id="status"></span>
+<div id="clients"></div><h3 id="name"></h3><p id="where">Add this Streamable HTTP server to Claude, ChatGPT or another MCP client. Ask for a lesson on GPU clusters and a short quiz.</p>
+<pre id="snippet" dir="ltr">https://learn.asgcompute.com/mcp</pre><button class="copy" id="copy"></button><span role="status" id="status"></span>
+<p id="starter"></p>
 <p id="private" style="font-size:14px;margin-top:18px"></p>
 </div><div><div class="views" id="views"></div><iframe title="ASG Academy" id="demo"></iframe></div></section>
-<section id="packs" class="block"><h2 id="packTitle"></h2>
+<section id="packs" class="block"><h2 id="packTitle">Course files</h2>
 <div class="pack"><table><thead><tr><th id="course"></th><th id="content"></th><th id="language"></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="act"><a href="/llms.txt">llms.txt</a><a href="packs/index.json">index.json</a><a href="schema/course-pack.v1.json">JSON Schema</a></div></section>
-<details><summary id="toolTitle"></summary><div id="tools"></div></details>
+<details><summary id="toolTitle">Tools</summary><div id="tools"></div></details>
 </main>
 <footer class="footer"><div class="wrap"><a href="/">ASG Academy</a> · <a href="/legal/privacy.html">Privacy</a> · <a href="/legal/terms.html">Terms</a> · <a href="mailto:academy@asgcompute.com">academy@asgcompute.com</a></div></footer>
 <script src="/site-lang.js"></script><script src="/landing.js"></script>
@@ -130,16 +165,28 @@ id:'Belajar dengan asisten AI, jawab pertanyaan, dan tinjau kesalahan Anda.|Hubu
 const $=id=>document.getElementById(id);
 let client=0,view=0,lang,words,packs;
 const config=(key,server)=>JSON.stringify({[key]:{'asg-academy':server}},null,2);
+const firstLesson={
+  en:'In a new chat, ask “Use ASG Academy to teach me how GPUs communicate. Then give me a short quiz.”',
+  ru:'В новом чате напишите «Покажи в ASG Academy, как GPU обмениваются данными. Затем дай короткий тест».',
+  es:'En un chat nuevo, escribe «Usa ASG Academy para enseñarme cómo se comunican las GPU. Después, hazme una prueba corta».',
+  vi:'Trong cuộc trò chuyện mới, hãy nhập “Dùng ASG Academy để giải thích cách các GPU giao tiếp với nhau. Sau đó cho tôi làm một bài kiểm tra ngắn.”',
+  pt:'Em uma nova conversa, peça “Use a ASG Academy para me ensinar como as GPUs se comunicam. Depois, faça um teste curto comigo.”',
+  ar:'في محادثة جديدة، اكتب «استخدم ASG Academy لتشرح لي كيف تتبادل وحدات معالجة الرسومات البيانات، ثم اختبرني بأسئلة قصيرة».',
+  id:'Di percakapan baru, ketik “Gunakan ASG Academy untuk menjelaskan cara GPU berkomunikasi. Lalu beri saya kuis singkat.”'
+};
 const clients=[
-['Claude','claude-color','',MY],['ChatGPT','openai','',MY],
-['Claude Code','claudecode-color','Terminal','claude mcp add --transport http asg-academy '+MY],
+['Claude','claude-color','Plugins › Add › Add custom connector › No sign-in',MY],
+['ChatGPT','openai','Plugins › Add › Add custom MCP server › No authentication › Create as a plugin › Connect',MY],
+['Claude Code','claudecode-color','Terminal',`claude mcp add --transport http asg-academy '${MY}'`],
 ['Cursor','cursor','.cursor/mcp.json',config('mcpServers',{url:MY})],
 ['VS Code','vscode','.vscode/mcp.json',config('servers',{type:'http',url:MY})],
 ['Gemini CLI','gemini-color','~/.gemini/settings.json',config('mcpServers',{httpUrl:MY})]];
 function show(){
   const [name,,where,text]=clients[client];
   $('name').textContent=name;
-  $('where').textContent=where||words[3];
+  $('where').dir='ltr';
+  $('where').textContent=where;
+  $('starter').textContent=firstLesson[lang];
   $('snippet').textContent=text;
   $('status').textContent='';
   [...$('clients').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===client));
