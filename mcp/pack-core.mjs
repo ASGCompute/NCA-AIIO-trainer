@@ -7,7 +7,10 @@ export const APP_URL = 'https://learn.asgcompute.com/';
 export const SCHEMA_VERSION = 1;
 // Same hash the app uses for progress ids, so ids match between the app, the packs and the MCP server.
 export const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-const stripHtml = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+// Strip real markup only. A blanket /<[^>]+>/ also deletes technical text such as
+// kernel<<<grid, block, shmem, stream>>>(args), nvidia-smi -pl <watts> and vllm serve <model>.
+const HTML_TAG = /<\/?(?:a|b|i|u|em|strong|code|br|span|sub|sup|small|p|div|ul|ol|li|pre|blockquote)(?:\s[^>]*)?\/?>/gi;
+export const stripHtml = s => String(s == null ? '' : s).replace(HTML_TAG, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 // Options are stored correct-first; packs shuffle them with a fixed seed per question so the answer is not always "A".
 function seeded(seed) { let x = parseInt(seed, 36) || 1; return () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; }; }
@@ -62,7 +65,7 @@ export function packFromRaw(raw, meta, course, lang, opts = {}) {
     course: {
       id: course, code: meta.code, name: meta.name, vendor, track: meta.track || null,
       language: lang, examLanguage: meta.qlang === 'all' ? lang : 'en',
-      exam: { questions: exam.n || null, minutes: exam.min || null, passingScore: typeof exam.pass === 'number' ? exam.pass : null, url: exam.url || null, officialCourse: exam.course || null, passingScoreNote: typeof exam.pass === 'number' ? T.passKnown.replace('{0}', Math.round(exam.pass * 100)) : T.passNote },
+      exam: { questions: exam.n || null, minutes: exam.min || null, passingScore: typeof exam.pass === 'number' ? exam.pass : null, url: exam.url || null, officialCourse: exam.course || null, passingScoreNote: typeof exam.pass === 'number' ? (vendor === 'AMD' ? T.passKnownAmd : T.passKnown).replace('{0}', Math.round(exam.pass * 100)) : T.passNote },
       counts: { domains: domains.length, topics: topicIds.length, questions: questions.length, flashcards: glossary.length },
       disclaimer: T.disclaimer.replace(/\{v\}/g, vendor || 'the exam vendors').replace('{corp}', CORP[vendor] || 'their owners'),
     },

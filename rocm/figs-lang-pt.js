@@ -59,7 +59,7 @@ Object.assign(DICT, {
 "Драйвер на хосте": "Driver no host",
 "amdgpu ставится вне контейнера": "o amdgpu é instalado fora do container",
 "docker run": "Docker run",
-"--device=/dev/kfd --device=/dev/dri --group-add video": "--device=/dev/kfd --device=/dev/dri --group-add vídeo",
+"--device=/dev/kfd --device=/dev/dri --group-add video": "--device=/dev/kfd --device=/dev/dri --group-add video",
 "Готовые образы": "Imagens prontas",
 "rocm/pytorch · rocm/vllm": "ROCM/Pytorch · ROCM/VLLM",
 "Kubernetes": "Kubernetes",

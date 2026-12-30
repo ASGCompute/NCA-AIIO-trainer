@@ -189,7 +189,7 @@ Object.assign(DICT, {
 "Модель в продакшене обслуживает пользователей": "O modelo atende usuários em produção",
 "Логи и оценки": "Registros e feedback",
 "Запрос, контекст, ответ и оценка — вместе": "Pedido, contexto, resposta e avaliação, vinculados entre si",
-"NeMo Curator": "Curador NeMo",
+"NeMo Curator": "NeMo Curator",
 "Чистит, убирает дубли и PII, отбирает примеры": "Limpa, remove duplicatas e PII, seleciona exemplos",
 "NeMo Customizer": "NeMo Customizer",
 "Дообучает меньшую модель (LoRA, SFT)": "Ajusta um modelo menor (LoRA, SFT)",
@@ -617,5 +617,7 @@ Object.assign(DICT, {
 "Классический поиск по совпадению слов; хорош для кодов и имён.": "Busca clássica por palavras-chave; Bom para códigos e nomes.",
 "Открытый формат описания 3D-сцен; основа Omniverse.": "Um formato aberto para descrever cenas 3D; a base de Omniverse.",
 "Human-in-the-loop: человек подтверждает рискованные действия.": "Humano no circuito: uma pessoa aprova ações arriscadas.",
-"Система сбора метрик; NIM и DCGM отдают в неё данные.": "Um sistema de coleta de métricas; NIM e DCGM enviam dados para ele."
+"Система сбора метрик; NIM и DCGM отдают в неё данные.": "Um sistema de coleta de métricas; NIM e DCGM enviam dados para ele.",
+  "Профилирует, оценивает и оптимизирует агентов на любых фреймворках (end of life)": "Perfila, avalia e otimiza agentes entre frameworks (end of life)",
+  "NeMo Agent Toolkit (end of life) профилирует, оценивает и оптимизирует агентов на любых фреймворках. Самый медленный инструмент сначала оптимизируют или кэшируют.": "O NeMo Agent Toolkit (end of life) perfila, avalia e otimiza agentes entre frameworks. A ferramenta mais lenta é otimizada ou armazenada em cache primeiro.",
 });
