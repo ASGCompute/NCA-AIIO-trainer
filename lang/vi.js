@@ -1,5 +1,7 @@
 // Generated translation table: original text -> vi
 Object.assign(DICT, {
+"Ссылки сразу открывают YouTube.": "Link mở Youtube ngay.",
+"Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Mỗi chủ đề bị tách ra như một thiết bị thật: gõ một phần để xem số kiểm tra của nó.",
 "Найти видео на YouTube: {0}": "Tìm video trên YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA là nền tảng của toàn bộ hệ thống: nền tảng và mô hình lập trình dành cho điện toán đa năng trên GPU. TensorRT tối ưu hóa suy luận, DOCA là SDK cho BlueField DPU, Triton là máy chủ phục vụ model.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Thư viện mạng nơ-ron sâu) chứa các triển khai nhanh chóng được tạo sẵn của các lớp mạng nơ-ron. cuBLAS là đại số tuyến tính (ma trận), NCCL là giao tiếp giữa GPU với GPU, cuDF là khung dữ liệu.",

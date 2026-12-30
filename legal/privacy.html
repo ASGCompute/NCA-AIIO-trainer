@@ -105,7 +105,7 @@
 <ul>
 <li>An account is optional. Learning is free and works without giving us any personal data.</li>
 <li>Without an account, your progress, settings and streak are stored only on your device. If you sign in, we keep a copy in your account so it syncs across your devices and your AI assistant.</li>
-<li>No advertising, and no data sold or shared for marketing. We use first-party analytics kept on your device, plus Google Analytics 4 and PostHog, which load only if you accept analytics in the notice. You can decline in the notice or change your choice on this page. The app also has anonymous usage counters that you can turn off.</li>
+<li>No advertising, and no data sold or shared for marketing. We use first-party analytics kept on your device, plus Google Analytics 4 and PostHog, which load only if you accept analytics in the notice. You can decline in the notice or change your choice on this page. The app also has anonymous usage counters. They stay off until you accept analytics, and declining turns them off.</li>
 <li>If you buy Pro, Stripe handles the payment. We keep only what is needed to confirm your purchase.</li>
 </ul>
 
@@ -118,7 +118,7 @@
 <p>You can delete your account at any time in Settings → Account → Delete account. This erases your account, the synced progress and all assistant connections from our server at once. Progress on your devices stays until you clear it.</p>
 
 <h2>Anonymous usage counters</h2>
-<p>To learn which lessons and screens work, the app may send anonymous counters to our own server (asg-aiio-billing.fly.dev), such as “a lesson was finished” or which version of a screen you saw. Each counter is sent at most once per device. They contain no name, email, device ID, answers or progress. The screen version is picked at random and kept on your device. IP addresses are not stored; they are held in memory only briefly to limit requests per minute. You can turn counters off in Settings → Privacy, and they are off automatically if your browser sends Do Not Track or Global Privacy Control.</p>
+<p>To learn which lessons and screens work, the app may send anonymous counters to our own server (asg-aiio-billing.fly.dev), such as “a lesson was finished” or which version of a screen you saw. Each counter is sent at most once per device. They contain no name, email, device ID, answers or progress. The screen version is picked at random and kept on your device. IP addresses are not stored; they are held in memory only briefly to limit requests per minute. The counters stay off until you accept analytics in the notice or on this page. If you decline, in the notice or on this page, they are turned off and their queue is cleared. Accepting analytics turns them on. You can also switch them on or off yourself in Settings → Privacy, and that choice is kept until you next accept or decline analytics. They stay off if your browser sends Do Not Track or Global Privacy Control.</p>
 
 <h2>If you buy Pro or team seats</h2>
 <p>Payments are processed by <a href="https://stripe.com/privacy">Stripe</a>. On Stripe's checkout page you give Stripe your email address, card details, name on the card and country. We never see or store your card number. Stripe sells Pro as merchant of record (Stripe Managed Payments), so it also uses your billing data under its own privacy policy, for example for tax and fraud checks.</p>
@@ -176,7 +176,7 @@
 <ul>
 <li>Аккаунт необязателен. Обучение бесплатное и не требует персональных данных.</li>
 <li>Без аккаунта прогресс, настройки и серия дней хранятся только на вашем устройстве. Если вы входите в аккаунт, мы храним копию, чтобы прогресс синхронизировался между устройствами и с вашим ИИ-ассистентом.</li>
-<li>Нет рекламы, данные не продаются и не передаются для маркетинга. Мы используем собственную аналитику, которая хранится на вашем устройстве, а также Google Analytics 4 и PostHog: они загружаются, только если вы примете аналитику в уведомлении. Отказаться можно в уведомлении, а изменить выбор можно на этой странице. В приложении также есть анонимные счётчики использования, которые можно выключить.</li>
+<li>Нет рекламы, данные не продаются и не передаются для маркетинга. Мы используем собственную аналитику, которая хранится на вашем устройстве, а также Google Analytics 4 и PostHog: они загружаются, только если вы примете аналитику в уведомлении. Отказаться можно в уведомлении, а изменить выбор можно на этой странице. В приложении также есть анонимные счётчики использования. Они выключены, пока вы не примете аналитику, а отказ их выключает.</li>
 <li>Если вы покупаете Pro, оплату обрабатывает Stripe. Мы храним только то, что нужно для подтверждения покупки.</li>
 </ul>
 
@@ -189,7 +189,7 @@
 <p>Удалить аккаунт можно в любой момент: Настройки → Аккаунт → Удалить аккаунт. Аккаунт, синхронизированный прогресс и все подключения ассистентов сразу стираются с сервера. Прогресс на ваших устройствах остаётся, пока вы его не очистите.</p>
 
 <h2>Анонимные счётчики использования</h2>
-<p>Чтобы понимать, какие уроки и экраны работают, приложение может отправлять на наш сервер (asg-aiio-billing.fly.dev) анонимные счётчики, например «урок пройден» или какой вариант экрана вы видели. Каждый счётчик отправляется не больше одного раза с устройства. В них нет имени, почты, идентификатора устройства, ответов и прогресса. Вариант экрана выбирается случайно и хранится на устройстве. IP-адреса не сохраняются, они кратко держатся в памяти только для ограничения числа запросов в минуту. Счётчики можно выключить в Настройки → Конфиденциальность. Они выключены автоматически, если браузер передаёт Do Not Track или Global Privacy Control.</p>
+<p>Чтобы понимать, какие уроки и экраны работают, приложение может отправлять на наш сервер (asg-aiio-billing.fly.dev) анонимные счётчики, например «урок пройден» или какой вариант экрана вы видели. Каждый счётчик отправляется не больше одного раза с устройства. В них нет имени, почты, идентификатора устройства, ответов и прогресса. Вариант экрана выбирается случайно и хранится на устройстве. IP-адреса не сохраняются, они кратко держатся в памяти только для ограничения числа запросов в минуту. Счётчики выключены, пока вы не примете аналитику в уведомлении или на этой странице. Если вы откажетесь, в уведомлении или на этой странице, счётчики выключаются, а их очередь очищается. Если принять аналитику, они включаются. Их также можно включить или выключить самостоятельно в Настройки → Конфиденциальность, и этот выбор сохраняется до следующего принятия или отказа от аналитики. Они остаются выключенными, если браузер передаёт Do Not Track или Global Privacy Control.</p>
 
 <h2>Если вы покупаете Pro или места для команды</h2>
 <p>Платежи обрабатывает <a href="https://stripe.com/privacy">Stripe</a>. На странице оплаты вы передаёте Stripe почту, данные карты, имя на карте и страну. Номер карты мы не видим и не храним. Stripe продаёт Pro как продавец (Stripe Managed Payments), поэтому также использует платёжные данные по своей политике, например для налогов и защиты от мошенничества.</p>
@@ -247,7 +247,7 @@
 <ul>
 <li>La cuenta es opcional. Aprender es gratis y no requiere datos personales.</li>
 <li>Sin cuenta, tu progreso, ajustes y racha se guardan solo en tu dispositivo. Si inicias sesión, guardamos una copia para sincronizarla entre tus dispositivos y tu asistente de IA.</li>
-<li>Sin publicidad, y no vendemos ni compartimos datos para marketing. Usamos analítica propia que se guarda en tu dispositivo, además de Google Analytics 4 y PostHog, que solo se cargan si aceptas la analítica en el aviso. Puedes rechazarla en el aviso o cambiar tu elección en esta página. La app también tiene contadores de uso anónimos que puedes desactivar.</li>
+<li>Sin publicidad, y no vendemos ni compartimos datos para marketing. Usamos analítica propia que se guarda en tu dispositivo, además de Google Analytics 4 y PostHog, que solo se cargan si aceptas la analítica en el aviso. Puedes rechazarla en el aviso o cambiar tu elección en esta página. La app también tiene contadores de uso anónimos. Permanecen desactivados hasta que aceptas la analítica, y rechazarla los desactiva.</li>
 <li>Si compras Pro, Stripe procesa el pago. Solo guardamos lo necesario para confirmar tu compra.</li>
 </ul>
 
@@ -256,7 +256,7 @@
 <p>El recordatorio de estudio en la app de iOS es una notificación programada en tu dispositivo. No hay notificaciones push ni tokens.</p>
 
 <h2>Contadores de uso anónimos</h2>
-<p>Para saber qué lecciones y pantallas funcionan, la app puede enviar contadores anónimos a nuestro servidor (asg-aiio-billing.fly.dev), como «lección terminada» o qué versión de una pantalla viste. Cada contador se envía como máximo una vez por dispositivo. No incluyen nombre, correo, ID de dispositivo, respuestas ni progreso. La versión de pantalla se elige al azar y se guarda en tu dispositivo. Las direcciones IP no se guardan; solo se mantienen brevemente en memoria para limitar las peticiones por minuto. Puedes desactivarlos en Ajustes → Privacidad, y se desactivan solos si tu navegador envía Do Not Track o Global Privacy Control.</p>
+<p>Para saber qué lecciones y pantallas funcionan, la app puede enviar contadores anónimos a nuestro servidor (asg-aiio-billing.fly.dev), como «lección terminada» o qué versión de una pantalla viste. Cada contador se envía como máximo una vez por dispositivo. No incluyen nombre, correo, ID de dispositivo, respuestas ni progreso. La versión de pantalla se elige al azar y se guarda en tu dispositivo. Las direcciones IP no se guardan; solo se mantienen brevemente en memoria para limitar las peticiones por minuto. Los contadores permanecen desactivados hasta que aceptas la analítica en el aviso o en esta página. Si la rechazas, en el aviso o en esta página, se desactivan y se borra su cola. Si aceptas la analítica, se activan. También puedes activarlos o desactivarlos tú en Ajustes → Privacidad, y esa elección se mantiene hasta la próxima vez que aceptes o rechaces la analítica. Permanecen desactivados si tu navegador envía Do Not Track o Global Privacy Control.</p>
 
 <h2>Si compras Pro o plazas de equipo</h2>
 <p>Los pagos los procesa <a href="https://stripe.com/privacy">Stripe</a>. En la página de pago das a Stripe tu correo, los datos de la tarjeta, el nombre del titular y el país. Nunca vemos ni guardamos el número de tu tarjeta. Stripe vende Pro como comerciante registrado (Stripe Managed Payments), por lo que también usa tus datos de facturación según su propia política, por ejemplo para impuestos y prevención de fraude.</p>
@@ -318,7 +318,7 @@
 <ul>
 <li>Tài khoản là tùy chọn. Việc học miễn phí và không cần cung cấp dữ liệu cá nhân.</li>
 <li>Nếu không đăng nhập, tiến độ, cài đặt và chuỗi ngày chỉ lưu trên thiết bị của bạn. Nếu đăng nhập, chúng tôi giữ một bản sao để đồng bộ giữa các thiết bị và trợ lý AI của bạn.</li>
-<li>Không quảng cáo, và chúng tôi không bán hay chia sẻ dữ liệu để tiếp thị. Chúng tôi dùng phân tích của riêng mình được lưu trên thiết bị của bạn, cùng với Google Analytics 4 và PostHog, chỉ tải nếu bạn chấp nhận phân tích trong thông báo. Bạn có thể từ chối trong thông báo hoặc đổi lựa chọn trên trang này. Ứng dụng cũng có bộ đếm sử dụng ẩn danh mà bạn có thể tắt.</li>
+<li>Không quảng cáo, và chúng tôi không bán hay chia sẻ dữ liệu để tiếp thị. Chúng tôi dùng phân tích của riêng mình được lưu trên thiết bị của bạn, cùng với Google Analytics 4 và PostHog, chỉ tải nếu bạn chấp nhận phân tích trong thông báo. Bạn có thể từ chối trong thông báo hoặc đổi lựa chọn trên trang này. Ứng dụng cũng có bộ đếm sử dụng ẩn danh. Chúng tắt cho đến khi bạn chấp nhận phân tích, và việc từ chối sẽ tắt chúng.</li>
 <li>Nếu bạn mua Pro, Stripe xử lý thanh toán. Chúng tôi chỉ giữ những gì cần để xác nhận giao dịch.</li>
 </ul>
 
@@ -331,7 +331,7 @@
 <p>Bạn có thể xóa tài khoản bất cứ lúc nào trong Cài đặt → Tài khoản → Xóa tài khoản. Việc này xóa ngay tài khoản, tiến độ đã đồng bộ và mọi kết nối trợ lý khỏi máy chủ. Tiến độ trên thiết bị vẫn còn cho đến khi bạn xóa.</p>
 
 <h2>Bộ đếm sử dụng ẩn danh</h2>
-<p>Để biết bài học và màn hình nào hữu ích, ứng dụng có thể gửi bộ đếm ẩn danh tới máy chủ của chúng tôi (asg-aiio-billing.fly.dev), ví dụ “đã xong một bài” hoặc bạn thấy phiên bản màn hình nào. Mỗi bộ đếm gửi tối đa một lần trên mỗi thiết bị. Chúng không chứa tên, email, ID thiết bị, câu trả lời hay tiến độ. Phiên bản màn hình được chọn ngẫu nhiên và giữ trên thiết bị. Địa chỉ IP không được lưu; chúng chỉ nằm trong bộ nhớ trong thời gian ngắn để giới hạn số yêu cầu mỗi phút. Bạn có thể tắt bộ đếm trong Cài đặt → Quyền riêng tư, và chúng tự tắt nếu trình duyệt gửi Do Not Track hoặc Global Privacy Control.</p>
+<p>Để biết bài học và màn hình nào hữu ích, ứng dụng có thể gửi bộ đếm ẩn danh tới máy chủ của chúng tôi (asg-aiio-billing.fly.dev), ví dụ “đã xong một bài” hoặc bạn thấy phiên bản màn hình nào. Mỗi bộ đếm gửi tối đa một lần trên mỗi thiết bị. Chúng không chứa tên, email, ID thiết bị, câu trả lời hay tiến độ. Phiên bản màn hình được chọn ngẫu nhiên và giữ trên thiết bị. Địa chỉ IP không được lưu; chúng chỉ nằm trong bộ nhớ trong thời gian ngắn để giới hạn số yêu cầu mỗi phút. Bộ đếm tắt cho đến khi bạn chấp nhận phân tích trong thông báo hoặc trên trang này. Nếu bạn từ chối, trong thông báo hoặc trên trang này, bộ đếm sẽ tắt và hàng đợi của chúng bị xóa. Nếu chấp nhận phân tích, chúng sẽ bật. Bạn cũng có thể tự bật hoặc tắt chúng trong Cài đặt → Quyền riêng tư, và lựa chọn đó được giữ cho đến lần chấp nhận hoặc từ chối phân tích tiếp theo. Chúng vẫn tắt nếu trình duyệt gửi Do Not Track hoặc Global Privacy Control.</p>
 
 <h2>Nếu bạn mua Pro hoặc chỗ cho nhóm</h2>
 <p>Thanh toán do <a href="https://stripe.com/privacy">Stripe</a> xử lý. Trên trang thanh toán của Stripe, bạn cung cấp email, thông tin thẻ, tên trên thẻ và quốc gia. Chúng tôi không bao giờ thấy hay lưu số thẻ. Stripe bán Pro với tư cách merchant of record (Stripe Managed Payments), nên họ cũng dùng dữ liệu thanh toán theo chính sách riêng, ví dụ để kiểm tra thuế và gian lận.</p>
@@ -389,7 +389,7 @@
 <ul>
 <li>Uma conta é opcional. O aprendizado é gratuito e funciona sem nos fornecer dados pessoais.</li>
 <li>Sem uma conta, seu progresso, configurações e sequência são armazenados somente no seu dispositivo. Se você fizer login, mantemos uma cópia na sua conta para que ela se sincronize entre seus dispositivos e seu assistente de IA.</li>
-<li>Sem publicidade, e não vendemos nem compartilhamos dados para marketing. Usamos análises próprias guardadas no seu dispositivo, além do Google Analytics 4 e do PostHog, que só carregam se você aceitar as análises no aviso. Você pode recusar no aviso ou mudar sua escolha nesta página. O app também tem contadores de uso anônimos que você pode desativar.</li>
+<li>Sem publicidade, e não vendemos nem compartilhamos dados para marketing. Usamos análises próprias guardadas no seu dispositivo, além do Google Analytics 4 e do PostHog, que só carregam se você aceitar as análises no aviso. Você pode recusar no aviso ou mudar sua escolha nesta página. O app também tem contadores de uso anônimos. Eles ficam desligados até você aceitar as análises, e recusar as desliga.</li>
 <li>Se você comprar Pro, Stripe cuida do pagamento. Guardamos apenas o que for necessário para confirmar sua compra.</li>
 </ul>
 
@@ -402,7 +402,7 @@
 <p>Você pode excluir sua conta a qualquer momento em Settings → Account → Delete account. Isso apaga sua conta, o progresso sincronizado e todas as conexões do assistente do nosso servidor de uma só vez. O progresso nos seus dispositivos permanece até você limpá-lo.</p>
 
 <h2>Contadores de uso anônimos</h2>
-<p>Para aprender quais lições e telas funcionam, o app pode enviar contadores anônimos para o nosso próprio servidor (asg-aiio-billing.fly.dev), como "uma lição foi concluída" ou qual versão da tela você viu. Cada contador é enviado no máximo uma vez por dispositivo. Eles não contêm nome, e-mail, ID do dispositivo, respostas ou progresso. A versão da tela é escolhida aleatoriamente e mantida no seu dispositivo. Endereços IP não são armazenados; elas são mantidas na memória apenas por um breve período para limitar solicitações por minuto. Você pode desligar contadores no Settings → Privacy, e eles ficam desligados automaticamente se o seu navegador enviar Do Not Track ou Global Privacy Control.</p>
+<p>Para aprender quais lições e telas funcionam, o app pode enviar contadores anônimos para o nosso próprio servidor (asg-aiio-billing.fly.dev), como "uma lição foi concluída" ou qual versão da tela você viu. Cada contador é enviado no máximo uma vez por dispositivo. Eles não contêm nome, e-mail, ID do dispositivo, respostas ou progresso. A versão da tela é escolhida aleatoriamente e mantida no seu dispositivo. Endereços IP não são armazenados; elas são mantidas na memória apenas por um breve período para limitar solicitações por minuto. Os contadores ficam desligados até você aceitar as análises no aviso ou nesta página. Se você recusar, no aviso ou nesta página, eles são desligados e a fila deles é apagada. Aceitar as análises os liga. Você também pode ligá-los ou desligá-los em Configurações → Privacidade, e essa escolha é mantida até a próxima vez que você aceitar ou recusar as análises. Eles permanecem desligados se o seu navegador enviar Do Not Track ou Global Privacy Control.</p>
 
 <h2>Se você comprar assentos Pro ou de equipe</h2>
 <p>Os pagamentos são processados por <a href="https://stripe.com/privacy">Stripe</a>. Na página de checkout da Stripe, você Stripe informa seu endereço de e-mail, detalhes do cartão, nome no cartão e país. Nunca vemos nem armazenamos o número do seu cartão. Stripe vende Pro como comerciante registrado (Stripe Managed Payments), portanto também usa seus dados de faturamento sob sua própria política de privacidade, por exemplo, para checagem de impostos e fraudes.</p>
@@ -459,7 +459,7 @@
 <ul>
 <li>الحساب اختياري. التعلم مجاني ويعمل دون أن يعطينا أي بيانات شخصية.</li>
 <li>بدون حساب، يتم تخزين تقدمك وإعداداتك وسلسلة النتائج فقط على جهازك. إذا قمت بتسجيل الدخول، نحتفظ بنسخة في حسابك لتتزامن عبر أجهزتك ومساعدك الذكائي الاصطناعي.</li>
-<li>لا إعلانات، ولا نبيع البيانات أو نشاركها للتسويق. نستخدم تحليلات خاصة بنا تبقى على جهازك، إضافة إلى Google Analytics 4 وPostHog، ولا يتم تحميلهما إلا إذا قبلت التحليلات في الإشعار. يمكنك الرفض في الإشعار أو تغيير اختيارك في هذه الصفحة. ويحتوي التطبيق أيضا على عدادات استخدام مجهولة يمكنك إيقافها.</li>
+<li>لا إعلانات، ولا نبيع البيانات أو نشاركها للتسويق. نستخدم تحليلات خاصة بنا تبقى على جهازك، إضافة إلى Google Analytics 4 وPostHog، ولا يتم تحميلهما إلا إذا قبلت التحليلات في الإشعار. يمكنك الرفض في الإشعار أو تغيير اختيارك في هذه الصفحة. ويحتوي التطبيق أيضا على عدادات استخدام مجهولة. تبقى متوقفة حتى تقبل التحليلات، ويؤدي الرفض إلى إيقافها.</li>
 <li>إذا اشتريت Pro، يتولى Stripe الدفع. نحتفظ فقط بما هو مطلوب لتأكيد مشتريك.</li>
 </ul>
 
@@ -472,7 +472,7 @@
 <p>يمكنك حذف حسابك في أي وقت خلال Settings → Account → Delete account. هذا يحذف حسابك، والتقدم المتزامن، وجميع اتصالات المساعدين من خادمنا دفعة واحدة. التقدم على أجهزتك يبقى حتى تقوم بإنهائه.</p>
 
 <h2>عدادات الاستخدام المجهولة</h2>
-<p>لمعرفة أي الدروس والشاشات تعمل، قد يرسل التطبيق عدادات مجهولة إلى خادمنا الخاص (asg-aiio-billing.fly.dev)، مثل "تم الانتهاء من درس" أو أي نسخة من الشاشة رأيتها. يتم إرسال كل عداد مرة واحدة كحد أقصى لكل جهاز. لا تحتوي على اسم أو بريد إلكتروني أو معرف جهاز أو إجابات أو تقدم. يتم اختيار نسخة الشاشة عشوائيا والاحتفاظ بها على جهازك. عناوين IP غير مخزنة؛ يتم الاحتفاظ بها في الذاكرة لفترة وجيزة فقط للحد من الطلبات في الدقيقة. يمكنك إيقاف العدادات في Settings → Privacy، وتكون مغلقة تلقائيا إذا أرسل متصفحك Do Not Track أو Global Privacy Control.</p>
+<p>لمعرفة أي الدروس والشاشات تعمل، قد يرسل التطبيق عدادات مجهولة إلى خادمنا الخاص (asg-aiio-billing.fly.dev)، مثل "تم الانتهاء من درس" أو أي نسخة من الشاشة رأيتها. يتم إرسال كل عداد مرة واحدة كحد أقصى لكل جهاز. لا تحتوي على اسم أو بريد إلكتروني أو معرف جهاز أو إجابات أو تقدم. يتم اختيار نسخة الشاشة عشوائيا والاحتفاظ بها على جهازك. عناوين IP غير مخزنة؛ يتم الاحتفاظ بها في الذاكرة لفترة وجيزة فقط للحد من الطلبات في الدقيقة. تبقى العدادات متوقفة حتى تقبل التحليلات في الإشعار أو في هذه الصفحة. إذا رفضت، في الإشعار أو في هذه الصفحة، يتم إيقافها ومسح قائمة انتظارها. وقبول التحليلات يشغّلها. يمكنك أيضا تشغيلها أو إيقافها بنفسك في الإعدادات ← الخصوصية، ويبقى هذا الاختيار حتى تقبل التحليلات أو ترفضها في المرة التالية. وتبقى متوقفة إذا أرسل متصفحك Do Not Track أو Global Privacy Control.</p>
 
 <h2>إذا اشتريت مقاعد محترفين أو فريق</h2>
 <p>تتم معالجة المدفوعات بواسطة <a href="https://stripe.com/privacy">Stripe</a>. في صفحة الدفع Stripe تعطي Stripe عنوان بريدك الإلكتروني، وتفاصيل البطاقة، واسمك على البطاقة والبلد. نحن لا نرى أو نخزن رقم بطاقتك أبدا. تبيع Stripe Pro كتاجر مسجل (Stripe Managed Payments)، لذا تستخدم أيضا بيانات الفوترة الخاصة بك ضمن سياسة الخصوصية الخاصة بها، على سبيل المثال لفحوصات الضرائب والاحتيال.</p>
@@ -529,7 +529,7 @@
 <ul>
 <li>Akun bersifat opsional. Pembelajaran gratis dan bekerja tanpa memberikan data pribadi apa pun.</li>
 <li>Tanpa akun, progres, pengaturan, dan streak Anda hanya disimpan di perangkat Anda. Jika Anda masuk, kami menyimpan salinan di akun Anda agar tersinkronisasi di antara perangkat Anda dan asisten AI Anda.</li>
-<li>Tidak ada iklan, dan tidak ada data yang dijual atau dibagikan untuk pemasaran. Kami memakai analitik milik sendiri yang disimpan di perangkat Anda, serta Google Analytics 4 dan PostHog, yang hanya dimuat jika Anda menerima analitik di pemberitahuan. Anda dapat menolak di pemberitahuan atau mengubah pilihan di halaman ini. Aplikasi juga memiliki penghitung penggunaan anonim yang bisa Anda matikan.</li>
+<li>Tidak ada iklan, dan tidak ada data yang dijual atau dibagikan untuk pemasaran. Kami memakai analitik milik sendiri yang disimpan di perangkat Anda, serta Google Analytics 4 dan PostHog, yang hanya dimuat jika Anda menerima analitik di pemberitahuan. Anda dapat menolak di pemberitahuan atau mengubah pilihan di halaman ini. Aplikasi juga memiliki penghitung penggunaan anonim. Penghitung ini tetap mati sampai Anda menerima analitik, dan menolak akan mematikannya.</li>
 <li>Jika Anda membeli Pro, Stripe yang menangani pembayaran. Kami hanya menyimpan apa yang diperlukan untuk mengonfirmasi pembelian Anda.</li>
 </ul>
 
@@ -542,7 +542,7 @@
 <p>Anda dapat menghapus akun Anda kapan saja di Settings → Account → Delete account. Ini akan menghapus akun Anda, kemajuan yang disinkronkan, dan semua koneksi asisten dari server kami sekaligus. Kemajuan pada perangkat Anda tetap ada sampai Anda membersihkannya.</p>
 
 <h2>Penghitung penggunaan anonim</h2>
-<p>Untuk mengetahui pelajaran dan layar mana yang berhasil, aplikasi dapat mengirim penghitung anonim ke server kami sendiri (asg-aiio-billing.fly.dev), seperti "pelajaran telah selesai" atau versi layar mana yang Anda lihat. Setiap penghitung dikirim paling banyak sekali per perangkat. Dokumen tersebut tidak memuat nama, email, ID perangkat, jawaban, atau kemajuan. Versi layar dipilih secara acak dan disimpan di perangkat Anda. Alamat IP tidak disimpan; Permintaan hanya disimpan dalam memori sebentar untuk membatasi permintaan per menit. Anda bisa mematikan counter di Settings → Privacy, dan counter otomatis mati jika browser Anda mengirim Do Not Track atau Global Privacy Control.</p>
+<p>Untuk mengetahui pelajaran dan layar mana yang berhasil, aplikasi dapat mengirim penghitung anonim ke server kami sendiri (asg-aiio-billing.fly.dev), seperti "pelajaran telah selesai" atau versi layar mana yang Anda lihat. Setiap penghitung dikirim paling banyak sekali per perangkat. Dokumen tersebut tidak memuat nama, email, ID perangkat, jawaban, atau kemajuan. Versi layar dipilih secara acak dan disimpan di perangkat Anda. Alamat IP tidak disimpan; Permintaan hanya disimpan dalam memori sebentar untuk membatasi permintaan per menit. Penghitung tetap mati sampai Anda menerima analitik di pemberitahuan atau di halaman ini. Jika Anda menolak, di pemberitahuan atau di halaman ini, penghitung dimatikan dan antreannya dihapus. Menerima analitik akan menyalakannya. Anda juga bisa menyalakan atau mematikannya sendiri di Pengaturan → Privasi, dan pilihan itu disimpan sampai Anda menerima atau menolak analitik berikutnya. Penghitung tetap mati jika browser Anda mengirim Do Not Track atau Global Privacy Control.</p>
 
 <h2>Jika Anda membeli kursi Pro atau tim</h2>
 <p>Pembayaran diproses oleh <a href="https://stripe.com/privacy">Stripe</a>. Di halaman checkout Stripe, Anda Stripe alamat email, detail kartu, nama di kartu, dan negara. Kami tidak pernah melihat atau menyimpan nomor kartu Anda. Stripe menjual Pro sebagai merchant of record (Stripe Managed Payments), sehingga juga menggunakan data penagihan Anda di bawah kebijakan privasinya sendiri, misalnya untuk pemeriksaan pajak dan penipuan.</p>

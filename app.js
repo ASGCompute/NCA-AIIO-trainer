@@ -24,7 +24,10 @@ const ENG_ONLY = CM.qlang !== 'all';
 const XL = LANG !== 'en' && ENG_ONLY;
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия: товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия: товарные знаки Advanced Micro Devices, Inc.' };
 const legalLine = () => VENDOR ? tr('Независимая образовательная платформа. Подготовка по открытой программе экзамена {0} {1}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов: товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
+// Exam tab heading: "Practice exam" instead of "Mock exam" (Aidar, 2026-12-29). Only this screen; other uses keep their wording.
+const PRACTICE_EXAM_WORD = { en: 'Practice exam', es: 'Examen de práctica', pt: 'Exame de prática', vi: 'Đề thi thử', ar: 'الاختبار التدريبي', id: 'Ujian latihan' };
 const examWord = () => (VENDOR ? tr('Пробный экзамен') : tr('Итоговый тест'));
+const examTabWord = () => (VENDOR ? (PRACTICE_EXAM_WORD[LANG] || tr('Пробный экзамен')) : tr('Итоговый тест'));
 
 // ── icons ──
 const I = {
@@ -472,6 +475,15 @@ function paint(html, entering) {
   if (el) { if (!el.matches('button, a, input, textarea, summary')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
 }
 function page(html) { const e = enterCls(); if (tab !== 'learn' || e) navPush(); paint(`<main class="screen${e}">${statusBar()}${html}</main>${tabBar()}`, !!e); }
+// The bottom sheet is fixed, so the scrolling body needs at least the sheet's height of free space below it.
+// Otherwise the feedback (or the exam's finish confirmation) covers the options and cannot be scrolled clear.
+function fitSheetSpace() {
+  const body = $app.querySelector('.lesson-body'), sheet = $app.querySelector('.screen.full > .sheet');
+  if (!body || !sheet) return;
+  const h = Math.ceil(sheet.getBoundingClientRect().height);
+  if (h > 0) body.style.paddingBottom = (h + 24) + 'px';
+}
+window.addEventListener('resize', () => fitSheetSpace());
 function full(html) { const e = enterCls(); navPush(); paint(`<main class="screen full${e}">${html}</main>`, !!e); }
 // Android back button: one history entry stands for "inside the app"; popping it goes back a level instead of leaving.
 let navDepth = 0, ignorePop = false;
@@ -615,7 +627,7 @@ function coachCard(ms, line, cur, mlv = 0) {
     btn = `<button class="btn" data-exam>${tr('Вернуться')}</button>`;
   } else if (sl) {
     const total = sl.items.filter(x => !x.again).length, done = Math.min(sl.i, total);
-    say = risk + tr('Закончим «{0}»? Осталось {1}.', sl.topic ? TOPICS[sl.topic] : tr('Контрольная раздела'), total - done);
+    say = risk + tr('Закончим «{0}»? Осталось {1}.', sl.topic ? TOPICS[sl.topic] : (sl.kind === 'lesson' || sl.kind === 'test') ? tr('Контрольная раздела') : tr('Повторить сейчас'), total - done);
     btn = `<button class="btn" data-resume>${tr('Продолжить урок')}</button>`;
     extra = `<button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button>`;
   } else if (svcList().length) {
@@ -647,7 +659,7 @@ function resumeCards() {
   const ex = loadExam(), sl = loadLesson();
   let h = '';
   if (ex) { const left = Math.max(0, Math.ceil((ex.end - Date.now()) / MIN)); h += `<button class="resume-card" data-exam><span class="ic">${I.exam}</span><span class="tx"><b>${left ? (VENDOR ? tr('Идёт пробный экзамен') : tr('Идёт итоговый тест')) : (VENDOR ? tr('Время экзамена вышло') : tr('Время теста вышло'))}</b><span>${left ? tr('Осталось {0} мин · таймер не останавливается', left) : tr('Открой, чтобы увидеть результат')}</span></span></button>`; }
-  if (sl) h += `<div class="resume-card"><span class="ic">${I.play}</span><span class="tx"><b>${tr('Незаконченный урок')}</b><span>${esc(sl.topic ? sl.topic + ' ' + TOPICS[sl.topic] : tr('Контрольная раздела'))} · ${Math.min(sl.i, sl.items.filter(x => !x.again).length)}/${sl.items.filter(x => !x.again).length}</span></span><button class="btn sm" data-resume>${tr('Продолжить')}</button><button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button></div>`;
+  if (sl) h += `<div class="resume-card"><span class="ic">${I.play}</span><span class="tx"><b>${tr('Незаконченный урок')}</b><span>${esc(sl.topic ? sl.topic + ' ' + TOPICS[sl.topic] : (sl.kind === 'lesson' || sl.kind === 'test') ? tr('Контрольная раздела') : tr('Повторить сейчас'))} · ${Math.min(sl.i, sl.items.filter(x => !x.again).length)}/${sl.items.filter(x => !x.again).length}</span></span><button class="btn sm" data-resume>${tr('Продолжить')}</button><button class="x" data-dropless aria-label="${tr('Удалить незаконченный урок')}">${I.x}</button></div>`;
   return h;
 }
 let legendOpen = false;
@@ -724,7 +736,9 @@ const figsFor = t => (typeof FIGS_OF !== 'undefined' && FIGS_OF[t]) || [];
 // The part of a topic's figure that a question is about: the first part whose keywords match the question or its answer.
 function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIGS[id]; if (!f) return ''; for (const t of texts) { const n = f.nodes.find(x => x[3] && x[3].test(t)); if (n) return n[0]; } return ''; }
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
-function figCard(id) { if (!id) return ''; const seen = S.figs[id]; if (FIGS[id].d3) return `<button class="prac figcard figcard-3d${seen ? ' seen' : ''}" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}<span class="fig3d" dir="ltr">3D</span></span><span><h3>${esc(FIGS[id].title)}</h3></span>${seen ? `<span class="mono small green">${I.check}</span>` : ''}</button>`; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
+// Practice: the diagram count with the right Russian plural (25 схем, 21 схема, 22 схемы).
+const figCountText = (n, seen) => LANG === 'ru' ? `${n} ${plural(n, 'схема', 'схемы', 'схем')} · просмотрено ${seen}` : tr('{0} схемы · просмотрено {1}', n, seen);
+function figCard(id) { if (!id) return ''; const seen = S.figs[id]; if (FIGS[id].d3) return `<button class="prac figcard figcard-3d${seen ? ' seen' : ''}" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}<span class="fig3d" dir="ltr">3D</span></span><span><h3>${esc(FIGS[id].title)}</h3></span>${seen ? `<span class="mono small green">${I.check}</span>` : ''}</button>`; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : ''}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
 // "Check yourself" on a drawing: XP for each part found first try, more when the personal best improves.
 function figQuiz(id, ok, n) {
@@ -759,8 +773,8 @@ function renderFigs() {
   view = 'figs';
   const all = Object.keys(FIGS), seen = all.filter(id => S.figs[id]).length;
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Интерактивные схемы')}</h2><span class="mono small muted">${seen}/${all.length}</span></div>
-    <div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена. За первый просмотр схемы <b>+5 XP</b>.')}</div></div>
-    ${UNITS.filter(d => unitTopics(d).some(t => figsFor(t).length)).map(d => `<h2 class="sub-h">${esc(DOMAINS[d].name)}</h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span><span class="vx">${S.figs[id] ? '' : '+5'}</span></button>`).join('')}</div>`).join('')}
+    <div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.')}</div></div>
+    ${UNITS.filter(d => unitTopics(d).some(t => figsFor(t).length)).map(d => `<h2 class="sub-h">${esc(DOMAINS[d].name)}</h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span></button>`).join('')}</div>`).join('')}
     <div style="height:24px"></div>`);
 }
 // Re-reading feels productive but recalling works better: on a repeat visit the definitions start covered.
@@ -972,15 +986,16 @@ function startTest(d) {
 }
 function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
 // Lessons and unit tests survive a reload, the back button and a language switch.
+const SAVED_KINDS = ['lesson', 'test', 'review', 'weak', 'refill', 'service'];
 function storeLesson() {
-  if (!L || (L.kind !== 'lesson' && L.kind !== 'test')) return;
+  if (!L || !SAVED_KINDS.includes(L.kind)) return;
   const o = { kind: L.kind, topic: L.topic || null, d: L.d, items: L.items, i: L.i + (L.fb ? 1 : 0), missed: L.missed, correct: L.correct, wrong: L.wrong, miss1: L.miss1, paid: L.paid, secs: Math.round((Date.now() - L.t0) / 1000), at: Date.now(), sid: L.sid };
   try { localStorage.setItem(LS_LES, JSON.stringify(o)); L.stored = true; } catch (e) {}
 }
 function loadLesson() {
   try {
     const o = JSON.parse(localStorage.getItem(LS_LES) || 'null');
-    if (!isObj(o) || !['lesson', 'test'].includes(o.kind) || !(has(DOMAINS, o.d)) || (o.topic && !(has(TOPICS, o.topic))) || Date.now() - num(o.at, 0) > 3 * DAY) return null;
+    if (!isObj(o) || !SAVED_KINDS.includes(o.kind) || (o.d != null && !(has(DOMAINS, o.d))) || (o.d == null && (o.kind === 'lesson' || o.kind === 'test')) || (o.topic && !(has(TOPICS, o.topic))) || Date.now() - num(o.at, 0) > 3 * DAY) return null;
     const items = arr(o.items).filter(it => isObj(it) && (it.type === 'mcq' ? QBY[it.id] : it.type === 'tf' ? GBY[it.g] && GBY[it.shown] : it.type === 'match' && arr(it.ids).every(id => GBY[id])));
     if (!items.length || items.length !== arr(o.items).length) return null;
     return Object.assign(o, { items, i: int(o.i, 0, 0, items.length), missed: arr(o.missed).filter(id => QBY[id] || GBY[id]), correct: int(o.correct, 0, 0, 99), wrong: int(o.wrong, 0, 0, 99), miss1: int(o.miss1, 0, 0, 99), paid: int(o.paid, 0, 0, 99) });
@@ -1048,6 +1063,7 @@ function renderLesson() {
       <button class="btn ${ok ? '' : 'red'}" data-next id="go">${tr('Продолжить')}</button></div></div>`;
   } else if (it.type !== 'match') sheet = `<div class="sheet"><div class="sheet-in"><button class="btn" data-check id="go" ${canCheck ? '' : 'disabled'}>${tr('Проверить')}</button></div></div>`;
   full(top + `<div class="lesson-body">${body}</div>` + sheet);
+  fitSheetSpace();
 }
 let fbAt = 0;
 function check() {
@@ -1124,7 +1140,7 @@ function matchTap(kind, id) {
 }
 // The same saved lesson can be open in two tabs (PWA and browser). Whichever finishes first gets the reward.
 function finishedElsewhere() {
-  if (!L || !L.stored || (L.kind !== 'lesson' && L.kind !== 'test')) return false;
+  if (!L || !L.stored || !SAVED_KINDS.includes(L.kind)) return false;
   const o = loadLesson();
   return !o || o.sid !== L.sid;
 }
@@ -1162,7 +1178,7 @@ function finishLesson() {
   if (k === 'test' && title === tr('Контрольная сдана!')) moment(Object.assign({ kind: 'unit', badge: I.trophy, title: tr('Раздел {0} закрыт!', UNITS.indexOf(L.d) + 1), sub: DOMAINS[L.d].name, sound: 'unlock' }, shareOpt('unit:' + L.d)));
   const shareable = !failed && (k === 'lesson' || (k === 'test' && title === tr('Контрольная сдана!')));
   if (shareable) lastDone = { test: k === 'test', acc, name: k === 'test' ? DOMAINS[L.d].name : TOPICS[L.topic] };
-  if (k === 'lesson' || k === 'test') clearLesson();
+  if (SAVED_KINDS.includes(k)) clearLesson();
   save();
   view = 'done';
   full(`<div class="done-screen">
@@ -1236,7 +1252,7 @@ function renderPractice() {
     <h2 class="sub-h">${tr('Материалы')}</h2>
     <div class="list">
       ${item('flash', 'var(--ice)', I.cards, tr('Карточки'), G.length + tr(' терминов и цифр') + (gDue ? ' · ' + gDue + tr(' к повторению') : ''), gDue || '', false)}
-      ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), tr('{0} схемы · просмотрено {1}', Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
+      ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), figCountText(Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
       ${item('notes', '#f2f2f2', I.book, tr('Конспект'), tr('Главное по каждому разделу'), '', false)}
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
       ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
@@ -1248,13 +1264,13 @@ const VIDS_ALL = [...VIDEOS.courses.map(c => c.id), ...VIDEOS.prep.map(c => c.id
 const vidTotal = () => VIDS_ALL.length;
 function vlink(id, u, title, meta, kind) {
   const on = S.vids && S.vids[id];
-  return `<a class="vid ${on ? 'seen' : ''}" href="${u}" target="_blank" rel="noopener" data-vid="${id}"><span class="vi ${kind || ''}">${on ? I.check : I.play}</span><span class="vt"><b>${esc(title)}</b><span class="muted small">${esc(meta)}</span></span><span class="vx">${on ? '' : '+5'}</span></a>`;
+  return `<a class="vid ${on ? 'seen' : ''}" href="${u}" target="_blank" rel="noopener" data-vid="${id}"><span class="vi ${kind || ''}">${on ? I.check : I.play}</span><span class="vt"><b>${esc(title)}</b><span class="muted small">${esc(meta)}</span></span></a>`;
 }
 // every video of a unit: jumps into long videos plus exact videos for its topics
 const domVids = d => [...(VIDEOS.domain[d] || []).map(x => x[0]), ...unitTopics(d).flatMap(t => ((VIDEOS.topic[t] || {}).v || []).map(v => v[0]))];
 function renderVideos() {
   const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT(c.yt || '0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
-  return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube. За первый просмотр каждого видео <b>+5 XP</b>.')}</div></div>
+  return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube.')}</div></div>
     ${VIDEOS.courses.length ? `<h2 class="sub-h">${tr('С чего начать')}</h2>
     <div class="list">${VIDEOS.courses.map(card).join('')}</div>` : ''}
     ${VIDEOS.prep.length ? `<h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
@@ -1370,7 +1386,7 @@ function examTrackBar() {
     ['asg', 'ASG Compute', ASG_MARK],
   ];
   const list = Object.entries(COURSES).filter(([, c]) => groupOf(c) === cur);
-  return `<div class="xtracks" role="tablist" aria-label="${tr('Трек')}">${tracks.map(([id, name, logo]) => `<button class="xtrack ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" data-examtrack="${id}">${logo}<span>${id === 'asg' ? 'ASG Compute' : name}</span></button>`).join('')}</div>
+  return `<div class="xtracks" role="tablist" aria-label="${tr('Трек')}">${tracks.map(([id, name, logo]) => `<button class="xtrack ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" aria-label="${id === 'asg' ? 'ASG Compute' : name}" data-examtrack="${id}">${(EXAM_TILE_LOGO && EXAM_TILE_LOGO[id]) || `${logo}<span>${id === 'asg' ? 'ASG Compute' : name}</span>`}</button>`).join('')}</div>
     <div class="xcourses" role="group" aria-label="${tr('Курс')}">${list.map(([k, c]) => `<button class="xcourse ${k === COURSE ? 'on' : ''}" data-examcourse="${k}" aria-pressed="${k === COURSE}"><span class="mono">${c.code}</span><b>${c.name}</b><span class="muted small">${tr('{0} вопросов · {1} минут', c.exam.n, c.exam.min)}</span></button>`).join('')}</div>`;
 }
 function renderExamTab() {
@@ -1379,7 +1395,7 @@ function renderExamTab() {
   const canStart = Array.isArray(Q) && Q.length >= (CM.exam.n || 1);
   const hist = S.exams.slice(-8).reverse().map(e => `<div class="hrow"><div class="kv"><span>${new Date(e.at).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span class="mono">${Math.round(e.score * 100)}%</span><span class="pill ${e.score >= PASS && !domFail(e.by).length ? 'ok' : 'no'}">${e.score >= PASS ? (domFail(e.by).length ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : '≥ ' + PASS_PCT + '%') : '< ' + PASS_PCT + '%'}</span></div><span class="muted small mono">${domShort(e.by)}</span></div>`).join('');
   const domRows = r === null ? '' : `<div class="dom-fc">${UNITS.map(d => { const p = domainP(d); return `<div class="dfc"><span class="muted small">${esc(DOMAINS[d].name)} <span class="mono">${DOMAINS[d].w}%</span></span><div class="meter"><i style="width:${Math.round(p * 100)}%;background:var(--${p >= PASS ? 'green' : p >= PASS - 0.15 ? 'gold' : 'red'})"></i></div><span class="mono small">${Math.round(p * 100)}%</span></div>`; }).join('')}</div>`;
-  page(`<h1 class="section-title">${examWord()}</h1>${examTrackBar()}${planCard()}
+  page(`<h1 class="section-title">${examTabWord()}</h1>${examTrackBar()}${planCard()}
     <div class="card">
       <div class="kv"><span>${tr('Прогноз балла сейчас')}</span><span class="mono" style="font-size:${r === null ? '1.05rem' : '1.5rem'};font-weight:800;white-space:nowrap;color:${r === null ? 'var(--muted)' : r >= PASS ? 'var(--green)' : 'var(--red)'}">${r === null ? tr('нет') : Math.round(r * 100) + '%'}</span></div>
       <div class="meter"><i style="width:${(r || 0) * 100}%${r !== null && r < PASS ? ';background:var(--red)' : ''}"></i><span class="pass" style="left:${PASS_PCT}%"></span></div>
@@ -1452,6 +1468,7 @@ function renderExam() {
       ${exam.confirm ? `<div class="confirm" role="alert"><span>${exam.items.length - nAns ? tr('Без ответа: ') + (exam.items.length - nAns) + '. ' : ''}${(VENDOR ? tr('Завершить экзамен?') : tr('Завершить тест?'))}</span><div class="row"><button class="btn red" data-fin-yes>${tr('Завершить')}</button><button class="btn dark" data-fin-no>${(VENDOR ? tr('Вернуться к экзамену') : tr('Вернуться к тесту'))}</button></div></div>` : `<button class="btn sm dark" style="justify-self:start;color:var(--red)" data-fin>${(VENDOR ? tr('Завершить экзамен') : tr('Завершить тест'))}</button>`}
     </div>
     <div class="sheet"><div class="sheet-in"><div class="row"><button class="btn dark" data-xprev ${exam.i === 0 ? 'disabled' : ''}>${tr('Назад')}</button><button class="btn" data-xnext ${exam.i === exam.items.length - 1 ? 'disabled' : ''}>${tr('Далее')}</button></div></div></div>`);
+  fitSheetSpace();
   tick();
 }
 function finishExam(timedOut) {
@@ -1586,14 +1603,29 @@ const TRACKS = [['asg', 'ASG Compute'], ['nvidia', 'NVIDIA'], ['amd', 'AMD']];
 // Picker group: our own data center courses sit under ASG Compute (Aidar, 2026-12-25), after ASG Compute Foundations.
 const groupOf = c => trackOf(c) === 'dc' ? 'asg' : trackOf(c);
 // Vendor logos on the course-picker track headings (Aidar's call). One switch: set VENDOR_LOGOS = false to go back to name badges.
-// They show on the web and in test builds of the iOS app. The App Store build sets window.ASG_STORE_BUILD = true
-// (native/sync-web.mjs, release step) and goes back to name badges: it must ship without NVIDIA/AMD logos.
+// Controls the course-picker logos, track badges and exam tiles. The App Store build sets window.ASG_STORE_BUILD = true
+// (native/sync-web.mjs, release step).
+// The mobile app is private for now (Aidar, 2026-12-29), so the logos show in every build.
+// Before any App Store submission, turn the NVIDIA/AMD logos off again until written permission from NVIDIA and AMD exists
+// (Apple App Review Guideline 5.2.1). To switch back for that build, change the line below to:
+// const VENDOR_LOGOS = !window.ASG_STORE_BUILD;
 // The ASG mark is the company's own and stays in every build.
-const VENDOR_LOGOS = !window.ASG_STORE_BUILD;
+const VENDOR_LOGOS = true;
 const TRACK_LOGO = {
   nvidia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg>',
   amd: '<svg viewBox="0 8.9 24 6.2" class="wm" role="img" aria-label="AMD"><path fill="currentColor" d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg>',
 };
+
+// Exam tab tiles: the logo alone, no caption (Aidar, 2026-12-29). Files are unchanged official artwork:
+// NVIDIA horizontal logo, white wordmark: https://github.com/NVIDIA/bionemo-framework/blob/main/docs/docs/assets/images/logo-white.svg
+// AMD white logo: https://www.amd.com/content/dam/code/images/header/amd-header-logo.svg
+// ASG Compute signature for dark backgrounds: brand kit wordmark-v3-final.
+// The App Store build ships without NVIDIA/AMD logos, so there the tiles keep the earlier logo/caption form.
+const EXAM_TILE_LOGO = VENDOR_LOGOS ? {
+  nvidia: '<img class="xt-logo xt-nvidia" src="../assets/brand/nvidia-logo-horizontal-white.svg" alt="" width="164" height="30" decoding="async">',
+  amd: '<img class="xt-logo xt-amd" src="../assets/brand/amd-logo-white.svg" alt="" width="140" height="33" decoding="async">',
+  asg: '<img class="xt-logo xt-asg" src="../assets/brand/asg-compute-signature-dark.svg" alt="" width="2314" height="326" decoding="async">',
+} : null;
 // Web only: the vendor logo stands where the course code was; the code moves into the details line. VENDOR_LOGOS=false brings the codes back.
 const courseLogo = c => { const t = trackOf(c); return t === 'amd' ? TRACK_LOGO.amd : t === 'nvidia' ? `${TRACK_LOGO.nvidia}<i>NVIDIA</i>` : `${ASG_MARK}`; };
 const trackBadge = (id, name) => {
@@ -1995,7 +2027,7 @@ $app.addEventListener('click', e => {
   $app.querySelectorAll('details.lsel[open]').forEach(ls => { if (!e.target.closest('summary') || !ls.contains(e.target)) ls.open = false; });
   sync();
   const a = e.target.closest('a[data-vid]');
-  if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
+  if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; const vx = a.querySelector('.vx'); if (vx) vx.textContent = ''; toast(tr('+5 XP за видео')); } return; }
   const fst = e.target.closest('svg [data-fstage]');
   if (fst && view === 'map') { facOpen = +fst.dataset.fstage + CAREER_PRE_N; sfx.tap(); return renderMap(); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -2056,7 +2088,7 @@ $app.addEventListener('click', e => {
   if ('back' in d && view === 'gloss' && glossFrom) { const [t, s0] = glossFrom; glossFrom = null; return renderTheory(t, s0); }
   if ('back' in d && view === 'settings') { resetAsk = false; tab = settingsFrom || 'profile'; return home(); }
   if ('back' in d || 'home' in d) { if (view === 'examrun') { clearTimeout(tickT); toast(tr('Экзамен не на паузе: таймер идёт')); } L = null; F = null; return home(); }
-  if ('quit' in d) { if (L && (L.kind === 'lesson' || L.kind === 'test') && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && (L.kind === 'lesson' || L.kind === 'test')) clearLesson(); L = null; return home(); }
+  if ('quit' in d) { if (L && SAVED_KINDS.includes(L.kind) && L.i + (L.fb ? 1 : 0) > 0) { storeLesson(); toast(tr('Урок сохранён. Продолжишь с того же места')); } else if (L && SAVED_KINDS.includes(L.kind)) clearLesson(); L = null; return home(); }
   if (d.ch !== undefined) { if (!L.fb) { L.sel = +d.ch; fx.play('select'); fx.haptic('select'); renderLesson(); } return; }
   if ('check' in d) return check();
   if ('next' in d) return next();
@@ -2078,7 +2110,7 @@ $app.addEventListener('click', e => {
   if ('grid' in d) { exam.grid = !exam.grid; return renderExam(); }
   if ('xprev' in d) { exam.i--; exam.confirm = false; storeExam(); renderExam(); return window.scrollTo(0, 0); }
   if ('xnext' in d) { exam.i++; exam.confirm = false; storeExam(); renderExam(); return window.scrollTo(0, 0); }
-  if ('fin' in d) { exam.confirm = true; renderExam(); const y = $app.querySelector('[data-fin-yes]'); if (y) y.focus(); return; }
+  if ('fin' in d) { exam.confirm = true; renderExam(); const c = $app.querySelector('.confirm'), sh = $app.querySelector('.screen.full > .sheet'); if (c && sh) { const over = c.getBoundingClientRect().bottom + 12 - sh.getBoundingClientRect().top; if (over > 0) window.scrollBy(0, over); } const y = $app.querySelector('[data-fin-yes]'); if (y) y.focus({ preventScroll: true }); return; }
   if ('finNo' in d) { exam.confirm = false; return renderExam(); }
   if ('finYes' in d) { finishExam(); return window.scrollTo(0, 0); }
   if ('settings' in d) { resetAsk = false; settingsFrom = tab; return renderSettings(); }
