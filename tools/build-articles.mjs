@@ -12,6 +12,9 @@ const SRC_WAVE3 = join(SRC, 'wave-3');
 const ORIGIN = 'https://learn.asgcompute.com';
 const UPDATED = '2026-12-27';
 const UPDATED_WAVE3 = '2026-12-30';
+const NY = 'new-year-2027';
+const UPDATED_NY = '2027-01-01';
+const ASG_ORG = { '@type': 'Organization', name: 'ASG Compute', url: 'https://asgcompute.com' };
 
 const LANGS = [
   { slug: 'en', htmlLang: 'en', hreflang: 'en', dir: 'ltr', siteLang: 'en', name: 'English', native: 'English' },
@@ -169,15 +172,18 @@ function faqFrom(blocks) {
 }
 
 function articlePath(lang, wave) {
+  if (wave === NY) return `/articles/${NY}/${lang.slug}/`;
   if (wave === 3) return `/articles/wave-3/${lang.slug}/`;
   return wave === 2 ? `/articles/wave-2/${lang.slug}/` : `/articles/${lang.slug}/`;
 }
 
 function editionDate(wave) {
+  if (wave === NY) return UPDATED_NY;
   return wave === 3 ? UPDATED_WAVE3 : UPDATED;
 }
 
 function editionPhoto(wave) {
+  if (wave === NY) return photo(0);
   if (wave === 3) return photo(1);
   return photo(wave === 2 ? 2 : 0);
 }
@@ -331,7 +337,18 @@ function footer() {
 `;
 }
 
-function articleJsonLd(lang, title, description, canonical, faq, updated) {
+function renderEditionBlocks(ed, wave) {
+  const blocks = ed.blocks.filter((b) => b.type !== 'h1');
+  if (wave !== NY || ed.lang.dir !== 'rtl') return renderBlocks(blocks);
+  return blocks.map((b) => {
+    if (b.type === 'quote') {
+      return `<blockquote class="article-quote" dir="rtl"><p dir="rtl">${inline(b.quote)}</p><footer><bdi dir="ltr">${inline(b.cite)}</bdi></footer></blockquote>`;
+    }
+    return renderBlocks([b]);
+  }).join('\n');
+}
+
+function articleJsonLd(lang, title, description, canonical, faq, updated, wave) {
   const graph = [
     {
       '@type': 'Article',
@@ -341,8 +358,8 @@ function articleJsonLd(lang, title, description, canonical, faq, updated) {
       url: canonical,
       datePublished: updated,
       dateModified: updated,
-      author: { '@type': 'Person', name: 'Aidar Sabirov', jobTitle: 'Founder & CEO of ASG Compute' },
-      publisher: { '@type': 'Organization', name: 'ASG Compute', url: 'https://asgcompute.com/' },
+      author: wave === NY ? ASG_ORG : { '@type': 'Person', name: 'Aidar Sabirov', jobTitle: 'Founder & CEO of ASG Compute' },
+      publisher: wave === NY ? ASG_ORG : { '@type': 'Organization', name: 'ASG Compute', url: 'https://asgcompute.com/' },
       mainEntityOfPage: canonical,
     },
     {
@@ -397,7 +414,7 @@ function writeEdition(ed, wave) {
     lang: ed.lang.htmlLang,
     dir: ed.lang.dir,
     ogType: 'article',
-    extra: articleJsonLd(ed.lang, title, description, canonical, ed.faq, editionDate(wave)),
+    extra: articleJsonLd(ed.lang, title, description, canonical, ed.faq, editionDate(wave), wave),
     wave,
   })}
 ${header()}
@@ -415,14 +432,16 @@ ${header()}
       <div class="wrap">
         <div class="prose article-body">
       ${editionPhoto(wave)}
-${renderBlocks(ed.blocks.filter((b) => b.type !== 'h1'))}
+${renderEditionBlocks(ed, wave)}
         </div>
       </div>
     </section>
   </article>
 </main>
 ${footer()}`;
-  const rel = wave === 3
+  const rel = wave === NY
+    ? `articles/${NY}/${ed.lang.slug}/index.html`
+    : wave === 3
     ? `articles/wave-3/${ed.lang.slug}/index.html`
     : wave === 2
       ? `articles/wave-2/${ed.lang.slug}/index.html`
@@ -431,12 +450,15 @@ ${footer()}`;
 }
 
 function hubCards(editions, wave) {
-  return editions.map((ed) => `        <article class="guide">
+  return editions.map((ed) => {
+    const attrs = wave === NY && ed.lang.dir === 'rtl' ? ' dir="rtl" lang="ar" style="text-align:right"' : '';
+    return `        <article class="guide">
           <p class="kicker">${esc(ed.lang.native)}</p>
-          <h3>${inline(ed.h1)}</h3>
-          <p>${esc(ed.meta['Meta description'] || '')}</p>
+          <h3${attrs}>${inline(ed.h1)}</h3>
+          <p${attrs}>${esc(ed.meta['Meta description'] || '')}</p>
           <a href="${articlePath(ed.lang, wave)}">Read the ${esc(ed.lang.name)} edition</a>
-        </article>`).join('\n');
+        </article>`;
+  }).join('\n');
 }
 
 const editions = loadEditions(SRC, 'wave-1');
@@ -446,10 +468,12 @@ const wave3 = loadEditions(SRC_WAVE3, 'wave-3');
 for (const ed of editions) writeEdition(ed, 1);
 for (const ed of wave2) writeEdition(ed, 2);
 for (const ed of wave3) writeEdition(ed, 3);
+const newYear = loadEditions(join(SRC, NY), NY);
+for (const ed of newYear) writeEdition(ed, NY);
 
 const hubTitle = 'ASG Academy Articles | GPU clusters, rack physics, and certification prep';
 const hubDesc = 'ASG Academy articles on GPU cluster architecture, 120 kW rack physics, certification prep, the AI infrastructure engineer shortage, and NVIDIA course access, in seven languages.';
-const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 })), ...wave3.map((ed) => ({ ed, wave: 3 }))];
+const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 })), ...wave3.map((ed) => ({ ed, wave: 3 })), ...newYear.map((ed) => ({ ed, wave: NY }))];
 const hubJson = `<script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -462,7 +486,8 @@ const hubJson = `<script type="application/ld+json">${JSON.stringify({
     headline: ed.meta['SEO title'] || ed.h1,
     url: `${ORIGIN}${articlePath(ed.lang, wave)}`,
     inLanguage: ed.lang.htmlLang,
-    author: { '@type': 'Person', name: 'Aidar Sabirov' },
+    author: wave === NY ? ASG_ORG : { '@type': 'Person', name: 'Aidar Sabirov' },
+    ...(wave === NY ? { publisher: ASG_ORG, datePublished: UPDATED_NY } : {}),
   })),
 })}</script>`;
 
@@ -513,8 +538,18 @@ ${hubCards(wave3, 3)}
       </div>
     </div>
   </section>
+  <section class="section" style="padding-top:12px">
+    <div class="wrap">
+      <p class="kicker">2027</p>
+      <h2>${inline(newYear[0].h1)}</h2>
+      ${langPills('', NY)}
+      <div class="article-grid">
+${hubCards(newYear, NY)}
+      </div>
+    </div>
+  </section>
 </main>
 ${footer()}`;
 write('articles/index.html', hubHtml);
 
-console.log('Wrote articles hub and', editions.length + wave2.length + wave3.length, 'language editions');
+console.log('Wrote articles hub and', editions.length + wave2.length + wave3.length + newYear.length, 'language editions');
