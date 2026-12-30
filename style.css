@@ -1313,3 +1313,21 @@ html[dir="rtl"] .tab .dot { right: auto; left: 6px; }
 
 html[dir="rtl"] .set-card, html[dir="rtl"] .set-row, html[dir="rtl"] .acct-card { text-align: right; }
 html[dir="rtl"] .lesson-top { direction: rtl; }
+
+/* Lesson cards: close within a group, wider between different groups. */
+.lesson-body:has(> .theory) { gap: 24px; }
+.lesson-body:has(> .theory) > .thide,
+.lesson-body:has(> .theory) > .gl-link { margin-top: 0; margin-bottom: 0; }
+.lesson-body > .figcard + .figcard { margin-top: -14px; }
+
+/* Practice lists already have a grid gap; do not add the default card margin. */
+.list > .prac + .prac { margin-top: 0; }
+
+/* Arabic profile: align course cards and their selection mark to the reading direction. */
+html[dir="rtl"] .screen:has(> .career-card) .career-card,
+html[dir="rtl"] .screen:has(> .career-card) .courses .course { text-align: right; }
+html[dir="rtl"] .screen:has(> .career-card) .courses .course { padding-left: 40px; padding-right: 14px; }
+html[dir="rtl"] .screen:has(> .career-card) .courses .course.on { padding-left: 39px; padding-right: 13px; }
+html[dir="rtl"] .screen:has(> .career-card) .courses .course .cchk { right: auto; left: 12px; }
+html[dir="rtl"] .screen:has(> .career-card) .courses .course > span:not(.cchk) { text-align: right; }
+.lesson-body:has(> .theory) > .hero { margin-bottom: 8px; }
