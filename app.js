@@ -1386,7 +1386,7 @@ function examTrackBar() {
     ['asg', 'ASG Compute', ASG_MARK],
   ];
   const list = Object.entries(COURSES).filter(([, c]) => groupOf(c) === cur);
-  return `<div class="xtracks" role="tablist" aria-label="${tr('Трек')}">${tracks.map(([id, name, logo]) => `<button class="xtrack ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" aria-label="${id === 'asg' ? 'ASG Compute' : name}" data-examtrack="${id}">${EXAM_TILE_LOGO[id] || `${logo}<span>${id === 'asg' ? 'ASG Compute' : name}</span>`}</button>`).join('')}</div>
+  return `<div class="xtracks" role="tablist" aria-label="${tr('Трек')}">${tracks.map(([id, name, logo]) => `<button class="xtrack ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" aria-label="${id === 'asg' ? 'ASG Compute' : name}" data-examtrack="${id}">${(EXAM_TILE_LOGO && EXAM_TILE_LOGO[id]) || `${logo}<span>${id === 'asg' ? 'ASG Compute' : name}</span>`}</button>`).join('')}</div>
     <div class="xcourses" role="group" aria-label="${tr('Курс')}">${list.map(([k, c]) => `<button class="xcourse ${k === COURSE ? 'on' : ''}" data-examcourse="${k}" aria-pressed="${k === COURSE}"><span class="mono">${c.code}</span><b>${c.name}</b><span class="muted small">${tr('{0} вопросов · {1} минут', c.exam.n, c.exam.min)}</span></button>`).join('')}</div>`;
 }
 function renderExamTab() {
