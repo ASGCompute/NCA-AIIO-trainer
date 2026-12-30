@@ -1480,13 +1480,13 @@
           "Saat ini, AI lebih terhambat oleh kurangnya orang yang mampu membangun dan mengoperasikan pusat data daripada oleh chip. Kami membuat ASG Academy agar siapa pun bisa mulai mempelajari pekerjaan ini hari ini, dalam bahasanya sendiri."
       ],
       [
-          "About Aidar Sabirov",
-          "Об Айдаре Сабирове",
-          "Sobre Aidar Sabirov",
-          "Về Aidar Sabirov",
-          "Sobre Aidar Sabirov",
-          "عن Aidar Sabirov",
-          "Tentang Aidar Sabirov"
+          "Aidar Sabirov on LinkedIn",
+          "Айдар Сабиров в LinkedIn",
+          "Aidar Sabirov en LinkedIn",
+          "Aidar Sabirov trên LinkedIn",
+          "Aidar Sabirov no LinkedIn",
+          "Aidar Sabirov على LinkedIn",
+          "Aidar Sabirov di LinkedIn"
       ]
   ];
   academyCopy.push(...academyCeoCopy);
