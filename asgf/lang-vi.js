@@ -1298,7 +1298,7 @@ Object.assign(DICT, {
 "Узлы × кВт, затем × PUE.": "Nodes × kW, rồi × PUE.",
 "Нагрузка, конфигурация, мощность, оплата, риски.": "Nạp công việc, cấu hình, năng lượng, thanh toán, rủi ro.",
   "Нет, без усиления питания и охлаждения стойки нельзя: один узел потребляет около 14 кВт": "Không, nếu không nâng cấp nguồn và làm mát của rack: một node cần khoảng 14 kW",
-  "Да, один узел на стойку, если ограничить мощность GPU до 30 %": "Có, một node mỗi rack, nếu giới hạn công suất GPU ở 30%",
+  "Да, один узел на стойку, если ограничить мощность GPU до 80 %": "Có, một node mỗi rack, nếu giới hạn công suất GPU ở 80%",
   "Да, если поставить узел внизу стойки": "Có, nếu đặt node ở đáy rack",
   "Один узел HGX B200 потребляет около 14 кВт, это больше бюджета 8 кВт всей стойки. Даже один узел требует стойку с большим запасом питания и охлаждения или зал, рассчитанный на AI.": "Một node HGX B200 tiêu thụ khoảng 14 kW, nhiều hơn ngân sách 8 kW của cả rack. Ngay cả một node cũng cần rack có nguồn và làm mát lớn hơn, hoặc một phòng được thiết kế cho AI.",
 });

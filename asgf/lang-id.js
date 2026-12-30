@@ -1298,7 +1298,7 @@ Object.assign(DICT, {
 "Узлы × кВт, затем × PUE.": "Node × kW, lalu × PUE.",
 "Нагрузка, конфигурация, мощность, оплата, риски.": "Beban kerja, konfigurasi, daya, pembayaran, risiko.",
   "Нет, без усиления питания и охлаждения стойки нельзя: один узел потребляет около 14 кВт": "Tidak, tanpa meningkatkan daya dan pendinginan rak: satu node membutuhkan sekitar 14 kW",
-  "Да, один узел на стойку, если ограничить мощность GPU до 30 %": "Ya, satu node per rak, jika daya GPU dibatasi 30%",
+  "Да, один узел на стойку, если ограничить мощность GPU до 80 %": "Ya, satu node per rak, jika daya GPU dibatasi 80%",
   "Да, если поставить узел внизу стойки": "Ya, jika node diletakkan di bagian bawah rak",
   "Один узел HGX B200 потребляет около 14 кВт, это больше бюджета 8 кВт всей стойки. Даже один узел требует стойку с большим запасом питания и охлаждения или зал, рассчитанный на AI.": "Satu node HGX B200 menarik sekitar 14 kW, lebih besar dari anggaran 8 kW seluruh rak. Bahkan satu node membutuhkan rak dengan daya dan pendinginan lebih besar, atau aula yang dirancang untuk AI.",
 });

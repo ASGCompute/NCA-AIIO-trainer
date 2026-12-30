@@ -1298,7 +1298,7 @@ Object.assign(DICT, {
 "Узлы × кВт, затем × PUE.": "Os nós × kW, depois × PUE.",
 "Нагрузка, конфигурация, мощность, оплата, риски.": "Carga de trabalho, configuração, energia, pagamento, riscos.",
   "Нет, без усиления питания и охлаждения стойки нельзя: один узел потребляет около 14 кВт": "Não, sem reforçar a energia e o resfriamento do rack: um nó precisa de cerca de 14 kW",
-  "Да, один узел на стойку, если ограничить мощность GPU до 30 %": "Sim, um nó por rack, se a potência da GPU for limitada a 30%",
+  "Да, один узел на стойку, если ограничить мощность GPU до 80 %": "Sim, um nó por rack, se a potência da GPU for limitada a 80%",
   "Да, если поставить узел внизу стойки": "Sim, se o nó for colocado na parte de baixo do rack",
   "Один узел HGX B200 потребляет около 14 кВт, это больше бюджета 8 кВт всей стойки. Даже один узел требует стойку с большим запасом питания и охлаждения или зал, рассчитанный на AI.": "Um nó HGX B200 consome cerca de 14 kW, mais do que o orçamento de 8 kW do rack inteiro. Mesmo um nó precisa de um rack com mais energia e resfriamento, ou de um hall projetado para IA.",
 });

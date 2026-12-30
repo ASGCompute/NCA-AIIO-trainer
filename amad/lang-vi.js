@@ -1228,7 +1228,7 @@ Object.assign(DICT, {
 "A tabular regression model": "Mô hình hồi quy dạng bảng",
 "Cosmos Reason — VLM, обученная физическому здравому смыслу: понимает видео, оценивает правдоподобие действий, может служить «критиком» для синтетических данных или планировщиком для робота.": "Lý do Cosmos là một VLM được đào tạo về ý thức vật lý thông thường: nó hiểu video, đánh giá cho dù hành động là hợp lý, và có thể hành động như một \"chỉ trích\" cho dữ liệu tổng hợp hoặc một kế hoạch cho một robot.",
 "A team wants to generate plausible future frames of a driving scene from the first few frames and a text prompt. Which Cosmos model fits?": "Một đội muốn tạo ra một khung hình hợp lý trong tương lai của một cảnh lái xe từ vài khung đầu tiên và một dấu nhắc văn bản. Mô hình Cosmos nào phù hợp?",
-"NeMo Curator with synthetic data": "Trình uốn cong NeMo với dữ liệu tổng hợp",
+"NeMo Curator with synthetic data": "NeMo Curator với dữ liệu tổng hợp",
 "Cosmos Predict — генеративная модель мира: продолжает видео по первым кадрам и текстовому описанию, предсказывая, как сцена будет развиваться. Cosmos Transfer меняет стиль и условия уже заданной сцены, Cosmos Reason рассуждает о видео и отвечает текстом.": "Dự đoán Cosmos là một mô hình thế giới sáng tạo: nó tiếp tục một video từ khung đầu tiên của nó và một văn bản nhắc, dự đoán làm thế nào cảnh quay sẽ diễn ra. Chuyển đổi Cosmos thay đổi phong cách và điều kiện của một cảnh đã cho trước, và Cosmos lý do tại sao về video và câu trả lời trong văn bản.",
 "Roughly how much GPU memory do the weights of an 8-billion-parameter model take in FP16?": "Gần như bao nhiêu bộ nhớ GPU làm trọng lượng của một mô hình 8 tỷ bảng đo lường trong FP16?",
 "About 16 GB": "Khoảng 16 GB",
