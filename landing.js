@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  const capture = document.getElementById('capture');
+  if (capture) capture.addEventListener('input', () => {
+    document.getElementById('fraction').textContent = capture.value + '%';
+    document.querySelector('#lab output').textContent = Math.round(120 * (100 - capture.value) / 100) + ' kW';
+  });
   const route = window.ASG_LANDING;
   const root = document.documentElement;
   const THEME_KEY = 'asg-academy-theme';
@@ -144,7 +149,7 @@
       if (!data.organization || !data.role || !data.teamSize || !data.tracks.length || !emailOk) {
         if (errorEl) {
           errorEl.hidden = false;
-          errorEl.textContent = 'Enter organization, role, team size, at least one track, and a work email.';
+          errorEl.textContent = window.ASG_LANDING_FORM_ERROR || 'Enter organization, role, team size, at least one track, and a work email.';
         }
         return;
       }

@@ -19,8 +19,8 @@ const VENDOR = CM.vendor === undefined ? 'NVIDIA' : CM.vendor;
 document.documentElement.dataset.vendor = VENDOR ? VENDOR.toLowerCase() : 'asg';
 const PASS = CM.exam && typeof CM.exam.pass === 'number' ? CM.exam.pass : 0.7, PASS_PCT = Math.round(PASS * 100);
 const ENG_ONLY = CM.qlang !== 'all';
-// Vendor exams are written in English. Russian, Spanish and Vietnamese learners see the questions translated
-// (qru/*.js and the Spanish/Vietnamese tables) with an EN button for the original wording; English learners see the original.
+// Vendor exams are written in English. Learners in every language except English see the questions translated
+// (qru/*.js and the language tables) with an EN button for the original wording; English learners see the original.
 const XL = LANG !== 'en' && ENG_ONLY;
 const TRADEMARK = { NVIDIA: 'NVIDIA, DGX, BlueField, NVLink и другие названия: товарные знаки NVIDIA Corporation.', AMD: 'AMD, Instinct, ROCm и другие названия: товарные знаки Advanced Micro Devices, Inc.' };
 const legalLine = () => VENDOR ? tr('Независимая образовательная платформа. Подготовка по открытой программе экзамена {0} {1}.', VENDOR, CM.code) + ' ' + tr(TRADEMARK[VENDOR] || '{0} и названия продуктов: товарные знаки их владельцев.', VENDOR) : tr('Независимый учебный курс. Нормы и стандарты упоминаются для обучения; при проектировании сверяйтесь с действующими редакциями.');
@@ -112,6 +112,15 @@ const plural = (n, a, b, c) => { if (LANG !== 'ru') return n === 1 ? a : c; cons
 const days = n => n + ' ' + plural(n, tr('день'), tr('дня'), tr('дней'));
 
 Q.forEach(x => { x.id = 'q' + hash(x.key); });
+// Vietnamese only: a reviewed list of questions whose translation is definitely corrupted is shown in English,
+// stem, options and explanation together. Remove an id from vi-en-questions.js after that question is retranslated.
+if (LANG === 'vi' && typeof VI_EN !== 'undefined' && VI_EN[COURSE]) {
+  Q.forEach(x => {
+    const en = VI_EN[COURSE][x.id];
+    if (!en) return;
+    x.text = en.q; x.opts = en.o.slice(); x.ex = en.ex; x.viEn = true;
+  });
+}
 G.forEach(x => { x.id = 'g' + hash(x[3]); x.t = x[0]; x.term = x[1]; x.def = x[2]; x.d = 'd' + x[0].split('.')[0]; });
 const QBY = Object.fromEntries(Q.map(x => [x.id, x]));
 const GBY = Object.fromEntries(G.map(x => [x.id, x]));
@@ -336,7 +345,7 @@ function shareOf(arg) {
   const [kind, v] = String(arg).split(':');
   const code = CM.code;
   if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), ring: i / UNITS.length, title: n, sub: tr('Ещё один раздел {0} позади. Иду дальше.', code), text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
-  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг: настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
+  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Пробный экзамен {0} сдан', code), sub: tr('Следующий шаг: повторить слабые модули.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
   if (kind === 'streak') { const n = +v, nx = MILESTONES.find(m => m > n) || n; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), ring: MILESTONES.includes(n) ? 1 : n / nx, title: tr('{0} без пропусков', days(n)), sub: tr('Маленький шаг каждый день, и цель всё ближе.'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
@@ -715,7 +724,7 @@ const figsFor = t => (typeof FIGS_OF !== 'undefined' && FIGS_OF[t]) || [];
 // The part of a topic's figure that a question is about: the first part whose keywords match the question or its answer.
 function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIGS[id]; if (!f) return ''; for (const t of texts) { const n = f.nodes.find(x => x[3] && x[3].test(t)); if (n) return n[0]; } return ''; }
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
-function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${FIGS[id].d3 ? tr('3D-модель: крутите пальцем') : tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
+function figCard(id) { if (!id) return ''; const seen = S.figs[id]; if (FIGS[id].d3) return `<button class="prac figcard figcard-3d${seen ? ' seen' : ''}" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}<span class="fig3d" dir="ltr">3D</span></span><span><h3>${esc(FIGS[id].title)}</h3></span>${seen ? `<span class="mono small green">${I.check}</span>` : ''}</button>`; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
 // "Check yourself" on a drawing: XP for each part found first try, more when the personal best improves.
 function figQuiz(id, ok, n) {
@@ -997,7 +1006,7 @@ function renderLesson() {
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
     const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
-    const qlang = orig ? ' lang="en"' : '';
+    const qlang = orig || q.viEn ? ' lang="en"' : '';
     body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
@@ -1049,6 +1058,7 @@ function check() {
   const r = (Date.now() - (L.qAt || L.t0)) / 1000 > 30 ? 2 : 3;
   if (it.type === 'mcq') { ok = it.order[L.sel] === 0; grade(it.id, ok, r); }
   else { ok = (L.sel === 0) === it.truth; grade(it.g, ok, r); }
+  try { if (window.ASGAnalytics) { const q = QBY[it.id] || QBY[it.g] || {}; ASGAnalytics.track('quiz_answer', { course: COURSE, topic: q.t || '', correct: !!ok }); } } catch (e) {}
   L.conf = '';
   resolve(ok);
 }
@@ -1377,7 +1387,7 @@ function renderExamTab() {
       ${domRows}
     </div>
     <div class="card" style="margin-top:16px">
-      <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
+      <h3>${VENDOR ? tr('Правила пробного экзамена') : tr('Правила теста')}</h3>
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min)} · ${tr('разбор в конце')}</p>
       <button class="btn" data-exam ${canStart ? '' : 'disabled'}>${canStart ? (over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))) : tr('Тест для этого курса ещё готовится')}</button>
     </div>
@@ -1387,7 +1397,7 @@ function renderExamTab() {
 }
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
-  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
+  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
   const chips = UNITS.map((d, i) => `<span class="xmod">${tr('Модуль {0}', i + 1)}: <b>${DOMAINS[d].exam}</b></span>`).join('');
   const rules = (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
   return `<details class="card xinfo" style="margin-top:16px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${tr('Вопросов по модулям')}</p><div class="xmods">${chips}</div><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
@@ -1410,6 +1420,7 @@ function startExam() {
     exam = { items: shuffle(items).map(x => ({ id: x.id, order: shuffle([0, 1, 2, 3]), a: null, f: false })), i: 0, end: Date.now() + CM.exam.min * MIN, confirm: false, grid: false, w10: false, w1: false };
     storeExam();
   }
+  try { if (window.ASGAnalytics && exam) ASGAnalytics.track('mock_exam_start', { course: COURSE, questions: exam.items.length }); } catch (e) {}
   renderExam();
 }
 let tickT;
@@ -1428,7 +1439,7 @@ function renderExam() {
   view = 'examrun';
   const it = exam.items[exam.i], q = QBY[it.id];
   const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && XL;
-  const qlang = orig ? ' lang="en"' : '';
+  const qlang = orig || (QBY[it.id] && QBY[it.id].viEn) ? ' lang="en"' : '';
   const grid = exam.items.map((x, k) => `<button class="cell ${x.a !== null ? 'ans' : ''} ${x.f ? 'flag' : ''} ${k === exam.i ? 'cur' : ''}" data-cell="${k}" aria-label="${tr('Вопрос {0}', k + 1)}${x.a !== null ? ', ' + tr('есть ответ') : ''}${x.f ? ', ' + tr('отмечен') : ''}">${k + 1}</button>`).join('');
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Выйти, таймер идёт')}">${I.x}</button><div class="bar"><i style="width:${nAns / exam.items.length * 100}%"></i></div><span class="timer" id="timer" role="timer" aria-label="${tr('Осталось времени')}">--:--</span></div>
     <div class="lesson-body" style="padding-bottom:150px">
@@ -1457,6 +1468,7 @@ function finishExam(timedOut) {
   if (counts) S.exams.push({ at: Date.now(), score, by });
   S.stats.answered += answered.length; S.stats.correct += correct;
   const dfail = domFail(by), pass = score >= PASS && !dfail.length;
+  try { if (window.ASGAnalytics) ASGAnalytics.track('mock_exam_submit', { course: COURSE, score: Math.round(score * 1000) / 1000, passed: pass, timed_out: !!timedOut }); } catch (e) {}
   if (ab && counts) { ab.goal('exam1'); if (pass) ab.goal('exam_pass'); }
   if (counts && typeof PRO !== 'undefined') PRO.moment('exam', { pass, score });
   // Full XP once a day; repeat runs the same day earn a little, so the exam is not an XP farm.
@@ -1467,14 +1479,14 @@ function finishExam(timedOut) {
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% здесь неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy.')}</p>` : VENDOR === 'AMD' ? `<p class="muted small">${tr('AMD не публикует проходной балл. {0}% здесь порог пробного экзамена ASG Academy.', PASS_PCT)}</p>` : ''}</div>
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${XL ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: тест сдан. Осталась практика: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
+  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: тест сдан. Осталась практика: фабрика и короткий кейс.', Math.round(score * 100)) : VENDOR ? tr('{0}%: пробный экзамен ASG Academy сдан. Это ещё не значит, что ты готов к настоящему экзамену: повтори слабые модули и пройди ещё один пробный экзамен.', Math.round(score * 100)) : tr('{0}%: итоговый тест ASG Academy сдан. Повтори слабые модули и пройди ещё один пробный тест.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
   flushToasts();
 }
 
@@ -1545,7 +1557,7 @@ function renderSettings() {
 }
 
 // ── onboarding ──
-// Language flags, one style for all four: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
+// Language flags, one style for all seven: 3:2, rounded, a thin rim and a soft sheen (.flag in style.css).
 const flagSvg = (vb, body, slice) => `<span class="flag" aria-hidden="true"><svg viewBox="${vb}"${slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}>${body}</svg></span>`;
 const FLAG = {
   // Union Jack drawn at its own 2:1 and cropped to 3:2, so the crosses keep their true proportions.
@@ -1555,6 +1567,11 @@ const FLAG = {
   es: flagSvg('0 0 3 2', '<path fill="#AA151B" d="M0 0h3v2H0z"/><path fill="#F1BF00" d="M0 .5h3v1H0z"/>'),
   // Vietnam: red field with a centered gold star, drawn at 3:2 so it matches the other flags.
   vi: flagSvg('0 0 30 20', '<path fill="#DA251D" d="M0 0h30v20H0z"/><path fill="#FF0" d="M15 3.2l1.76 5.42h5.7l-4.61 3.35 1.76 5.42L15 14.04l-4.61 3.35 1.76-5.42-4.61-3.35h5.7z"/>'),
+  // Brazil, drawn at 3:2: green field, gold diamond, blue disc.
+  pt: flagSvg('0 0 30 20', '<path fill="#009C3B" d="M0 0h30v20H0z"/><path fill="#FFDF00" d="M15 1.7 28.2 10 15 18.3 1.8 10z"/><circle cx="15" cy="10" r="4.15" fill="#002776"/>'),
+  // Arabic is a language, not one country: a compact badge with the letter ain, same 3:2 frame as the flags.
+  ar: flagSvg('0 0 30 20', '<path fill="#0E6B4F" d="M0 0h30v20H0z"/><text x="15" y="14.2" text-anchor="middle" font-size="12" font-family="Noto Sans Arabic, Inter, sans-serif" fill="#F4F0E8">ع</text>'),
+  id: flagSvg('0 0 30 20', '<path fill="#FF0000" d="M0 0h30v10H0z"/><path fill="#fff" d="M0 10h30v10H0z"/>'),
 };
 // Courses: a card list for Profile and onboarding (the only places to switch course).
 const courseOf = code => Object.keys(COURSES).find(k => COURSES[k].code === code);

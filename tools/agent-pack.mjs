@@ -17,7 +17,7 @@ const problems = [];
 const warn = m => problems.push(m);
 const courses = listCourses({ warn });
 const now = new Date().toISOString();
-const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { stdio: 'npx -y github:ASGCompute/NCA-AIIO-trainer', docs: APP_URL + 'ai/#mcp' }, courses: [] };
+const index = { schemaVersion: 1, generatedAt: now, app: APP_URL, mcp: { transport: 'streamable-http', url: 'https://learn.asgcompute.com/mcp', docs: APP_URL + 'ai/#mcp' }, courses: [] };
 
 function validate(p, tag) {
   const ids = new Set();
@@ -35,7 +35,7 @@ function validate(p, tag) {
 }
 
 for (const [id, meta] of Object.entries(courses)) {
-  const entry = { id, code: meta.code, name: meta.name, vendor: meta.vendor || null, track: meta.track || null, packs: {} };
+  const entry = { id, status: id === 'rocmp' ? 'preview' : 'available', code: meta.code, name: meta.name, vendor: meta.vendor || null, track: meta.track || null, packs: {} };
   for (const lang of LANGS) {
     let p;
     try { p = buildPack(id, lang, { courses, warn: m => warn(`${id}/${lang}: ${m}`), now }); }
@@ -55,22 +55,49 @@ for (const [id, meta] of Object.entries(courses)) {
 const llms = [
   '# ASG Academy',
   '',
-  `> Free independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish and Vietnamese. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
+  `> Independent education platform for AI infrastructure certification exams (${index.courses.map(c => c.code).join(', ')}): lessons, flashcards, spaced repetition and mock exams in English, Russian, Spanish, Vietnamese, Brazilian Portuguese, Arabic and Indonesian. Everything below is meant to be read by AI tutors: pick a course pack and teach the learner with it, following the "tutor" section inside.`,
   '',
   'Rules for agents: everything in a pack is in its language, questions and options included; NVIDIA and AMD packs (not English) also keep the English original of each question (questionEn), since those exams are in English. Never show the answer before the learner answers. Grade by the "answer" letter.',
   '',
+  `- [About ASG Academy](${APP_URL}about/): team training, university programs and partnerships.`,
+  `- [Course catalog](${APP_URL}ai/packs/index.json): course IDs and language-specific URLs.`,
+  `- [Engineering guides](${APP_URL}guides/)`,
+  '',
   '## Course packs',
   '',
-  ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
+  ...index.courses.flatMap(c => [`### ${c.code} · ${c.name}${c.status === 'preview' ? ' (preview)' : ''}`, '', ...Object.entries(c.packs).flatMap(([l, u]) => [`- [${c.code} pack, ${l} (Markdown)](${u.markdown}): syllabus, cheat sheet, flashcards and ${c.counts ? c.counts.questions : ''} questions with folded answers`, `- [${c.code} pack, ${l} (JSON)](${u.json}): the same data, schema ${APP_URL}ai/schema/course-pack.v1.json`]), '']),
   '## MCP server',
   '',
-  `- [Connect](${APP_URL}ai/#mcp): add https://asg-academy-mcp.fly.dev/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
-  `- [Run locally](${APP_URL}ai/#mcp): \`npx -y github:ASGCompute/NCA-AIIO-trainer\` as a stdio MCP server (Node.js 18+). Tools: list_courses, get_syllabus, get_lesson, get_quiz, check_answer, get_flashcards, grade_flashcard, start_mock_exam, submit_mock_exam, get_progress, get_study_plan, search_course, import_app_progress, export_app_progress, start_learning, get_diagram.`,
+  `- [Connect](${APP_URL}ai/#mcp): add https://learn.asgcompute.com/mcp as a connector in Claude or ChatGPT (Streamable HTTP, no account). Append ?u=<16-64 letters, digits, - or _> to keep the learner's progress in every new chat; the app's AI tutor screen gives each learner such a personal address.`,
+  '',
+  '## Articles',
+  '',
+  `- [Articles hub](${APP_URL}articles/): Wave 1 article on GPU cluster architecture, 120 kW rack physics, and NCA-AIIO / AMD certification prep, plus Wave 2 on the AI infrastructure engineer shortage, plus Wave 3 on NVIDIA AI Infrastructure and Operations Fundamentals becoming free on February 1, 2027.`,
+  `- [English](${APP_URL}articles/en/)`,
+  `- [Russian](${APP_URL}articles/ru/)`,
+  `- [Spanish](${APP_URL}articles/es/)`,
+  `- [Vietnamese](${APP_URL}articles/vi/)`,
+  `- [Portuguese (Brazil)](${APP_URL}articles/pt-br/)`,
+  `- [Arabic](${APP_URL}articles/ar/)`,
+  `- [Indonesian](${APP_URL}articles/id/)`,
+  `- [Wave 2 English](${APP_URL}articles/wave-2/en/)`,
+  `- [Wave 2 Russian](${APP_URL}articles/wave-2/ru/)`,
+  `- [Wave 2 Spanish](${APP_URL}articles/wave-2/es/)`,
+  `- [Wave 2 Vietnamese](${APP_URL}articles/wave-2/vi/)`,
+  `- [Wave 2 Portuguese (Brazil)](${APP_URL}articles/wave-2/pt-br/)`,
+  `- [Wave 2 Arabic](${APP_URL}articles/wave-2/ar/)`,
+  `- [Wave 2 Indonesian](${APP_URL}articles/wave-2/id/)`,
+  `- [Wave 3 English](${APP_URL}articles/wave-3/en/)`,
+  `- [Wave 3 Russian](${APP_URL}articles/wave-3/ru/)`,
+  `- [Wave 3 Spanish](${APP_URL}articles/wave-3/es/)`,
+  `- [Wave 3 Vietnamese](${APP_URL}articles/wave-3/vi/)`,
+  `- [Wave 3 Portuguese (Brazil)](${APP_URL}articles/wave-3/pt-br/)`,
+  `- [Wave 3 Arabic](${APP_URL}articles/wave-3/ar/)`,
+  `- [Wave 3 Indonesian](${APP_URL}articles/wave-3/id/)`,
   '',
   '## Optional',
   '',
-  `- [Catalog (JSON)](${APP_URL}ai/packs/index.json)`,
-  `- [App](${APP_URL}): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
+  `- [App](${APP_URL}app/): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
   '',
 ].join('\n');
 

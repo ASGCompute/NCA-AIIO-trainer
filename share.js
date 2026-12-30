@@ -29,6 +29,51 @@
       'Сохранить картинку': 'Save image', 'Скопировать ссылку': 'Copy link', 'Ссылка скопирована': 'Link copied', 'Картинка сохранена': 'Image saved',
       'Закрыть': 'Close', 'Сохрани картинку и добавь её в пост': 'Save the image, then add it to your post',
       'Размер для соцсети': 'Size for the network' },
+    pt: {
+      "Поделиться": "Compartilhar",
+      "Поделиться достижением": "Compartilhe sua conquista",
+      "Сторис": "História",
+      "Пост": "Postar",
+      "Квадрат": "Square",
+      "Ссылка": "Wide",
+      "Сохранить картинку": "Salvar imagem",
+      "Скопировать ссылку": "Copiar link",
+      "Ссылка скопирована": "Link copiado",
+      "Картинка сохранена": "Imagem salva",
+      "Закрыть": "Fechar",
+      "Сохрани картинку и добавь её в пост": "Salve a imagem e depois adicione-a ao seu post",
+      "Размер для соцсети": "Tamanho da rede"
+    },
+    ar: {
+      "Поделиться": "مشاركة",
+      "Поделиться достижением": "شارك إنجازك",
+      "Сторис": "القصة",
+      "Пост": "المنشور",
+      "Квадрат": "المربع",
+      "Ссылка": "واسع",
+      "Сохранить картинку": "حفظ الصورة",
+      "Скопировать ссылку": "نسخ الرابط",
+      "Ссылка скопирована": "تم نسخ الرابط",
+      "Картинка сохранена": "الصورة محفوظة",
+      "Закрыть": "إغلاق",
+      "Сохрани картинку и добавь её в пост": "احفظ الصورة، ثم أضفها إلى منشورك",
+      "Размер для соцсети": "حجم الشبكة"
+    },
+    id: {
+      "Поделиться": "Bagikan",
+      "Поделиться достижением": "Bagikan pencapaian Anda",
+      "Сторис": "Cerita",
+      "Пост": "Posting",
+      "Квадрат": "Persegi",
+      "Ссылка": "Lebar",
+      "Сохранить картинку": "Simpan gambar",
+      "Скопировать ссылку": "Salin tautan",
+      "Ссылка скопирована": "Tautan disalin",
+      "Картинка сохранена": "Gambar disimpan",
+      "Закрыть": "Tutup",
+      "Сохрани картинку и добавь её в пост": "Simpan gambarnya, lalu tambahkan ke postingan Anda",
+      "Размер для соцсети": "Ukuran untuk jaringan"
+    },
     es: { 'Поделиться': 'Compartir', 'Поделиться достижением': 'Comparte tu logro', 'Сторис': 'Historia', 'Пост': 'Post', 'Квадрат': 'Cuadrado', 'Ссылка': 'Ancho',
       'Сохранить картинку': 'Guardar imagen', 'Скопировать ссылку': 'Copiar enlace', 'Ссылка скопирована': 'Enlace copiado', 'Картинка сохранена': 'Imagen guardada',
       'Закрыть': 'Cerrar', 'Сохрани картинку и добавь её в пост': 'Guarda la imagen y añádela a tu publicación',
@@ -77,7 +122,7 @@
     const s = svg.replace(/^<svg ([^>]*)>/, '<svg xmlns="http://www.w3.org/2000/svg" width="824" height="632" $1><style>text{font-family:Arial,Helvetica,sans-serif}</style>');
     return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
   }
-  const fontsReady = () => (document.fonts && document.fonts.load ? Promise.all(['700 80px Inter', '600 40px Inter', '400 30px Inter', '400 30px "DejaVu Sans Mono"'].map(f => document.fonts.load(f).catch(() => {}))) : Promise.resolve());
+  const fontsReady = () => (document.fonts && document.fonts.load ? Promise.all(['700 80px Inter', '600 40px Inter', '400 30px Inter', '500 30px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {}))) : Promise.resolve());
 
   // Letter-spaced text without ctx.letterSpacing (not in every Safari).
   function spaced(ctx, s, x, y, sp) { for (const ch of s) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + sp; } return x; }
@@ -119,14 +164,14 @@
       if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
       const big = r() < 0.35, col = r() < 0.6 ? accent : '#F4F0E8';
       ctx.fillStyle = col; ctx.globalAlpha = big ? 1 : 0.7;
-      if (big) { ctx.shadowColor = hexA(col, 0.8); ctx.shadowBlur = R * 0.08; sparkle(ctx, x, y, R * (0.05 + r() * 0.03)); ctx.shadowBlur = 0; }
+      if (big) { sparkle(ctx, x, y, R * (0.05 + r() * 0.03)); }
       else { ctx.beginPath(); ctx.arc(x, y, R * (0.012 + r() * 0.012), 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.restore();
   }
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
   function confetti(ctx, cx, cy, R, n, seed, box, accent) {
-    const r = rng(seed), cols = [accent, accent, accent, '#F4F0E8', '#FFC800', '#FF8A45', '#5EC8FF', '#B78CFF', '#3DDC97'];
+    const r = rng(seed), cols = [accent, accent, '#F4F0E8', '#FF8A45'];
     for (let i = 0; i < n; i++) {
       const a = r() * Math.PI * 2, d = R * (1.15 + Math.pow(r(), 0.8) * 0.95), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.88;
       if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) { r(); r(); r(); continue; }
@@ -139,21 +184,15 @@
       ctx.restore();
     }
   }
-  // Each kind of achievement has its own accent, so a feed of cards is not all orange.
-  const ACCENT = { streak: '#FFB020', exam: '#3DDC97', level: '#5EC8FF', unit: '#B78CFF', badge: '#FFC800', path: '#3DDC97', lesson: '#5EC8FF', fac: '#FF6A13' };
-  const accentOf = o => ACCENT[o.kind] || C.orange;
+  const accentOf = () => C.orange;
   const STAR = 'm12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
   // The medal: a progress ring with the number (or a star) inside.
   function medal(ctx, cx, cy, R, o) {
     const lw = R * 0.11, f = Math.max(0, Math.min(1, o.ring == null ? 1 : o.ring));
     const ac = accentOf(o);
-    const disc = ctx.createRadialGradient(cx, cy - R * 0.3, R * 0.1, cx, cy, R);
-    disc.addColorStop(0, '#1d1b18'); disc.addColorStop(1, '#0e0d0c');
-    ctx.save(); ctx.shadowColor = hexA(ac, 0.35); ctx.shadowBlur = R * 0.35;
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = disc; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#131210'; ctx.fill();
     ctx.lineWidth = lw; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, 0, Math.PI * 2); ctx.stroke();
-    ctx.save(); ctx.shadowColor = hexA(ac, 0.7); ctx.shadowBlur = lw * 1.2;
-    ctx.strokeStyle = ac; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, f)); ctx.stroke(); ctx.restore(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = ac; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R - lw / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, f)); ctx.stroke(); ctx.lineCap = 'butt';
     // tick marks on the inner edge
     ctx.strokeStyle = '#2a2622'; ctx.lineWidth = Math.max(2, R * 0.012);
     for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r1 = R - lw * 1.55, r2 = r1 - (i % 5 ? R * 0.03 : R * 0.06); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke(); }
@@ -164,7 +203,7 @@
       ctx.font = '700 ' + fs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; ctx.fillText(bigS, cx, cy + fs * (o.unit ? 0.24 : 0.36));
       if (o.unit) { const u = String(o.unit).toUpperCase(), uf = Math.round(R * 0.15); ctx.font = '600 ' + uf + 'px Inter, Arial, sans-serif'; let ufs = uf; while (ufs > 12 && spacedW(ctx, u, ufs * 0.16) > R * 1.2) { ufs -= 2; ctx.font = '600 ' + ufs + 'px Inter, Arial, sans-serif'; } ctx.fillStyle = ac; ctx.textAlign = 'left'; const uw = spacedW(ctx, u, ufs * 0.16); spaced(ctx, u, cx - uw / 2, cy + fs * 0.24 + ufs * 1.7, ufs * 0.16); ctx.textAlign = 'center'; }
     } else {
-      const s = R * 0.05; ctx.save(); ctx.translate(cx - 12 * s, cy - 12.5 * s); ctx.scale(s, s); ctx.fillStyle = accentOf(o); ctx.fill(new Path2D(STAR)); ctx.restore();
+      const s = R * 0.05; ctx.save(); ctx.translate(cx - 12 * s, cy - 12.5 * s); ctx.scale(s, s); ctx.fillStyle = accentOf(); ctx.fill(new Path2D(STAR)); ctx.restore();
     }
     ctx.textAlign = 'left';
   }
@@ -172,28 +211,14 @@
 
   // Chip and footer labels on the card are English, like the Design reference cards.
   const t2 = k => k;
-  // Dark ASG background: charcoal gradient, an orange glow behind the picture and a faint grid.
-  function cardBackground(ctx, W, H, fac) {
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#161616'); g.addColorStop(0.55, fac ? '#141414' : '#111317'); g.addColorStop(1, fac ? '#101012' : '#0c0d10');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const wide = W / H > 1.4, gx = wide ? W * 0.8 : W * 0.5, gy = wide ? H * 0.5 : H * 0.4, R = Math.max(W, H) * 0.55;
-    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
-    glow.addColorStop(0, 'rgba(255,106,19,.22)'); glow.addColorStop(1, 'rgba(255,106,19,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    const step = Math.round(48 * (wide ? H / 630 : W / 1080));
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.032)'; ctx.lineWidth = 1;
-    for (let x = 0; x <= W; x += step) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
-    for (let y = 0; y <= H; y += step) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
-    ctx.restore();
+  function cardBackground(ctx, W, H) {
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+    const wide = W / H > 1.4;
     const m = Math.round(22 * (wide ? H / 630 : W / 1080));
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(m, m, W - 2 * m, H - 2 * m, m * 1.2); else ctx.rect(m, m, W - 2 * m, H - 2 * m);
     ctx.stroke(); ctx.restore();
-    // Orange accent line along the bottom edge.
-    const bl = ctx.createLinearGradient(0, 0, W, 0);
-    bl.addColorStop(0, '#FF6A13'); bl.addColorStop(0.4, '#FF8A3D'); bl.addColorStop(1, 'rgba(255,106,19,0)');
-    ctx.fillStyle = bl; ctx.fillRect(0, H - Math.max(4, Math.round(H * 0.005)), W, Math.max(4, Math.round(H * 0.005)));
+    ctx.fillStyle = C.orange; ctx.fillRect(0, H - Math.max(4, Math.round(H * 0.005)), W, Math.max(4, Math.round(H * 0.005)));
   }
   function chip(ctx, label, right, cy, fs) {
     ctx.save(); ctx.font = '600 ' + fs + 'px Inter, Arial, sans-serif';
@@ -224,7 +249,7 @@
     const ctx = cv.getContext('2d');
     ctx.textBaseline = 'alphabetic';
     const fac = o.kind === 'fac';
-    cardBackground(ctx, W, H, fac);
+    cardBackground(ctx, W, H);
     const wide = W / H > 1.4, s = wide ? H / 630 : W / 1080, p = Math.round((wide ? 64 : 80) * s);
     const ar = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 120 / 132, scene = ar > 1 || (o.kind === 'fac' && !!o.art && !!img);
     // Stories and TikTok cover the top and bottom with their own buttons: keep the logo and the link out of those zones.
@@ -238,8 +263,8 @@
     // ── footer: only the course, small and quiet (no site address or call to action on the picture; the link goes in the post text) ──
     const ff = Math.round((wide ? 22 : format === 'story' ? 30 : 26) * s);
     const course = String(o.course || '').toUpperCase();
-    ctx.font = '400 ' + ff + 'px "DejaVu Sans Mono", monospace';
-    let cfs = ff; while (cfs > 14 && spacedW(ctx, course, cfs * 0.1) > W - 2 * p) { cfs -= 1; ctx.font = '400 ' + cfs + 'px "DejaVu Sans Mono", monospace'; }
+    ctx.font = '500 ' + ff + 'px "JetBrains Mono", monospace';
+    let cfs = ff; while (cfs > 14 && spacedW(ctx, course, cfs * 0.1) > W - 2 * p) { cfs -= 1; ctx.font = '500 ' + cfs + 'px "JetBrains Mono", monospace'; }
     ctx.fillStyle = C.stone; const cw = spacedW(ctx, course, cfs * 0.1); spaced(ctx, course, wide ? p : cx - cw / 2, H - pb, cfs * 0.1);
     const top = pt + lh + (wide ? 20 : 50) * s, bottom = H - pb - ff * (wide ? 2.2 : 3);
     // ── text block sizes ──
@@ -270,7 +295,7 @@
         ctx.fillStyle = C.bg; ctx.textAlign = 'center'; ctx.fillText(label, bx + bw / 2, by + bh / 2 + bf * 0.36); ctx.textAlign = 'left';
       }
     } else {
-      orbit(ctx, hx, hy, R, o.kind + o.title, cbox, accentOf(o));
+      orbit(ctx, hx, hy, R, o.kind + o.title, cbox, accentOf());
       medal(ctx, hx, hy, R, o);
       if (img) { const mh = R * 0.62, mw = mh * ar; ctx.drawImage(img, hx + R * 0.72, hy + R * 0.98 - mh, mw, mh); }
     }
@@ -281,8 +306,8 @@
       ctx.font = '600 ' + eyFs + 'px Inter, Arial, sans-serif';
       const tw = spacedW(ctx, ey, eyFs * 0.14), h = eyFs * 2.1, w = tw + eyFs * 2, x = center ? x0 - w / 2 : x0;
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, yTop, w, h, h / 2); else ctx.rect(x, yTop, w, h);
-      ctx.fillStyle = hexA(accentOf(o), 0.12); ctx.fill(); ctx.strokeStyle = hexA(accentOf(o), 0.5); ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = accentOf(o); spaced(ctx, ey, x + eyFs, yTop + h / 2 + eyFs * 0.36, eyFs * 0.14);
+      ctx.fillStyle = 'rgba(255,106,19,.10)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,106,19,.45)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = C.orange; spaced(ctx, ey, x + eyFs, yTop + h / 2 + eyFs * 0.36, eyFs * 0.14);
       return h;
     };
     let y;
@@ -297,7 +322,7 @@
       ctx.font = '700 ' + tiFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.ink; y = centered(ctx, tl, cx, y, tiFs * 1.12);
       if (sl.length) { y += suFs * 0.7; ctx.font = '400 ' + suFs + 'px Inter, Arial, sans-serif'; ctx.fillStyle = C.stone; centered(ctx, sl, cx, y, suFs * 1.35); }
     }
-    if (false) { const date = new Date().toLocaleDateString(typeof LOCALE !== 'undefined' ? LOCALE : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); ctx.font = '400 ' + Math.round(22 * s) + 'px "DejaVu Sans Mono", monospace'; ctx.fillStyle = C.stone; ctx.textAlign = 'right'; ctx.fillText(date, W - p, pt + lh); ctx.textAlign = 'left'; }
+    if (false) { const date = new Date().toLocaleDateString(typeof LOCALE !== 'undefined' ? LOCALE : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); ctx.font = '500 ' + Math.round(22 * s) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = C.stone; ctx.textAlign = 'right'; ctx.fillText(date, W - p, pt + lh); ctx.textAlign = 'left'; }
     return cv;
   }
   const toBlob = cv => new Promise(res => cv.toBlob ? cv.toBlob(b => res(b), 'image/png') : res(null));

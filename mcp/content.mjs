@@ -9,7 +9,7 @@ import { packFromRaw, packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION } fro
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export { packMarkdown, hash, LETTERS, APP_URL, SCHEMA_VERSION };
-export const LANGS = ['en', 'ru', 'es', 'vi'];
+export const LANGS = ['en', 'ru', 'es', 'vi', 'pt', 'ar', 'id'];
 
 const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -54,6 +54,13 @@ export function loadCourse(course, lang, { root = ROOT, warn = () => {} } = {}) 
   drain();
   run(ctx, 'course.js', root, warn);
   drain();
+  // Same Vietnamese fallback the app applies: corrupted questions are shown in English, together.
+  if (lang === 'vi') {
+    vm.runInContext(`if (typeof VI_EN !== 'undefined' && typeof Q !== 'undefined' && typeof COURSE !== 'undefined' && VI_EN[COURSE]) {
+      const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'q' + (h >>> 0).toString(36); };
+      Q.forEach(x => { const en = VI_EN[COURSE][hash(x.key)]; if (!en) return; x.text = en.q; x.opts = en.o.slice(); x.ex = en.ex; });
+    }`, ctx);
+  }
   // The app passes glossary and basics terms through tr() at render time; do the same here.
   vm.runInContext(`if (typeof tr === 'function') { if (typeof G !== 'undefined') G.forEach(g => { g[1] = tr(g[1]); }); if (typeof BASICS !== 'undefined') BASICS.forEach(b => { b[0] = tr(b[0]); }); }`, ctx);
   const pick = vm.runInContext(`({

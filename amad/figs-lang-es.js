@@ -618,4 +618,6 @@ Object.assign(DICT, {
 "Открытый формат описания 3D-сцен; основа Omniverse.": "Formato abierto para describir escenas 3D; la base de Omniverse.",
 "Human-in-the-loop: человек подтверждает рискованные действия.": "Human-in-the-loop: una persona aprueba las acciones riesgosas.",
 "Система сбора метрик; NIM и DCGM отдают в неё данные.": "Sistema de recogida de métricas; NIM y DCGM le envían datos.",
+  "Профилирует, оценивает и оптимизирует агентов на любых фреймворках (end of life)": "Perfila, evalúa y optimiza agentes en cualquier framework (end of life)",
+  "NeMo Agent Toolkit (end of life) профилирует, оценивает и оптимизирует агентов на любых фреймворках. Самый медленный инструмент сначала оптимизируют или кэшируют.": "NeMo Agent Toolkit (end of life) perfila, evalúa y optimiza agentes en cualquier framework. La herramienta más lenta se optimiza o se cachea primero.",
 });

@@ -36,10 +36,11 @@ test('every course builds in every language with valid questions', () => {
 });
 
 test('question ids are the app ids and stay the same in every language', () => {
-  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses }), vi = buildPack('aiio', 'vi', { courses });
+  const en = buildPack('aiio', 'en', { courses }), ru = buildPack('aiio', 'ru', { courses }), es = buildPack('aiio', 'es', { courses }), vi = buildPack('aiio', 'vi', { courses }), pt = buildPack('aiio', 'pt', { courses });
   assert.deepEqual(en.questions.map(q => q.id), ru.questions.map(q => q.id));
   assert.deepEqual(en.questions.map(q => q.id + q.answer), es.questions.map(q => q.id + q.answer));
   assert.deepEqual(en.questions.map(q => q.id + q.answer), vi.questions.map(q => q.id + q.answer));
+  assert.deepEqual(en.questions.map(q => q.id + q.answer), pt.questions.map(q => q.id + q.answer));
   assert.ok(es.questions.some(q => q.questionEn), 'Spanish keeps the English original');
   assert.ok(vi.questions.some(q => q.questionEn), 'Vietnamese keeps the English original');
   assert.equal('q' + hash('Which NVIDIA component is the parallel computing platform and programming model that lets developers use GPUs for general-purpose processing?'), en.questions[0].id);
@@ -119,7 +120,7 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     assert.ok(dg.structuredContent.parts.length > 2);
     assert.match((await c.tool('get_diagram', { course: 'dcb' })).content[0].text, /diagrams in DC-BUILD/);
     tools.forEach(t => { assert.equal(t.inputSchema.type, 'object'); assert.ok(t.description.length > 20); assert.ok(t.annotations); });
-    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor.html');
+    assert.equal(tools.find(t => t.name === 'get_quiz')._meta.ui.resourceUri, 'ui://asg-academy/tutor-v2.html');
 
     const quiz = await c.tool('get_quiz', { course: 'aiio', count: 3, lang: 'ru' });
     assert.equal(quiz.structuredContent.questions.length, 3);
@@ -157,12 +158,22 @@ test('MCP over stdio: handshake, tools, a full quiz turn, exam, UI resource', as
     const imp = await c.tool('import_app_progress', { code: exp.structuredContent.appCode });
     assert.equal(imp.structuredContent.course, 'aiio');
 
-    const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor.html' })).result.contents[0];
+    const ui = (await c.call('resources/read', { uri: 'ui://asg-academy/tutor-v2.html' })).result.contents[0];
     assert.equal(ui.mimeType, 'text/html;profile=mcp-app');
     assert.match(ui.text, /ui\/initialize/);
     assert.doesNotMatch(ui.text, /<script[^>]+src=|<link[^>]+href="http/, 'UI is self-contained');
     const res2 = (await c.call('resources/list', {})).result.resources;
-    assert.ok(res2.length >= 1 + Object.keys(courses).length * 4);
+    assert.equal(res2.length, 1 + Object.keys(courses).length * LANGS.length);
+    for (const lang of LANGS) {
+      const uri = 'asg-academy://packs/aiio/' + lang + '.md';
+      assert.ok(res2.some(r => r.uri === uri));
+      assert.ok((await c.call('resources/read', { uri })).result.contents[0].text.length > 1000);
+      const prompt = (await c.call('prompts/get', { name: 'tutor_session', arguments: { lang } })).result;
+      assert.doesNotMatch(prompt.messages[0].content.text, /undefined/);
+      const start = (await c.call('tools/call', { name: 'start_learning', arguments: { course: 'aiio', lang } })).result;
+      assert.doesNotMatch(start.content[0].text, /undefined/);
+      assert.equal(start.structuredContent.lang, lang);
+    }
     const pr = (await c.call('prompts/get', { name: 'tutor_session', arguments: { course: 'amad', lang: 'es' } })).result;
     assert.match(pr.messages[0].content.text, /Habla en español/);
     assert.equal((await c.call('nope/method', {})).error.code, -32601);

@@ -52,29 +52,22 @@ test('about and teams pages exist with founder, methodology, and inquiry form', 
   assert.match(landing, /href="\/teams\/"/);
 });
 
-test('B2B conversion blocks use exact institutional copy and academy mailto CTAs', () => {
-  assert.match(landing, /FOR DATA CENTER &amp; AI INFRASTRUCTURE TEAMS/);
-  assert.match(landing, /Train your engineering team on real AI infrastructure/);
-  assert.match(landing, /Team licenses for 10 to 100\+ engineers/);
-  assert.match(landing, /Request team training/);
-  assert.match(landing, /Explore team programs/);
-  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Team%20Training%20Inquiry%20-%20ASG%20Academy/);
-  assert.match(landing, /PARTNERSHIPS &amp; ECOSYSTEM/);
+test('B2B actions separate the team pilot, academic exercise and technical review', () => {
+  assert.match(landing, /href="\/teams\/#pilot"/);
+  assert.match(teams, /Team licenses cover 2 to 500 seats/);
+  assert.match(teams, /mailto:academy@asgcompute.com\?subject=Team%20Training/);
   assert.match(landing, /Partner with ASG Academy/);
-  assert.match(landing, /Discuss a partnership/);
-  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Partnership%20Inquiry%20-%20ASG%20Academy/);
-  assert.match(landing, /Team training, university pilots, and vendor partnerships:/);
-  const teamBlock = landing.slice(landing.indexOf('id="team-training"'), landing.indexOf('id="roadmap"'));
-  const partnerBlock = landing.slice(landing.indexOf('id="partnerships"'), landing.indexOf('</main>'));
-  assert.doesNotMatch(teamBlock, /—/);
-  assert.doesNotMatch(partnerBlock, /—/);
+  assert.match(landing, /mailto:academy@asgcompute.com\?subject=Technical%20lab/);
+  assert.match(landing, /href="\/assets\/teaching-lab.md" download/);
+  assert.ok(existsSync(join(ROOT,'assets/teaching-lab.md')));
+  assert.doesNotMatch(landing, /—/);
   assert.doesNotMatch(teams, /—/);
   assert.match(teams, /FOR DATA CENTER &amp; AI INFRASTRUCTURE TEAMS/);
-  assert.match(teams, /LOW-FRICTION EVALUATION/);
+  assert.match(teams, /id="pilot"/);
   assert.match(teams, /Start with a 30-day team readiness pilot/);
   assert.match(teams, /Request a 30-day pilot/);
   assert.match(teams, /mailto:academy@asgcompute.com\?subject=30-Day%20Team%20Pilot%20-%20ASG%20Academy/);
-  assert.match(teams, /PARTNERSHIPS &amp; ECOSYSTEM/);
+  assert.match(teams, /id="partnerships"/);
   assert.match(about, /Team training, university pilots, and vendor partnerships:/);
   assert.match(about, /mailto:academy@asgcompute.com/);
   assert.match(css, /\.b2b-banner/);
@@ -100,8 +93,8 @@ test('marketing chrome uses the official ASG compact mark and current vendor ico
   const amdPath = amd.match(/ d="([^"]+)"/)[1];
   const applePath = apple.match(/ d="([^"]+)"/)[1];
   const xPath = x.match(/ d="([^"]+)"/)[1];
-  assert.match(landing, new RegExp(nvidiaPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(landing, new RegExp(amdPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(landing, new RegExp(nvidiaPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(landing, new RegExp(amdPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(landing, new RegExp(applePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(landing, new RegExp(xPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(landing, /M18\.901 1\.153h3\.68/);
@@ -113,11 +106,11 @@ test('marketing chrome uses the official ASG compact mark and current vendor ico
   assert.match(app, new RegExp(amdPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
-test('landing lists all eight product tracks and a roadmap', () => {
+test('landing lists seven available courses and one planned course', () => {
   for (const name of COURSES) assert.match(landing, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(landing, /id="roadmap"/);
-  assert.match(landing, /NCP-AII/);
-  assert.match(landing, /ROCm Certified Professional and Expert/);
+  assert.match(landing, /ROCm Certified Professional<\/h3><p>Coming soon/);
+  assert.match(landing, /independent exam preparation/);
+  assert.doesNotMatch(landing, /course=rocmp/);
   assert.doesNotMatch(landing, /Two flagship paths/);
 });
 
@@ -229,6 +222,7 @@ test('internal header and footer targets exist on disk', () => {
     'index.html', 'about/index.html', 'teams/index.html', 'guides/index.html',
     'reference/index.html', 'reference/rack-power-calculator/index.html',
     'legal/privacy.html', 'legal/terms.html', 'legal/refunds.html', 'app/index.html', 'ai/index.html',
+    'articles/index.html', 'articles/en/index.html', 'articles/ar/index.html',
   ];
   for (const rel of targets) assert.equal(existsSync(join(ROOT, rel)), true, rel);
 });

@@ -1,4 +1,5 @@
 import { SITE, bySlug } from './catalog.mjs';
+import {referencePhoto} from '../editorial.mjs';
 
 const ORIGIN = SITE.origin;
 
@@ -43,6 +44,7 @@ function nav() {
       <a href="/#tracks">Tracks</a>
       <a href="/reference/">Reference</a>
       <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
       <a href="/about/">About</a>
       <a href="/teams/">Teams</a>
     </nav>
@@ -100,6 +102,7 @@ function footer() {
           <a href="/teams/">Teams</a>
           <a href="/reference/">Reference hub</a>
           <a href="/guides/">Guides</a>
+          <a href="/articles/">Articles</a>
           <a href="/reference/rack-power-calculator/">Rack calculator</a>
           <a href="/ai/">MCP and agents</a>
           <a href="https://asgcompute.com/">ASG Compute Inc.</a>
@@ -250,7 +253,7 @@ ${nav()}
     <p class="lead">${esc(page.lede)}</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body">${referencePhoto(page.path)}
       ${table(page.table)}
       ${sections(page)}
       ${faqs(page)}

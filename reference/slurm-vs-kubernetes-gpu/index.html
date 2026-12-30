@@ -52,6 +52,7 @@
       <a href="/#tracks">Tracks</a>
       <a href="/reference/">Reference</a>
       <a href="/guides/">Guides</a>
+      <a href="/articles/">Articles</a>
       <a href="/about/">About</a>
       <a href="/teams/">Teams</a>
     </nav>
@@ -76,7 +77,10 @@
     <p class="lead">Slurm is still the default batch scheduler in many training halls. Kubernetes wins when the same GPUs also serve inference services.</p>
   </div>
   <div class="ref-layout">
-    <article class="ref-body">
+    <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
+    <img src="/assets/editorial/0.jpg" alt="Frontier" width="1280" height="850" loading="lazy" decoding="async">
+    <figcaption><a href="https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(1).jpg">Frontier</a> · OLCF at ORNL · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption>
+  </figure>
       
       <h2>Slurm strengths</h2><p>Slurm models a job as an allocation of nodes, GPUs, and time. MPI and NCCL training jobs fit that model. Accounting, partitions, and fairshare are mature.</p>
 <h2>Kubernetes strengths</h2><p>Kubernetes schedules containers, services, and rolling updates. The NVIDIA GPU Operator installs drivers, the container toolkit, device plugin, DCGM exporter, and MIG manager.</p><p>Inference, notebooks, and multi-tenant platforms usually land here. Large tightly coupled training can still run, but gang scheduling and topology need extra work.</p>
@@ -124,6 +128,7 @@
           <a href="/teams/">Teams</a>
           <a href="/reference/">Reference hub</a>
           <a href="/guides/">Guides</a>
+          <a href="/articles/">Articles</a>
           <a href="/reference/rack-power-calculator/">Rack calculator</a>
           <a href="/ai/">MCP and agents</a>
           <a href="https://asgcompute.com/">ASG Compute Inc.</a>

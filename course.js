@@ -34,20 +34,20 @@ const COURSES = {
     files: ['amad/data.js', 'amad/figs-index.js', 'mapart.js', 'amad/map.js', 'amad/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 60, min: 60, url: 'https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/', course: 'https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+C-FX-30+V1' },
   },
-  // AMD ROCm Certified Associate: free, 5 AI Academy modules, 30-question exam with an 80% pass mark.
+  // AMD ROCm Certified Associate: free, 5 AI Academy modules. The 30-question, 80% mock is an ASG Academy setting.
   rocm: {
     qru: 'qru/rocm.js',
     code: 'ROCM-CA', name: 'ROCm Certified Associate', app: 'ASG Academy', ls: '-rocm', vendor: 'AMD', track: 'amd',
     files: ['rocm/data.js', 'rocm/figs-index.js', 'mapart.js', 'rocm/map.js', 'rocm/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
-      info: 'Бесплатно в AMD AI Developer Program: 30 вопросов с 4 вариантами, проходной балл 80%, пересдачи разрешены, бейдж Credly на 24 месяца.' },
+      info: 'Бесплатная сертификация AMD: пять модулей и экзамен, в который входят вопросы и практические задания. Бейдж действует 24 месяца. Пробный экзамен ASG Academy: 30 вопросов, 60 минут, порог 80%. Это наши настройки: AMD не публикует число вопросов и проходной балл.' },
   },
   rocmp: {
     qru: 'qru/rocmp.js',
     code: 'ROCM-CP', name: 'ROCm Certified Professional (prep)', app: 'ASG Academy', ls: '-rocmp', vendor: 'AMD', track: 'amd', soon: true,
     files: ['rocmp/data.js', 'rocmp/figs-index.js', 'mapart.js', 'rocmp/map.js', 'rocmp/videos.js'], lang: ['lang', 'figs-lang'],
     exam: { n: 30, min: 60, pass: 0.8, url: 'https://developer.amd.com/rocm-certified/', course: 'https://developer.amd.com/academy',
-      info: 'AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам, а пробный экзамен устроен как у Associate: 30 вопросов и порог 80%.' },
+      info: 'AMD обещает экзамен Professional в I квартале 2027 года и ещё не опубликовала его формат. Курс готовит по объявленным темам. Пробный экзамен ASG Academy: 30 вопросов, 60 минут, порог 80%. Это наши настройки, а не опубликованный формат AMD.' },
   },
   // Data center build track: independent courses (no vendor exam), questions written in Russian and translated, final test instead of a mock exam.
   dcb: {
@@ -109,15 +109,26 @@ const CERTS = [
   ] },
 ];
 const COURSE = (() => {
+  const requested = typeof URLSearchParams !== 'undefined' && new URLSearchParams(location.search).get('course');
+  if (requested && Object.hasOwn(COURSES, requested) && !COURSES[requested].soon) {
+    try { localStorage.setItem('aiio-course', requested); } catch {}
+    return requested;
+  }
   try { const c = localStorage.getItem('aiio-course'); if (c && Object.prototype.hasOwnProperty.call(COURSES, c)) return c; } catch (e) {}
   // Someone who already studies NCA-AIIO on this device keeps it; everyone new starts with ASG Compute Foundations.
   try { if (localStorage.getItem('aiio-path-v2') || localStorage.getItem('aiio-path-v1')) return 'aiio'; } catch (e) {}
   return 'asgf';
 })();
 const CM = COURSES[COURSE];
-function setCourse(c) { try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
+function setCourse(c) {
+  const current = new URL(location.href);
+  if (current.searchParams.has('course')) {
+    current.searchParams.set('course', c);
+    history.replaceState(null, '', current);
+  }
+  try { localStorage.setItem('aiio-course', c); } catch (e) {} location.reload(); }
 document.documentElement.dataset.course = COURSE;
 // Course translations load after the shared table and before the course data, which calls tr() as it loads.
 // qru: Russian translations of a vendor course's English exam questions and options (Russian learners only).
-// Spanish and Vietnamese question translations live in lang/es.js, lang/vi.js and each course's lang-es.js / lang-vi.js.
-(CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : []).concat(CM.qru && LANG === 'ru' ? [CM.qru] : [], CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
+// Question translations live in lang/<code>.js and each course's lang-<code>.js (es, vi, pt, ar, id).
+(LANG === 'vi' ? ['vi-en-questions.js'] : []).concat(CM.lang && LANG !== 'ru' ? CM.lang.map(f => COURSE + '/' + f + '-' + LANG + '.js') : [], CM.qru && LANG === 'ru' ? [CM.qru] : [], CM.files).forEach(f => document.write('<script src="' + f + '"><\/script>'));
