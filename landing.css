@@ -1083,3 +1083,25 @@ html{scroll-padding-top:80px}
 .page-split>*{min-width:0}
 .page-split .btn{white-space:normal;text-align:center;max-width:100%;height:auto}
 @media(max-width:640px){.page-split{grid-template-columns:minmax(0,1fr)}}
+
+/* Who's behind the Academy */
+#publisher .academy-ceo{display:grid;grid-template-columns:156px minmax(0,1fr);gap:0 28px;margin-top:28px;padding:clamp(16px,3vw,32px);background:var(--surface);border:1px solid var(--line);border-radius:8px;text-align:start}
+#publisher .academy-ceo-person{display:contents}
+#publisher .academy-ceo img{display:block;grid-column:1;grid-row:1 / span 3;align-self:center;width:156px;max-width:100%;height:auto;border-radius:8px;object-fit:cover;object-position:center top}
+#publisher .academy-ceo blockquote{grid-column:2;grid-row:1;min-width:0;margin:0 0 20px;padding-inline-start:16px;border-inline-start:3px solid var(--ember)}
+#publisher .academy-ceo blockquote p{color:var(--ink);max-width:none;margin:0}
+#publisher .academy-ceo-identity{grid-column:2;grid-row:2;min-width:0}
+#publisher .academy-ceo p,#publisher h2,#publisher>p{overflow-wrap:break-word}
+#publisher .academy-ceo .academy-ceo-name{color:var(--ink);font-weight:650;margin:0 0 4px;max-width:none}
+#publisher .academy-ceo .academy-ceo-credentials{font-size:15px;line-height:1.5;margin:0 0 8px;max-width:none}
+#publisher .academy-ceo>a{grid-column:2;grid-row:3;justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding-block:8px}
+[dir=rtl] #publisher :is(.academy-ceo-name,.academy-ceo-credentials){text-align:right}
+@media(max-width:600px){
+ #publisher .academy-ceo{display:flex;flex-direction:column;gap:16px}
+ #publisher .academy-ceo blockquote{margin:0}
+ #publisher .academy-ceo .academy-ceo-person{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+ #publisher .academy-ceo img{flex:0 0 auto;width:84px}
+ #publisher .academy-ceo-identity{flex:1 1 12rem;min-width:0}
+ #publisher .academy-ceo .academy-ceo-credentials{margin:0}
+ #publisher .academy-ceo>a{align-self:flex-start;padding-block:0}
+}

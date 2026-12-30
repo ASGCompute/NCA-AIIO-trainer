@@ -1450,6 +1450,46 @@
     "Model pembelajaran"
   ]
 ];
+  // Who's behind the Academy: [en, ru, es, vi, pt, ar, id]. CEO comment supplied by the copywriter.
+  const academyCeoCopy = [
+      [
+          "Who's behind the Academy",
+          "Кто стоит за Академией",
+          "Quién está detrás de la Academia",
+          "Ai đứng sau ASG Academy",
+          "Quem está por trás da Academia",
+          "من يقف وراء الأكاديمية",
+          "Siapa di balik Akademi"
+      ],
+      [
+          "ASG Academy is authored and published by ASG Compute.",
+          "Академию создаёт и публикует компания ASG Compute.",
+          "ASG Academy es creada y publicada por ASG Compute.",
+          "ASG Compute là đơn vị biên soạn và xuất bản ASG Academy.",
+          "A ASG Academy é criada e publicada pela ASG Compute.",
+          "تتولى ASG Compute إعداد محتوى ASG Academy ونشره.",
+          "ASG Academy disusun dan diterbitkan oleh ASG Compute."
+      ],
+      [
+          "AI today is held back less by chips than by a shortage of people who can build and run the data centers behind them. We made ASG Academy so anyone can start learning that work today, in their own language.",
+          "Сегодня AI сдерживают не столько чипы, сколько нехватка людей, которые умеют строить и обслуживать дата-центры для них. Мы сделали ASG Academy, чтобы любой мог начать учиться этому уже сейчас, на своём языке.",
+          "Hoy la IA está limitada menos por los chips que por la falta de personas que sepan construir y operar los centros de datos que hay detrás. Creamos ASG Academy para que cualquiera pueda empezar a aprender ese trabajo hoy, en su propio idioma.",
+          "AI ngày nay bị kìm hãm bởi sự thiếu hụt người biết xây dựng và vận hành trung tâm dữ liệu, nhiều hơn là bởi chip. Chúng tôi tạo ra ASG Academy để bất kỳ ai cũng có thể bắt đầu học công việc này ngay hôm nay, bằng chính ngôn ngữ của mình.",
+          "Hoje, a IA é limitada menos pelos chips e mais pela falta de pessoas que saibam construir e operar os data centers por trás dela. Criamos a ASG Academy para que qualquer pessoa possa começar a aprender esse trabalho hoje, no seu próprio idioma.",
+          "اليوم، لا يحدّ من الذكاء الاصطناعي نقصُ الرقائق بقدر ما يحدّ منه نقصُ الأشخاص القادرين على بناء مراكز البيانات وتشغيلها. أنشأنا ASG Academy ليتمكن أي شخص من البدء في تعلّم هذا العمل اليوم، وبلغته.",
+          "Saat ini, AI lebih terhambat oleh kurangnya orang yang mampu membangun dan mengoperasikan pusat data daripada oleh chip. Kami membuat ASG Academy agar siapa pun bisa mulai mempelajari pekerjaan ini hari ini, dalam bahasanya sendiri."
+      ],
+      [
+          "About Aidar Sabirov",
+          "Об Айдаре Сабирове",
+          "Sobre Aidar Sabirov",
+          "Về Aidar Sabirov",
+          "Sobre Aidar Sabirov",
+          "عن Aidar Sabirov",
+          "Tentang Aidar Sabirov"
+      ]
+  ];
+  academyCopy.push(...academyCeoCopy);
   for (const [en, ...values] of academyCopy) {
     ['ru','es','vi','pt','ar','id'].forEach((code, i) => { UI[code][en] = values[i]; });
   }
