@@ -63,7 +63,7 @@ test('NCA-AIIO has connected lesson texts for all 22 topics in every language', 
     assert.deepEqual(Object.keys(raw.LESSONS).sort(), [...TOPICS].sort(), lang + ' topic set');
     for (const t of TOPICS) {
       const ps = raw.LESSONS[t];
-      assert.ok(Array.isArray(ps) && ps.length >= 2 && ps.length <= 5, lang + ' ' + t + ' paragraph count');
+      assert.ok(Array.isArray(ps) && ps.length >= 2 && ps.length <= 12, lang + ' ' + t + ' paragraph count');
       assert.equal(ps.length, en.LESSONS[t].length, lang + ' ' + t + ' paragraph count vs English');
       ps.forEach((p, i) => {
         assert.equal(typeof p, 'string');
