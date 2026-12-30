@@ -106,7 +106,7 @@ Object.assign(DICT, {
   "KV-кэш блоками по таблице страниц, без фрагментации — больше запросов в HBM.": "The KV cache in blocks via a page table, without fragmentation, so more requests fit in HBM.",
   "Повторное использование KV общего префикса (vLLM APC, SGLang RadixAttention) — ниже TTFT.": "Reusing the KV of a shared prefix (vLLM APC, SGLang RadixAttention) lowers TTFT.",
   "На каждом шаге новые запросы входят, готовые выходят. GPU всегда занята.": "New requests join and finished ones leave every step. The GPU is always busy.",
-  "Длинный prefill кусками вперемешку с decode — без скачков ITL. Размер — --max-num-batched-tokens.": "A long prefill in chunks mixed with decode, without ITL spikes. Size: --max-num-batched-tokens.",
+  "Длинный prefill кусками вперемешку с decode — без скачков ITL. Размер шага — --max-num-batched-tokens. По документации vLLM меньшее значение улучшает ITL, большее — TTFT. Руководство AMD противоречит себе, поэтому значение подбирают замером на своей нагрузке.": "A long prefill in chunks mixed with decode, without ITL spikes. The step size is --max-num-batched-tokens. In the vLLM docs a smaller value improves ITL and a larger value improves TTFT. AMD's guide contradicts itself, so choose the value by measuring on your own workload.",
   "Prefill и decode на разных пулах GPU, KV-кэш передаётся по сети.": "Prefill and decode on separate GPU pools; the KV cache moves over the network.",
   "Черновик предлагает k токенов, большая модель проверяет за проход. Полезно при малом батче; на ROCm k ≤ 2.": "A draft proposes k tokens and the big model checks them in one pass. Helps at small batch; on ROCm k ≤ 2.",
   "FP8 ≈ 2× меньше памяти (W8A8, PTPC-FP8), MXFP4 на MI355X ≈ 4×. Проверять точность на своих данных.": "FP8 ≈ 2× less memory (W8A8, PTPC-FP8), MXFP4 on MI355X ≈ 4×. Check accuracy on your own data.",
@@ -196,7 +196,7 @@ Object.assign(DICT, {
   "PagedAttention хранит кэш блоками; prefix caching переиспользует общий префикс": "PagedAttention stores the cache in blocks; prefix caching reuses a shared prefix",
   "FP8 KV-кэш и GQA/MLA уменьшают память на токен": "An FP8 KV cache and GQA/MLA cut memory per token",
   "Ускорение декодирования": "Faster decoding",
-  "Continuous batching добавляет запросы на каждом шаге; chunked prefill не тормозит decode": "Continuous batching adds requests at every step; chunked prefill does not stall decode",
+  "Continuous batching добавляет запросы на каждом шаге; chunked prefill не тормозит decode. Размер шага — --max-num-batched-tokens: по документации vLLM меньшее значение улучшает ITL, большее — TTFT. Руководство AMD даёт противоречивые советы, поэтому значение измеряют на своей нагрузке": "Continuous batching adds requests at every step; chunked prefill does not stall decode. The step size is --max-num-batched-tokens: in the vLLM docs a smaller value improves ITL and a larger value improves TTFT. AMD's guide gives conflicting advice, so measure the value on your own workload",
   "Disaggregated P/D разносит prefill и decode по разным GPU": "Disaggregated P/D puts prefill and decode on different GPUs",
   "Спекулятивное декодирование: черновик предлагает токены, большая модель проверяет за один проход": "Speculative decoding: a draft proposes tokens and the large model checks them in one pass",
   "FP8 и MXFP4 (MI355X) через AMD Quark — с проверкой точности": "FP8 and MXFP4 (MI355X) through AMD Quark, with an accuracy check",
@@ -317,5 +317,6 @@ Object.assign(DICT, {
   "MI355X ~1400 Вт — жидкость. Helios: 72 GPU, UALoE, Vulcano 800G, OCP ORW.": "MI355X ~1400 W needs liquid. Helios: 72 GPUs, UALoE, Vulcano 800G, OCP ORW.",
   "Робот на edge": "Edge robot",
   "NPU Ryzen AI для локального AI, Ryzen AI Max для больших LLM, Versal для роботов.": "Ryzen AI NPU for local AI, Ryzen AI Max for large LLMs, Versal for robots.",
-  "лекция AMD": "AMD lecture"
+  "лекция AMD": "AMD lecture",
+  "Документация vLLM: меньшие значения дают лучший ITL, потому что меньше prefill замедляет decode; большие значения дают лучший TTFT. Руководство AMD даёт противоречивые советы по обоим показателям, поэтому переберите значение и измерьте TTFT и ITL на своей нагрузке.": "vLLM docs: smaller values give better ITL because fewer prefills slow down decodes; higher values give better TTFT. AMD's guide gives conflicting advice on both, so sweep the value and measure TTFT and ITL on your own workload.",
 });

@@ -31,7 +31,7 @@ q("1.1", "A router step sends simple FAQ questions to a small model and hard que
   "Маршрутизация (routing) классифицирует запрос и отправляет его подходящему обработчику. Простые вопросы обслуживает дешёвая быстрая модель, сложные — сильная. Средняя цена и задержка падают, качество почти не страдает.");
 q("1.1", "In agent frameworks, what is the agent harness (or runtime)?",
   ["The code that runs the loop: calls the model, runs tools, keeps state", "The GPU server that hosts the model weights and the KV cache during inference", "The dataset used to fine-tune the agent's base model", "The web page where users type their requests"],
-  "Harness (среда выполнения агента) — код вокруг модели: он крутит цикл агента, вызывает модель, исполняет инструменты, хранит состояние и память, применяет лимиты и политики безопасности. Модель лишь решает, что делать дальше. Примеры: LangGraph, OpenClaw, NeMo Agent Toolkit.");
+  "Harness (среда выполнения агента) — код вокруг модели: он крутит цикл агента, вызывает модель, исполняет инструменты, хранит состояние и память, применяет лимиты и политики безопасности. Модель лишь решает, что делать дальше. Примеры: LangGraph, OpenClaw, NeMo Agent Toolkit (end of life).");
 
 // 1.2 Tools, APIs and MCP
 q("1.2", "How does an LLM-based agent typically use a tool such as a weather API?",
@@ -74,7 +74,7 @@ q("1.3", "When is splitting one agent into several specialized agents usually NO
   "Мультиагентность добавляет задержку, токены и точки отказа. Если один агент с несколькими инструментами справляется надёжно, лишняя сложность не окупится. Делить имеет смысл при разных инструментах и промптах, параллельных подзадачах или раздутом промпте.");
 q("1.3", "What does an orchestration layer such as a graph-based agent framework mainly manage?",
   ["Step order, state, branching and retries", "The CUDA kernels that execute each transformer layer on the GPU", "The quantization format of the model weights", "The physical placement of GPUs in each rack"],
-  "Оркестрация управляет потоком работы: какие шаги и агенты вызываются, в каком порядке, какое состояние передаётся, что делать при ошибке (повтор, откат, эскалация к человеку). Примеры: LangGraph, CrewAI, NeMo Agent Toolkit поверх них.");
+  "Оркестрация управляет потоком работы: какие шаги и агенты вызываются, в каком порядке, какое состояние передаётся, что делать при ошибке (повтор, откат, эскалация к человеку). Примеры: LangGraph, CrewAI, NeMo Agent Toolkit (end of life) поверх них.");
 q("1.3", "Which memory type stores how to perform tasks, such as learned procedures or reusable instructions?",
   ["Procedural memory", "Episodic memory", "Semantic memory", "Cache memory"],
   "Классификация из когнитивной науки: эпизодическая память — конкретные прошлые события («что было в прошлый раз»), семантическая — факты о мире и пользователе, процедурная — как выполнять задачи (навыки, инструкции, системные промпты).");
@@ -117,13 +117,13 @@ q("1.5", "A team wants to compare two agent designs on realistic multi-step task
   "Агентов меряют по сквозным задачам: публичные бенчмарки (SWE-bench для кода, GAIA для ассистентов, WebArena для веба) и, главное, свой набор реальных сценариев. Перплексия и размер модели не говорят, решит ли агент задачу.");
 q("1.5", "What is NVIDIA NeMo Agent Toolkit mainly used for?",
   ["Profiling, evaluating and optimizing agents across frameworks", "Training foundation models from scratch on large DGX SuperPOD clusters", "Labeling images for computer vision datasets", "Managing GPU drivers on Kubernetes nodes"],
-  "NeMo Agent Toolkit (раньше AgentIQ) — открытая библиотека, которая работает поверх фреймворков (LangChain, LlamaIndex, CrewAI и др.): описывает агентов и инструменты в конфиге, профилирует (где тратятся время и токены), оценивает и оптимизирует. Умеет быть MCP-клиентом и MCP-сервером.");
+  "NeMo Agent Toolkit (раньше AgentIQ) — открытая библиотека, которая работает поверх фреймворков (LangChain, LlamaIndex, CrewAI и др.): описывает агентов и инструменты в конфиге, профилирует (где тратятся время и токены), оценивает и оптимизирует. Умеет быть MCP-клиентом и MCP-сервером. NVIDIA пометил NeMo Agent Toolkit как end of life; для новых проектов NVIDIA указывает NeMo Relay, NeMo Fabric и NeMo Helix.");
 q("1.5", "What is NVIDIA NemoClaw?",
   ["An open stack that runs agents in a sandbox", "A GPU designed for training robot control policies in simulation", "A data labeling service for medical imaging datasets", "A distributed file system for checkpoint storage"],
-  "NemoClaw — открытый стек NVIDIA для автономных агентов на платформе OpenClaw, ставится одной командой. Он подключает открытые модели Nemotron (локально или через privacy router к облачным моделям) и среду NVIDIA OpenShell — песочницу, которая ограничивает файлы, процессы и сеть агента по политикам безопасности и приватности. Оптимизация идёт через NVIDIA Agent Toolkit.");
+  "NemoClaw — открытый стек NVIDIA для автономных агентов на платформе OpenClaw, ставится одной командой. Он подключает открытые модели Nemotron (локально или через privacy router к облачным моделям) и среду NVIDIA OpenShell — песочницу, которая ограничивает файлы, процессы и сеть агента по политикам безопасности и приватности. Оптимизация идёт через NVIDIA Agent Toolkit (end of life).");
 q("1.5", "An agent's answers are correct but slow. Profiling shows most time goes to one tool that calls a database. What should the team do first?",
   ["Optimize or cache that tool call", "Replace the LLM with a larger model that reasons more carefully", "Add more agents to the workflow to share the load", "Increase the number of reasoning steps per request"],
-  "Профилирование показывает, где реально уходит время. Если узкое место — инструмент, ускоряют его (индексы, кэш, параллельные вызовы), а не трогают модель. NeMo Agent Toolkit как раз даёт такой профайлер по шагам, токенам и задержкам.");
+  "Профилирование показывает, где реально уходит время. Если узкое место — инструмент, ускоряют его (индексы, кэш, параллельные вызовы), а не трогают модель. NeMo Agent Toolkit (end of life) как раз даёт такой профайлер по шагам, токенам и задержкам.");
 q("1.5", "Why is an LLM-as-a-judge often used when evaluating agents and chat apps?",
   ["It can grade open-ended answers at scale against a rubric", "It removes the need for any human review ever", "It is always more accurate than domain experts", "It measures GPU utilization during the run"],
   "Открытые ответы трудно сравнить по точному совпадению. LLM-судья оценивает их по рубрике (корректность, полнота, тон) и масштабируется на тысячи примеров. Но его калибруют на выборке с человеческой разметкой и периодически перепроверяют: у судьи тоже бывают смещения.");
@@ -132,7 +132,7 @@ q("1.5", "Which NVIDIA model family offers open reasoning models suited to build
   "Nemotron — семейство открытых моделей NVIDIA для агентного AI (размеры Nano, Super, Ultra). Модели Llama Nemotron и последующие поколения умеют включать и выключать режим рассуждения через системный промпт: глубокое мышление для сложных шагов, быстрые ответы для простых. Cosmos — модели мира, GR00T — роботы.");
 q("1.5", "An agent sometimes gives a wrong refund amount. Which tool shows exactly which step, tool call or retrieved document caused it?",
   ["Tracing of each agent step and tool call", "A higher GPU clock speed on the inference server", "A bigger vector database for the agent's memory", "A weekly summary of total token usage"],
-  "Трейсинг агента записывает каждый шаг: промпт, решение модели, вызов инструмента с аргументами, ответ инструмента, найденные документы, время и токены. По трейсу видно, где траектория пошла не так. NeMo Agent Toolkit экспортирует такие трейсы (OpenTelemetry) в системы наблюдаемости.");
+  "Трейсинг агента записывает каждый шаг: промпт, решение модели, вызов инструмента с аргументами, ответ инструмента, найденные документы, время и токены. По трейсу видно, где траектория пошла не так. NeMo Agent Toolkit (end of life) экспортирует такие трейсы (OpenTelemetry) в системы наблюдаемости.");
 q("1.5", "A single-call chatbot is replaced by an agent that averages 8 model calls per task. What should the team expect first?",
   ["Several times more tokens and latency per task", "Exactly the same cost, since the model is the same", "Lower latency, because each call is shorter", "No change in GPU load on the inference servers"],
   "Каждый шаг агента — новый вызов модели, и в каждый снова идёт растущий контекст. Поэтому токены, цена и задержка на задачу растут в разы. Агента оправдывает рост доли решённых задач. Снижают расход маршрутизацией к малым моделям, кэшем префикса и сжатием контекста.");
@@ -809,13 +809,13 @@ const G = [
   ["1.3", "Short-term vs long-term memory", "Краткосрочная — контекст текущей сессии. Долгосрочная — внешнее хранилище (векторная БД, профиль), откуда достают релевантное."],
   ["1.3", "Episodic / semantic / procedural", "Эпизодическая — прошлые события; семантическая — факты; процедурная — как выполнять задачи."],
   ["1.3", "Multi-agent (supervisor)", "Супервизор делит задачу между специализированными агентами и собирает итог. Плюс — специализация, минус — больше вызовов."],
-  ["1.3", "Orchestration", "Порядок шагов, передача состояния, ветвления, повторы и эскалации (LangGraph, CrewAI; NeMo Agent Toolkit поверх)."],
+  ["1.3", "Orchestration", "Порядок шагов, передача состояния, ветвления, повторы и эскалации (LangGraph, CrewAI; NeMo Agent Toolkit (end of life) поверх)."],
   ["1.4", "Prompt injection", "Вредные инструкции во входе. Прямая — от пользователя, косвенная — из документов, веб-страниц или выводов инструментов."],
   ["1.4", "NeMo Guardrails", "Программируемые рельсы: input, output, dialog (Colang), retrieval, execution. Модели NemoGuard: content safety, topic control, jailbreak detect."],
   ["1.4", "Human-in-the-loop", "Человек подтверждает необратимые или дорогие действия агента (порог суммы, опасные операции)."],
   ["1.4", "Iteration limit", "Максимум шагов, вызовов инструментов, времени и токенов на запрос — защита от зацикливания и перерасхода."],
   ["1.5", "Agent metrics", "Доля решённых задач, точность вызовов инструментов, число шагов, задержка, токены и цена на задачу, срабатывания guardrails."],
-  ["1.5", "NeMo Agent Toolkit", "Открытая библиотека NVIDIA (бывший AgentIQ): связывает агентов на разных фреймворках, профилирует, оценивает, оптимизирует; MCP-клиент и сервер."],
+  ["1.5", "NeMo Agent Toolkit", "Открытая библиотека NVIDIA (бывший AgentIQ): связывает агентов на разных фреймворках, профилирует, оценивает, оптимизирует; MCP-клиент и сервер. NVIDIA пометил NeMo Agent Toolkit как end of life; для новых проектов NVIDIA указывает NeMo Relay, NeMo Fabric и NeMo Helix."],
   ["1.5", "NemoClaw / OpenShell", "Открытый стек NVIDIA для агентов OpenClaw: модели Nemotron + среда OpenShell (песочница для файлов, процессов и сети, политики безопасности и приватности)."],
   ["1.5", "Nemotron", "Открытые модели NVIDIA для агентного AI: Nano, Super, Ultra; рассуждение можно включать и выключать."],
   ["2.1", "Structured / semi / unstructured", "Таблицы со схемой; JSON, XML, логи; текст, изображения, аудио, видео."],
@@ -982,7 +982,7 @@ const NOTES = {
     ["Агент или workflow", ["Один вызов LLM: запрос → ответ. Workflow: заданная цепочка шагов. Агент: сам планирует, вызывает инструменты, смотрит результат", "Путь известен → workflow или правила (дешевле, предсказуемее). Путь неизвестен → агент", "Паттерны: ReAct (Thought → Action → Observation), reflection (самокритика), planner-executor, routing"]],
     ["Инструменты и MCP", ["Tool calling: модель выдаёт JSON по схеме, приложение исполняет и возвращает результат", "MCP: открытый стандарт клиент–сервер; серверы дают tools, resources, prompts; JSON-RPC; stdio или HTTP", "Чёткие описания инструментов, меньше инструментов на шаг, наименьшие привилегии, секреты вне контекста"]],
     ["Память и мультиагентность", ["Краткосрочная память — контекст сессии; долгосрочная — векторная база или профиль", "Эпизодическая (события), семантическая (факты), процедурная (как делать)", "Вызов модели stateless: историю передаёт приложение. Context engineering — класть в контекст только нужное", "Супервизор + специализированные агенты; делить только когда один агент не справляется"]],
-    ["Безопасность и оценка", ["Prompt injection (прямая и косвенная), лимит итераций, HITL для необратимых действий, песочница", "NeMo Guardrails: input, output, dialog (Colang), retrieval, execution rails; модели NemoGuard", "Метрики: доля решённых задач, точность инструментов, шаги, задержка, цена; SWE-bench, GAIA, WebArena + свои сценарии", "NVIDIA: NeMo Agent Toolkit (профилирование, оценка, MCP), NemoClaw + OpenShell (песочница), Nemotron (модели)"]],
+    ["Безопасность и оценка", ["Prompt injection (прямая и косвенная), лимит итераций, HITL для необратимых действий, песочница", "NeMo Guardrails: input, output, dialog (Colang), retrieval, execution rails; модели NemoGuard", "Метрики: доля решённых задач, точность инструментов, шаги, задержка, цена; SWE-bench, GAIA, WebArena + свои сценарии", "NVIDIA: NeMo Agent Toolkit (end of life; профилирование, оценка, MCP), NemoClaw + OpenShell (песочница), Nemotron (модели). NVIDIA пометил NeMo Agent Toolkit как end of life; для новых проектов NVIDIA указывает NeMo Relay, NeMo Fabric и NeMo Helix."]],
   ],
   d2: [
     ["Данные и признаки", ["Структурированные (таблицы), полуструктурированные (JSON, логи), неструктурированные (текст, изображения, аудио)", "EDA до обучения: распределения, пропуски, выбросы, дисбаланс", "Признаки: масштабирование, one-hot, эмбеддинги; feature store против training-serving skew"]],
