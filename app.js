@@ -112,6 +112,15 @@ const plural = (n, a, b, c) => { if (LANG !== 'ru') return n === 1 ? a : c; cons
 const days = n => n + ' ' + plural(n, tr('день'), tr('дня'), tr('дней'));
 
 Q.forEach(x => { x.id = 'q' + hash(x.key); });
+// Vietnamese only: a reviewed list of questions whose translation is definitely corrupted is shown in English,
+// stem, options and explanation together. Remove an id from vi-en-questions.js after that question is retranslated.
+if (LANG === 'vi' && typeof VI_EN !== 'undefined' && VI_EN[COURSE]) {
+  Q.forEach(x => {
+    const en = VI_EN[COURSE][x.id];
+    if (!en) return;
+    x.text = en.q; x.opts = en.o.slice(); x.ex = en.ex; x.viEn = true;
+  });
+}
 G.forEach(x => { x.id = 'g' + hash(x[3]); x.t = x[0]; x.term = x[1]; x.def = x[2]; x.d = 'd' + x[0].split('.')[0]; });
 const QBY = Object.fromEntries(Q.map(x => [x.id, x]));
 const GBY = Object.fromEntries(G.map(x => [x.id, x]));
@@ -336,7 +345,7 @@ function shareOf(arg) {
   const [kind, v] = String(arg).split(':');
   const code = CM.code;
   if (kind === 'unit') { const i = UNITS.indexOf(v) + 1, n = DOMAINS[v] ? DOMAINS[v].name : ''; return { eyebrow: tr('Раздел закрыт'), big: i, unit: tr('из {0}', UNITS.length), ring: i / UNITS.length, title: n, sub: tr('Ещё один раздел {0} позади. Иду дальше.', code), text: tr('Раздел «{0}» закрыт в ASG Academy. Готовлюсь к {1}.', n, code) }; }
-  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Готов к экзамену {0}', code), sub: tr('Следующий шаг: настоящий экзамен.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
+  if (kind === 'exam') return { eyebrow: tr('Пробный экзамен сдан'), big: +v, unit: '%', ring: +v / 100, title: tr('Пробный экзамен {0} сдан', code), sub: tr('Следующий шаг: повторить слабые модули.'), text: tr('{0}% на пробном экзамене {1} в ASG Academy.', +v, code) };
   if (kind === 'streak') { const n = +v, nx = MILESTONES.find(m => m > n) || n; return { eyebrow: tr('Серия'), big: n, unit: plural(n, tr('день'), tr('дня'), tr('дней')), ring: MILESTONES.includes(n) ? 1 : n / nx, title: tr('{0} без пропусков', days(n)), sub: tr('Маленький шаг каждый день, и цель всё ближе.'), text: tr('Серия {0} в ASG Academy: учусь каждый день.', days(n)) }; }
   if (kind === 'lesson' && lastDone) return { eyebrow: lastDone.test ? tr('Контрольная сдана') : tr('Урок пройден'), big: lastDone.acc, unit: '%', ring: lastDone.acc / 100, title: lastDone.name, sub: tr('Точность {0}%. Ещё один шаг к {1}.', lastDone.acc, code), text: tr('Ещё один шаг в ASG Academy: {0}.', lastDone.name) };
   if (kind === 'path') return { eyebrow: tr('Путь пройден'), big: 100, unit: '%', ring: 1, title: tr('Курс {0} пройден!', code), sub: tr('Все темы на максимуме. Впереди экзамен.'), text: tr('Курс {0} в ASG Academy пройден на 100%.', code) };
@@ -997,7 +1006,7 @@ function renderLesson() {
   let body = '', canCheck = false;
   if (it.type === 'mcq') {
     const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
-    const qlang = orig ? ' lang="en"' : '';
+    const qlang = orig || q.viEn ? ' lang="en"' : '';
     body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
@@ -1388,7 +1397,7 @@ function renderExamTab() {
 }
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
-  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл: 70% здесь неофициальный ориентир. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
+  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
   const chips = UNITS.map((d, i) => `<span class="xmod">${tr('Модуль {0}', i + 1)}: <b>${DOMAINS[d].exam}</b></span>`).join('');
   const rules = (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
   return `<details class="card xinfo" style="margin-top:16px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${tr('Вопросов по модулям')}</p><div class="xmods">${chips}</div><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;
@@ -1430,7 +1439,7 @@ function renderExam() {
   view = 'examrun';
   const it = exam.items[exam.i], q = QBY[it.id];
   const nAns = exam.items.filter(x => x.a !== null).length, orig = showOrig && XL;
-  const qlang = orig ? ' lang="en"' : '';
+  const qlang = orig || (QBY[it.id] && QBY[it.id].viEn) ? ' lang="en"' : '';
   const grid = exam.items.map((x, k) => `<button class="cell ${x.a !== null ? 'ans' : ''} ${x.f ? 'flag' : ''} ${k === exam.i ? 'cur' : ''}" data-cell="${k}" aria-label="${tr('Вопрос {0}', k + 1)}${x.a !== null ? ', ' + tr('есть ответ') : ''}${x.f ? ', ' + tr('отмечен') : ''}">${k + 1}</button>`).join('');
   full(`<div class="lesson-top"><button class="x" data-home aria-label="${tr('Выйти, таймер идёт')}">${I.x}</button><div class="bar"><i style="width:${nAns / exam.items.length * 100}%"></i></div><span class="timer" id="timer" role="timer" aria-label="${tr('Осталось времени')}">--:--</span></div>
     <div class="lesson-body" style="padding-bottom:150px">
@@ -1470,14 +1479,14 @@ function finishExam(timedOut) {
     <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px">
       ${timedOut ? `<div class="card warn-card" role="status"><b>${tr('Время вышло')}</b><span class="muted small">${tr('Тест завершился сам через {0} минут. Вопросы без ответа засчитаны как неверные, но в повторение не попали.', CM.exam.min)}</span></div>` : ''}
       ${!counts ? `<div class="card warn-card" role="status"><b>${tr('Попытка не засчитана')}</b><span class="muted small">${tr('Меньше 10 ответов: результат не попал в историю, прогноз и достижения.')}</span></div>` : again && answered.length ? `<p class="muted small" style="text-align:center">${tr('Повторный экзамен за день: опыта меньше, полный опыт снова завтра.')}</p>` : ''}
-      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл, 70% здесь неофициальный ориентир.')}</p>` : ''}</div>
+      <div class="card" style="text-align:center;justify-items:center">${mascot(pass ? 'cheer' : 'support', 90)}<div style="font-family:var(--f-display);font-size:3.25rem;font-weight:900;color:${pass ? 'var(--green)' : 'var(--red)'}">${Math.round(score * 100)}%</div><span class="pill ${pass ? 'ok' : 'no'}">${pass ? tr('Выше ориентира {0}%', PASS_PCT) : score >= PASS ? tr('Модуль ниже {0}%', Math.round(CM.exam.dmin * 100)) : tr('Ниже ориентира {0}%', PASS_PCT)}</span>${dfail.length ? `<p class="muted small">${tr('Нужно не меньше {0}% в каждом модуле. Подтяни: {1}.', Math.round(CM.exam.dmin * 100), dfail.map(d => DOMAINS[d].ru).join(', '))}</p>` : ''}<p class="muted small">${correct} ${tr('из {0} верно · +{1} XP', res.length, xp)}</p>${VENDOR === 'NVIDIA' ? `<p class="muted small">${tr('NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy.')}</p>` : VENDOR === 'AMD' ? `<p class="muted small">${tr('AMD не публикует проходной балл. {0}% здесь порог пробного экзамена ASG Academy.', PASS_PCT)}</p>` : ''}</div>
       <div class="card">${UNITS.map(d => { const [c, n] = by[d], p = n ? c / n : 0; return `<div style="display:grid;gap:4px"><div class="kv"><span>${esc(DOMAINS[d].name)}</span><span class="mono" style="white-space:nowrap">${c}/${n} · ${Math.round(p * 100)}%</span></div><div class="meter"><i style="width:${p * 100}%;background:var(--${p >= (CM.exam.dmin || PASS) ? 'green' : 'red'})"></i><span class="pass"></span></div></div>`; }).join('')}
         <div class="grid50" style="margin-top:6px" role="list" aria-label="${tr('Ответы по вопросам')}">${res.map((r, k) => `<span class="cell ${r.ok ? 'ok' : r.x.a === null ? 'skip' : 'no'}" role="listitem" aria-label="${tr('Вопрос {0}', k + 1)}: ${r.ok ? tr('верно') : r.x.a === null ? tr('без ответа') : tr('неверно')}">${k + 1}</span>`).join('')}</div>
         <p class="muted small legend-row"><span class="cell ok">✓</span>${tr('верно')} <span class="cell no">✗</span>${tr('неверно')} <span class="cell skip">–</span>${tr('без ответа')}</p></div>
       ${res.some(r => !r.ok) ? `<h2>${tr('Разбор ошибок')}</h2>${res.filter(r => !r.ok).map(r => { const q = QBY[r.id]; const y = r.x.a !== null ? q.opts[r.x.order[r.x.a]] : null; return `<div class="rv"><span class="tag">${q.t} ${esc(TOPICS[q.t])}</span><b>${esc(q.text)}</b>${XL ? `<span class="muted small" lang="en">EN: ${esc(q.orig)}</span>` : ''}${y ? `<span class="no">✗ ${esc(y)}</span>` : tr('<span class="muted">Без ответа</span>')}<span class="ok">✓ ${esc(q.opts[0])}</span><span class="muted">${esc(q.ex)}</span>${(fid => figBtn(fid, figNodeFor(fid, q.okeys[0], q.orig)))(figFor(q.t))}</div>`; }).join('')}` : ''}
       ${weakQs().length ? `<button class="btn" data-weak>${tr('Работа над ошибками')}</button>` : `<button class="btn" data-home>${tr('Готово')}</button>`}
     </div>`);
-  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: тест сдан. Осталась практика: фабрика и короткий кейс.', Math.round(score * 100)) : tr('{0}%: ты готов к настоящему экзамену. Закрепи результат повторением.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
+  if (pass) { sfx.done(); confetti(); moment(Object.assign({ kind: 'exam', badge: I.trophy, title: tr('Экзамен сдан!'), sub: CM.exam.partB ? tr('{0}%: тест сдан. Осталась практика: фабрика и короткий кейс.', Math.round(score * 100)) : VENDOR ? tr('{0}%: пробный экзамен ASG Academy сдан. Это ещё не значит, что ты готов к настоящему экзамену: повтори слабые модули и пройди ещё один пробный экзамен.', Math.round(score * 100)) : tr('{0}%: итоговый тест ASG Academy сдан. Повтори слабые модули и пройди ещё один пробный тест.', Math.round(score * 100)), sound: 'level' }, shareOpt('exam:' + Math.round(score * 100)))); }
   flushToasts();
 }
 

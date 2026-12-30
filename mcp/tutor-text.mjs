@@ -6,7 +6,8 @@ export const TUTOR = {
   en: {
     disclaimer: 'Independent educational material based on the public exam blueprint. {v} and product names are trademarks of {corp}.',
     passKnown: 'Passing score: {0}%. Book the exam once mock exams are steadily above it.',
-    passNote: 'The vendor does not publish a passing score. Treat 70% on a mock exam as an unofficial bar and book the exam once the learner scores 80%+ consistently.',
+    passKnownAmd: 'ASG Academy practice pass mark: {0}%. AMD does not publish its question count or pass mark.',
+    passNote: 'NVIDIA does not publish a passing score. 70% on an ASG Academy mock exam is an unofficial guide. Book the exam once the learner scores 80%+ consistently.',
     enClause: 'give questions and options as the pack has them, in the learner\'s language; the real exam is in English, so say that once at the start and show the English original (questionEn) when they want the exam wording', localClause: 'keep questions and options in the learner\'s language, this course has no English-only exam',
     mcpLine: 'add this address as a connector (Settings → Connectors) and the assistant gets quizzes, spaced repetition and saved progress',
     mdIntro: 'Machine-readable course pack for AI tutors. Give this file (or its link) to your assistant and ask it to teach you with it.',
@@ -35,7 +36,8 @@ export const TUTOR = {
   ru: {
     disclaimer: 'Независимые учебные материалы по открытой программе экзамена. {v} и названия продуктов — товарные знаки {corp}.',
     passKnown: 'Проходной балл: {0}%. Записываться стоит, когда пробные экзамены стабильно выше него.',
-    passNote: 'Вендор не публикует проходной балл. 70% на пробном экзамене — неофициальный ориентир; записываться стоит, когда ученик стабильно набирает 80%+.',
+    passKnownAmd: 'Порог пробного экзамена ASG Academy: {0}%. AMD не публикует число вопросов и проходной балл.',
+    passNote: 'NVIDIA не публикует проходной балл. 70% на пробном экзамене ASG Academy: неофициальный ориентир. Записываться стоит, когда ученик стабильно набирает 80%+.',
     enClause: 'вопросы и варианты давай так, как они в пакете, на языке ученика; сам экзамен на английском, поэтому один раз скажи об этом в начале и показывай английский оригинал (questionEn), когда ученик хочет потренировать формулировки экзамена', localClause: 'и вопросы с вариантами тоже давай на языке ученика: у этого курса нет экзамена только на английском',
     mcpLine: 'добавь этот адрес как коннектор (Настройки → Коннекторы), и ассистент получит квизы, интервальные повторы и сохранение прогресса',
     mdIntro: 'Машиночитаемый пакет курса для ИИ-репетитора. Дайте этот файл или ссылку своему ассистенту и попросите учить вас по нему.',
@@ -64,7 +66,8 @@ export const TUTOR = {
   es: {
     disclaimer: 'Material educativo independiente basado en el temario público del examen. {v} y los nombres de productos son marcas de {corp}.',
     passKnown: 'Nota de aprobado: {0}%. Reserva el examen cuando los simulacros la superen de forma constante.',
-    passNote: 'El fabricante no publica la nota de aprobado. Toma el 70% en un simulacro como referencia no oficial y reserva el examen cuando el estudiante saque 80%+ de forma constante.',
+    passKnownAmd: 'Nota de aprobado del simulacro de ASG Academy: {0}%. AMD no publica el número de preguntas ni la nota de aprobado.',
+    passNote: 'NVIDIA no publica la nota de aprobado. El 70% en un simulacro de ASG Academy es una referencia no oficial. Reserva el examen cuando el estudiante saque 80%+ de forma constante.',
     enClause: 'da las preguntas y opciones como están en el paquete, en el idioma del estudiante; el examen real es en inglés, así que dilo una vez al inicio y muestra el original en inglés (questionEn) cuando quiera practicar la redacción del examen', localClause: 'da también las preguntas y opciones en el idioma del estudiante: este curso no tiene examen solo en inglés',
     mcpLine: 'añade esta dirección como conector (Ajustes → Conectores) y el asistente tendrá preguntas, repasos espaciados y progreso guardado',
     mdIntro: 'Paquete del curso legible por máquina para tutores de IA. Dale este archivo o su enlace a tu asistente y pídele que te enseñe con él.',
@@ -93,7 +96,8 @@ export const TUTOR = {
   vi: {
     disclaimer: 'Tài liệu giáo dục độc lập dựa trên đề cương công khai của kỳ thi. {v} và tên sản phẩm là thương hiệu của {corp}.',
     passKnown: 'Điểm đậu: {0}%. Hãy đăng ký thi khi đề thử ổn định trên mức này.',
-    passNote: 'Nhà cung cấp không công bố điểm đậu. Hãy lấy 70% trên đề thử làm mốc không chính thức và đăng ký thi khi học viên ổn định từ 80% trở lên.',
+    passKnownAmd: 'Mốc đạt của đề thử ASG Academy: {0}%. AMD không công bố số câu hỏi hay điểm đậu.',
+    passNote: 'NVIDIA không công bố điểm đậu. 70% trên đề thử ASG Academy là mốc không chính thức. Hãy đăng ký thi khi học viên ổn định từ 80% trở lên.',
     enClause: 'đưa câu hỏi và đáp án đúng như trong gói, bằng ngôn ngữ của học viên; kỳ thi thật bằng tiếng Anh, nên nói điều đó một lần lúc đầu và hiện bản gốc tiếng Anh (questionEn) khi họ muốn luyện cách diễn đạt của đề', localClause: 'cũng đưa câu hỏi và đáp án bằng ngôn ngữ của học viên: khóa này không có kỳ thi chỉ bằng tiếng Anh',
     mcpLine: 'thêm địa chỉ này làm connector (Cài đặt → Connectors) để trợ lý có bài kiểm tra, ôn tập ngắt quãng và tiến độ đã lưu',
     mdIntro: 'Gói khóa học máy đọc được cho gia sư AI. Đưa tệp này hoặc liên kết cho trợ lý và nhờ họ dạy bạn theo đó.',
@@ -122,7 +126,8 @@ export const TUTOR = {
   pt: {
     disclaimer: 'Material educacional independente baseado no programa público do exame. {v} e nomes de produtos são marcas de {corp}.',
     passKnown: 'Nota de aprovação: {0}%. Marque o exame quando os simulados ficarem estáveis acima disso.',
-    passNote: 'O fabricante não publica a nota de aprovação. Use 70% em um simulado como referência não oficial e marque o exame quando o aluno mantiver 80% ou mais.',
+    passKnownAmd: 'Nota de aprovação do simulado ASG Academy: {0}%. A AMD não publica o número de questões nem a nota de aprovação.',
+    passNote: 'A NVIDIA não publica a nota de aprovação. 70% em um simulado da ASG Academy é uma referência não oficial. Marque o exame quando o aluno mantiver 80% ou mais.',
     enClause: 'dê as perguntas e opções como estão no pacote, no idioma do aluno; o exame real é em inglês, então diga isso uma vez no início e mostre o original em inglês (questionEn) quando ele quiser treinar a redação do exame', localClause: 'mantenha perguntas e opções no idioma do aluno; este curso não tem exame só em inglês',
     mcpLine: 'adicione este endereço como conector (Configurações → Conectores) e o assistente recebe quizzes, repetição espaçada e progresso salvo',
     mdIntro: 'Pacote de curso legível por máquina para tutores de IA. Entregue este arquivo ou o link ao seu assistente e peça para ele ensinar com ele.',
@@ -151,7 +156,8 @@ export const TUTOR = {
   ar: {
     disclaimer: 'مادة تعليمية مستقلة مبنية على مخطط الامتحان العلني. {v} وأسماء المنتجات علامات تجارية لـ {corp}.',
     passKnown: 'درجة النجاح: {0}%. احجز الامتحان عندما تثبت نتائج الاختبارات التجريبية فوقها.',
-    passNote: 'الجهة المانحة لا تنشر درجة النجاح. اعتبر 70% في اختبار تجريبي حدًا غير رسمي، واحجز الامتحان عندما يحافظ المتعلم على 80% فأكثر.',
+    passKnownAmd: 'درجة نجاح اختبار ASG Academy التجريبي: {0}%. لا تنشر AMD عدد الأسئلة ولا درجة النجاح.',
+    passNote: 'لا تنشر NVIDIA درجة النجاح. 70% في اختبار ASG Academy التجريبي دليل غير رسمي. احجز الامتحان عندما يحافظ المتعلم على 80% فأكثر.',
     enClause: 'قدّم الأسئلة والخيارات كما هي في الحزمة وبلغة المتعلم؛ الامتحان الحقيقي بالإنجليزية، لذلك قل ذلك مرة في البداية وأظهر الأصل الإنجليزي (questionEn) عندما يريد التدرب على صياغة الامتحان', localClause: 'أبقِ الأسئلة والخيارات بلغة المتعلم؛ هذه الدورة ليس لها امتحان بالإنجليزية فقط',
     mcpLine: 'أضف هذا العنوان كموصل (الإعدادات → الموصلات) فيحصل المساعد على اختبارات وتكرار متباعد وتقدّم محفوظ',
     mdIntro: 'حزمة دورة قابلة للقراءة آليًا لمعلمي الذكاء الاصطناعي. أعط هذا الملف أو رابطه لمساعدك واطلب منه أن يعلّمك به.',
@@ -180,7 +186,8 @@ export const TUTOR = {
   id: {
     disclaimer: 'Materi edukasi independen berdasarkan kisi-kisi ujian publik. {v} dan nama produk adalah merek dagang {corp}.',
     passKnown: 'Nilai lulus: {0}%. Daftar ujian setelah simulasi stabil di atas angka itu.',
-    passNote: 'Vendor tidak menerbitkan nilai lulus. Anggap 70% pada simulasi sebagai batas tidak resmi, dan daftar ujian setelah pembelajar konsisten di 80% atau lebih.',
+    passKnownAmd: 'Nilai lulus simulasi ASG Academy: {0}%. AMD tidak menerbitkan jumlah soal atau nilai lulus.',
+    passNote: 'NVIDIA tidak menerbitkan nilai lulus. 70% pada simulasi ASG Academy adalah panduan tidak resmi. Daftar ujian setelah pembelajar konsisten di 80% atau lebih.',
     enClause: 'berikan pertanyaan dan opsi seperti di paket, dalam bahasa pembelajar; ujian sungguhan berbahasa Inggris, jadi katakan itu sekali di awal dan tampilkan asli bahasa Inggris (questionEn) saat mereka ingin berlatih rumusan ujian', localClause: 'pertahankan pertanyaan dan opsi dalam bahasa pembelajar; kursus ini tidak punya ujian yang hanya berbahasa Inggris',
     mcpLine: 'tambahkan alamat ini sebagai konektor (Pengaturan → Konektor) agar asisten mendapat kuis, pengulangan berjarak, dan progres tersimpan',
     mdIntro: 'Paket kursus yang dapat dibaca mesin untuk tutor AI. Berikan berkas ini atau tautannya kepada asisten Anda dan minta ia mengajar dengan paket itu.',

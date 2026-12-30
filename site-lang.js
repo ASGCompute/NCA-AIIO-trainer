@@ -101,7 +101,7 @@
       'ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.':
         'Стек ROCm, архитектура Instinct, библиотеки, перенос на HIP и профилирование для GPU AMD.',
       '23 modules': '23 модуля',
-      '30-question exam': 'Экзамен на 30 вопросов',
+      '30-question practice exam': 'Пробный экзамен на 30 вопросов',
       Prep: 'Подготовка',
       'Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.':
         'Мульти-GPU RCCL, сервинг инференса, многоузловые сети и эксплуатация парка. Формат экзамена ещё публикуется.',
@@ -574,7 +574,7 @@
       "60-question exam": "Exame de 60 questões",
       "ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.": "ROCm stack, arquitetura Instinct, bibliotecas, portabilidade HIP e perfilamento para AMD GPU trabalho.",
       "23 modules": "23 módulos",
-      "30-question exam": "Exame de 30 questões",
+      "30-question practice exam": "Exame de prática com 30 questões",
       "Prep": "Preparação",
       "Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.": "RCCL multi-GPU, serviço de inferência, rede multi-nó e operações de frota. O formato do exame ainda está sendo publicado.",
       "20 modules": "20 módulos",
@@ -780,7 +780,7 @@
       "60-question exam": "امتحان مكون من 60 سؤالا",
       "ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.": "ROCm المكدس، وهندسة Instinct، والمكتبات، ونقل HIP، والتوصيف لأعمال AMD GPU.",
       "23 modules": "23 وحدة",
-      "30-question exam": "امتحان مكون من 30 سؤالا",
+      "30-question practice exam": "امتحان تجريبي من 30 سؤالا",
       "Prep": "التحضير",
       "Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.": "خدمات RCCL متعددة GPU، خدمة الاستدلال، شبكات متعددة العقد، وعمليات الأسطول. لا يزال تنسيق الامتحان قيد النشر.",
       "20 modules": "20 وحدة",
@@ -986,7 +986,7 @@
       "60-question exam": "Ujian 60 soal",
       "ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.": "ROCm stack, arsitektur Instinct, pustaka, porting HIP, dan profiling untuk pekerjaan AMD GPU.",
       "23 modules": "23 modul",
-      "30-question exam": "Ujian 30 soal",
+      "30-question practice exam": "Ujian latihan 30 soal",
       "Prep": "Persiapan",
       "Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.": "RCCL multi-GPU, layanan inferensi, jaringan multi-node, dan operasi armada. Format ujian masih dipublikasikan.",
       "20 modules": "20 modul",
@@ -1464,6 +1464,8 @@
     for(const n of [32,35,25,16,22,33,23]) UI[code][n+' modules']=n+' '+unit;
     for(const n of [10,12,14,16]) UI[code]['~'+n+' hours']='~'+n+' '+hour;
     for(const n of [30,50,60]) UI[code][n+'-question exam']=n+' '+exam;
+    UI.vi['30-question practice exam']='Kỳ thi thử 30 câu hỏi';
+    UI.es['30-question practice exam']='Examen de práctica de 30 preguntas';
   }
   const originals = new WeakMap();
 

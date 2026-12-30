@@ -107,9 +107,10 @@ q("2.3", "What is continuous (in-flight) batching?",
 q("2.3", "What problem does chunked prefill solve?",
   ["A long prompt's prefill is split into chunks and mixed with decode steps, so running requests do not stall", "It splits the model weights into chunks so that they can be streamed from disk on demand during decode", "It shortens prompts by deleting tokens", "It sends prefill to the CPU"],
   "Без него длинный prefill занимает GPU целиком, и все идущие decode замирают — скачки ITL. Chunked prefill режет промпт на части и смешивает их с шагами decode (в vLLM V1 включён по умолчанию). Размер шага — --max-num-batched-tokens.");
-q("2.3", "For lower TTFT on an interactive chat service in vLLM, how should --max-num-batched-tokens usually be set?",
-  ["Smaller, around 8k–16k tokens, so each step finishes quickly", "As large as possible, 64k or more, because big steps always give the lowest latency", "Exactly 1", "It has no effect on latency"],
-  "По рекомендациям AMD: ≤ 8–16k для низкого TTFT, 16–32k для низкого ITL, ≥ 32k для офлайн-throughput. Лучшее значение находят перебором на своей нагрузке.");
+q("2.3", "According to the vLLM documentation, with chunked prefill enabled, long prompts are raising inter-token latency for requests already decoding. Which change improves ITL?",
+  ["Lower --max-num-batched-tokens", "Raise --max-num-batched-tokens", "Increase --max-num-seqs", "Disable prefix caching"],
+  "Документация vLLM: меньшие значения дают лучший ITL, потому что меньше prefill замедляет decode; большие значения дают лучший TTFT. Руководство AMD даёт противоречивые советы по обоим показателям, поэтому переберите значение и измерьте TTFT и ITL на своей нагрузке.",
+  "For lower TTFT on an interactive chat service in vLLM, how should --max-num-batched-tokens usually be set?");
 q("2.3", "What is disaggregated prefill/decode serving?",
   ["Prefill and decode run on separate GPU pools, with the KV cache transferred between them", "Each request is served by a different model depending on the language detected in the prompt", "The model is split across CPU and GPU", "Decode runs before prefill"],
   "Prefill (вычисления) и decode (память) мешают друг другу на одной GPU. Разнесённый сервинг отдаёт их разным пулам GPU и передаёт KV-кэш по быстрой сети. Каждый пул масштабируется и настраивается отдельно.");
@@ -307,7 +308,7 @@ const G = [
   ["2.2", "PagedAttention", "KV-кэш блоками по таблице страниц, без фрагментации — больше запросов в HBM."],
   ["2.2", "Prefix caching", "Повторное использование KV общего префикса (vLLM APC, SGLang RadixAttention) — ниже TTFT."],
   ["2.3", "Continuous batching", "На каждом шаге новые запросы входят, готовые выходят. GPU всегда занята."],
-  ["2.3", "Chunked prefill", "Длинный prefill кусками вперемешку с decode — без скачков ITL. Размер — --max-num-batched-tokens."],
+  ["2.3", "Chunked prefill", "Длинный prefill кусками вперемешку с decode — без скачков ITL. Размер шага — --max-num-batched-tokens. По документации vLLM меньшее значение улучшает ITL, большее — TTFT. Руководство AMD противоречит себе, поэтому значение подбирают замером на своей нагрузке."],
   ["2.3", "Disaggregated P/D", "Prefill и decode на разных пулах GPU, KV-кэш передаётся по сети."],
   ["2.4", "Speculative decoding", "Черновик предлагает k токенов, большая модель проверяет за проход. Полезно при малом батче; на ROCm k ≤ 2."],
   ["2.4", "FP8 / MXFP4", "FP8 ≈ 2× меньше памяти (W8A8, PTPC-FP8), MXFP4 на MI355X ≈ 4×. Проверять точность на своих данных."],
@@ -381,7 +382,7 @@ const NOTES = {
   d2: [
     ["Что измерять", ["TTFT — время до первого токена (prefill), ITL/TPOT — между токенами (decode)", "Prefill упирается в вычисления, decode — в пропускную способность памяти", "Смотрят на p50 и p99, а не на среднее"]],
     ["KV-кэш", ["Размер ≈ 2 × слои × KV-головы × размер головы × байты × токены", "PagedAttention хранит кэш блоками; prefix caching переиспользует общий префикс", "FP8 KV-кэш и GQA/MLA уменьшают память на токен"]],
-    ["Ускорение декодирования", ["Continuous batching добавляет запросы на каждом шаге; chunked prefill не тормозит decode", "Disaggregated P/D разносит prefill и decode по разным GPU", "Спекулятивное декодирование: черновик предлагает токены, большая модель проверяет за один проход", "FP8 и MXFP4 (MI355X) через AMD Quark — с проверкой точности"]],
+    ["Ускорение декодирования", ["Continuous batching добавляет запросы на каждом шаге; chunked prefill не тормозит decode. Размер шага — --max-num-batched-tokens: по документации vLLM меньшее значение улучшает ITL, большее — TTFT. Руководство AMD даёт противоречивые советы, поэтому значение измеряют на своей нагрузке", "Disaggregated P/D разносит prefill и decode по разным GPU", "Спекулятивное декодирование: черновик предлагает токены, большая модель проверяет за один проход", "FP8 и MXFP4 (MI355X) через AMD Quark — с проверкой точности"]],
   ],
   d3: [
     ["vLLM на Instinct", ["Официальные образы rocm/vllm; VLLM_ROCM_USE_AITER=1 включает быстрые ядра AITER", "--gpu-memory-utilization 0.9 — доля HBM для весов и KV-кэша", "HIP graphs снижают накладные расходы запуска на шагах decode"]],

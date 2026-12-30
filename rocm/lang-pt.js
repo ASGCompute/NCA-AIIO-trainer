@@ -705,7 +705,7 @@ Object.assign(DICT, {
 "Какие GPU видит приложение (перенумеруются с 0). ROCR_VISIBLE_DEVICES — то же на уровне рантайма.": "Qual GPUs a aplicação vê (renumerado a partir de 0). ROCR_VISIBLE_DEVICES faz o mesmo no nível de runtime.",
 "Права на /dev/kfd и /dev/dri. Без них обычный пользователь не откроет GPU.": "Permissões para /dev/kfd e /dev/dri. Sem eles, um usuário comum não pode abrir o GPU.",
 "Группы render и video": "Renderização e grupos de vídeo",
-"--device=/dev/kfd --device=/dev/dri --group-add video; часто --ipc=host и --security-opt seccomp=unconfined.": "--device=/dev/kfd --device=/dev/dri --group-add vídeo; frequentemente --ipc=host e --security-opt seccomp=unconfined.",
+"--device=/dev/kfd --device=/dev/dri --group-add video; часто --ipc=host и --security-opt seccomp=unconfined.": "--device=/dev/kfd --device=/dev/dri --group-add video; frequentemente --ipc=host e --security-opt seccomp=unconfined.",
 "Docker с GPU AMD": "Docker com AMD GPUs",
 "rocm/pytorch, rocm/vllm и др.: согласованные версии ROCm и фреймворков. Драйвер остаётся на хосте.": "ROCM/Pytorch, ROCM/VLLM e mais: versões correspondentes ROCm e framework. O motorista permanece no anfitrião.",
 "Образы rocm/*": "Imagens ROCM/*",

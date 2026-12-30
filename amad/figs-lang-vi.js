@@ -189,7 +189,7 @@ Object.assign(DICT, {
 "Модель в продакшене обслуживает пользователей": "Mô hình phục vụ người dùng trong sản xuất",
 "Логи и оценки": "Nhật ký và phản hồi",
 "Запрос, контекст, ответ и оценка — вместе": "Yêu cầu, ngữ cảnh, câu trả lời và đánh giá, liên kết với nhau",
-"NeMo Curator": "Cái cong NeMo",
+"NeMo Curator": "NeMo Curator",
 "Чистит, убирает дубли и PII, отбирает примеры": "Làm sạch, gỡ bỏ bản sao và PII, chọn ví dụ",
 "NeMo Customizer": "Trình tùy chỉnh NeMo",
 "Дообучает меньшую модель (LoRA, SFT)": "Hiệu chỉnh mô hình nhỏ hơn (LoRA, SFT)",
@@ -618,4 +618,6 @@ Object.assign(DICT, {
 "Открытый формат описания 3D-сцен; основа Omniverse.": "Một dạng mở để miêu tả cảnh 3D; nền tảng của thuật toán.",
 "Human-in-the-loop: человек подтверждает рискованные действия.": "Con người chấp nhận những hành động liều lĩnh.",
 "Система сбора метрик; NIM и DCGM отдают в неё данные.": "Một hệ thống formatted thu thập, NIM và DCGM gửi dữ liệu đến nó.",
+  "Профилирует, оценивает и оптимизирует агентов на любых фреймворках (end of life)": "Phân tích, đánh giá và tối ưu hóa các đại lý trên khuôn khổ (end of life)",
+  "NeMo Agent Toolkit (end of life) профилирует, оценивает и оптимизирует агентов на любых фреймворках. Самый медленный инструмент сначала оптимизируют или кэшируют.": "NeMo hồ sơ đặc vụ công cụ, đánh giá và tối ưu hóa các tác nhân qua các khuôn khổ. Công cụ chậm nhất được tối ưu hóa hoặc lưu trữ trước.",
 });
