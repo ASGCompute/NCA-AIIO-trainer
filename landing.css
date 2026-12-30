@@ -863,11 +863,20 @@ a.btn-primary:hover,
   text-decoration: none;
 }
 .article-body { max-width: 760px; }
-.article-table-wrap { overflow-x: auto; margin: 0 0 18px; }
+.article-table-wrap { overflow-x: auto; margin: 0 0 18px; max-width: 100%; -webkit-overflow-scrolling: touch; }
+html[dir="rtl"] .article-table-wrap,
+html[dir="rtl"] .article-body table { direction: rtl; }
+html[dir="rtl"] .article-body th,
+html[dir="rtl"] .article-body td { text-align: start; }
 .article-body table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+}
+.article-page[data-wave="3"] .article-body th,
+.article-page[data-wave="3"] .article-body td {
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .article-body th,
 .article-body td {

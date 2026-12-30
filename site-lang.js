@@ -1587,11 +1587,11 @@
     if (!has(next)) return;
     lang = next;
     try { localStorage.setItem(STORE, next); } catch (e) {}
-    const article = location.pathname.match(/^\/articles\/(?:(wave-2)\/)?(en|ru|es|vi|pt-br|ar|id)\/?$/);
+    const article = location.pathname.match(/^\/articles\/(?:(wave-[23])\/)?(en|ru|es|vi|pt-br|ar|id)\/?$/);
     if (article) {
       const slug = next === 'pt' ? 'pt-br' : next;
       if (slug !== article[2]) {
-        location.href = article[1] ? '/articles/wave-2/' + slug + '/' : '/articles/' + slug + '/';
+        location.href = article[1] ? '/articles/' + article[1] + '/' + slug + '/' : '/articles/' + slug + '/';
         return;
       }
     }
