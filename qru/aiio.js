@@ -177,7 +177,7 @@ Object.assign(DICT, {
   "Kubernetes operators that install GPU drivers on worker nodes": "Операторы Kubernetes, которые ставят драйверы GPU на рабочие узлы",
   "Which NVIDIA framework is used to build, customize and deploy generative AI models, including LLM fine-tuning and guardrails?": "Какой фреймворк NVIDIA служит для создания, настройки и развёртывания моделей генеративного ИИ, включая дообучение LLM и guardrails?",
   "What is NVIDIA DGX Cloud?": "Что такое NVIDIA DGX Cloud?",
-  "NVIDIA AI infrastructure as a service via cloud partners": "AI-инфраструктура NVIDIA как услуга через облачных партнёров",
+  "NVIDIA's internal AI cloud, running across cloud providers and NVIDIA Cloud Partners": "Внутренняя облачная среда NVIDIA для AI, работающая у облачных провайдеров и партнёров NVIDIA",
   "A public cloud region owned and operated only by NVIDIA for game streaming": "Публичный облачный регион, которым владеет и управляет только NVIDIA, для стриминга игр",
   "A cloud storage service for datasets and model checkpoints": "Облачное хранилище для датасетов и контрольных точек моделей",
   "A firmware and driver update service for on-premises DGX systems": "Сервис обновления прошивок и драйверов для локальных систем DGX",

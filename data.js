@@ -167,8 +167,8 @@ q('1.6', 'Which NVIDIA framework is used to build, customize and deploy generati
   ['NVIDIA NeMo', 'NVIDIA RAPIDS', 'NVIDIA DOCA', 'NVIDIA DCGM'],
   'NeMo — фреймворк и набор микросервисов для полного цикла генеративного AI: подготовка данных (Curator), обучение и дообучение, оценка, guardrails.');
 q('1.6', 'What is NVIDIA DGX Cloud?',
-  ['NVIDIA AI infrastructure as a service via cloud partners', 'A public cloud region owned and operated only by NVIDIA for game streaming', 'A cloud storage service for datasets and model checkpoints', 'A firmware and driver update service for on-premises DGX systems'],
-  'DGX Cloud — инфраструктура и ПО NVIDIA для обучения и инференса, размещённые у облачных партнёров и доступные по подписке. Позволяет получить «DGX как сервис».');
+  ['NVIDIA\'s internal AI cloud, running across cloud providers and NVIDIA Cloud Partners', 'A public cloud region owned and operated only by NVIDIA for game streaming', 'A cloud storage service for datasets and model checkpoints', 'A firmware and driver update service for on-premises DGX systems'],
+  'NVIDIA описывает DGX Cloud как свою внутреннюю облачную среду для AI в масштабе. Она работает на инфраструктуре NVIDIA у облачных провайдеров (CSP) и облачных партнёров NVIDIA (NCP).');
 q('1.6', 'Which NVIDIA software provisions, manages and monitors on-premises AI and HPC clusters, and was formerly known as Bright Cluster Manager?',
   ['NVIDIA Base Command Manager', 'NVIDIA Fleet Command', 'NVIDIA Run:ai', 'NVIDIA Mission Control'],
   'Base Command Manager (BCM, бывший Bright) разворачивает ОС на узлах, настраивает Slurm или Kubernetes, мониторит кластер. Fleet Command управляет AI на периферии (edge).');
@@ -791,7 +791,7 @@ const G = [
   ['1.6','Base Command Manager','Провижининг, мониторинг и управление on‑prem кластерами (бывший Bright Cluster Manager).'],
   ['1.6','Fleet Command','Развёртывание и управление AI на множестве edge‑площадок.'],
   ['1.6','Run:ai','Оркестрация GPU в Kubernetes: пул ресурсов, квоты, дробные GPU.'],
-  ['1.6','DGX Cloud','Инфраструктура и ПО NVIDIA как сервис у облачных партнёров.'],
+  ['1.6','DGX Cloud','Внутренняя облачная среда NVIDIA для AI в масштабе; работает у облачных провайдеров и облачных партнёров NVIDIA.'],
   ['1.7','Жизненный цикл AI','Данные → обучение → оптимизация и проверка → развёртывание → мониторинг и переобучение.'],
   ['1.7','DALI','Загрузка и аугментация данных на GPU, убирает узкое место на CPU.'],
   ['1.7','Model drift','Падение качества модели из‑за изменения реальных данных. Нужен мониторинг и переобучение.'],
@@ -1009,7 +1009,7 @@ const LESSONS = {
   "1.6": [
     "NIM упаковывает модель в оптимизированный контейнер инференса со стандартным API. Обычно NIM собирает модель вместе с движком вроде TensorRT-LLM или Triton в готовый контейнер с API. NeMo нужен, чтобы создавать, дообучать и разворачивать генеративные модели, включая дообучение LLM и защитные ограничения.",
     "Base Command Manager разворачивает локальные кластеры AI и HPC, управляет ими и следит за ними. Fleet Command безопасно разворачивает AI-приложения на многих удалённых площадках edge и управляет ими. Run:ai оркестрирует GPU в Kubernetes: общий пул, квоты и доли GPU.",
-    "DGX Cloud это внутренняя облачная среда NVIDIA для разработки и эксплуатации AI в масштабе. Её используют, чтобы создавать модели, проверять архитектуры систем и запускать промышленные нагрузки.",
+    "DGX Cloud это внутренняя облачная среда NVIDIA для разработки и эксплуатации AI в масштабе. Её используют, чтобы создавать модели, проверять архитектуры систем и запускать промышленные нагрузки. DGX Cloud работает на инфраструктуре NVIDIA у облачных провайдеров (CSP) и облачных партнёров NVIDIA (NCP).",
     "DGX BasePOD это эталонная архитектура, на которой компании строят и масштабируют инфраструктуру AI. DGX SuperPOD это полный стек для крупных дата-центров AI: вычисления, хранилище, сеть, ПО и управление инфраструктурой.",
     "Эти имена отвечают на разные вопросы: как обслуживать модель, как её дообучить, как вести кластер и как вырасти от проверенного эталона до большой AI-фабрики. Если взять менеджер кластера там, где нужен API инференса, время уходит, а настоящий пробел остаётся."
   ],
