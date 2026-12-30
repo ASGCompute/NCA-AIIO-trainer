@@ -38,7 +38,7 @@ export function computeAccountStats(users, now = Date.now()) {
 }
 
 // Returns true when the request was handled.
-export function adminStats(req, res, url, { users, adminKey = process.env.STATS_ADMIN_KEY || '', now = Date.now() }) {
+export function adminStats(req, res, url, { users, adminKey = process.env.STATS_ADMIN_KEY || '', now = Date.now(), visits = null }) {
   if (url.pathname !== '/admin/stats') return false;
   const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(JSON.stringify(body)); };
   if (req.method !== 'GET' && req.method !== 'HEAD') { send(405, { error: 'method_not_allowed' }); return true; }
@@ -46,6 +46,6 @@ export function adminStats(req, res, url, { users, adminKey = process.env.STATS_
   const m = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization || '');
   const given = m ? m[1] : (url.searchParams.get('key') || '');
   if (!keyMatches(given, adminKey)) { send(401, { error: 'unauthorized' }); return true; }
-  send(200, { ok: true, generated_at: new Date(now).toISOString(), ...computeAccountStats(users, now) });
+  send(200, { ok: true, generated_at: new Date(now).toISOString(), ...computeAccountStats(users, now), ...(visits ? { cookieless_visits: visits.report() } : {}) });
   return true;
 }

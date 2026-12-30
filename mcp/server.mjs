@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { academyWeb } from './academy-web.mjs';
 import { adminStats } from './stats.mjs';
+import { createVisitCounter } from './visits.mjs';
 import { createServer } from 'node:http';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -399,6 +400,8 @@ function http(port) {
   const dir = process.env.NCA_STATE_DIR || null;
   const AUTH = process.env.NCA_AUTH || 'optional';
   const acc = createAccounts({ appUrl: APP_URL, freshState: T.freshState, log: m => log('[account] ' + m) });
+  const visitsDir = dir || process.env.ACCOUNT_DIR || null;
+  const visits = createVisitCounter({ file: visitsDir ? join(visitsDir, 'cookieless-visits.json') : null, log });
   const states = new Map(), sessions = new Map();
   // Short links for progress codes (export_app_progress): /c/<id>, kept 7 days.
   const codes = new Map(), codeDir = dir ? join(dir, 'codes') : null;
@@ -496,7 +499,11 @@ function http(port) {
   createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); res.end(); return; }
-    if (adminStats(req, res, url, { users: acc.db.users })) return;
+    if (adminStats(req, res, url, { users: acc.db.users, visits })) return;
+    if (url.pathname === '/api/visit') {
+      try { await visits.handle(req, res, url); } catch { if (!res.headersSent) { res.writeHead(500); res.end(); } }
+      return;
+    }
     if (academyWeb(req,res,url)) return;
     if (req.method === 'OPTIONS') return send(res, 204);
     if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, login: { email: acc.mailOn(), google: acc.googleOn() }, docs: APP_URL + 'ai/#mcp' });
@@ -541,7 +548,7 @@ function http(port) {
       log('error ' + (e.stack || e.message)); if (!res.headersSent) send(res, 500, { error: 'server error' });
     }
   }).listen(port, () => log(`HTTP ready on :${port}/mcp · ${courseIds().length} courses · auth ${AUTH}`));
-  const bye = () => { acc.flush(); process.exit(0); };
+  const bye = () => { visits.flush(); acc.flush(); process.exit(0); };
   process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 

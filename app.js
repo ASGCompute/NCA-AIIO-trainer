@@ -984,7 +984,7 @@ function startTest(d) {
   learnY = null;
   newLesson('test', shuffle(items.concat(rest)).slice(0, 12).map(q => mcqItem(q)), { d });
 }
-function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
+function newLesson(kind, items, extra) { if (kind === 'lesson') try { window.ASGCountLesson?.(); } catch (e) {} L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
 // Lessons and unit tests survive a reload, the back button and a language switch.
 const SAVED_KINDS = ['lesson', 'test', 'review', 'weak', 'refill', 'service'];
 function storeLesson() {
@@ -1003,6 +1003,7 @@ function loadLesson() {
 }
 const clearLesson = () => { try { localStorage.removeItem(LS_LES); } catch (e) {} };
 function resumeLesson(o) {
+  if (o && o.kind === 'lesson' && o.i < o.items.length) try { window.ASGCountLesson?.(); } catch (e) {}
   L = Object.assign({ combo: 0, sel: null, fb: null }, o, { t0: Date.now() - (o.secs || 0) * 1000 });
   L.items.forEach(it => { if (it.type === 'match') Object.assign(it, { done: [], selT: null, selD: null, bad: null, errors: 0, errIds: [] }); });
   if (L.i >= L.items.length) return safeFinish();
