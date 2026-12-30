@@ -124,7 +124,7 @@ Một thứ tự đơn giản sẽ hiệu quả:
 - bài học cho cả 22 chủ đề
 - 235 câu hỏi luyện tập
 - 112 thẻ ghi nhớ
-- một bài thi thử 50 câu trong 60 phút, chia 19/20/11 theo ba lĩnh vực của NCA-AIIO
+- một đề thi thử 50 câu trong 60 phút, chia 19/20/11 theo ba lĩnh vực của NCA-AIIO
 
 Nền tảng cũng có lộ trình chứng chỉ hạ tầng AI của AMD, để kỹ sư làm việc với bộ tăng tốc AMD có thể chuẩn bị theo cách bài bản tương tự.
 

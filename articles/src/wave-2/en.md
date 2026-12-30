@@ -122,7 +122,7 @@ A simple order works well:
 - lessons for all 22 topics
 - 235 practice questions
 - 112 flashcards
-- a mock exam of 50 questions in 60 minutes, split 19/20/11 across the three NCA-AIIO domains
+- a practice exam of 50 questions in 60 minutes, split 19/20/11 across the three NCA-AIIO domains
 
 It also has an AMD AI infrastructure certification track, so engineers working with AMD accelerators can prepare in the same structured way.
 

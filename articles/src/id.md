@@ -18,7 +18,7 @@ Klaster GPU adalah sekumpulan server GPU yang disambungkan agar bekerja seperti 
 
 Sisi fisiknya berubah sama cepatnya. Rak enterprise standar dirancang untuk sekitar 8 kW dan didinginkan dengan udara. Rak berisi empat sistem NVIDIA DGX H100, masing-masing hingga sekitar 10,2 kW dan sekitar 130 kg, mencapai sekitar 40 kW. Rak NVIDIA GB200 NVL72 menarik sekitar 120+ kW, memakai pendinginan cairan, dan berbobot sekitar 1,4 ton metrik.
 
-Untuk persiapan yang terstruktur, ujian NVIDIA NCA-AIIO mencakup tiga domain: dasar AI (38%), infrastruktur (40%), dan operasi (22%). ASG Academy menyediakan ujian simulasi berbatas waktu, 50 soal dalam 60 menit, serta jalur sertifikasi infrastruktur AI AMD, di [learn.asgcompute.com](https://learn.asgcompute.com).
+Untuk persiapan yang terstruktur, ujian NVIDIA NCA-AIIO mencakup tiga domain: dasar AI (38%), infrastruktur (40%), dan operasi (22%). ASG Academy menyediakan ujian latihan berbatas waktu, 50 soal dalam 60 menit, serta jalur sertifikasi infrastruktur AI AMD, di [learn.asgcompute.com](https://learn.asgcompute.com).
 
 ## Bagaimana klaster GPU disusun
 
@@ -81,13 +81,13 @@ Urutan belajar yang masuk akal:
 1. Mulai dari dasar AI agar istilahnya tepat.
 2. Luangkan waktu paling banyak untuk infrastruktur. Ini domain terbesar, 40%, dan di sinilah daya, pendinginan, persyaratan lokasi, dan jaringan untuk AI.
 3. Tutup dengan operasi: pemantauan, penjadwal, dan metrik GPU.
-4. Kerjakan ujian simulasi berbatas waktu, 50 soal dalam 60 menit, lalu tinjau hasilnya per domain. Ulangi sampai domain terlemah tidak lagi lemah.
+4. Kerjakan ujian latihan berbatas waktu, 50 soal dalam 60 menit, lalu tinjau hasilnya per domain. Ulangi sampai domain terlemah tidak lagi lemah.
 
 ASG Academy juga punya jalur sertifikasi infrastruktur AI AMD, agar insinyur yang bekerja dengan akselerator AMD bisa bersiap dengan cara terstruktur yang sama.
 
 ## Latihan dengan ASG Academy
 
-[ASG Academy](https://learn.asgcompute.com) adalah pelatih praktis untuk infrastruktur AI dan pusat data GPU, dengan pelajaran, soal bergaya ujian, dan ujian simulasi berbatas waktu yang mengikuti cetak biru NCA-AIIO.
+[ASG Academy](https://learn.asgcompute.com) adalah pelatih praktis untuk infrastruktur AI dan pusat data GPU, dengan pelajaran, soal bergaya ujian, dan ujian latihan berbatas waktu yang mengikuti cetak biru NCA-AIIO.
 
 Tim pusat data dan universitas yang ingin melatih satu kelompok dapat menulis ke [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
@@ -109,4 +109,4 @@ Rak enterprise standar dirancang untuk sekitar 8 kW dan memakai pendinginan udar
 
 ### Apa yang dicakup ujian NVIDIA NCA-AIIO?
 
-Tiga domain: dasar AI (38%), infrastruktur (40%), dan operasi (22%). Ujian simulasi ASG Academy mengikuti bobot yang sama, 50 soal dalam 60 menit. ASG Academy juga menyediakan jalur sertifikasi infrastruktur AI AMD.
+Tiga domain: dasar AI (38%), infrastruktur (40%), dan operasi (22%). Ujian latihan ASG Academy mengikuti bobot yang sama, 50 soal dalam 60 menit. ASG Academy juga menyediakan jalur sertifikasi infrastruktur AI AMD.

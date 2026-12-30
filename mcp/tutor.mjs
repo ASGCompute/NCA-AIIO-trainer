@@ -231,7 +231,7 @@ export function plan(pack, cs, { minutesPerDay = 20, examDate } = {}, now = Date
   let next = 0, r = 0;
   for (let i = 0; i < total; i++) {
     const brief = t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) });
-    if (examDays.has(i)) { sessions.push({ day: i + 1, minutes: minutesPerDay, type: 'exam', topics: [], steps: ['Due reviews (get_quiz mode=review)', 'Full mock exam (start_mock_exam)', 'Go through every mistake'] }); continue; }
+    if (examDays.has(i)) { sessions.push({ day: i + 1, minutes: minutesPerDay, type: 'exam', topics: [], steps: ['Due reviews (get_quiz mode=review)', 'Full practice exam (start_mock_exam)', 'Go through every mistake'] }); continue; }
     let topics, type;
     if (next < todo.length) { topics = todo.slice(next, next + perSession).map(brief); next += perSession; type = 'learn'; }
     else { topics = (review.length ? [review[r++ % review.length]] : []).map(brief); type = 'review'; }
@@ -241,7 +241,7 @@ export function plan(pack, cs, { minutesPerDay = 20, examDate } = {}, now = Date
   return {
     kind: 'plan', course: pack.course.id, code: pack.course.code, readiness: pct(m.readiness), daysUntilExam: days, minutesPerDay,
     adviceCode: short ? 'short' : 'book',
-    advice: short ? 'Few days for this many topics: sessions are longer than the daily time. Add minutes per day or move the exam date if you can.' : 'Book the exam once mock exams are steadily at 80% or more.',
+    advice: short ? 'Few days for this many topics: sessions are longer than the daily time. Add minutes per day or move the exam date if you can.' : 'Book the exam once practice exams are steadily at 80% or more.',
     topicsLeft: todo.length, perSession,
     priorities: todo.slice(0, 8).map(t => ({ id: t.id, title: t.title, mastery: pct(t.mastery) })),
     sessions,
