@@ -182,8 +182,22 @@ function editionDate(wave) {
   return wave === 3 ? UPDATED_WAVE3 : UPDATED;
 }
 
-function editionPhoto(wave) {
-  if (wave === NY) return photo(0);
+const NY_ALT = {
+  'en': 'ASG Compute data center reception with a New Year tree',
+  'ru': 'Ресепшен дата-центра ASG Compute с новогодней ёлкой',
+  'es': 'Recepción del centro de datos de ASG Compute con un árbol de Año Nuevo',
+  'vi': 'Quầy lễ tân trung tâm dữ liệu ASG Compute với cây thông đón năm mới',
+  'pt-br': 'Recepção do data center da ASG Compute com uma árvore de Ano Novo',
+  'ar': 'استقبال مركز بيانات ASG Compute وفيه شجرة بمناسبة العام الجديد',
+  'id': 'Area resepsionis pusat data ASG Compute dengan pohon tahun baru',
+};
+
+function editionPhoto(wave, lang) {
+  if (wave === NY) {
+    return `<figure class="field-photo" data-no-i18n>
+    <img src="/assets/editorial/new-year-2027-hero.webp" alt="${esc(NY_ALT[lang.slug])}" width="1600" height="900" loading="lazy" decoding="async">
+  </figure>`;
+  }
   if (wave === 3) return photo(1);
   return photo(wave === 2 ? 2 : 0);
 }
@@ -431,7 +445,7 @@ ${header()}
     <section class="section" style="padding-top:12px">
       <div class="wrap">
         <div class="prose article-body">
-      ${editionPhoto(wave)}
+      ${editionPhoto(wave, ed.lang)}
 ${renderEditionBlocks(ed, wave)}
         </div>
       </div>

@@ -35,6 +35,8 @@ test('New Year 2027 article is published in seven languages with ASG Compute met
     assert.ok(sitemap.includes('<loc>' + origin + path + '</loc><lastmod>2027-01-01</lastmod>'), slug);
     assert.ok(sw.includes("'." + path + "'"), slug);
     assert.doesNotMatch(md, /[\u2013\u2014]/);
+    assert.ok(html.includes('src="/assets/editorial/new-year-2027-hero.webp"'), slug);
+    assert.doesNotMatch(html, /Frontier|OLCF|CC BY|assets\/editorial\/0\.jpg/, slug);
     assert.doesNotMatch(html, /&lt;\/?div/);
   }
 });
