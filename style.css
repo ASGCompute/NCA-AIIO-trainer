@@ -730,6 +730,11 @@ button.resume-card { grid-template-columns: 40px 1fr; }
 .figchips .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: .8125rem; }
 .figchips .chip svg { width: 16px; height: 16px; color: var(--ice); }
 .figcard .ic { color: #03202e; }
+.figcard-3d { grid-template-columns: 54px minmax(0, 1fr); }
+.figcard-3d.seen { grid-template-columns: 54px minmax(0, 1fr) auto; }
+.figcard-3d .ic { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; }
+.figcard-3d .ic svg { width: 26px; height: 26px; flex: none; }
+.figcard-3d .fig3d { font-family: var(--mono); font-size: 11px; line-height: 12px; font-weight: 800; letter-spacing: .02em; }
 .rv .figbtn { margin-top: 6px; }
 .figrow .vi svg { width: 18px; height: 18px; }
 .figrow { text-align: left; }

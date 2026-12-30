@@ -1579,7 +1579,6 @@ Object.assign(DICT, {
 "Ещё раз": "Again",
 "Хватит": "Stop",
 "Упрощённая 3D-модель ASG Academy по открытым данным. Пропорции и числа — для учёбы, не для проекта.": "A simplified ASG Academy 3D model built from public data. Proportions and numbers are for learning, not for design.",
-"3D-модель: крутите пальцем": "3D model: turn it with a finger",
 "Прямая скоростная связь GPU с GPU, в разы быстрее PCIe и сети.": "A direct high-speed GPU-to-GPU link, many times faster than PCIe or the network.",
 "Коммутатор для NVLink: позволяет каждому GPU говорить с каждым на полной скорости.": "A switch for NVLink, so every GPU can talk to every other at full speed.",
 "NVLink между CPU и GPU на одной плате: память CPU доступна GPU напрямую.": "NVLink between a CPU and GPU on one board, so the GPU can use CPU memory directly.",
