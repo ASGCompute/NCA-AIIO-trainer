@@ -183,13 +183,13 @@ function editionDate(wave) {
 }
 
 const NY_ALT = {
-  'en': 'ASG Compute data center reception with a New Year tree',
-  'ru': 'Ресепшен дата-центра ASG Compute с новогодней ёлкой',
-  'es': 'Recepción del centro de datos de ASG Compute con un árbol de Año Nuevo',
-  'vi': 'Quầy lễ tân trung tâm dữ liệu ASG Compute với cây thông đón năm mới',
-  'pt-br': 'Recepção do data center da ASG Compute com uma árvore de Ano Novo',
-  'ar': 'استقبال مركز بيانات ASG Compute وفيه شجرة بمناسبة العام الجديد',
-  'id': 'Area resepsionis pusat data ASG Compute dengan pohon tahun baru',
+  'en': 'Illustration: data center reception with a New Year tree',
+  'ru': 'Иллюстрация: ресепшен дата-центра с новогодней ёлкой',
+  'es': 'Ilustración: recepción de un centro de datos con un árbol de Año Nuevo',
+  'vi': 'Hình minh họa: quầy lễ tân trung tâm dữ liệu với cây thông đón năm mới',
+  'pt-br': 'Ilustração: recepção de um data center com uma árvore de Ano Novo',
+  'ar': 'صورة توضيحية: استقبال مركز بيانات وفيه شجرة بمناسبة العام الجديد',
+  'id': 'Ilustrasi: area resepsionis pusat data dengan pohon tahun baru',
 };
 
 function editionPhoto(wave, lang) {
