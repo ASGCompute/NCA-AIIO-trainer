@@ -205,6 +205,8 @@
     try { localStorage.setItem(CONSENT_KEY, v === 'granted' ? 'granted' : 'denied'); } catch (e) {}
     if (v === 'granted') { pending = early.concat(pending); early = []; loadVendors(); } else { early = []; disableVendors(); }
     hideNotice();
+    // The app's anonymous counters (ab.js) follow this choice.
+    try { window.dispatchEvent(new CustomEvent('asg-analytics-consent', { detail: v === 'granted' ? 'granted' : 'denied' })); } catch (e) {}
   }
 
   // ── notice ──

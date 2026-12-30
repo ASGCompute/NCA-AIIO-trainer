@@ -1308,3 +1308,54 @@ html[dir="rtl"] .tab .dot { right: auto; left: 6px; }
 
 html[dir="rtl"] .set-card, html[dir="rtl"] .set-row, html[dir="rtl"] .acct-card { text-align: right; }
 html[dir="rtl"] .lesson-top { direction: rtl; }
+
+/* Settings on phones: let grid and flex children shrink and wrap instead of widening the screen. */
+.settings, .set-g, .set-card { grid-template-columns: minmax(0, 1fr); }
+.settings > *, .set-g > *, .set-card > * { min-width: 0; max-width: 100%; }
+.settings .row { flex-wrap: wrap; }
+.settings .row > * { min-width: 0; max-width: 100%; }
+.settings .btn { white-space: normal; overflow-wrap: anywhere; }
+.settings, .settings h2, .settings button { overflow-wrap: anywhere; }
+.lesson-top.set-top { grid-template-columns: auto minmax(0, 1fr) auto; }
+.lesson-top.set-top h2 { max-width: 100%; overflow-wrap: anywhere; }
+.lmenu { max-width: calc(100vw - 32px); }
+.lmenu button { overflow-wrap: anywhere; }
+@media (max-width: 430px) { .date-row { flex-wrap: wrap; } .date-field { flex: 1 1 148px; max-width: 100%; } }
+.ag-panel { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.ag-panel > * { min-width: 0; }
+@media (max-width: 430px) { .ag-panel { grid-template-columns: 48px minmax(0, 1fr); } .ag-panel .ag-go { grid-column: 2; } }
+/* 16px keeps iOS from zooming the page when the transfer field is focused. */
+textarea#xfer { font-size: 16px; }
+
+/* Layout report items 5, 6, 8, 9. */
+.n-t.locked { opacity: .92; }
+.opts4 { gap: 10px; }
+.tab .tl { white-space: nowrap; max-width: 100%; }
+html[lang="ar"] .tab .tl, html[dir="rtl"] .tab .tl { font-size: .6rem; }
+@media (min-width: 700px) { .figchips { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; } }
+.lesson-body [data-fin] { min-height: 44px; font-size: .9375rem; padding: 10px 18px; }
+.link-row .link-btn[data-ics] { min-height: 44px; font-size: 1rem; }
+.settings .btn, .settings button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.settings .seg2, .settings .seg2 > * { min-width: 0; }
+.settings .remind-ctl .btn.sm { height: auto; min-height: 44px; white-space: normal; }
+/* Other lesson and exam screens at large text: the body grid must not grow to its widest child. */
+.lesson-body { grid-template-columns: minmax(0, 1fr); }
+.lesson-body > * { min-width: 0; max-width: 100%; }
+.lesson-body .kv, .confirm .row { flex-wrap: wrap; }
+.lesson-body .btn, .confirm .btn { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.confirm { grid-template-columns: minmax(0, 1fr); }
+.confirm > * { min-width: 0; }
+/* Exam tab tiles: logo only, centred, equal height, never clipped. */
+.xtrack img.xt-logo { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; }
+.xtrack img.xt-nvidia { width: min(100%, 92px); }
+.xtrack img.xt-amd { width: min(78%, 64px); }
+.xtrack img.xt-asg { width: min(100%, 96px); }
+.xtrack:has(img.xt-logo) { align-content: center; }
+/* Other main screens at large text: the same min-content grid growth as in Settings. */
+details.card.xinfo, .choices, .courses, .n-topics, .n-t { grid-template-columns: minmax(0, 1fr); }
+details.card.xinfo > *, .choices > *, .courses > *, .n-topics > *, .n-t > * { min-width: 0; max-width: 100%; }
+.choice, .choice > span, .n-t, .course { overflow-wrap: anywhere; }
+details.card.xinfo .row, .ctrack { flex-wrap: wrap; }
+.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats-grid > * { min-width: 0; overflow-wrap: anywhere; }
+.prac { grid-template-columns: 54px minmax(0, 1fr) auto; } .prac > * { min-width: 0; }
