@@ -1314,12 +1314,11 @@ html[dir="rtl"] .lesson-top { direction: rtl; }
 .settings > *, .set-g > *, .set-card > * { min-width: 0; max-width: 100%; }
 .settings .row { flex-wrap: wrap; }
 .settings .row > * { min-width: 0; max-width: 100%; }
-.settings .btn { white-space: normal; overflow-wrap: anywhere; }
-.settings, .settings h2, .settings button { overflow-wrap: anywhere; }
-.lesson-top.set-top { grid-template-columns: auto minmax(0, 1fr) auto; }
-.lesson-top.set-top h2 { max-width: 100%; overflow-wrap: anywhere; }
+.settings .btn { white-space: normal; overflow-wrap: break-word; }
+.settings, .settings h2, .settings button { overflow-wrap: break-word; }
+.lesson-top.set-top h2 { max-width: 100%; overflow-wrap: break-word; }
 .lmenu { max-width: calc(100vw - 32px); }
-.lmenu button { overflow-wrap: anywhere; }
+.lmenu button { overflow-wrap: break-word; }
 @media (max-width: 430px) { .date-row { flex-wrap: wrap; } .date-field { flex: 1 1 148px; max-width: 100%; } }
 .ag-panel { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .ag-panel > * { min-width: 0; }
@@ -1335,14 +1334,14 @@ html[lang="ar"] .tab .tl, html[dir="rtl"] .tab .tl { font-size: .6rem; }
 @media (min-width: 700px) { .figchips { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; } }
 .lesson-body [data-fin] { min-height: 44px; font-size: .9375rem; padding: 10px 18px; }
 .link-row .link-btn[data-ics] { min-height: 44px; font-size: 1rem; }
-.settings .btn, .settings button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.settings .btn, .settings button { white-space: normal; overflow-wrap: break-word; max-width: 100%; }
 .settings .seg2, .settings .seg2 > * { min-width: 0; }
 .settings .remind-ctl .btn.sm { height: auto; min-height: 44px; white-space: normal; }
 /* Other lesson and exam screens at large text: the body grid must not grow to its widest child. */
 .lesson-body { grid-template-columns: minmax(0, 1fr); }
 .lesson-body > * { min-width: 0; max-width: 100%; }
 .lesson-body .kv, .confirm .row { flex-wrap: wrap; }
-.lesson-body .btn, .confirm .btn { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.lesson-body .btn, .confirm .btn { white-space: normal; overflow-wrap: break-word; max-width: 100%; }
 .confirm { grid-template-columns: minmax(0, 1fr); }
 .confirm > * { min-width: 0; }
 /* Exam tab tiles: logo only, centred, equal height, never clipped. */
@@ -1354,8 +1353,8 @@ html[lang="ar"] .tab .tl, html[dir="rtl"] .tab .tl { font-size: .6rem; }
 /* Other main screens at large text: the same min-content grid growth as in Settings. */
 details.card.xinfo, .choices, .courses, .n-topics, .n-t { grid-template-columns: minmax(0, 1fr); }
 details.card.xinfo > *, .choices > *, .courses > *, .n-topics > *, .n-t > * { min-width: 0; max-width: 100%; }
-.choice, .choice > span, .n-t, .course { overflow-wrap: anywhere; }
+.choice, .choice > span, .n-t, .course { overflow-wrap: break-word; }
 details.card.xinfo .row, .ctrack { flex-wrap: wrap; }
 .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.stats-grid > * { min-width: 0; overflow-wrap: anywhere; }
+.stats-grid > * { min-width: 0; overflow-wrap: break-word; }
 .prac { grid-template-columns: 54px minmax(0, 1fr) auto; } .prac > * { min-width: 0; }

@@ -1,5 +1,7 @@
 // Generated translation table: original text -> en
 Object.assign(DICT, {
+"Ссылки сразу открывают YouTube.": "Links open YouTube right away.",
+"Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Every topic comes apart like a real device: tap a part to see its exam numbers.",
 "Найти видео на YouTube: {0}": "Find videos on YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA is the foundation of the whole stack: the platform and programming model for general-purpose computing on GPUs. TensorRT optimizes inference, DOCA is the SDK for BlueField DPUs, Triton is a model-serving server.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Deep Neural Network library) contains ready-made fast implementations of neural network layers. cuBLAS is linear algebra (matrices), NCCL is GPU-to-GPU communication, cuDF is dataframes.",

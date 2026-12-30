@@ -1,5 +1,7 @@
 // Generated translation table: original text -> pt
 Object.assign(DICT, {
+"Ссылки сразу открывают YouTube.": "Links abrem o YouTube imediatamente.",
+"Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Cada tópico se desfaz como um dispositivo real: toque em uma parte para ver seus números de exame.",
 "Найти видео на YouTube: {0}": "Encontre vídeos no YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA é a base de toda a pilha: a plataforma e o modelo de programação para computação de uso geral em GPUs. TensorRT otimiza a inferência, DOCA é o SDK para BlueField DPUs, Triton é um servidor de serviço de modelo.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA biblioteca Deep Neural Network) contém implementações rápidas e prontas de camadas de rede neural. cuBLAS é álgebra linear (matrizes), NCCL é comunicação GPU para GPU, cuDF são dataframes.",
@@ -1314,11 +1316,11 @@ Object.assign(DICT, {
 "Ошибок пока нет": "Ainda sem erros",
 "Материалы": "Materiais",
 "Карточки": "Flashcards",
-" терминов и цифр": "Termos e números",
+" терминов и цифр": " Termos e números",
 " к повторению": "devido",
 "Главное по каждому разделу": "Pontos-chave para cada unidade",
 "Видео по темам": "Vídeos por tema",
-" ссылок на YouTube · просмотрено ": "Links no YouTube · assistiu",
+" ссылок на YouTube · просмотрено ": " Links no YouTube · assistiu ",
 "Освоение разделов": "Maestria da unidade",
 "Ссылки сразу открывают YouTube. За первый просмотр каждого видео <b>+5 XP</b>.": "Links abrem o YouTube imediatamente. Cada vídeo dá <b>+5 XP</b> na primeira vez que você assiste.",
 "С чего начать": "Por onde começar",

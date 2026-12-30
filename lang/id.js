@@ -1,5 +1,7 @@
 // Generated translation table: original text -> id
 Object.assign(DICT, {
+"Ссылки сразу открывают YouTube.": "Tautan langsung buka YouTube.",
+"Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Setiap topik akan terurai seperti alat nyata: ketuk bagian untuk melihat nomor ujian.",
 "Найти видео на YouTube: {0}": "Temukan video di YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA adalah fondasi dari seluruh tumpukan: platform dan model pemrograman untuk komputasi serbaguna pada GPUs. TensorRT mengoptimalkan inferensi, DOCA adalah SDK untuk BlueField DPU, Triton adalah server yang melayani model.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Deep Neural Network library) berisi implementasi cepat lapisan jaringan saraf yang sudah siap. cuBLAS adalah aljabar linier (matriks), NCCL adalah komunikasi GPU-ke-GPU, cuDF adalah dataframe.",
@@ -1314,11 +1316,11 @@ Object.assign(DICT, {
 "Ошибок пока нет": "Belum ada kesalahan",
 "Материалы": "Material",
 "Карточки": "Kartu Flash",
-" терминов и цифр": "Istilah dan angka",
+" терминов и цифр": " Istilah dan angka",
 " к повторению": "jatuh tempo",
 "Главное по каждому разделу": "Poin-poin kunci untuk setiap unit",
 "Видео по темам": "Video berdasarkan topik",
-" ссылок на YouTube · просмотрено ": "Tautan YouTube · mengamati",
+" ссылок на YouTube · просмотрено ": " Tautan YouTube · mengamati ",
 "Освоение разделов": "Penguasaan unit",
 "Ссылки сразу открывают YouTube. За первый просмотр каждого видео <b>+5 XP</b>.": "Tautan langsung buka YouTube. Setiap video memberikan <b>+5 XP</b> saat pertama kali Anda menontonnya.",
 "С чего начать": "Mulai dari mana",

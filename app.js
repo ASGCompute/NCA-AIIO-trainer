@@ -736,7 +736,9 @@ const figsFor = t => (typeof FIGS_OF !== 'undefined' && FIGS_OF[t]) || [];
 // The part of a topic's figure that a question is about: the first part whose keywords match the question or its answer.
 function figNodeFor(id, ...texts) { const f = typeof FIGS !== 'undefined' && FIGS[id]; if (!f) return ''; for (const t of texts) { const n = f.nodes.find(x => x[3] && x[3].test(t)); if (n) return n[0]; } return ''; }
 function figBtn(id, node, label) { return id ? `<button class="btn sm dark figbtn" data-fig="${id}"${node ? ` data-fignode="${node}"` : ''}>${I.cube}<span>${label || tr('Разобрать на схеме')}</span></button>` : ''; }
-function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${FIGS[id].d3 ? tr('3D-модель: крутите пальцем') : tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : '+5'}</span></button>`; }
+// Practice: the diagram count with the right Russian plural (25 схем, 21 схема, 22 схемы).
+const figCountText = (n, seen) => LANG === 'ru' ? `${n} ${plural(n, 'схема', 'схемы', 'схем')} · просмотрено ${seen}` : tr('{0} схемы · просмотрено {1}', n, seen);
+function figCard(id) { if (!id) return ''; const seen = S.figs[id]; return `<button class="prac figcard" data-fig="${id}"><span class="ic" style="background:var(--ice)">${I.cube}</span><span><h3>${esc(FIGS[id].title)}</h3><span class="muted small">${FIGS[id].d3 ? tr('3D-модель: крутите пальцем') : tr('Интерактивная схема темы')}</span></span><span class="mono small ${seen ? 'green' : 'muted'}">${seen ? I.check : ''}</span></button>`; }
 function figSeen(id) { if (S.figs[id]) return; S.figs[id] = Date.now(); addXP(5); save(); toast(tr('+5 XP за схему')); }
 // "Check yourself" on a drawing: XP for each part found first try, more when the personal best improves.
 function figQuiz(id, ok, n) {
@@ -771,8 +773,8 @@ function renderFigs() {
   view = 'figs';
   const all = Object.keys(FIGS), seen = all.filter(id => S.figs[id]).length;
   full(`<div class="lesson-top"><button class="x" data-back aria-label="${tr('Закрыть')}">${I.x}</button><h2 style="font-size:1.125rem">${tr('Интерактивные схемы')}</h2><span class="mono small muted">${seen}/${all.length}</span></div>
-    <div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена. За первый просмотр схемы <b>+5 XP</b>.')}</div></div>
-    ${UNITS.filter(d => unitTopics(d).some(t => figsFor(t).length)).map(d => `<h2 class="sub-h">${esc(DOMAINS[d].name)}</h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span><span class="vx">${S.figs[id] ? '' : '+5'}</span></button>`).join('')}</div>`).join('')}
+    <div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.')}</div></div>
+    ${UNITS.filter(d => unitTopics(d).some(t => figsFor(t).length)).map(d => `<h2 class="sub-h">${esc(DOMAINS[d].name)}</h2><div class="list">${unitTopics(d).flatMap(t => figsFor(t).map(id => [t, id])).map(([t, id]) => `<button class="vid figrow ${S.figs[id] ? 'seen' : ''}" data-fig="${id}"><span class="vi">${S.figs[id] ? I.check : I.cube}</span><span class="vt"><b>${esc(FIGS[id].title)}${FIGS[id].nw ? ` <span class="newtag">${tr('Новое')}</span>` : ''}</b><span class="muted small">${t} · ${esc(TOPICS[t])}</span></span></button>`).join('')}</div>`).join('')}
     <div style="height:24px"></div>`);
 }
 // Re-reading feels productive but recalling works better: on a repeat visit the definitions start covered.
@@ -1250,7 +1252,7 @@ function renderPractice() {
     <h2 class="sub-h">${tr('Материалы')}</h2>
     <div class="list">
       ${item('flash', 'var(--ice)', I.cards, tr('Карточки'), G.length + tr(' терминов и цифр') + (gDue ? ' · ' + gDue + tr(' к повторению') : ''), gDue || '', false)}
-      ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), tr('{0} схемы · просмотрено {1}', Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
+      ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), figCountText(Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
       ${item('notes', '#f2f2f2', I.book, tr('Конспект'), tr('Главное по каждому разделу'), '', false)}
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
       ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
@@ -1262,13 +1264,13 @@ const VIDS_ALL = [...VIDEOS.courses.map(c => c.id), ...VIDEOS.prep.map(c => c.id
 const vidTotal = () => VIDS_ALL.length;
 function vlink(id, u, title, meta, kind) {
   const on = S.vids && S.vids[id];
-  return `<a class="vid ${on ? 'seen' : ''}" href="${u}" target="_blank" rel="noopener" data-vid="${id}"><span class="vi ${kind || ''}">${on ? I.check : I.play}</span><span class="vt"><b>${esc(title)}</b><span class="muted small">${esc(meta)}</span></span><span class="vx">${on ? '' : '+5'}</span></a>`;
+  return `<a class="vid ${on ? 'seen' : ''}" href="${u}" target="_blank" rel="noopener" data-vid="${id}"><span class="vi ${kind || ''}">${on ? I.check : I.play}</span><span class="vt"><b>${esc(title)}</b><span class="muted small">${esc(meta)}</span></span></a>`;
 }
 // every video of a unit: jumps into long videos plus exact videos for its topics
 const domVids = d => [...(VIDEOS.domain[d] || []).map(x => x[0]), ...unitTopics(d).flatMap(t => ((VIDEOS.topic[t] || {}).v || []).map(v => v[0]))];
 function renderVideos() {
   const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT(c.yt || '0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
-  return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube. За первый просмотр каждого видео <b>+5 XP</b>.')}</div></div>
+  return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube.')}</div></div>
     ${VIDEOS.courses.length ? `<h2 class="sub-h">${tr('С чего начать')}</h2>
     <div class="list">${VIDEOS.courses.map(card).join('')}</div>` : ''}
     ${VIDEOS.prep.length ? `<h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
@@ -2021,7 +2023,7 @@ $app.addEventListener('click', e => {
   $app.querySelectorAll('details.lsel[open]').forEach(ls => { if (!e.target.closest('summary') || !ls.contains(e.target)) ls.open = false; });
   sync();
   const a = e.target.closest('a[data-vid]');
-  if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; a.querySelector('.vx').textContent = ''; toast(tr('+5 XP за видео')); } return; }
+  if (a) { const id = a.dataset.vid; if (!S.vids[id]) { S.vids[id] = Date.now(); addXP(5); save(); a.classList.add('seen'); a.querySelector('.vi').innerHTML = I.check; const vx = a.querySelector('.vx'); if (vx) vx.textContent = ''; toast(tr('+5 XP за видео')); } return; }
   const fst = e.target.closest('svg [data-fstage]');
   if (fst && view === 'map') { facOpen = +fst.dataset.fstage + CAREER_PRE_N; sfx.tap(); return renderMap(); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
