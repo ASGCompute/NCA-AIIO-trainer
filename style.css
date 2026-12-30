@@ -802,8 +802,9 @@ button.cert.avail { text-align: left; color: var(--ink); border: 1px dashed var(
 .set-card .link-row { margin: 2px -10px 0; }
 .date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; min-height: 44px; }
 .date-row > span:first-child { flex: 1; min-width: 0; }
-.date-field { position: relative; flex: 0 1 176px; min-width: 148px; }
-.date-field input { width: 100%; font: 700 1rem var(--f); color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line-2); border-radius: 12px; padding: 10px 12px; min-height: 44px; height: 44px; color-scheme: dark; }
+.date-field { position: relative; flex: 0 1 176px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* iOS draws its own date control, which can be wider than the field: drop the native appearance and keep the input inside the field. */
+.date-field input { display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; margin: 0; -webkit-appearance: none; appearance: none; text-align: start; font: 700 1rem var(--f); color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line-2); border-radius: 12px; padding: 10px 12px; min-height: 44px; height: 44px; color-scheme: dark; }
 .date-field input:focus { outline: 3px solid var(--green-l); outline-offset: 1px; }
 .date-ph { display: none; }
 .date-field.is-empty .date-ph { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; pointer-events: none; color: var(--muted); font-weight: 700; }
@@ -1324,7 +1325,10 @@ html[dir="rtl"] .lesson-top { direction: rtl; }
 .lesson-top.set-top h2 { max-width: 100%; overflow-wrap: break-word; }
 .lmenu { max-width: calc(100vw - 32px); }
 .lmenu button { overflow-wrap: break-word; }
-@media (max-width: 430px) { .date-row { flex-wrap: wrap; } .date-field { flex: 1 1 148px; max-width: 100%; } }
+/* All phones, including 440 px wide ones (iPhone Pro Max). */
+@media (max-width: 699px) { .date-row { flex-wrap: wrap; } .date-field { flex: 1 1 148px; max-width: 100%; } }
+.date-field .date-ph { box-sizing: border-box; max-width: 100%; }
+.date-field .date-ph > span { min-width: 0; overflow-wrap: break-word; }
 /* Large text: the date label keeps its longest word, so the date field moves below instead of breaking the label letter by letter. */
 .date-row > span:first-child { min-width: min-content; }
 .ag-panel { grid-template-columns: 48px minmax(0, 1fr) auto; }
@@ -1352,11 +1356,11 @@ html[lang="ar"] .tab .tl, html[dir="rtl"] .tab .tl { font-size: .6rem; }
 .confirm { grid-template-columns: minmax(0, 1fr); }
 .confirm > * { min-width: 0; }
 /* Exam tab tiles: logo only, centred, equal height, never clipped. */
-.xtrack img.xt-logo { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; }
-.xtrack img.xt-nvidia { width: min(100%, 92px); }
-.xtrack img.xt-amd { width: min(78%, 64px); }
-.xtrack img.xt-asg { width: min(100%, 96px); }
-.xtrack:has(img.xt-logo) { align-content: center; }
+.xtrack .xt-logo { display: block; width: auto; height: auto; max-width: 100%; }
+.xtrack .xt-nvidia { width: min(100%, 92px); }
+.xtrack .xt-amd { width: min(78%, 64px); }
+.xtrack .xt-asg { width: min(100%, 96px); }
+.xtrack:has(.xt-logo) { align-content: center; }
 /* Other main screens at large text: the same min-content grid growth as in Settings. */
 details.card.xinfo, .choices, .courses, .n-topics, .n-t { grid-template-columns: minmax(0, 1fr); }
 details.card.xinfo > *, .choices > *, .courses > *, .n-topics > *, .n-t > * { min-width: 0; max-width: 100%; }
