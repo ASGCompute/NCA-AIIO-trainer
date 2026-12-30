@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {photo} from './editorial.mjs';
-// Build static /articles pages from Wave 1 and Wave 2 markdown editions.
+// Build static /articles pages from Wave 1, Wave 2, and Wave 3 markdown editions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +8,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'articles', 'src');
 const SRC_WAVE2 = join(SRC, 'wave-2');
+const SRC_WAVE3 = join(SRC, 'wave-3');
 const ORIGIN = 'https://learn.asgcompute.com';
 const UPDATED = '2026-12-27';
+const UPDATED_WAVE3 = '2026-12-30';
 
 const LANGS = [
   { slug: 'en', htmlLang: 'en', hreflang: 'en', dir: 'ltr', siteLang: 'en', name: 'English', native: 'English' },
@@ -106,8 +108,13 @@ function parseMarkdown(body) {
       blocks.push({ type: 'ul', items });
       continue;
     }
+    if (/^\*\*[^*]+\*\*$/.test(line.trim())) {
+      blocks.push({ type: 'p', text: line.trim() });
+      i += 1;
+      continue;
+    }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^<\/?div\b/i.test(lines[i].trim()) && !/^#{1,3} /.test(lines[i]) && !lines[i].startsWith('|') && !lines[i].startsWith('>') && !/^\d+\.\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !/^<\/?div\b/i.test(lines[i].trim()) && !/^#{1,3} /.test(lines[i]) && !lines[i].startsWith('|') && !lines[i].startsWith('>') && !/^\d+\.\s/.test(lines[i]) && !/^[-*]\s/.test(lines[i]) && !/^\*\*[^*]+\*\*$/.test(lines[i].trim())) {
       para.push(lines[i]);
       i += 1;
     }
@@ -143,12 +150,16 @@ function faqFrom(blocks) {
   let q = null;
   for (const b of blocks) {
     if (b.type === 'h2') {
-      inFaq = /faq|вопрос|preguntas|câu hỏi|perguntas|الأسئلة|pertanyaan/i.test(b.text) || b.text === 'FAQ';
+      inFaq = /faq|вопрос|preguntas|câu hỏi|perguntas|الأسئلة|أسئلة|pertanyaan/i.test(b.text) || b.text === 'FAQ';
       q = null;
       continue;
     }
     if (!inFaq) continue;
     if (b.type === 'h3') { q = b.text; continue; }
+    if (b.type === 'p' && /^\*\*[^*]+\*\*$/.test(b.text)) {
+      q = b.text.replace(/^\*\*|\*\*$/g, '');
+      continue;
+    }
     if (q && b.type === 'p') {
       faq.push({ q, a: b.text });
       q = null;
@@ -158,7 +169,17 @@ function faqFrom(blocks) {
 }
 
 function articlePath(lang, wave) {
+  if (wave === 3) return `/articles/wave-3/${lang.slug}/`;
   return wave === 2 ? `/articles/wave-2/${lang.slug}/` : `/articles/${lang.slug}/`;
+}
+
+function editionDate(wave) {
+  return wave === 3 ? UPDATED_WAVE3 : UPDATED;
+}
+
+function editionPhoto(wave) {
+  if (wave === 3) return photo(1);
+  return photo(wave === 2 ? 2 : 0);
 }
 
 function hreflangTags(wave = 1) {
@@ -310,7 +331,7 @@ function footer() {
 `;
 }
 
-function articleJsonLd(lang, title, description, canonical, faq) {
+function articleJsonLd(lang, title, description, canonical, faq, updated) {
   const graph = [
     {
       '@type': 'Article',
@@ -318,8 +339,8 @@ function articleJsonLd(lang, title, description, canonical, faq) {
       description,
       inLanguage: lang.htmlLang,
       url: canonical,
-      datePublished: UPDATED,
-      dateModified: UPDATED,
+      datePublished: updated,
+      dateModified: updated,
       author: { '@type': 'Person', name: 'Aidar Sabirov', jobTitle: 'Founder & CEO of ASG Compute' },
       publisher: { '@type': 'Organization', name: 'ASG Compute', url: 'https://asgcompute.com/' },
       mainEntityOfPage: canonical,
@@ -376,12 +397,12 @@ function writeEdition(ed, wave) {
     lang: ed.lang.htmlLang,
     dir: ed.lang.dir,
     ogType: 'article',
-    extra: articleJsonLd(ed.lang, title, description, canonical, ed.faq),
+    extra: articleJsonLd(ed.lang, title, description, canonical, ed.faq, editionDate(wave)),
     wave,
   })}
 ${header()}
 <main id="main">
-  <article class="article-page" data-no-i18n>
+  <article class="article-page" data-no-i18n${wave === 3 ? ' data-wave="3"' : ''}>
     <section class="page-hero">
       <div class="wrap">
         <p class="kicker">Articles · ${esc(ed.lang.native)}</p>
@@ -393,7 +414,7 @@ ${header()}
     <section class="section" style="padding-top:12px">
       <div class="wrap">
         <div class="prose article-body">
-      ${photo(wave === 2 ? 2 : 0)}
+      ${editionPhoto(wave)}
 ${renderBlocks(ed.blocks.filter((b) => b.type !== 'h1'))}
         </div>
       </div>
@@ -401,9 +422,11 @@ ${renderBlocks(ed.blocks.filter((b) => b.type !== 'h1'))}
   </article>
 </main>
 ${footer()}`;
-  const rel = wave === 2
-    ? `articles/wave-2/${ed.lang.slug}/index.html`
-    : `articles/${ed.lang.slug}/index.html`;
+  const rel = wave === 3
+    ? `articles/wave-3/${ed.lang.slug}/index.html`
+    : wave === 2
+      ? `articles/wave-2/${ed.lang.slug}/index.html`
+      : `articles/${ed.lang.slug}/index.html`;
   write(rel, html);
 }
 
@@ -418,13 +441,15 @@ function hubCards(editions, wave) {
 
 const editions = loadEditions(SRC, 'wave-1');
 const wave2 = loadEditions(SRC_WAVE2, 'wave-2');
+const wave3 = loadEditions(SRC_WAVE3, 'wave-3');
 
 for (const ed of editions) writeEdition(ed, 1);
 for (const ed of wave2) writeEdition(ed, 2);
+for (const ed of wave3) writeEdition(ed, 3);
 
 const hubTitle = 'ASG Academy Articles | GPU clusters, rack physics, and certification prep';
-const hubDesc = 'ASG Academy articles on GPU cluster architecture, 120 kW rack physics, certification prep, and the AI infrastructure engineer shortage, in seven languages.';
-const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 }))];
+const hubDesc = 'ASG Academy articles on GPU cluster architecture, 120 kW rack physics, certification prep, the AI infrastructure engineer shortage, and NVIDIA course access, in seven languages.';
+const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 })), ...wave3.map((ed) => ({ ed, wave: 3 }))];
 const hubJson = `<script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -478,8 +503,18 @@ ${hubCards(wave2, 2)}
       </div>
     </div>
   </section>
+  <section class="section" style="padding-top:12px">
+    <div class="wrap">
+      <p class="kicker">NVIDIA Academy</p>
+      <h2>AI Infrastructure and Operations Fundamentals becomes free on February 1, 2027.</h2>
+      ${langPills('', 3)}
+      <div class="article-grid">
+${hubCards(wave3, 3)}
+      </div>
+    </div>
+  </section>
 </main>
 ${footer()}`;
 write('articles/index.html', hubHtml);
 
-console.log('Wrote articles hub and', editions.length + wave2.length, 'language editions');
+console.log('Wrote articles hub and', editions.length + wave2.length + wave3.length, 'language editions');
