@@ -1325,6 +1325,8 @@ html[dir="rtl"] .lesson-top { direction: rtl; }
 .lmenu { max-width: calc(100vw - 32px); }
 .lmenu button { overflow-wrap: break-word; }
 @media (max-width: 430px) { .date-row { flex-wrap: wrap; } .date-field { flex: 1 1 148px; max-width: 100%; } }
+/* Large text: the date label keeps its longest word, so the date field moves below instead of breaking the label letter by letter. */
+.date-row > span:first-child { min-width: min-content; }
 .ag-panel { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .ag-panel > * { min-width: 0; }
 @media (max-width: 430px) { .ag-panel { grid-template-columns: 48px minmax(0, 1fr); } .ag-panel .ag-go { grid-column: 2; } }
