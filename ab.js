@@ -1,5 +1,9 @@
 // ASG Academy experiments (A/B tests) and anonymous usage counters.
 //
+// Consent: the counters follow the analytics choice. They stay off until analytics is accepted in the notice
+// or on the privacy page; declining there turns them off and clears their queue. A choice made with the switch
+// in Settings is kept until the next Accept or Decline.
+//
 // Privacy by design: nothing that identifies a person or a device leaves the phone. The app only sends
 // "+1" counters such as ["onb_goal", "g10", "lesson3"]; every counter is sent at most once per device,
 // so the server can count people per variant without ever seeing an id. The variant is drawn at random
@@ -31,6 +35,7 @@ const AB = (() => {
   // Goals a device can reach. Retention goals are worked out here from the days the app was opened.
   const GOALS = ['start', 'onb_done', 'lesson1', 'lesson3', 'lesson10', 'exam1', 'exam_pass', 'ret1', 'ret7', 'ret30', 'paywall', 'nudge', 'checkout', 'trial', 'pro'];
   const KEY = 'asg-ab';
+  const CONSENT_KEY = 'asg-analytics-consent';
   const DAY = 864e5;
   const L = typeof LANG === 'string' ? LANG : 'en';
   const T = {
@@ -50,10 +55,26 @@ const AB = (() => {
     const privacy = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
     // A device that already has progress from before this file existed is an "old" user: never put into new-user tests.
     let old = false; try { old = Object.keys(localStorage).some(k => k.startsWith('aiio-path')); } catch (e) {}
-    st = { on: !privacy, who: old ? 'old' : 'new', v: {}, sent: {}, q: [], first: Date.now(), qa: false };
+    st = { on: false, who: old ? 'old' : 'new', v: {}, sent: {}, q: [], first: Date.now(), qa: false, privacy };
   }
   st.v = st.v && typeof st.v === 'object' ? st.v : {}; st.sent = st.sent && typeof st.sent === 'object' ? st.sent : {}; st.q = Array.isArray(st.q) ? st.q.slice(-300) : [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const consent = () => { try { const v = localStorage.getItem(CONSENT_KEY); return v === 'granted' || v === 'denied' ? v : null; } catch (e) { return null; } };
+  // Bring the counters in line with the analytics choice. Runs at load (also for devices saved by older versions,
+  // where the counters were on by default) and whenever Accept or Decline is pressed.
+  function followConsent(choice, decided) {
+    // A Decline turns the counters off, even if they were switched on in Settings.
+    // On a later load the saved Settings choice is kept, also when analytics stays declined.
+    if (choice === 'denied' && (decided || !(st.pick === 'on' || st.pick === 'off'))) { st.on = false; st.q = []; delete st.pick; }
+    else if (choice === 'granted' && decided) { delete st.pick; st.on = !st.privacy; }
+    else if (st.pick === 'on' || st.pick === 'off') st.on = st.pick === 'on' && !st.privacy;
+    else st.on = choice === 'granted' && !st.privacy;
+    if (!st.on) st.q = [];
+  }
+  followConsent(consent());
+  window.addEventListener('asg-analytics-consent', e => { followConsent(e.detail === 'granted' ? 'granted' : 'denied', true); save(); });
+  // Another tab (the privacy page) changed the choice.
+  window.addEventListener('storage', e => { if (e.key === CONSENT_KEY && (e.newValue === 'granted' || e.newValue === 'denied')) { followConsent(e.newValue, true); save(); } });
 
   // QA overrides from the address bar.
   try {
@@ -121,7 +142,7 @@ const AB = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
   save(); later();
 
-  function toggle() { st.on = !st.on; if (!st.on) st.q = []; save(); return st.on; }
+  function toggle() { st.on = !st.on; st.pick = st.on ? 'on' : 'off'; if (!st.on) st.q = []; save(); return st.on; }
   const panel = () => `<div class="card"><button class="set-row" data-ab-toggle role="switch" aria-checked="${st.on}"><span>${t('title')}<small class="muted">${st.qa ? t('qa') : t('sub')}</small></span><i class="sw"></i></button></div>`;
 
   return { v, enroll, goal, toggle, panel, flush, EXPS, GOALS, get on() { return st.on; }, get state() { return JSON.parse(JSON.stringify(st)); } };
