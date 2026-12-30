@@ -89,7 +89,7 @@
       '16 modules': '16 модулей',
       '~10 hours': '~10 часов',
       'Factory practicum': 'Практикум на фабрике',
-      'Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.':
+      'Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question practice exam.':
         'Путь Associate: программный стек, системы DGX, сети и эксплуатация, плюс пробный экзамен на 50 вопросов.',
       '22 modules': '22 модуля',
       '~12 hours': '~12 часов',
@@ -110,7 +110,7 @@
       'FOR DATA CENTER & AI INFRASTRUCTURE TEAMS': 'ДЛЯ КОМАНД ЦОД И ИИ-ИНФРАСТРУКТУРЫ',
       'Train your engineering team on real AI infrastructure':
         'Обучите инженерную команду на реальной ИИ-инфраструктуре',
-      'Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, and Russian.':
+      'Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, and Russian.':
         'Готовьте инженеров эксплуатации, SRE и системных инженеров к экзаменам NVIDIA и AMD: структурированные треки, интерактивные схемы оборудования и пробные экзамены на время. Доступно на английском, испанском, русском и вьетнамском.',
       'Request team training': 'Запросить обучение команды',
       'Explore team programs': 'Смотреть программы для команд',
@@ -151,7 +151,7 @@
       'Open the simulator': 'Открыть симулятор',
       'Which NVIDIA library handles multi-GPU collective communication such as all-reduce?':
         'Какая библиотека NVIDIA отвечает за коллективную связь нескольких GPU, например all-reduce?',
-      'Timed mock exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.':
+      'Timed practice exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.':
         'Пробные экзамены на время, карточки FSRS и пояснения после каждой ошибки. Вопросы остаются на английском, как на настоящих экзаменах Associate.',
       'Practice now': 'Практиковаться',
       'Interactive drawings for NVL72 racks, leaf-spine fabrics, liquid loops, and power chains. Step through the process, then quiz yourself on each part.':
@@ -220,7 +220,7 @@
         'Aidar Sabirov: основатель и CEO ASG Compute Inc., корпорации штата Делавэр. Он ведёт ASG Academy как образовательное направление компании. Академия публикует курсы, справочные страницы и тренажёр этого сайта.',
       'Questions about institutional programs go to': 'Вопросы по институциональным программам:',
       'Editorial and curriculum methodology': 'Редакционная и учебная методология',
-      'NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or mock exam.':
+      'NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or practice exam.':
         'Треки NVIDIA, AMD и ИИ-фабрик пишутся по публичным программам экзаменов, даташитам вендоров и практике объектов. У каждого трека есть программа, конспекты, схемы, банк вопросов и итоговый или пробный экзамен.',
       'Draft lessons are reviewed for technical accuracy, exam alignment, and operational realism before they ship. Specs that change with GPU generations are dated in the course notes and checked against current public documents. Independent data center courses use a final test rather than a vendor certificate.':
         'Черновики уроков проверяют на техническую точность, соответствие экзамену и операционный реализм. Характеристики, которые меняются с поколениями GPU, датируются в заметках курса и сверяются с актуальными публичными документами. Независимые курсы по ЦОД заканчиваются итоговым тестом, а не сертификатом вендора.',
@@ -246,7 +246,7 @@
         'Кластеры, сети, планировщики и платформы инференса для команд, которые держат парки NVIDIA и AMD.',
       Campus: 'Кампус',
       Universities: 'Университеты',
-      'A lab companion for AI infrastructure courses, with diagrams, flashcards, and mock exams in English.':
+      'A lab companion for AI infrastructure courses, with diagrams, flashcards, and practice exams in English.':
         'Лабораторный компаньон для курсов по ИИ-инфраструктуре: схемы, карточки и пробные экзамены на английском.',
       Workforce: 'Кадры',
       'Workforce programs': 'Кадровые программы',
@@ -349,8 +349,8 @@
     'FOR DATA CENTER & AI INFRASTRUCTURE TEAMS': 'PARA EQUIPOS DE CENTROS DE DATOS E INFRAESTRUCTURA DE IA',
     'Train your engineering team on real AI infrastructure':
       'Forma a tu equipo de ingeniería en infraestructura de IA real',
-    'Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, and Russian.':
-      'Prepara a ingenieros de operaciones, SRE y sistemas para los exámenes NVIDIA y AMD con rutas estructuradas, diagramas interactivos y simulacros cronometrados. Disponible en inglés, español, ruso y vietnamita.',
+    'Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, and Russian.':
+      'Prepara a ingenieros de operaciones, SRE y sistemas para los exámenes NVIDIA y AMD con rutas estructuradas, diagramas interactivos y exámenes de práctica cronometrados. Disponible en inglés, español, ruso y vietnamita.',
     'Request team training': 'Solicitar formación de equipo',
     'Explore team programs': 'Ver programas para equipos',
     'Team licenses for 10 to 100+ engineers': 'Licencias de equipo para 10 a 100+ ingenieros',
@@ -565,7 +565,7 @@
       "16 modules": "16 módulos",
       "~10 hours": "~10 horas",
       "Factory practicum": "Estágio prático de fábrica",
-      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.": "Caminho de associado: pilha de software, sistemas DGX, redes e operações do segundo dia, com um simulado de 50 questões.",
+      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question practice exam.": "Caminho de associado: pilha de software, sistemas DGX, redes e operações do segundo dia, com um exame de prática de 50 questões.",
       "22 modules": "22 módulos",
       "~12 hours": "~12 horas",
       "50-question exam": "Exame de 50 questões",
@@ -581,7 +581,7 @@
       "Prep track": "Pista preparatória",
       "FOR DATA CENTER & AI INFRASTRUCTURE TEAMS": "PARA EQUIPES DE DATA CENTER E INFRAESTRUTURA DE IA",
       "Train your engineering team on real AI infrastructure": "Treine sua equipe de engenharia em infraestrutura real de IA",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, and Russian.": "Prepare engenheiros de operações, SRE e sistemas para exames de certificação NVIDIA e AMD com trajetórias estruturadas, diagramas interativos de hardware e simulações cronometradas. Disponível em inglês, espanhol e russo.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, and Russian.": "Prepare engenheiros de operações, SRE e sistemas para exames de certificação NVIDIA e AMD com trajetórias estruturadas, diagramas interativos de hardware e exames de prática cronometrados. Disponível em inglês, espanhol e russo.",
       "Request team training": "Solicitar treinamento em equipe",
       "Explore team programs": "Explore programas de equipe",
       "Team licenses for 10 to 100+ engineers": "Licenças de equipe para 10 a 100+ engenheiros",
@@ -612,7 +612,7 @@
       "Place substations, halls, CDUs, and GPU rows. Lessons install equipment; missed reviews overheat the floor.": "Coloque subestações, salões, CDUs e GPU fileiras. As aulas instalam equipamentos; As avaliações não recebidas esquentam o chão.",
       "Open the simulator": "Abra o simulador",
       "Which NVIDIA library handles multi-GPU collective communication such as all-reduce?": "Qual NVIDIA biblioteca lida com comunicação coletiva multi-GPU, como a redução total?",
-      "Timed mock exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "Simulações cronometradas, flashcards FSRS e explicações após cada falha. As perguntas ficam em inglês, correspondendo aos exames reais de associado.",
+      "Timed practice exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "Exames de prática cronometrados, flashcards FSRS e explicações após cada falha. As perguntas ficam em inglês, correspondendo aos exames reais de associado.",
       "Practice now": "Pratique agora",
       "Interactive drawings for NVL72 racks, leaf-spine fabrics, liquid loops, and power chains. Step through the process, then quiz yourself on each part.": "Desenhos interativos para racks de NVL72, tecidos com lomba de folhas, laças líquidas e correntes de energia. Passe pelo processo e depois faça um teste sobre cada parte.",
       "Browse diagrams": "Navegar por diagramas",
@@ -660,7 +660,7 @@
       "Aidar Sabirov is Founder and CEO of ASG Compute Inc., a Delaware C-Corp. He operates ASG Academy as the education arm of that company. The academy publishes the courses, reference pages, and trainer used on this site.": "Aidar Sabirov é fundador e CEO da ASG Compute Inc., uma C-Corp. de Delaware. Ele opera ASG Academy como o braço educacional dessa empresa. A academia publica os cursos, páginas de referência e o instrutor utilizados neste site.",
       "Questions about institutional programs go to": "As perguntas sobre programas institucionais vão para",
       "Editorial and curriculum methodology": "Metodologia editorial e curricular",
-      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or mock exam.": "NVIDIA, AMD e as trilhas de AI Factory são escritas com base em projetos públicos de exames, fichas técnicas de fornecedores e práticas de instalações. Cada faixa possui um programa de curso, notas de aula, diagramas, banco de perguntas e um exame final ou simulado.",
+      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or practice exam.": "NVIDIA, AMD e as trilhas de AI Factory são escritas com base em projetos públicos de exames, fichas técnicas de fornecedores e práticas de instalações. Cada faixa possui um programa de curso, notas de aula, diagramas, banco de perguntas e um exame final ou exame de prática.",
       "Draft lessons are reviewed for technical accuracy, exam alignment, and operational realism before they ship. Specs that change with GPU generations are dated in the course notes and checked against current public documents. Independent data center courses use a final test rather than a vendor certificate.": "As lições preliminares são revisadas quanto à precisão técnica, alinhamento ao exame e realismo operacional antes de serem enviadas. Especificações que mudam com GPU geração são datadas nas notas do curso e verificadas com base em documentos públicos atuais. Cursos independentes de data center utilizam um teste final em vez de um certificado de fornecedor.",
       "When hardware, exam weights, or facility guidance change, the affected lessons, diagrams, and reference pages are updated together. Public reference pages sit beside the trainer so a claim can be checked without opening the app.": "Quando hardware, pesos de exame ou orientações da instalação mudam, as lições afetadas, diagramas e páginas de referência são atualizados em conjunto. Páginas de referência públicas ficam ao lado do treinador para que uma reclamação possa ser verificada sem abrir o aplicativo.",
       "Operator": "Operador",
@@ -678,7 +678,7 @@
       "Clusters, fabrics, schedulers, and inference platforms for teams that run NVIDIA and AMD fleets.": "Clusters, fabrics, escalonadores e plataformas de inferência para equipes que operam frotas NVIDIA e AMD.",
       "Campus": "Campus",
       "Universities": "Universidades",
-      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and mock exams in English.": "Um complemento de laboratório para cursos de infraestrutura de IA, com diagramas, flashcards e simulações de exames em inglês.",
+      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and practice exams in English.": "Um complemento de laboratório para cursos de infraestrutura de IA, com diagramas, flashcards e exames de prática em inglês.",
       "Workforce": "Força de trabalho",
       "Workforce programs": "Programas para a força de trabalho",
       "Structured paths for career-switchers and public training cohorts entering data center and GPU operations roles.": "Caminhos estruturados para pessoas que mudam de carreira e coortes de treinamento público entrando em funções de data center e operações GPU.",
@@ -711,7 +711,7 @@
       "Founder and CEO, ASG Compute Inc. Write to": "Fundador e CEO, ASG Compute Inc. Escreva para",
       "for seats, campus labs, or a cohort start date.": "Para vagas, laboratórios do campus ou data de início da turma.",
       "Enter organization, role, team size, at least one track, and a work email.": "Insira organização, função, tamanho da equipe, pelo menos uma faixa e um e-mail de trabalho.",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "Prepare engenheiros de operações, SRE e sistemas para exames de certificação NVIDIA e AMD com trajetórias estruturadas, diagramas interativos de hardware e simulações cronometradas. Disponível em inglês, espanhol, russo, vietnamita, português, árabe e indonésio.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "Prepare engenheiros de operações, SRE e sistemas para exames de certificação NVIDIA e AMD com trajetórias estruturadas, diagramas interativos de hardware e exames de prática cronometrados. Disponível em inglês, espanhol, russo, vietnamita, português, árabe e indonésio.",
   };
 
   UI.ar = {
@@ -771,7 +771,7 @@
       "16 modules": "16 وحدة",
       "~10 hours": "~10 ساعات",
       "Factory practicum": "التدريب العملي في المصنع",
-      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.": "مسار المشاركة: مجموعة البرمجيات، أنظمة DGX، الشبكات، وعمليات اليوم الثاني، مع اختبار تجريبي من 50 سؤالا.",
+      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question practice exam.": "مسار المشاركة: مجموعة البرمجيات، أنظمة DGX، الشبكات، وعمليات اليوم الثاني، مع اختبار تدريبي من 50 سؤالا.",
       "22 modules": "22 وحدة",
       "~12 hours": "~12 ساعة",
       "50-question exam": "امتحان مكون من 50 سؤالا",
@@ -780,14 +780,14 @@
       "60-question exam": "امتحان مكون من 60 سؤالا",
       "ROCm stack, Instinct architecture, libraries, HIP porting, and profiling for AMD GPU work.": "ROCm المكدس، وهندسة Instinct، والمكتبات، ونقل HIP، والتوصيف لأعمال AMD GPU.",
       "23 modules": "23 وحدة",
-      "30-question practice exam": "امتحان تجريبي من 30 سؤالا",
+      "30-question practice exam": "اختبار تدريبي من 30 سؤالا",
       "Prep": "التحضير",
       "Multi-GPU RCCL, inference serving, multi-node networking, and fleet operations. Exam format is still being published.": "خدمات RCCL متعددة GPU، خدمة الاستدلال، شبكات متعددة العقد، وعمليات الأسطول. لا يزال تنسيق الامتحان قيد النشر.",
       "20 modules": "20 وحدة",
       "Prep track": "مسار التحضير",
       "FOR DATA CENTER & AI INFRASTRUCTURE TEAMS": "لفرق مراكز البيانات وبنية الذكاء الاصطناعي",
       "Train your engineering team on real AI infrastructure": "درب فريق الهندسة الخاص بك على بنية تحتية حقيقية للذكاء الاصطناعي",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, and Russian.": "جهز مهندسي العمليات وSRE والأنظمة لامتحانات الشهادات NVIDIA و AMD باستخدام مسارات منظمة، ومخططات أجهزة تفاعلية، وامتحانات تجريبية محددة بالوقت. متوفر باللغات الإنجليزية والإسبانية والروسية.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, and Russian.": "جهز مهندسي العمليات وSRE والأنظمة لامتحانات الشهادات NVIDIA و AMD باستخدام مسارات منظمة، ومخططات أجهزة تفاعلية، واختبارات تدريبية محددة بالوقت. متوفر باللغات الإنجليزية والإسبانية والروسية.",
       "Request team training": "طلب تدريب الفريق",
       "Explore team programs": "استكشف برامج الفريق",
       "Team licenses for 10 to 100+ engineers": "تراخيص الفرق ل 10 إلى 100+ مهندس",
@@ -818,7 +818,7 @@
       "Place substations, halls, CDUs, and GPU rows. Lessons install equipment; missed reviews overheat the floor.": "ضع المحطات الفرعية، القاعات، CDUs، والصفوف GPU. الدروس تركيب المعدات; التقييمات الفائتة تسبب ارتفاع حرارة الأرض.",
       "Open the simulator": "افتح المحاكي",
       "Which NVIDIA library handles multi-GPU collective communication such as all-reduce?": "أي مكتبة NVIDIA تتعامل مع التواصل الجماعي متعدد GPU مثل تقليل الجميع؟",
-      "Timed mock exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "اختبارات تجريبية محددة الوقت، بطاقات FSRS، وشرح بعد كل خطأ. الأسئلة تبقى باللغة الإنجليزية، وتتوافق مع امتحانات المساعدين الحقيقيين.",
+      "Timed practice exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "اختبارات تدريبية محددة الوقت، بطاقات FSRS، وشرح بعد كل خطأ. الأسئلة تبقى باللغة الإنجليزية، وتتوافق مع امتحانات المساعدين الحقيقيين.",
       "Practice now": "مارس الآن",
       "Interactive drawings for NVL72 racks, leaf-spine fabrics, liquid loops, and power chains. Step through the process, then quiz yourself on each part.": "رسومات تفاعلية لرفوف NVL72، أقمشة ذات العمود الفقري الورق، حلقات السائل، وسلاسل الطاقة. اتبع العملية خطوة بخرة، ثم اختبر نفسك على كل جزء.",
       "Browse diagrams": "تصفح المخططات",
@@ -866,7 +866,7 @@
       "Aidar Sabirov is Founder and CEO of ASG Compute Inc., a Delaware C-Corp. He operates ASG Academy as the education arm of that company. The academy publishes the courses, reference pages, and trainer used on this site.": "عايدار صبيروف هو مؤسس ومدير تنفيذي لشركة ASG Compute Inc.، وهي شركة C-Corp في ديلاوير. يدير ASG Academy كذراع تعليمية لتلك الشركة. تنشر الأكاديمية الدورات وصفحات المراجع والمدربين المستخدمين على هذا الموقع.",
       "Questions about institutional programs go to": "الأسئلة حول البرامج المؤسسية تذهب إلى",
       "Editorial and curriculum methodology": "منهجية التحرير والمناهج",
-      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or mock exam.": "تكتب مسارات NVIDIA و AMD وAI Factory بناء على مخططات الامتحانات العامة، وأوراق بيانات الموردين، وممارسات المنشأة. كل مسار يحتوي على منهج، وملاحظات دروس، ومخططات، وبنك أسئلة، وامتحان نهائي أو تجريبي.",
+      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or practice exam.": "تكتب مسارات NVIDIA و AMD وAI Factory بناء على مخططات الامتحانات العامة، وأوراق بيانات الموردين، وممارسات المنشأة. كل مسار يحتوي على منهج، وملاحظات دروس، ومخططات، وبنك أسئلة، وامتحان نهائي أو اختبار تدريبي.",
       "Draft lessons are reviewed for technical accuracy, exam alignment, and operational realism before they ship. Specs that change with GPU generations are dated in the course notes and checked against current public documents. Independent data center courses use a final test rather than a vendor certificate.": "تراجع دروس المسودة من حيث الدقة التقنية، ومحاذاة الامتحانات، والواقعية التشغيلية قبل الشحن. المواصفات التي تتغير مع GPU الأجيال يتم تأريخها في ملاحظات الدورة ويتم التحقق منها مقابل الوثائق العامة الحالية. دورات مراكز البيانات المستقلة تستخدم اختبارا نهائيا بدلا من شهادة المورد.",
       "When hardware, exam weights, or facility guidance change, the affected lessons, diagrams, and reference pages are updated together. Public reference pages sit beside the trainer so a claim can be checked without opening the app.": "عندما تتغير الأجهزة أو أوزان الامتحانات أو إرشادات المنشأة، يتم تحديث الدروس المتأثرة والمخططات وصفحات المراجع معا. صفحات المراجع العامة بجانب المدرب حتى يمكن التحقق من المطالبة دون فتح التطبيق.",
       "Operator": "المشغل",
@@ -884,7 +884,7 @@
       "Clusters, fabrics, schedulers, and inference platforms for teams that run NVIDIA and AMD fleets.": "العناقيد والأقمشة والجدولة ومنصات الاستنتاج للفرق التي تدير أساطيل NVIDIA و AMD.",
       "Campus": "الحرم الجامعي",
       "Universities": "الجامعات",
-      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and mock exams in English.": "مرافق مختبر لدورات البنية التحتية للذكاء الاصطناعي، مع مخططات وبطاقات تعليمية وامتحانات تجريبية باللغة الإنجليزية.",
+      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and practice exams in English.": "مرافق مختبر لدورات البنية التحتية للذكاء الاصطناعي، مع مخططات وبطاقات تعليمية واختبارات تدريبية باللغة الإنجليزية.",
       "Workforce": "القوى العاملة",
       "Workforce programs": "برامج القوى العاملة",
       "Structured paths for career-switchers and public training cohorts entering data center and GPU operations roles.": "مسارات منظمة لمن يبدلون الوظائف ومجموعات التدريب العامة التي تدخل أدوار مراكز البيانات وعمليات GPU.",
@@ -917,7 +917,7 @@
       "Founder and CEO, ASG Compute Inc. Write to": "المؤسس والرئيس التنفيذي، ASG Compute Inc. الكتابة إلى",
       "for seats, campus labs, or a cohort start date.": "للمقاعد، أو مختبرات الحرم الجامعي، أو تاريخ بدء الدفعة.",
       "Enter organization, role, team size, at least one track, and a work email.": "أدخل المنظمة، الدور، حجم الفريق، مسارا واحدا على الأقل، ورسالة بريد إلكتروني للعمل.",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "جهز مهندسي العمليات وSRE والأنظمة لامتحانات الشهادات NVIDIA و AMD باستخدام مسارات منظمة، ومخططات أجهزة تفاعلية، وامتحانات تجريبية محددة بالوقت. متوفر باللغات الإنجليزية، الإسبانية، الروسية، الفيتنامية، البرتغالية، العربية، والإندونيسية.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "جهز مهندسي العمليات وSRE والأنظمة لامتحانات الشهادات NVIDIA و AMD باستخدام مسارات منظمة، ومخططات أجهزة تفاعلية، واختبارات تدريبية محددة بالوقت. متوفر باللغات الإنجليزية، الإسبانية، الروسية، الفيتنامية، البرتغالية، العربية، والإندونيسية.",
   };
 
   UI.id = {
@@ -977,7 +977,7 @@
       "16 modules": "16 modul",
       "~10 hours": "~10 jam",
       "Factory practicum": "Praktikum pabrik",
-      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question mock exam.": "Jalur asosiasi: tumpukan perangkat lunak, sistem DGX, jaringan, dan operasi hari-2, dengan ujian simulasi 50 pertanyaan.",
+      "Associate path: software stack, DGX systems, networking, and day-2 operations, with a 50-question practice exam.": "Jalur asosiasi: tumpukan perangkat lunak, sistem DGX, jaringan, dan operasi hari-2, dengan ujian latihan 50 pertanyaan.",
       "22 modules": "22 modul",
       "~12 hours": "~12 jam",
       "50-question exam": "Ujian 50 soal",
@@ -993,7 +993,7 @@
       "Prep track": "Jalur persiapan",
       "FOR DATA CENTER & AI INFRASTRUCTURE TEAMS": "UNTUK TIM INFRASTRUKTUR PUSAT DATA & AI",
       "Train your engineering team on real AI infrastructure": "Latih tim engineering Anda tentang infrastruktur AI yang nyata",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, and Russian.": "Persiapkan insinyur operasi, SRE, dan sistem untuk ujian sertifikasi NVIDIA dan AMD dengan jalur terstruktur, diagram perangkat keras interaktif, dan ujian tiruan dengan waktu terbatas. Tersedia dalam bahasa Inggris, Spanyol, dan Rusia.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, and Russian.": "Persiapkan insinyur operasi, SRE, dan sistem untuk ujian sertifikasi NVIDIA dan AMD dengan jalur terstruktur, diagram perangkat keras interaktif, dan ujian latihan dengan waktu terbatas. Tersedia dalam bahasa Inggris, Spanyol, dan Rusia.",
       "Request team training": "Minta pelatihan tim",
       "Explore team programs": "Jelajahi program tim",
       "Team licenses for 10 to 100+ engineers": "Lisensi tim untuk 10 hingga 100+ insinyur",
@@ -1024,7 +1024,7 @@
       "Place substations, halls, CDUs, and GPU rows. Lessons install equipment; missed reviews overheat the floor.": "Tempatkan gardu induk, aula, CDU, dan baris GPU. Pelajaran memasang peralatan; Ulasan yang terlewat membuat lantai terlalu panas.",
       "Open the simulator": "Buka simulator",
       "Which NVIDIA library handles multi-GPU collective communication such as all-reduce?": "Perpustakaan NVIDIA mana yang menangani komunikasi kolektif multi-GPU seperti all-reduce?",
-      "Timed mock exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "Ujian tiruan yang teratur, kartu flash FSRS, dan penjelasan setelah setiap kali gagal. Soal tetap dalam bahasa Inggris, sesuai dengan ujian associate yang sebenarnya.",
+      "Timed practice exams, FSRS flashcards, and explanations after every miss. Questions stay in English, matching the real associate exams.": "Ujian latihan yang teratur, kartu flash FSRS, dan penjelasan setelah setiap kali gagal. Soal tetap dalam bahasa Inggris, sesuai dengan ujian associate yang sebenarnya.",
       "Practice now": "Latihan sekarang",
       "Interactive drawings for NVL72 racks, leaf-spine fabrics, liquid loops, and power chains. Step through the process, then quiz yourself on each part.": "Gambar interaktif untuk rak NVL72, kain tulang daun, loop cairan, dan rantai daya. Langkahi prosesnya, lalu uji diri sendiri di setiap bagian.",
       "Browse diagrams": "Jelajahi diagram",
@@ -1072,7 +1072,7 @@
       "Aidar Sabirov is Founder and CEO of ASG Compute Inc., a Delaware C-Corp. He operates ASG Academy as the education arm of that company. The academy publishes the courses, reference pages, and trainer used on this site.": "Aidar Sabirov adalah Pendiri dan CEO ASG Compute Inc., sebuah perusahaan C-Corp di Delaware. Ia mengoperasikan ASG Academy sebagai cabang pendidikan dari perusahaan tersebut. Akademi mempublikasikan kursus, halaman referensi, dan pelatih yang digunakan di situs ini.",
       "Questions about institutional programs go to": "Pertanyaan tentang program institusional dapat diakses ke",
       "Editorial and curriculum methodology": "Metodologi editorial dan kurikulum",
-      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or mock exam.": "Jalur NVIDIA, AMD, dan AI Factory ditulis berdasarkan cetak biru ujian publik, lembar data vendor, dan praktik fasilitas. Setiap jalur memiliki silabus, catatan pelajaran, diagram, bank soal, dan ujian akhir atau ujian simulasi.",
+      "NVIDIA, AMD, and AI Factory tracks are written against public exam blueprints, vendor datasheets, and facility practice. Each track has a syllabus, lesson notes, diagrams, a question bank, and a final or practice exam.": "Jalur NVIDIA, AMD, dan AI Factory ditulis berdasarkan cetak biru ujian publik, lembar data vendor, dan praktik fasilitas. Setiap jalur memiliki silabus, catatan pelajaran, diagram, bank soal, dan ujian akhir atau ujian latihan.",
       "Draft lessons are reviewed for technical accuracy, exam alignment, and operational realism before they ship. Specs that change with GPU generations are dated in the course notes and checked against current public documents. Independent data center courses use a final test rather than a vendor certificate.": "Pelajaran draf ditinjau untuk akurasi teknis, penyelarasan ujian, dan realisme operasional sebelum dikirimkan. Spesifikasi yang berubah seiring GPU generasi akan bertanggal di catatan kursus dan diperiksa terhadap dokumen publik terkini. Kursus data center independen menggunakan ujian akhir, bukan sertifikat vendor.",
       "When hardware, exam weights, or facility guidance change, the affected lessons, diagrams, and reference pages are updated together. Public reference pages sit beside the trainer so a claim can be checked without opening the app.": "Ketika perangkat keras, berat ujian, atau panduan fasilitas berubah, pelajaran, diagram, dan halaman referensi yang terdampak diperbarui bersamaan. Halaman referensi publik berada di samping pelatih sehingga klaim dapat diperiksa tanpa membuka aplikasi.",
       "Operator": "Operator",
@@ -1090,7 +1090,7 @@
       "Clusters, fabrics, schedulers, and inference platforms for teams that run NVIDIA and AMD fleets.": "Klaster, fabrik, penjadwal, dan platform inferensi untuk tim yang menjalankan armada NVIDIA dan AMD.",
       "Campus": "Kampus",
       "Universities": "Universitas",
-      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and mock exams in English.": "Sebuah pendamping laboratorium untuk mata kuliah infrastruktur AI, dengan diagram, kartu flash, dan ujian simulasi dalam bahasa Inggris.",
+      "A lab companion for AI infrastructure courses, with diagrams, flashcards, and practice exams in English.": "Sebuah pendamping laboratorium untuk mata kuliah infrastruktur AI, dengan diagram, kartu flash, dan ujian latihan dalam bahasa Inggris.",
       "Workforce": "Tenaga kerja",
       "Workforce programs": "Program tenaga kerja",
       "Structured paths for career-switchers and public training cohorts entering data center and GPU operations roles.": "Jalur terstruktur untuk pengalih karier dan kelompok pelatihan publik yang memasuki peran pusat data dan operasi GPU.",
@@ -1123,7 +1123,7 @@
       "Founder and CEO, ASG Compute Inc. Write to": "Pendiri dan CEO, ASG Compute Inc. Tulis kepada",
       "for seats, campus labs, or a cohort start date.": "untuk kursi, lab kampus, atau tanggal mulai kohort.",
       "Enter organization, role, team size, at least one track, and a work email.": "Masukkan organisasi, peran, ukuran tim, setidaknya satu jalur, dan email kerja.",
-      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed mock exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "Persiapkan insinyur operasi, SRE, dan sistem untuk ujian sertifikasi NVIDIA dan AMD dengan jalur terstruktur, diagram perangkat keras interaktif, dan ujian tiruan dengan waktu terbatas. Tersedia dalam bahasa Inggris, Spanyol, Rusia, Vietnam, Portugis, Arab, dan Indonesia.",
+      "Prepare operations, SRE, and systems engineers for NVIDIA and AMD certification exams with structured tracks, interactive hardware diagrams, and timed practice exams. Available in English, Spanish, Russian, Vietnamese, Portuguese, Arabic, and Indonesian.": "Persiapkan insinyur operasi, SRE, dan sistem untuk ujian sertifikasi NVIDIA dan AMD dengan jalur terstruktur, diagram perangkat keras interaktif, dan ujian latihan dengan waktu terbatas. Tersedia dalam bahasa Inggris, Spanyol, Rusia, Vietnam, Portugis, Arab, dan Indonesia.",
   };
 
   function has(l) {
@@ -1234,13 +1234,13 @@
     "Buka kursus"
   ],
   [
-    "Lessons and quizzes are free. Full mock exams require a paid plan.",
+    "Lessons and quizzes are free. Full practice exams require a paid plan.",
     "Уроки и тесты бесплатны. Полные пробные экзамены доступны на платном тарифе.",
-    "Las lecciones y los cuestionarios son gratis. Los simulacros completos requieren un plan de pago.",
-    "Bài học và câu đố miễn phí. Thi thử đầy đủ cần gói trả phí.",
-    "Aulas e testes são gratuitos. Simulados completos exigem um plano pago.",
-    "الدروس والاختبارات القصيرة مجانية. تتطلب الامتحانات التجريبية الكاملة خطة مدفوعة.",
-    "Pelajaran dan kuis gratis. Simulasi ujian lengkap memerlukan paket berbayar."
+    "Las lecciones y los cuestionarios son gratis. Los exámenes de práctica completos requieren un plan de pago.",
+    "Bài học và câu đố miễn phí. Các đề thi thử đầy đủ cần gói trả phí.",
+    "Aulas e testes são gratuitos. Exames de prática completos exigem um plano pago.",
+    "الدروس والاختبارات القصيرة مجانية. تتطلب الاختبارات التدريبية الكاملة خطة مدفوعة.",
+    "Pelajaran dan kuis gratis. Ujian latihan lengkap memerlukan paket berbayar."
   ],
   [
     "ASG Academy provides independent exam preparation. NVIDIA and AMD do not endorse these courses.",
@@ -1464,7 +1464,7 @@
     for(const n of [32,35,25,16,22,33,23]) UI[code][n+' modules']=n+' '+unit;
     for(const n of [10,12,14,16]) UI[code]['~'+n+' hours']='~'+n+' '+hour;
     for(const n of [30,50,60]) UI[code][n+'-question exam']=n+' '+exam;
-    UI.vi['30-question practice exam']='Kỳ thi thử 30 câu hỏi';
+    UI.vi['30-question practice exam']='Đề thi thử 30 câu hỏi';
     UI.es['30-question practice exam']='Examen de práctica de 30 preguntas';
   }
   const originals = new WeakMap();

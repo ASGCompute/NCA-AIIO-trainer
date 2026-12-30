@@ -18,7 +18,7 @@ Um cluster GPU são servidores com GPU ligados para agir como uma máquina só. 
 
 Um rack corporativo padrão é projetado para cerca de 8 kW, com refrigeração a ar. Um rack com quatro NVIDIA DGX H100, de até cerca de 10,2 kW e cerca de 130 kg cada, chega a cerca de 40 kW. Um rack NVIDIA GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada.
 
-O exame NVIDIA NCA-AIIO cobre três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). A ASG Academy tem simulados de 50 questões em 60 minutos e uma trilha AMD em [learn.asgcompute.com](https://learn.asgcompute.com).
+O exame NVIDIA NCA-AIIO cobre três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). A ASG Academy tem exames de prática de 50 questões em 60 minutos e uma trilha AMD em [learn.asgcompute.com](https://learn.asgcompute.com).
 
 ## Como um cluster GPU é montado
 
@@ -81,13 +81,13 @@ Ordem de estudo:
 1. Comece pelos fundamentos de IA.
 2. Dedique mais tempo à infraestrutura, o maior domínio (40%): energia, refrigeração, requisitos do site e redes para IA.
 3. Termine com operações: monitoramento, escalonadores e métricas de GPU.
-4. Faça simulados de 50 questões em 60 minutos e revise o resultado por domínio, até o mais fraco deixar de ser fraco.
+4. Faça exames de prática de 50 questões em 60 minutos e revise o resultado por domínio, até o mais fraco deixar de ser fraco.
 
 A ASG Academy também tem uma trilha de certificação de infraestrutura de IA da AMD, para quem trabalha com aceleradores AMD.
 
 ## Prática com a ASG Academy
 
-A [ASG Academy](https://learn.asgcompute.com) é um treinador prático de infraestrutura de IA, com aulas, questões no estilo do exame e simulados baseados na NCA-AIIO.
+A [ASG Academy](https://learn.asgcompute.com) é um treinador prático de infraestrutura de IA, com aulas, questões no estilo do exame e exames de prática baseados na NCA-AIIO.
 
 Times de data center e universidades podem escrever para [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
@@ -109,4 +109,4 @@ Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração
 
 ### O que o exame NVIDIA NCA-AIIO cobre?
 
-Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os simulados da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD.
+Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os exames de prática da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD.
