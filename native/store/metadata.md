@@ -44,7 +44,7 @@ ASG Academy is an original study app with its own lessons, questions, diagrams a
 Brand: https://claude.ai/artifact/AVECFabknh983Qw98Mr7GB
 
 ## Release checklist (before submitting)
-- Build with `npm run ios:store` (sync-web --store sets window.ASG_STORE_BUILD = true): no NVIDIA or AMD logos. Test builds (`npm run ios`) keep the logos. Check the archive and the store screenshots for logos.
+- Build with `npm run ios:store` (sync-web --store sets window.ASG_STORE_BUILD = true): no NVIDIA or AMD logos. Test builds (`npm run ios`) keep the logos. Check the archive and the store screenshots for logos. Since PR 141 (2026-12-29) app.js has `const VENDOR_LOGOS = true;` because the app is private for now: change it back to `!window.ASG_STORE_BUILD` before any App Store build, otherwise the flag does nothing.
 - No prices or web checkout in native (pro.js NATIVE path).
 - Google sign-in hidden in native (email code only).
 - Privacy label matches what ships (accounts, counters).
