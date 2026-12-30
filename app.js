@@ -1387,7 +1387,7 @@ function renderExamTab() {
       ${domRows}
     </div>
     <div class="card" style="margin-top:16px">
-      <h3>${VENDOR ? tr('Как на настоящем') : tr('Правила теста')}</h3>
+      <h3>${VENDOR ? tr('Правила пробного экзамена') : tr('Правила теста')}</h3>
       <p class="muted small">${tr('{0} вопросов · {1} минут', CM.exam.n, CM.exam.min)} · ${tr('разбор в конце')}</p>
       <button class="btn" data-exam ${canStart ? '' : 'disabled'}>${canStart ? (over ? tr('Время вышло: посмотреть результат') : going ? (VENDOR ? tr('Продолжить экзамен') : tr('Продолжить тест')) : (VENDOR ? tr('Начать экзамен') : tr('Начать тест'))) : tr('Тест для этого курса ещё готовится')}</button>
     </div>

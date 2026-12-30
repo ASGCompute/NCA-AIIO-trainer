@@ -163,9 +163,25 @@ test('Vietnamese fallback shows the English question together and leaves other q
   const power = buildPack('asgf', 'vi', { courses }).questions.find(q => q.id === 'q1i3pgxz');
   const powerEn = buildPack('asgf', 'en', { courses }).questions.find(q => q.id === 'q1i3pgxz');
   assert.equal(power.question, powerEn.question);
+  // The restored Vietnamese rack question still has a garbled stem and a garbled distractor, so it is shown in English.
   const rack = buildPack('asgf', 'vi', { courses }).questions.find(q => q.id === 'qpdxrf8');
-  assert.match(rack.question, /HGX B200/);
-  assert.doesNotMatch(rack.question, /Can air-cooled/);
+  const rackEn = buildPack('asgf', 'en', { courses }).questions.find(q => q.id === 'qpdxrf8');
+  assert.equal(rack.question, rackEn.question);
+  const pay = buildPack('agentic', 'vi', { courses }).questions.find(q => q.id === 'q155ktfu');
+  const payEn = buildPack('agentic', 'en', { courses }).questions.find(q => q.id === 'q155ktfu');
+  assert.equal(pay.explanation, payEn.explanation);
+});
+
+test('Vietnamese questions shown in English keep the English correct answer', () => {
+  for (const course of Object.keys(courses)) {
+    const vi = buildPack(course, 'vi', { courses }).questions;
+    const en = new Map(buildPack(course, 'en', { courses }).questions.map(q => [q.id, q]));
+    for (const q of vi) {
+      const e = en.get(q.id);
+      if (!e || q.question !== e.question || q.explanation !== e.explanation) continue;
+      assert.equal(q.options['ABCD'.indexOf(q.answer)], e.options['ABCD'.indexOf(e.answer)], course + ' ' + q.id + ' correct answer');
+    }
+  }
 });
 
 test('wrong keys now agree with the corrected explanations', () => {

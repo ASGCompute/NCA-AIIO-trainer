@@ -3035,4 +3035,5 @@ Object.assign(DICT, {
   "Blackwell B200 (2024): два кристалла работают как один GPU, 180 ГБ HBM3e и формат FP4. В стойке NVL72 NVLink связывает уже 72 GPU.": "Blackwell B200 (2024): dois dies funcionam como um GPU, com 180 GB de HBM3e e o formato FP4. No rack NVL72, NVLink agora conecta 72 GPUs.",
   "Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy. Записываться стоит, когда стабильно берёшь 80%+ на пробных.": "Online com um supervisor via Certiverse, $125, só inglês, certificado válido por 2 anos. NVIDIA não publica nota de aprovação. 70% aqui é um guia não oficial da ASG Academy. Reserve quando você conseguir consistentemente 80%+ em simulações.",
   "NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy.": "NVIDIA não publica nota de aprovação. 70% aqui é um guia não oficial da ASG Academy.",
+  "Правила пробного экзамена": "Regras do exame de prática",
 });
