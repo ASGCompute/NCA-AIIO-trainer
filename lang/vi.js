@@ -2,7 +2,6 @@
 Object.assign(DICT, {
 "Ссылки сразу открывают YouTube.": "Link mở Youtube ngay.",
 "Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Mỗi chủ đề bị tách ra như một thiết bị thật: gõ một phần để xem số kiểm tra của nó.",
-"Найти видео на YouTube: {0}": "Tìm video trên YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA là nền tảng của toàn bộ hệ thống: nền tảng và mô hình lập trình dành cho điện toán đa năng trên GPU. TensorRT tối ưu hóa suy luận, DOCA là SDK cho BlueField DPU, Triton là máy chủ phục vụ model.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Thư viện mạng nơ-ron sâu) chứa các triển khai nhanh chóng được tạo sẵn của các lớp mạng nơ-ron. cuBLAS là đại số tuyến tính (ma trận), NCCL là giao tiếp giữa GPU với GPU, cuDF là khung dữ liệu.",
 "NCCL (произносится «никл») реализует коллективные операции all-reduce, broadcast, all-gather поверх NVLink, PCIe, InfiniBand и RoCE. Без него распределённое обучение не синхронизирует градиенты эффективно.": "NCCL (phát âm là “nickel”) thực hiện các hoạt động tập thể như all-reduce, phát sóng và all-gather trên NVLink, PCIe, InfiniBand và RoCE. Không có nó, việc đào tạo phân tán không thể đồng bộ hóa gradient một cách hiệu quả.",
@@ -1327,7 +1326,6 @@ Object.assign(DICT, {
 "Как готовиться к экзамену": "Cách ôn thi",
 "· {0}% экзамена": "· {0}% bài thi",
 "По темам": "Theo chủ đề",
-"Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.": "Nút “YouTube” bên cạnh một chủ đề sẽ mở ra một tìm kiếm bằng một truy vấn chính xác, do đó video luôn mới.",
 "Карточки пройдены": "Đã xong thẻ",
 "<div class=\"muted\">Вспомни определение и нажми на карточку</div>": "<div class=\"muted\">Nhắc lại định nghĩa và nhấn vào thẻ</div>",
 "Не помню": "Chưa nhớ",

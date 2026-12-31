@@ -2,7 +2,6 @@
 Object.assign(DICT, {
 "Ссылки сразу открывают YouTube.": "Links open YouTube right away.",
 "Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Every topic comes apart like a real device: tap a part to see its exam numbers.",
-"Найти видео на YouTube: {0}": "Find videos on YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA is the foundation of the whole stack: the platform and programming model for general-purpose computing on GPUs. TensorRT optimizes inference, DOCA is the SDK for BlueField DPUs, Triton is a model-serving server.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Deep Neural Network library) contains ready-made fast implementations of neural network layers. cuBLAS is linear algebra (matrices), NCCL is GPU-to-GPU communication, cuDF is dataframes.",
 "NCCL (произносится «никл») реализует коллективные операции all-reduce, broadcast, all-gather поверх NVLink, PCIe, InfiniBand и RoCE. Без него распределённое обучение не синхронизирует градиенты эффективно.": "NCCL (pronounced “nickel”) implements collective operations such as all-reduce, broadcast and all-gather over NVLink, PCIe, InfiniBand and RoCE. Without it, distributed training can't synchronize gradients efficiently.",
@@ -549,7 +548,6 @@ Object.assign(DICT, {
 "Как готовиться к экзамену": "How to prepare for the exam",
 "· {0}% экзамена": "· {0}% of the exam",
 "По темам": "By topic",
-"Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.": "The “YouTube” button next to a topic opens a search with a precise query, so the videos are always fresh.",
 "Карточки пройдены": "Flashcards done",
 "<div class=\"muted\">Вспомни определение и нажми на карточку</div>": "<div class=\"muted\">Recall the definition and tap the card</div>",
 "Не помню": "Don't remember",
