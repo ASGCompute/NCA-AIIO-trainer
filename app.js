@@ -581,7 +581,7 @@ function renderLearn() {
       nodes += `<div class="node-wrap" style="transform:translateX(${off}px)">
         ${t === cur && openNode !== t ? `<span class="start-bubble">${lvl ? tr('Дальше') : tr('Старт')}</span>` : ''}
         <button class="node ${!un ? 'locked' : done ? 'done' : ''} ${t === cur ? 'cur' : ''}" style="${lvl >= 2 ? '--lvl2:var(--green-l)' : ''}" data-node="${t}" aria-label="${t} ${esc(TOPICS[t])}, ${un ? tr('уровень {0} из {1}', lvl, NODE_LEVELS) : tr('закрыто')}" aria-expanded="${openNode === t}">${icon}${un && lvl ? `<span class="crowns">${lvl}/${NODE_LEVELS}</span>` : ''}</button>
-        <span class="node-label">${t} · ${esc(TOPICS[t])}</span>
+        <span class="node-label">${esc(TOPICS[t])}</span>
       </div>`;
       if (openNode === t) nodes += popNode(t);
     });
@@ -589,7 +589,7 @@ function renderLearn() {
     const tCur = pendingTest() === d;
     nodes += `<div class="node-wrap">${tCur && !tOpen ? `<span class="start-bubble">${tr('Дальше')}</span>` : ''}<button class="node test ${!tUn ? 'locked' : passed ? 'done' : ''} ${tCur ? 'cur' : ''}" data-node="test-${d}" aria-label="${tr('Контрольная раздела')}">${tUn ? I.trophy : I.lock}</button><span class="node-label">${tr('Контрольная раздела')}</span></div>${tOpen ? popTest(d, tUn, passed) : ''}`;
     return `<section class="u${ui + 1}">
-      <div class="unit"><div><div class="k">${tr('Раздел')} ${ui + 1}</div><h2>${esc(D.name)}</h2></div><button class="notes-btn" data-notes="${d}" aria-label="${tr('Конспект')}" title="${tr('Конспект')}">${I.book}</button><i class="u-prog" style="width:${Math.round(domainMastery(d) * 100)}%" aria-hidden="true"></i></div>
+      <div class="unit"><div><h2>${esc(D.name)}</h2></div><button class="notes-btn" data-notes="${d}" aria-label="${tr('Конспект')}" title="${tr('Конспект')}">${I.book}</button><i class="u-prog" style="width:${Math.round(domainMastery(d) * 100)}%" aria-hidden="true"></i></div>
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
@@ -1023,7 +1023,8 @@ function renderLesson() {
   if (it.type === 'mcq') {
     const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
     const qlang = orig || q.viEn ? ' lang="en"' : '';
-    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
+    const qmeta = `${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}`;
+    body = `${qmeta ? '<p class="qtype">' + qmeta + '</p>' : ''}
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
         let cls = '', mk = '';
@@ -1052,7 +1053,7 @@ function renderLesson() {
   if (L.fb) {
     const ok = L.fb.ok;
     let ex = '';
-    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && XL; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
+    if (it.type === 'mcq') { const q = QBY[it.id]; ex = `<div class="ex">${esc(q.ex)}</div>`; }
     else if (it.type === 'tf') { const g = GBY[it.g]; ex = `<div class="ex"><b>${esc(g.term)}</b>: ${esc(g.def)}</div>`; }
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
