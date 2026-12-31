@@ -19,7 +19,7 @@ export const hub = {
   faqs: [
     { q: 'Who is this reference hub for?', a: 'GPU data center engineers, career switchers, NCA-AIIO learners, and AMD Instinct operators who need short technical pages beside the interactive trainer.' },
     { q: 'Are the GPU numbers official?', a: 'They follow public NVIDIA and AMD datasheets. SKUs change, so confirm the order sheet before you buy hardware.' },
-    { q: 'Where do I practice after reading?', a: 'Open the trainer at /app/ for lessons, diagrams, flashcards, and a mock exam.' },
+    { q: 'Where do I practice after reading?', a: 'Open the trainer at /app/ for lessons, diagrams, flashcards, and a practice exam.' },
   ],
 };
 

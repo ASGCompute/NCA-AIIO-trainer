@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { academyWeb } from './academy-web.mjs';
 import { adminStats } from './stats.mjs';
+import { createVisitCounter } from './visits.mjs';
 import { createServer } from 'node:http';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -63,9 +64,9 @@ const TOOLS = [
   { name: 'check_answer', title: 'Check answer', description: 'Grade the learner\'s answer to one question, record it for spaced repetition and return the correct option with the explanation. Pass seconds (time the learner took) when you know it.', inputSchema: S({ question_id: { type: 'string', description: 'id from get_quiz, e.g. "q1abc2d".' }, answer: { type: 'string', description: 'Letter A-D the learner chose.' }, seconds: { type: 'number', minimum: 0, description: 'Seconds the learner took to answer, if known. Over 30 s a right answer is scheduled sooner.' }, course: P.course, lang: P.lang }, ['question_id', 'answer']), annotations: RW, _meta: { 'openai/widgetAccessible': true } },
   { name: 'get_flashcards', title: 'Flashcards', description: 'Flashcards for active recall: show the front, let the learner answer from memory, then reveal the back and call grade_flashcard.', inputSchema: S({ course: P.course, topic: P.topic, count: { type: 'integer', minimum: 1, maximum: 30, default: 8 }, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'grade_flashcard', title: 'Grade flashcard', description: 'Record whether the learner recalled a flashcard.', inputSchema: S({ card_id: { type: 'string' }, knew: { type: 'boolean' }, course: P.course }, ['card_id', 'knew']), annotations: RW, _meta: { 'openai/widgetAccessible': true } },
-  { name: 'start_mock_exam', title: 'Mock exam', description: 'Start a full timed mock exam that follows the official blueprint (e.g. 50 questions in 60 minutes). Questions come without answers; collect all answers, then call submit_mock_exam.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RW, _meta: ui },
-  { name: 'submit_mock_exam', title: 'Submit mock exam', description: 'Score a mock exam: total, per-domain results and every mistake with its explanation.', inputSchema: S({ exam_id: { type: 'string' }, answers: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map of question id to letter, e.g. {"q1abc2d": "B"}.' }, lang: P.lang }, ['exam_id', 'answers']), annotations: RW, _meta: ui },
-  { name: 'get_progress', title: 'Progress', description: 'The learner\'s dashboard: readiness, mastery per domain and topic, due reviews, weak topics, mock exam history and the recommended next step.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO, _meta: ui },
+  { name: 'start_mock_exam', title: 'Practice exam', description: 'Start a full timed practice exam that follows the official blueprint (e.g. 50 questions in 60 minutes). Questions come without answers; collect all answers, then call submit_mock_exam.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RW, _meta: ui },
+  { name: 'submit_mock_exam', title: 'Submit practice exam', description: 'Score a practice exam: total, per-domain results and every mistake with its explanation.', inputSchema: S({ exam_id: { type: 'string' }, answers: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map of question id to letter, e.g. {"q1abc2d": "B"}.' }, lang: P.lang }, ['exam_id', 'answers']), annotations: RW, _meta: ui },
+  { name: 'get_progress', title: 'Progress', description: 'The learner\'s dashboard: readiness, mastery per domain and topic, due reviews, weak topics, practice exam history and the recommended next step.', inputSchema: S({ course: P.course, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'get_study_plan', title: 'Study plan', description: 'A day-by-day plan to the exam date, prioritised by domain weight and the learner\'s weak topics.', inputSchema: S({ course: P.course, minutes_per_day: { type: 'integer', minimum: 5, maximum: 240, default: 20 }, exam_date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'YYYY-MM-DD, optional.' }, lang: P.lang }), annotations: RO, _meta: ui },
   { name: 'search_course', title: 'Search', description: 'Search flashcards, notes and questions of all courses (or one) for a term, e.g. "NVLink" or "LoRA".', inputSchema: S({ query: { type: 'string' }, course: P.course, lang: P.lang }, ['query']), annotations: RO },
   { name: 'import_app_progress', title: 'Import app progress', description: 'Load the learner\'s progress from the ASG Academy app. In the app: Profile → "Copy code"; the learner pastes the code here. The course is detected from the code.', inputSchema: S({ code: { type: 'string' } }, ['code']), annotations: RW },
@@ -157,10 +158,10 @@ async function callTool(name, a, ctx) {
       const c = picked, p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
       const fresh = !r.answered;
-      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${LANGUAGE[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a mock exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Everything, questions included, comes in the learner's language; talk in it too.${COURSES[c].vendor !== null ? ' Each question also carries the English original (questionEn): show it when the learner asks.' : ''}`;
+      const playbook = `Session playbook (follow it, don't show it): 1) Greet in ${LANGUAGE[lang]}, one sentence on where they stand. 2) Offer three choices: a short lesson on the next topic (get_lesson), a 5-question quiz (get_quiz), or a practice exam (start_mock_exam). Default: ${fresh ? 'a first lesson on topic ' + (r.next && r.next.topic || 'the first topic') : r.dueNow ? r.dueNow + ' due reviews via get_quiz' : 'the next topic via get_lesson'}. 3) Quiz one question at a time, ask only for the letter (never how sure they are), grade every answer with check_answer, explain why using its explanation, never reveal answers before they answer. 4) After 5-10 questions call get_progress and suggest the next step. Everything, questions included, comes in the learner's language; talk in it too.${COURSES[c].vendor !== null ? ' Each question also carries the English original (questionEn): show it when the learner asks.' : ''}`;
       if (ctx.personalUrl) r.personalUrl = ctx.personalUrl, r.personal = ctx.personal;
       const note = r.examNotice ? `\nFirst, in one sentence: the real ${r.code} exam is in English; here everything is in Russian and each question has the English original folded under it (the card shows this notice once).` : '';
-      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.learner ? `\nLearner id: ${ctx.learner}. Pass learner="${ctx.learner}" in every tool call so progress is kept even if the connection resets.` : ''}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
+      return { structured: r, text: `${r.code} · readiness ${r.readiness}%, answered ${r.answered}, due now ${r.dueNow}.${r.lastExam ? ` Last practice exam ${r.lastExam.score}%.` : ''}${r.weakTopics.length ? ` Weakest: ${r.weakTopics.map(t => t.id + ' ' + t.title).slice(0, 3).join('; ')}.` : ''}${note}\n${playbook}${ctx.learner ? `\nLearner id: ${ctx.learner}. Pass learner="${ctx.learner}" in every tool call so progress is kept even if the connection resets.` : ''}${ctx.personalUrl && !ctx.personal ? `\nProgress is saved for this connection. To keep it in every new chat, the learner can set the connector address to their personal link (the card shows it with a Copy button): ${ctx.personalUrl} . Mention this once, briefly, at the end of the first session; never offer an account sign-in.` : ''}` };
     }
     case 'list_courses': {
       const list = courseIds().map(id => { const p = pack(id, lang), pr = T.progress(p, T.courseState(st, id)); return { id, code: p.course.code, name: p.course.name, vendor: p.course.vendor, exam: p.course.exam, counts: p.course.counts, readiness: pr.readiness, answered: pr.answered, dueNow: pr.dueNow, domains: p.domains.map(d => ({ id: d.id, name: d.name, weight: d.weight })) }; });
@@ -181,7 +182,7 @@ async function callTool(name, a, ctx) {
       const first = !cs.basicsShown && !Object.keys(cs.cards).length; if (first) { cs.basicsShown = 1; ctx.dirty = true; }
       const story = (p.lessons && p.lessons[t.id]) || [];
       const figs = figsFor(c, lang, t.id).map(f => ({ id: f.id, title: f.title }));
-      const lesson = { kind: 'lesson', figures: figs, course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), text: story, flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { search: v.search, videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
+      const lesson = { kind: 'lesson', figures: figs, course: c, code: p.course.code, topic: t.id, title: t.title, domain: { id: t.domain.id, name: t.domain.name, weight: t.domain.weight }, mastery: Math.round(m.mastery * 100), text: story, flashcards: cards.map(g => ({ id: g.id, term: g.term, definition: g.definition })), notes, basics: first ? p.basics : [], videos: v ? { videos: v.videos } : null, questions: m.total, teaching: p.tutor.sessionPlan };
       return { structured: lesson, text: `# ${t.id} ${t.title}\n${figs.length ? `Diagrams: ${figs.map(f => f.id + ' ' + f.title).join('; ')} (show with get_diagram).\n` : ''}Domain ${t.domain.id} ${t.domain.name} (${t.domain.weight}% of the exam). Learner mastery ${lesson.mastery}%.\n\n${story.length ? `## Lesson\n${story.join('\n\n')}\n\n` : ''}## Flashcards\n${cards.map(g => `- **${g.term}**: ${g.definition}`).join('\n') || '–'}\n\n## Domain cheat sheet\n${notes.map(n => `**${n.heading}**\n${n.points.map(x => '- ' + x).join('\n')}`).join('\n\n')}\n${first && p.basics.length ? `\n## Basics (new learner)\n${p.basics.map(b => `- **${b.term}**: ${b.definition}`).join('\n')}\n` : ''}${v && v.videos.length ? `\n## Videos\n${v.videos.map(x => `- [${x.title}](${x.url})`).join('\n')}\n` : ''}\nTeach: start with one question (get_quiz topic=${t.id} count=1) before explaining, keep it to 3-5 bullets, then quiz 5 questions.` };
     }
     case 'get_diagram': {
@@ -201,7 +202,7 @@ async function callTool(name, a, ctx) {
       const c = courseArg(a, st), p = pack(c, lang); st.lastCourse = c;
       if (a.topic && !p.questions.some(q => q.topic === a.topic)) throw new ToolError(`No questions for topic "${a.topic}". Use get_syllabus.`);
       const qs = T.pickQuiz(p, T.courseState(st, c), { topic: a.topic, domain: a.domain, count: a.count, mode: a.mode });
-      if (!qs.length) return { structured: { kind: 'quiz', course: c, questions: [], empty: true }, text: a.mode === 'review' ? 'Nothing is due for review right now. Offer new questions (mode=new) or a mock exam.' : 'No questions match.' };
+      if (!qs.length) return { structured: { kind: 'quiz', course: c, questions: [], empty: true }, text: a.mode === 'review' ? 'Nothing is due for review right now. Offer new questions (mode=new) or a practice exam.' : 'No questions match.' };
       return { structured: { kind: 'quiz', course: c, code: p.course.code, mode: a.mode || 'auto', questions: qs }, text: `${qs.length} question(s). Ask them one at a time, exactly as given (in the learner's language), with options on separate lines; ask for the letter only; then call check_answer. Do not reveal or guess answers.\n\n` + qs.map(qText).join('\n\n') };
     }
     case 'check_answer': {
@@ -230,7 +231,7 @@ async function callTool(name, a, ctx) {
     case 'start_mock_exam': {
       const c = courseArg(a, st), p = pack(c, lang); st.lastCourse = c; ctx.dirty = true;
       const x = T.startExam(p, st);
-      return { structured: x, text: `Mock exam ${x.examId}: ${x.questions.length} questions, ${x.minutes} minutes (ends ${x.endsAt.slice(11, 16)} UTC). Give no feedback until the end. Collect every answer, then call submit_mock_exam with exam_id and answers.\n\n` + x.questions.map((q, i) => `${i + 1}. ` + qText(q)).join('\n\n') };
+      return { structured: x, text: `Practice exam ${x.examId}: ${x.questions.length} questions, ${x.minutes} minutes (ends ${x.endsAt.slice(11, 16)} UTC). Give no feedback until the end. Collect every answer, then call submit_mock_exam with exam_id and answers.\n\n` + x.questions.map((q, i) => `${i + 1}. ` + qText(q)).join('\n\n') };
     }
     case 'submit_mock_exam': {
       const x = st.exams[a.exam_id]; need(x, `Unknown or finished exam "${a.exam_id}".`);
@@ -245,7 +246,7 @@ async function callTool(name, a, ctx) {
     case 'get_progress': {
       const c = courseArg(a, st), p = pack(c, lang), r = T.progress(p, T.courseState(st, c)); st.lastCourse = c;
       if (examNotice(st, c, lang)) { r.examNotice = true; ctx.dirty = true; }
-      return { structured: r, text: `${r.code}: readiness ${r.readiness}%, answered ${r.answered} (accuracy ${pct(r.accuracy)}), due now ${r.dueNow}, seen ${r.seenQuestions}/${r.totalQuestions}.${r.lastExam ? ` Last mock exam ${r.lastExam.score}%.` : ''}\n` + r.domains.map(d => `- ${d.name} (${d.weight}%): ${d.mastery}%`).join('\n') + (r.weakTopics.length ? `\nWeakest: ${r.weakTopics.map(t => `${t.id} ${t.title} ${t.mastery}%`).join('; ')}` : '') + `\nNext: ${r.next.action}${r.next.topic ? ' ' + r.next.topic : ''} (${r.next.why}).` };
+      return { structured: r, text: `${r.code}: readiness ${r.readiness}%, answered ${r.answered} (accuracy ${pct(r.accuracy)}), due now ${r.dueNow}, seen ${r.seenQuestions}/${r.totalQuestions}.${r.lastExam ? ` Last practice exam ${r.lastExam.score}%.` : ''}\n` + r.domains.map(d => `- ${d.name} (${d.weight}%): ${d.mastery}%`).join('\n') + (r.weakTopics.length ? `\nWeakest: ${r.weakTopics.map(t => `${t.id} ${t.title} ${t.mastery}%`).join('; ')}` : '') + `\nNext: ${r.next.action}${r.next.topic ? ' ' + r.next.topic : ''} (${r.next.why}).` };
     }
     case 'get_study_plan': {
       const c = courseArg(a, st), p = pack(c, lang), r = T.plan(p, T.courseState(st, c), { minutesPerDay: a.minutes_per_day || 20, examDate: a.exam_date }); st.lastCourse = c;
@@ -261,7 +262,7 @@ async function callTool(name, a, ctx) {
       if (d.error) throw new ToolError(d.error);
       const r = T.mergeApp(T.courseState(st, d.course), d.state); st.lastCourse = d.course; ctx.dirty = true;
       const p = pack(d.course, lang), pr = T.progress(p, T.courseState(st, d.course));
-      return { structured: { kind: 'imported', course: d.course, ...r, progress: pr }, text: `Imported ${COURSES[d.course].code} progress: ${r.added} new and ${r.updated} updated items, ${r.exams} mock exams. Readiness ${pr.readiness}%, due now ${pr.dueNow}. Next: ${pr.next.action}${pr.next.topic ? ' ' + pr.next.topic : ''}.` };
+      return { structured: { kind: 'imported', course: d.course, ...r, progress: pr }, text: `Imported ${COURSES[d.course].code} progress: ${r.added} new and ${r.updated} updated items, ${r.exams} practice exams. Readiness ${pr.readiness}%, due now ${pr.dueNow}. Next: ${pr.next.action}${pr.next.topic ? ' ' + pr.next.topic : ''}.` };
     }
     case 'export_app_progress': {
       const c = courseArg(a, st), code = T.encodeAppCode(COURSES[c], T.courseState(st, c)); ctx.dirty = true;
@@ -276,7 +277,7 @@ async function callTool(name, a, ctx) {
 // ── prompts ──
 const PROMPTS = [
   { name: 'tutor_session', title: 'Study session with a tutor', description: 'A 15-minute evidence-based session: reviews, a new topic, a quiz and a recap.', arguments: [{ name: 'course', description: 'aiio, amad, ...', required: false }, { name: 'topic', description: 'Topic id, optional', required: false }, { name: 'lang', description: 'en, ru, es, vi, pt, ar or id', required: false }] },
-  { name: 'mock_exam', title: 'Mock exam with debrief', description: 'Run a full timed mock exam, then go through the mistakes.', arguments: [{ name: 'course', required: false }, { name: 'lang', required: false }] },
+  { name: 'mock_exam', title: 'Practice exam with debrief', description: 'Run a full timed practice exam, then go through the mistakes.', arguments: [{ name: 'course', required: false }, { name: 'lang', required: false }] },
   { name: 'explain_simply', title: 'Explain a concept simply', description: 'Explain one term for a beginner with an analogy, then check understanding with one question.', arguments: [{ name: 'concept', required: true }, { name: 'lang', required: false }] },
 ];
 function getPrompt(name, args = {}) {
@@ -286,7 +287,7 @@ function getPrompt(name, args = {}) {
   const say = `${({ ru: 'Говори по-русски.', es: 'Habla en español.' })[lang] || 'Speak ' + LANGUAGE[lang] + '.'} Pass lang=${lang} to tools that accept it.`;
   let text;
   if (name === 'tutor_session') text = `${p.tutor.instructions}\n\nMethod:\n${p.tutor.method.map(m => `- ${m.name}: ${m.how}`).join('\n')}\n\nSession plan:\n${p.tutor.sessionPlan.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n${p.tutor.answerFormat}\n\nTools: call get_progress for course "${course}" first${args.topic ? `, then get_lesson topic=${args.topic}` : ''}; use get_quiz and check_answer for every question; finish with get_progress. ${say}`;
-  else if (name === 'mock_exam') text = `Run a mock exam for ${p.course.code}. Call start_mock_exam course="${course}". Ask every question as given, one at a time, without feedback, and keep the time. Then call submit_mock_exam with all answers, show the score by domain, and debrief the mistakes, weakest domain first, asking the learner to explain each corrected answer back. ${say}`;
+  else if (name === 'mock_exam') text = `Run a practice exam for ${p.course.code}. Call start_mock_exam course="${course}". Ask every question as given, one at a time, without feedback, and keep the time. Then call submit_mock_exam with all answers, show the score by domain, and debrief the mistakes, weakest domain first, asking the learner to explain each corrected answer back. ${say}`;
   else if (name === 'explain_simply') text = `Explain "${args.concept || ''}" to a beginner in 3-5 short sentences with one everyday analogy. Use search_course to ground the explanation in the course material. Then ask one multiple-choice question about it (from get_quiz if one matches, via check_answer) and correct gently. ${say}`;
   else throw Object.assign(new Error('Unknown prompt'), { code: -32602 });
   return { description: PROMPTS.find(x => x.name === name).description, messages: [{ role: 'user', content: { type: 'text', text } }] };
@@ -294,7 +295,7 @@ function getPrompt(name, args = {}) {
 
 // ── resources ──
 function resources() {
-  const list = [{ uri: UI_URI, name: 'tutor-view', title: 'ASG Academy interactive view', description: 'Interactive quiz, lesson, mock exam and progress cards.', mimeType: UI_MIME }];
+  const list = [{ uri: UI_URI, name: 'tutor-view', title: 'ASG Academy interactive view', description: 'Interactive quiz, lesson, practice exam and progress cards.', mimeType: UI_MIME }];
   courseIds().forEach(c => LANGS.forEach(l => list.push({ uri: `asg-academy://packs/${c}/${l}.md`, name: `${c}-${l}`, title: `${COURSES[c].code} course pack (${l})`, description: 'Syllabus, cheat sheet, flashcards and the question bank with folded answers.', mimeType: 'text/markdown' })));
   return list;
 }
@@ -399,6 +400,8 @@ function http(port) {
   const dir = process.env.NCA_STATE_DIR || null;
   const AUTH = process.env.NCA_AUTH || 'optional';
   const acc = createAccounts({ appUrl: APP_URL, freshState: T.freshState, log: m => log('[account] ' + m) });
+  const visitsDir = dir || process.env.ACCOUNT_DIR || null;
+  const visits = createVisitCounter({ file: visitsDir ? join(visitsDir, 'cookieless-visits.json') : null, log });
   const states = new Map(), sessions = new Map();
   // Short links for progress codes (export_app_progress): /c/<id>, kept 7 days.
   const codes = new Map(), codeDir = dir ? join(dir, 'codes') : null;
@@ -496,7 +499,11 @@ function http(port) {
   createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); res.end(); return; }
-    if (adminStats(req, res, url, { users: acc.db.users })) return;
+    if (adminStats(req, res, url, { users: acc.db.users, visits })) return;
+    if (url.pathname === '/api/visit') {
+      try { await visits.handle(req, res, url); } catch { if (!res.headersSent) { res.writeHead(500); res.end(); } }
+      return;
+    }
     if (academyWeb(req,res,url)) return;
     if (req.method === 'OPTIONS') return send(res, 204);
     if (url.pathname === '/' || url.pathname === '/health') return send(res, 200, { name: 'asg-academy', version: PKG.version, mcp: '/mcp', courses: courseIds(), auth: AUTH, login: { email: acc.mailOn(), google: acc.googleOn() }, docs: APP_URL + 'ai/#mcp' });
@@ -541,7 +548,7 @@ function http(port) {
       log('error ' + (e.stack || e.message)); if (!res.headersSent) send(res, 500, { error: 'server error' });
     }
   }).listen(port, () => log(`HTTP ready on :${port}/mcp · ${courseIds().length} courses · auth ${AUTH}`));
-  const bye = () => { acc.flush(); process.exit(0); };
+  const bye = () => { visits.flush(); acc.flush(); process.exit(0); };
   process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 

@@ -124,7 +124,7 @@ Urutan sederhana sudah cukup efektif:
 - pelajaran untuk semua 22 topik
 - 235 soal latihan
 - 112 kartu hafalan
-- ujian simulasi 50 soal dalam 60 menit, dibagi 19/20/11 untuk tiga domain NCA-AIIO
+- ujian latihan 50 soal dalam 60 menit, dibagi 19/20/11 untuk tiga domain NCA-AIIO
 
 ASG Academy juga memiliki jalur sertifikasi infrastruktur AI AMD, sehingga insinyur yang bekerja dengan akselerator AMD bisa bersiap dengan cara terstruktur yang sama.
 

@@ -124,7 +124,7 @@ A [ASG Academy](https://learn.asgcompute.com) é um treinador prático de infrae
 - aulas para todos os 22 tópicos
 - 235 questões de prática
 - 112 flashcards
-- um simulado de 50 questões em 60 minutos, dividido em 19/20/11 entre os três domínios da NCA-AIIO
+- um exame de prática de 50 questões em 60 minutos, dividido em 19/20/11 entre os três domínios da NCA-AIIO
 
 Ela também tem uma trilha de certificação de infraestrutura de IA da AMD, com a mesma preparação estruturada.
 

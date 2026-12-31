@@ -18,7 +18,7 @@ Cụm GPU là các máy chủ GPU được nối để chạy như một cỗ m�
 
 Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm mát bằng gió. Một tủ chứa bốn NVIDIA DGX H100, mỗi hệ tới khoảng 10,2 kW và khoảng 130 kg, lên tới khoảng 40 kW. Tủ NVIDIA GB200 NVL72 tiêu thụ khoảng 120+ kW, làm mát bằng chất lỏng và nặng khoảng 1,4 tấn.
 
-Kỳ thi NVIDIA NCA-AIIO gồm ba miền: nền tảng AI (38%), hạ tầng (40%), vận hành (22%). ASG Academy có bài thi thử 50 câu trong 60 phút và hướng ôn chứng chỉ AMD tại [learn.asgcompute.com](https://learn.asgcompute.com).
+Kỳ thi NVIDIA NCA-AIIO gồm ba miền: nền tảng AI (38%), hạ tầng (40%), vận hành (22%). ASG Academy có đề thi thử 50 câu trong 60 phút và hướng ôn chứng chỉ AMD tại [learn.asgcompute.com](https://learn.asgcompute.com).
 
 ## Cụm GPU được ghép từ những lớp nào
 
@@ -81,13 +81,13 @@ Thứ tự ôn hợp lý:
 1. Bắt đầu từ kiến thức nền về AI.
 2. Dành nhiều thời gian nhất cho hạ tầng, miền lớn nhất (40%): điện, làm mát, yêu cầu mặt bằng và mạng cho AI.
 3. Kết thúc bằng vận hành: giám sát, bộ lập lịch và chỉ số GPU.
-4. Làm bài thi thử 50 câu trong 60 phút, rồi xem kết quả theo miền, đến khi miền yếu nhất không còn yếu.
+4. Làm đề thi thử 50 câu trong 60 phút, rồi xem kết quả theo miền, đến khi miền yếu nhất không còn yếu.
 
 ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD cho kỹ sư làm việc với bộ tăng tốc AMD.
 
 ## Thực hành với ASG Academy
 
-[ASG Academy](https://learn.asgcompute.com) là trình luyện tập về hạ tầng AI và trung tâm dữ liệu GPU, với bài học, câu hỏi dạng đề và bài thi thử theo khung NCA-AIIO.
+[ASG Academy](https://learn.asgcompute.com) là trình luyện tập về hạ tầng AI và trung tâm dữ liệu GPU, với bài học, câu hỏi dạng đề và đề thi thử theo khung NCA-AIIO.
 
 Đội ngũ trung tâm dữ liệu và trường đại học muốn đào tạo cả nhóm có thể viết tới [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
@@ -109,4 +109,4 @@ Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm m
 
 ### Kỳ thi NVIDIA NCA-AIIO kiểm tra những gì?
 
-Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Bài thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD.
+Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Đề thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD.

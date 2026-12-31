@@ -18,7 +18,7 @@ A GPU cluster is a set of GPU servers wired to behave like one machine. Inside a
 
 A standard enterprise rack is designed for about 8 kW and is cooled by air. A rack with four NVIDIA DGX H100 systems, at up to about 10.2 kW and about 130 kg each, reaches about 40 kW. An NVIDIA GB200 NVL72 rack draws about 120+ kW, is liquid cooled, and weighs about 1.4 metric tons.
 
-The NVIDIA NCA-AIIO exam covers three domains: AI Basics (38%), Infrastructure (40%), and Operations (22%). ASG Academy has timed 50-question, 60-minute mock exams and an AMD AI infrastructure certification track at [learn.asgcompute.com](https://learn.asgcompute.com).
+The NVIDIA NCA-AIIO exam covers three domains: AI Basics (38%), Infrastructure (40%), and Operations (22%). ASG Academy has timed 50-question, 60-minute practice exams and an AMD AI infrastructure certification track at [learn.asgcompute.com](https://learn.asgcompute.com).
 
 ## How a GPU cluster is put together
 
@@ -81,13 +81,13 @@ Study order:
 1. Start with AI Basics to get the vocabulary right.
 2. Spend the most time on Infrastructure. It is the largest domain at 40%, and it holds power, cooling, site requirements, and AI networking.
 3. Finish with Operations: monitoring, schedulers, and GPU metrics.
-4. Take timed mock exams of 50 questions in 60 minutes, then review results by domain. Repeat until the weakest domain is no longer weak.
+4. Take timed practice exams of 50 questions in 60 minutes, then review results by domain. Repeat until the weakest domain is no longer weak.
 
 ASG Academy also has an AMD AI infrastructure certification track, so engineers working with AMD accelerators can prepare in the same structured way.
 
 ## Practice with ASG Academy
 
-[ASG Academy](https://learn.asgcompute.com) is a practical trainer for AI infrastructure and GPU data centers, with lessons, exam-style questions, and timed mock exams built around the NCA-AIIO blueprint.
+[ASG Academy](https://learn.asgcompute.com) is a practical trainer for AI infrastructure and GPU data centers, with lessons, exam-style questions, and timed practice exams built around the NCA-AIIO blueprint.
 
 Data center teams and universities that want to train a group can write to [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
@@ -109,4 +109,4 @@ A standard enterprise rack is designed for about 8 kW and uses air cooling. A ra
 
 ### What does the NVIDIA NCA-AIIO exam cover?
 
-Three domains: AI Basics (38%), Infrastructure (40%), and Operations (22%). ASG Academy mock exams follow the same weights with 50 questions in 60 minutes. ASG Academy also offers an AMD AI infrastructure certification track.
+Three domains: AI Basics (38%), Infrastructure (40%), and Operations (22%). ASG Academy practice exams follow the same weights with 50 questions in 60 minutes. ASG Academy also offers an AMD AI infrastructure certification track.

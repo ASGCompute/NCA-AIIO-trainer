@@ -581,7 +581,7 @@ function renderLearn() {
       nodes += `<div class="node-wrap" style="transform:translateX(${off}px)">
         ${t === cur && openNode !== t ? `<span class="start-bubble">${lvl ? tr('Дальше') : tr('Старт')}</span>` : ''}
         <button class="node ${!un ? 'locked' : done ? 'done' : ''} ${t === cur ? 'cur' : ''}" style="${lvl >= 2 ? '--lvl2:var(--green-l)' : ''}" data-node="${t}" aria-label="${t} ${esc(TOPICS[t])}, ${un ? tr('уровень {0} из {1}', lvl, NODE_LEVELS) : tr('закрыто')}" aria-expanded="${openNode === t}">${icon}${un && lvl ? `<span class="crowns">${lvl}/${NODE_LEVELS}</span>` : ''}</button>
-        <span class="node-label">${t} · ${esc(TOPICS[t])}</span>
+        <span class="node-label">${esc(TOPICS[t])}</span>
       </div>`;
       if (openNode === t) nodes += popNode(t);
     });
@@ -589,7 +589,7 @@ function renderLearn() {
     const tCur = pendingTest() === d;
     nodes += `<div class="node-wrap">${tCur && !tOpen ? `<span class="start-bubble">${tr('Дальше')}</span>` : ''}<button class="node test ${!tUn ? 'locked' : passed ? 'done' : ''} ${tCur ? 'cur' : ''}" data-node="test-${d}" aria-label="${tr('Контрольная раздела')}">${tUn ? I.trophy : I.lock}</button><span class="node-label">${tr('Контрольная раздела')}</span></div>${tOpen ? popTest(d, tUn, passed) : ''}`;
     return `<section class="u${ui + 1}">
-      <div class="unit"><div><div class="k">${tr('Раздел')} ${ui + 1}</div><h2>${esc(D.name)}</h2></div><button class="notes-btn" data-notes="${d}" aria-label="${tr('Конспект')}" title="${tr('Конспект')}">${I.book}</button><i class="u-prog" style="width:${Math.round(domainMastery(d) * 100)}%" aria-hidden="true"></i></div>
+      <div class="unit"><div><h2>${esc(D.name)}</h2></div><button class="notes-btn" data-notes="${d}" aria-label="${tr('Конспект')}" title="${tr('Конспект')}">${I.book}</button><i class="u-prog" style="width:${Math.round(domainMastery(d) * 100)}%" aria-hidden="true"></i></div>
       <div class="path">${nodes}</div>
     </section>`;
   }).join('');
@@ -984,7 +984,7 @@ function startTest(d) {
   learnY = null;
   newLesson('test', shuffle(items.concat(rest)).slice(0, 12).map(q => mcqItem(q)), { d });
 }
-function newLesson(kind, items, extra) { L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
+function newLesson(kind, items, extra) { if (kind === 'lesson') try { window.ASGCountLesson?.(); } catch (e) {} L = Object.assign({ kind, items, i: 0, missed: [], correct: 0, wrong: 0, miss1: 0, paid: 0, combo: 0, sel: null, fb: null, t0: Date.now(), sid: Math.random().toString(36).slice(2) }, extra); storeLesson(); renderLesson(); }
 // Lessons and unit tests survive a reload, the back button and a language switch.
 const SAVED_KINDS = ['lesson', 'test', 'review', 'weak', 'refill', 'service'];
 function storeLesson() {
@@ -1003,6 +1003,7 @@ function loadLesson() {
 }
 const clearLesson = () => { try { localStorage.removeItem(LS_LES); } catch (e) {} };
 function resumeLesson(o) {
+  if (o && o.kind === 'lesson' && o.i < o.items.length) try { window.ASGCountLesson?.(); } catch (e) {}
   L = Object.assign({ combo: 0, sel: null, fb: null }, o, { t0: Date.now() - (o.secs || 0) * 1000 });
   L.items.forEach(it => { if (it.type === 'match') Object.assign(it, { done: [], selT: null, selD: null, bad: null, errors: 0, errIds: [] }); });
   if (L.i >= L.items.length) return safeFinish();
@@ -1022,7 +1023,8 @@ function renderLesson() {
   if (it.type === 'mcq') {
     const q = QBY[it.id], lock = !!L.fb, orig = showOrig && XL;
     const qlang = orig || q.viEn ? ' lang="en"' : '';
-    body = `<p class="qtype">${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}<span>${q.t} ${esc(TOPICS[q.t])}</span>${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}</p>
+    const qmeta = `${it.rev === 'near' ? `<span class="rev">${tr('Из соседней темы')}</span>` : it.rev ? tr('<span class="rev">Повтор из прошлых тем</span>') : ''}${combo}${XL ? `<button class="orig" data-orig aria-pressed="${orig}" aria-label="${tr('Показать оригинал на английском')}">EN</button>` : ''}`;
+    body = `${qmeta ? '<p class="qtype">' + qmeta + '</p>' : ''}
       <div class="qtext"${qlang}>${esc(orig ? q.orig : q.text)}</div>
       <div class="choices"${qlang}>${it.order.map((oi, k) => {
         let cls = '', mk = '';
@@ -1051,7 +1053,7 @@ function renderLesson() {
   if (L.fb) {
     const ok = L.fb.ok;
     let ex = '';
-    if (it.type === 'mcq') { const q = QBY[it.id]; const eo = showOrig && XL; ex = (ok ? '' : `<div class="answer">${tr('Правильно:')} <span${eo ? ' lang="en"' : ''}>${esc(eo ? q.okeys[0] : q.opts[0])}</span></div>`) + `<div class="ex">${esc(q.ex)}</div>`; }
+    if (it.type === 'mcq') { const q = QBY[it.id]; ex = `<div class="ex">${esc(q.ex)}</div>`; }
     else if (it.type === 'tf') { const g = GBY[it.g]; ex = `<div class="ex"><b>${esc(g.term)}</b>: ${esc(g.def)}</div>`; }
     else ex = `<div class="ex">${it.errors ? tr('Ошибок при сопоставлении: ') + it.errors + '.' + it.errIds.map(id => `<br><b>${esc(GBY[id].term)}</b>: ${esc(GBY[id].def)}`).join('') : tr('Все пары с первой попытки.')}</div>`;
     const words = ok ? (L.combo >= 5 ? [tr('Ты в ударе!'), tr('Неудержимо!')] : [tr('Отлично!'), tr('Верно!'), tr('Так держать!'), tr('Точно в цель!')]) : [tr('Не совсем'), tr('Почти!'), tr('Запомним это')];
@@ -1243,7 +1245,7 @@ function renderPractice() {
   const gDue = G.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length;
   const item = (act, color, icon, title, sub, badge, dis) => `<button class="prac" data-${act} ${dis ? 'disabled' : ''}><span class="ic" style="background:${color}">${icon}</span><span><h3>${title}</h3><span class="muted small">${sub}</span></span>${badge ? `<span class="badge">${badge}</span>` : '<span></span>'}</button>`;
   const nV = vidTotal(), seen = Object.keys(S.vids || {}).filter(k => VIDS_ALL.includes(k)).length;
-  const seg = `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>`;
+  const seg = nV ? `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>` : '';
   // One obvious action on top (review what is due now), mistakes next to it, then the materials. Progress per section
   // lives on the Exam tab as readiness, so it is not repeated here.
   const train = `<button class="btn review-main" data-review>${due ? tr('Повторить сейчас') + ' · ' + due : tr('Повторить сейчас')}</button>
@@ -1255,10 +1257,10 @@ function renderPractice() {
       ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), figCountText(Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
       ${item('notes', '#f2f2f2', I.book, tr('Конспект'), tr('Главное по каждому разделу'), '', false)}
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
-      ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
+      ${nV ? item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false) : ''}
     </div>
 `;
-  page(`<h1 class="section-title">${tr('Обучение')}</h1>${seg}${learnSeg === 'video' ? renderVideos() : train}`);
+  page(`<h1 class="section-title">${tr('Обучение')}</h1>${seg}${nV && learnSeg === 'video' ? renderVideos() : train}`);
 }
 const VIDS_ALL = [...VIDEOS.courses.map(c => c.id), ...VIDEOS.prep.map(c => c.id), ...Object.values(VIDEOS.domain).flat().map(x => x[0]), ...Object.values(VIDEOS.topic).flatMap(x => (x.v || []).map(v => v[0]))];
 const vidTotal = () => VIDS_ALL.length;
@@ -1269,20 +1271,18 @@ function vlink(id, u, title, meta, kind) {
 // every video of a unit: jumps into long videos plus exact videos for its topics
 const domVids = d => [...(VIDEOS.domain[d] || []).map(x => x[0]), ...unitTopics(d).flatMap(t => ((VIDEOS.topic[t] || {}).v || []).map(v => v[0]))];
 function renderVideos() {
-  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT(c.yt || '0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
+  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}</div>`;
   return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube.')}</div></div>
     ${VIDEOS.courses.length ? `<h2 class="sub-h">${tr('С чего начать')}</h2>
     <div class="list">${VIDEOS.courses.map(card).join('')}</div>` : ''}
     ${VIDEOS.prep.length ? `<h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
     <div class="list">${VIDEOS.prep.map(card).join('')}</div>` : ''}
-    ${UNITS.map(d => `<details class="vdom" ${d === 'd1' ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].name)}</b> <span class="muted small">${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span>${domVids(d).length ? `<span class="mono small">${domVids(d).filter(id => S.vids[id]).length}/${domVids(d).length}</span>` : ''}</summary>
+    ${UNITS.filter(d => domVids(d).length).map((d, idx) => `<details class="vdom" ${idx === 0 ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].name)}</b> <span class="muted small">${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span>${domVids(d).length ? `<span class="mono small">${domVids(d).filter(id => S.vids[id]).length}/${domVids(d).length}</span>` : ''}</summary>
       ${(VIDEOS.domain[d] || []).length ? `<div class="list">${VIDEOS.domain[d].map(([id, u, t, len]) => vlink(id, u, t, len, 'dom')).join('')}</div>` : ''}
       <p class="muted small vlab">${tr('По темам')}</p>
-      <div class="vtopics">${unitTopics(d).map(t => { const x = VIDEOS.topic[t]; return `<div class="vtopic"><span class="tnum mono">${t}</span><span class="tnm">${esc(TOPICS[t])}</span><a class="vsearch" href="${YTQ(x.q)}" target="_blank" rel="noopener" aria-label="${tr('Найти видео на YouTube: {0}', esc(TOPICS[t]))}">${I.search}<span>YouTube</span></a>${(x.v || []).map(([id, u, tt, ch, len]) => `<div class="vfull">${vlink(id, u, tt, ch + ' · ' + len)}</div>`).join('')}</div>`; }).join('')}</div>
-    </details>`).join('')}
-    <p class="muted small" style="text-align:center;margin:18px 0 6px">${tr('Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.')}</p>`;
+      <div class="vtopics">${unitTopics(d).filter(t => ((VIDEOS.topic[t] || {}).v || []).length).map(t => { const x = VIDEOS.topic[t]; return `<div class="vtopic"><span class="tnum mono">${t}</span><span class="tnm">${esc(TOPICS[t])}</span>${(x.v || []).map(([id, u, tt, ch, len]) => `<div class="vfull">${vlink(id, u, tt, ch + ' · ' + len)}</div>`).join('')}</div>`; }).join('')}</div>
+    </details>`).join('')}`;
 }
-const fmtT = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
 function startFlash() {
   const now = Date.now();
   const due = G.filter(x => S.cards[x.id] && S.cards[x.id].due <= now);
@@ -1413,7 +1413,7 @@ function renderExamTab() {
 }
 function examInfo() {
   const links = (CM.exam.url ? `<a class="btn sm dark" href="${CM.exam.url}" target="_blank" rel="noopener">${tr('Экзамен')} ↗</a>` : '') + (CM.exam.course ? `<a class="btn sm dark" href="${CM.exam.course}" target="_blank" rel="noopener">${VENDOR ? tr('Курс {0}', VENDOR) : tr('Источник')} ↗</a>` : '');
-  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy. Записываться стоит, когда стабильно берёшь 80%+ на пробных.') : '';
+  const info = CM.exam.info ? tr(CM.exam.info) : VENDOR === 'NVIDIA' ? tr('Онлайн с наблюдателем через Certiverse, $125, только на английском, сертификат на 2 года. NVIDIA не публикует проходной балл. 70% здесь неофициальный ориентир ASG Academy. Записываться стоит, когда стабильно берёшь 80%+ на пробных экзаменах.') : '';
   const chips = UNITS.map((d, i) => `<span class="xmod">${tr('Модуль {0}', i + 1)}: <b>${DOMAINS[d].exam}</b></span>`).join('');
   const rules = (CM.exam.dmin ? tr('Нужно не меньше {0}% в каждом модуле.', Math.round(CM.exam.dmin * 100)) + ' ' : '') + tr('Ответы и разбор только в конце. Сердца не тратятся.') + ' ' + tr('Таймер не останавливается: если выйти, время продолжает идти, как на настоящем экзамене.');
   return `<details class="card xinfo" style="margin-top:16px"><summary><h3>${VENDOR ? tr('Сам экзамен {0}', CM.code) : tr('О курсе {0}', CM.code)}</h3></summary><p class="muted small">${tr('Вопросов по модулям')}</p><div class="xmods">${chips}</div><p class="muted small">${rules}</p>${info ? `<p class="muted small">${info}</p>` : ''}${links ? `<div class="row">${links}</div>` : ''}</details>`;

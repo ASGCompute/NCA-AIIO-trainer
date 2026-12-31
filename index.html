@@ -75,6 +75,27 @@
 {
   "@context": "https://schema.org",
   "@graph": [
+      {
+      "@type": "Organization",
+      "@id": "https://asgcompute.com/#organization",
+      "name": "ASG Compute",
+      "url": "https://asgcompute.com"
+},
+      {
+      "@type": "WebPage",
+      "@id": "https://learn.asgcompute.com/#webpage",
+      "url": "https://learn.asgcompute.com/",
+      "name": "ASG Academy",
+      "isPartOf": {
+            "@id": "https://learn.asgcompute.com/#website"
+      },
+      "author": {
+            "@id": "https://asgcompute.com/#organization"
+      },
+      "publisher": {
+            "@id": "https://asgcompute.com/#organization"
+      }
+},
     {
       "@type": "EducationalOrganization",
       "@id": "https://learn.asgcompute.com/#org",
@@ -94,7 +115,7 @@
       "@id": "https://learn.asgcompute.com/#website",
       "name": "ASG Academy",
       "url": "https://learn.asgcompute.com/",
-      "publisher": { "@id": "https://learn.asgcompute.com/#org" }
+      "publisher": { "@id": "https://asgcompute.com/#organization" }
     },
     {
       "@type": "Course",
@@ -210,11 +231,27 @@
 <details><summary>AI models and agents</summary><div class="duo"><article><h3>ASG Agentic Foundations</h3><div class="lm"><span>35 modules</span><span>~16 hours</span><span>Internal final test</span></div><div class="act"><a class="btn btn-ghost" href="/app/?course=agentic">Open course</a></div></article><article><h3>AI Model and Application Development</h3><div class="lm"><span>33 modules</span><span>~16 hours</span><span>60-question exam</span></div><div class="act"><a class="btn btn-ghost" href="/app/?course=amad">Open course</a><a href="https://www.nvidia.com/en-us/learn/certification/ai-model-application-development-associate/">Exam guide</a></div></article></div></details>
 <details><summary>GPU programming</summary><div class="duo"><article><h3>ROCm Certified Associate</h3><div class="lm"><span>23 modules</span><span>~12 hours</span><span>30-question practice exam</span></div><div class="act"><a class="btn btn-ghost" href="/app/?course=rocm">Open course</a><a href="https://developer.amd.com/rocm-certified/">Exam guide</a></div></article><article><h3>ROCm Certified Professional</h3><p>Coming soon</p></article></div></details>
 
-<p class="notice"><span>Lessons and quizzes are free. Full mock exams require a paid plan.</span> <a href="/legal/terms.html">Terms</a></p><p class="notice">ASG Academy provides independent exam preparation. NVIDIA and AMD do not endorse these courses.</p></section>
+<p class="notice"><span>Lessons and quizzes are free. Full practice exams require a paid plan.</span> <a href="/legal/terms.html">Terms</a></p><p class="notice">ASG Academy provides independent exam preparation. NVIDIA and AMD do not endorse these courses.</p></section>
 <section id="lab" class="block shade"><div class="wrap duo"><div><h2>Where does the heat go?</h2><p>A rack releases 120 kW of heat. Change the share removed by liquid cooling.</p><a href="/reference/rack-power-calculator/">Rack calculator</a></div>
 <div class="experiment"><label for="capture">Liquid cooling</label> <bdi id="fraction">80%</bdi><input id="capture" type="range" min="0" max="100" value="80" step="5">
 <span>Air cooling</span><output for="capture" dir="ltr">24 kW</output></div></div></section>
 <section id="teams" class="wrap block"><h2>Team training</h2><p>Run a 30-day pilot to identify gaps in your team’s skills and plan the next training cycle.</p><a class="btn btn-primary" href="/teams/#pilot">Request a 30-day pilot</a></section>
+<section id="publisher" class="wrap block" aria-labelledby="publisher-title">
+<h2 id="publisher-title">Who's behind the Academy</h2>
+<p>ASG Academy is authored and published by ASG Compute.</p>
+<div class="academy-ceo">
+<blockquote><p>AI today is held back less by chips than by a shortage of people who can build and run the data centers behind them. We made ASG Academy so anyone can start learning that work today, in their own language.</p></blockquote>
+<div class="academy-ceo-person">
+<img src="/assets/brand/aidar-sabirov.webp" width="320" height="348" loading="lazy" decoding="async" alt="Aidar Sabirov">
+<div class="academy-ceo-identity">
+<!-- CEO signature -->
+<p class="academy-ceo-name" dir="ltr" data-no-i18n>Aidar Sabirov, Founder &amp; CEO, ASG Compute</p>
+<p class="academy-ceo-credentials" dir="ltr" data-no-i18n>AMD Certified · Member, NVIDIA VC Alliance</p>
+</div>
+</div>
+<a href="https://www.linkedin.com/in/aidarsabirov/" target="_blank" rel="noopener">Aidar Sabirov on LinkedIn</a>
+</div>
+</section>
 <section id="partnerships" class="block shade"><div class="wrap"><h2>Partner with ASG Academy</h2><div class="duo">
 <div><h3>Universities and research institutes</h3><p>Plan a semester project with a lab brief and grading criteria.</p><a href="/assets/teaching-lab.md" download>Instructor guide (English)</a></div>
 <div><h3>Technology partners</h3><p>Propose a lab based on your public documentation and review the results with our team.</p><a href="mailto:academy@asgcompute.com?subject=Technical%20lab">Contact us</a></div></div></div></section>

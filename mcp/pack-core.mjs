@@ -24,7 +24,7 @@ function videosOf(V) {
   const out = { courses: (V.courses || []).map(item), prep: (V.prep || []).map(item), byDomain: {}, byTopic: {} };
   Object.entries(V.domain || {}).forEach(([d, list]) => { out.byDomain[d] = (list || []).map(item); });
   Object.entries(V.topic || {}).forEach(([t, o]) => {
-    out.byTopic[t] = { search: o.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(o.q) : undefined, videos: (o.v || []).map(item) };
+    out.byTopic[t] = { videos: (o.v || []).map(item) };
   });
   return out;
 }

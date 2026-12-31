@@ -756,7 +756,7 @@ export const glossary = [
     sections: [
       { h: 'How to use this hub with the exam', p: [
         'Use glossary pages to lock terms such as NVLink, NVSwitch, MIG, DCGM, and NCCL. Use comparison pages when a question contrasts SXM and PCIe, or H100 and H200 memory.',
-        'The interactive trainer at /app/ still holds the lessons, flashcards, and 50-question mock exam. This hub is the public reference beside that course.',
+        'The interactive trainer at /app/ still holds the lessons, flashcards, and 50-question practice exam. This hub is the public reference beside that course.',
       ] },
     ],
     faqs: [
