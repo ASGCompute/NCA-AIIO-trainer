@@ -2,7 +2,6 @@
 Object.assign(DICT, {
 "Ссылки сразу открывают YouTube.": "Los enlaces abren YouTube al instante.",
 "Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Cada tema se desmonta como un aparato real: toca una pieza para ver sus cifras del examen.",
-"Найти видео на YouTube: {0}": "Buscar videos en YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA es la base de toda la pila: la plataforma y el modelo de programación para el cómputo de propósito general en GPU. TensorRT optimiza la inferencia, DOCA es el SDK para las DPU BlueField y Triton es un servidor para servir modelos.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Deep Neural Network library) contiene implementaciones rápidas y listas de capas de redes neuronales. cuBLAS es álgebra lineal (matrices), NCCL la comunicación entre GPU y cuDF los dataframes.",
 "NCCL (произносится «никл») реализует коллективные операции all-reduce, broadcast, all-gather поверх NVLink, PCIe, InfiniBand и RoCE. Без него распределённое обучение не синхронизирует градиенты эффективно.": "NCCL (se pronuncia «nickel») implementa operaciones colectivas como all-reduce, broadcast y all-gather sobre NVLink, PCIe, InfiniBand y RoCE. Sin él, el entrenamiento distribuido no sincroniza los gradientes de forma eficiente.",
@@ -1327,7 +1326,6 @@ Object.assign(DICT, {
 "Как готовиться к экзамену": "Cómo prepararse para el examen",
 "· {0}% экзамена": "· {0}% del examen",
 "По темам": "Por tema",
-"Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.": "El botón «YouTube» de cada tema abre una búsqueda precisa, así los videos siempre son recientes.",
 "Карточки пройдены": "Tarjetas completadas",
 "<div class=\"muted\">Вспомни определение и нажми на карточку</div>": "<div class=\"muted\">Recuerda la definición y toca la tarjeta</div>",
 "Не помню": "No la recuerdo",

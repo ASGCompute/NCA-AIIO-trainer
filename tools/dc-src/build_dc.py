@@ -95,13 +95,8 @@ for t, o in M.OBJ.items():
 mp.append('};')
 open(os.path.join(REPO, course, 'map.js'), 'w').write('\n'.join(mp) + '\n')
 
-vd = ['// %s videos: focused YouTube searches per topic.' % NAME,
- "const YT = (id, s) => 'https://www.youtube.com/watch?v=' + id + (s ? '&t=' + s + 's' : '');",
- "const YTL = id => 'https://www.youtube.com/playlist?list=' + id;",
- "const YTQ = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);",
- 'const VIDEOS = {', '  courses: [],', '  prep: [],', '  domain: {},', '  topic: {']
-for t, qq in M.VQ.items(): vd.append('    %s: { q: %s },' % (J(t), J(qq)))
-vd += ['  },', '};']
+vd = ['// No official NVIDIA or AMD videos for this course.',
+ 'const VIDEOS = { courses: [], prep: [], domain: {}, topic: {} };']
 open(os.path.join(REPO, course, 'videos.js'), 'w').write('\n'.join(vd) + '\n')
 
 for code, D in (('en', EN), ('es', ES)):

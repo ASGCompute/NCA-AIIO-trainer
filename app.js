@@ -1245,7 +1245,7 @@ function renderPractice() {
   const gDue = G.filter(x => S.cards[x.id] && S.cards[x.id].due <= now).length;
   const item = (act, color, icon, title, sub, badge, dis) => `<button class="prac" data-${act} ${dis ? 'disabled' : ''}><span class="ic" style="background:${color}">${icon}</span><span><h3>${title}</h3><span class="muted small">${sub}</span></span>${badge ? `<span class="badge">${badge}</span>` : '<span></span>'}</button>`;
   const nV = vidTotal(), seen = Object.keys(S.vids || {}).filter(k => VIDS_ALL.includes(k)).length;
-  const seg = `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>`;
+  const seg = nV ? `<div class="seg" role="group" aria-label="${tr('Обучение')}"><button class="${learnSeg === 'train' ? 'on' : ''}" data-seg="train" aria-pressed="${learnSeg === 'train'}">${tr('Тренировки')}</button><button class="${learnSeg === 'video' ? 'on' : ''}" data-seg="video" aria-pressed="${learnSeg === 'video'}">${tr('Видео')} <span class="mono small">${seen}/${nV}</span></button></div>` : '';
   // One obvious action on top (review what is due now), mistakes next to it, then the materials. Progress per section
   // lives on the Exam tab as readiness, so it is not repeated here.
   const train = `<button class="btn review-main" data-review>${due ? tr('Повторить сейчас') + ' · ' + due : tr('Повторить сейчас')}</button>
@@ -1257,10 +1257,10 @@ function renderPractice() {
       ${Object.keys(FIGS).length ? item('figs', 'var(--ice)', I.cube, tr('Схемы'), figCountText(Object.keys(FIGS).length, Object.keys(FIGS).filter(id => S.figs[id]).length), '', false) : ''}
       ${item('notes', '#f2f2f2', I.book, tr('Конспект'), tr('Главное по каждому разделу'), '', false)}
       ${item('gloss', 'var(--gold)', I.chip, tr('Словарь для новичка'), tr('{0} базовых терминов простыми словами', BASICS.length), '', false)}
-      ${item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false)}
+      ${nV ? item('seg="video"', '#ff3b30', I.play, tr('Видео по темам'), nV + tr(' ссылок на YouTube · просмотрено ') + seen, '', false) : ''}
     </div>
 `;
-  page(`<h1 class="section-title">${tr('Обучение')}</h1>${seg}${learnSeg === 'video' ? renderVideos() : train}`);
+  page(`<h1 class="section-title">${tr('Обучение')}</h1>${seg}${nV && learnSeg === 'video' ? renderVideos() : train}`);
 }
 const VIDS_ALL = [...VIDEOS.courses.map(c => c.id), ...VIDEOS.prep.map(c => c.id), ...Object.values(VIDEOS.domain).flat().map(x => x[0]), ...Object.values(VIDEOS.topic).flatMap(x => (x.v || []).map(v => v[0]))];
 const vidTotal = () => VIDS_ALL.length;
@@ -1271,20 +1271,18 @@ function vlink(id, u, title, meta, kind) {
 // every video of a unit: jumps into long videos plus exact videos for its topics
 const domVids = d => [...(VIDEOS.domain[d] || []).map(x => x[0]), ...unitTopics(d).flatMap(t => ((VIDEOS.topic[t] || {}).v || []).map(v => v[0]))];
 function renderVideos() {
-  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}${c.parts ? `<div class="vparts">${c.parts.map(([n, s]) => `<a class="vchip" href="${YT(c.yt || '0WjfKQdfeMU', s)}" target="_blank" rel="noopener">${esc(n)} <span class="mono">${fmtT(s)}</span></a>`).join('')}</div>` : ''}</div>`;
+  const card = c => `<div class="vcard">${vlink(c.id, c.u, c.t, c.ch + ' · ' + c.len, 'big')}</div>`;
   return `<div class="hero" style="grid-template-columns:72px 1fr">${mascot('cheer', 72)}<div class="bubble">${tr('Ссылки сразу открывают YouTube.')}</div></div>
     ${VIDEOS.courses.length ? `<h2 class="sub-h">${tr('С чего начать')}</h2>
     <div class="list">${VIDEOS.courses.map(card).join('')}</div>` : ''}
     ${VIDEOS.prep.length ? `<h2 class="sub-h">${tr('Как готовиться к экзамену')}</h2>
     <div class="list">${VIDEOS.prep.map(card).join('')}</div>` : ''}
-    ${UNITS.map(d => `<details class="vdom" ${d === 'd1' ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].name)}</b> <span class="muted small">${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span>${domVids(d).length ? `<span class="mono small">${domVids(d).filter(id => S.vids[id]).length}/${domVids(d).length}</span>` : ''}</summary>
+    ${UNITS.filter(d => domVids(d).length).map((d, idx) => `<details class="vdom" ${idx === 0 ? 'open' : ''}><summary><span><b>${esc(DOMAINS[d].name)}</b> <span class="muted small">${tr('· {0}% экзамена', DOMAINS[d].w)}</span></span>${domVids(d).length ? `<span class="mono small">${domVids(d).filter(id => S.vids[id]).length}/${domVids(d).length}</span>` : ''}</summary>
       ${(VIDEOS.domain[d] || []).length ? `<div class="list">${VIDEOS.domain[d].map(([id, u, t, len]) => vlink(id, u, t, len, 'dom')).join('')}</div>` : ''}
       <p class="muted small vlab">${tr('По темам')}</p>
-      <div class="vtopics">${unitTopics(d).map(t => { const x = VIDEOS.topic[t]; return `<div class="vtopic"><span class="tnum mono">${t}</span><span class="tnm">${esc(TOPICS[t])}</span><a class="vsearch" href="${YTQ(x.q)}" target="_blank" rel="noopener" aria-label="${tr('Найти видео на YouTube: {0}', esc(TOPICS[t]))}">${I.search}<span>YouTube</span></a>${(x.v || []).map(([id, u, tt, ch, len]) => `<div class="vfull">${vlink(id, u, tt, ch + ' · ' + len)}</div>`).join('')}</div>`; }).join('')}</div>
-    </details>`).join('')}
-    <p class="muted small" style="text-align:center;margin:18px 0 6px">${tr('Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.')}</p>`;
+      <div class="vtopics">${unitTopics(d).filter(t => ((VIDEOS.topic[t] || {}).v || []).length).map(t => { const x = VIDEOS.topic[t]; return `<div class="vtopic"><span class="tnum mono">${t}</span><span class="tnm">${esc(TOPICS[t])}</span>${(x.v || []).map(([id, u, tt, ch, len]) => `<div class="vfull">${vlink(id, u, tt, ch + ' · ' + len)}</div>`).join('')}</div>`; }).join('')}</div>
+    </details>`).join('')}`;
 }
-const fmtT = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
 function startFlash() {
   const now = Date.now();
   const due = G.filter(x => S.cards[x.id] && S.cards[x.id].due <= now);

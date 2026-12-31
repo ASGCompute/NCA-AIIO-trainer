@@ -2,7 +2,6 @@
 Object.assign(DICT, {
 "Ссылки сразу открывают YouTube.": "Tautan langsung buka YouTube.",
 "Каждую тему можно разобрать как устройство: нажмите на деталь, чтобы увидеть её цифры для экзамена.": "Setiap topik akan terurai seperti alat nyata: ketuk bagian untuk melihat nomor ujian.",
-"Найти видео на YouTube: {0}": "Temukan video di YouTube: {0}",
 "CUDA — фундамент всего стека: платформа и модель программирования для вычислений общего назначения на GPU. TensorRT оптимизирует инференс, DOCA — SDK для DPU BlueField, Triton — сервер для обслуживания моделей.": "CUDA adalah fondasi dari seluruh tumpukan: platform dan model pemrograman untuk komputasi serbaguna pada GPUs. TensorRT mengoptimalkan inferensi, DOCA adalah SDK untuk BlueField DPU, Triton adalah server yang melayani model.",
 "cuDNN (CUDA Deep Neural Network library) содержит готовые быстрые реализации слоёв нейросетей. cuBLAS — линейная алгебра (матрицы), NCCL — коммуникации между GPU, cuDF — датафреймы.": "cuDNN (CUDA Deep Neural Network library) berisi implementasi cepat lapisan jaringan saraf yang sudah siap. cuBLAS adalah aljabar linier (matriks), NCCL adalah komunikasi GPU-ke-GPU, cuDF adalah dataframe.",
 "NCCL (произносится «никл») реализует коллективные операции all-reduce, broadcast, all-gather поверх NVLink, PCIe, InfiniBand и RoCE. Без него распределённое обучение не синхронизирует градиенты эффективно.": "NCCL (diucapkan \"nickel\") mengimplementasikan operasi kolektif seperti all-reduce, broadcast, dan all-gather melalui NVLink, PCIe, InfiniBand, dan RoCE. Tanpanya, pelatihan terdistribusi tidak dapat menyinkronkan gradien secara efisien.",
@@ -1327,7 +1326,6 @@ Object.assign(DICT, {
 "Как готовиться к экзамену": "Cara mempersiapkan ujian",
 "· {0}% экзамена": "· {0}% dari ujian",
 "По темам": "Berdasarkan topik",
-"Кнопка «YouTube» у темы открывает поиск по точному запросу, чтобы всегда были свежие ролики.": "Tombol \"YouTube\" di sebelah topik membuka pencarian dengan kueri yang tepat, sehingga video selalu segar.",
 "Карточки пройдены": "Kartu flash selesai",
 "<div class=\"muted\">Вспомни определение и нажми на карточку</div>": "<div class=\"muted\">Tarik kembali definisi dan ketuk kartu</div>",
 "Не помню": "Tidak ingat",
