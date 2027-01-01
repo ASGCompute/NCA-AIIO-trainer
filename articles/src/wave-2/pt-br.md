@@ -131,3 +131,10 @@ Ela também tem uma trilha de certificação de infraestrutura de IA da AMD, com
 Equipes de data centers e universidades podem escrever para [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
 A ASG Academy é um recurso de treinamento independente. Não é afiliada à NVIDIA nem à AMD, nem é endossada ou patrocinada por elas.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Mais da ASG Academy</h2>
+  <ul>
+    <li>Comece o ano com o nosso texto: <a href="/articles/new-year-2027/pt-br/">Feliz Ano Novo: que tal começar 2027 com uma aula?</a>.</li>
+  </ul>
+</aside>

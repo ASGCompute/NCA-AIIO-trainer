@@ -1,14 +1,14 @@
 <!--
 Language: pt-BR
 Suggested slug: curso-nvidia-ai-infrastructure-operations-fundamentals-gratuito-1-fevereiro-2027-nca-aiio
-SEO title: O curso NVIDIA AI Infrastructure and Operations Fundamentals será gratuito a partir de 1º de fevereiro de 2027: o que muda para a NCA-AIIO
-Meta description: A partir de 1º de fevereiro de 2027, o curso NVIDIA AI Infrastructure and Operations Fundamentals será gratuito, mas o exame NCA-AIIO continuará custando $125. O que o curso inclui, para quem ele serve, se vale esperar ou pagar agora e como se preparar com materiais oficiais.
+SEO title: O curso NVIDIA AI Infrastructure and Operations Fundamentals: mudanças de acesso a partir de 1º de fevereiro de 2027: o que muda para a NCA-AIIO
+Meta description: A partir de 1º de fevereiro de 2027, mudam as condições de acesso ao curso NVIDIA AI Infrastructure and Operations Fundamentals, mas o exame NCA-AIIO continuará custando $125. O que o curso inclui, para quem ele serve, se vale esperar ou pagar agora e como se preparar com materiais oficiais.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# O curso NVIDIA AI Infrastructure and Operations Fundamentals será gratuito a partir de 1º de fevereiro de 2027: o que isso significa para a NCA-AIIO
+# O curso NVIDIA AI Infrastructure and Operations Fundamentals: mudanças de acesso a partir de 1º de fevereiro de 2027: o que isso significa para a NCA-AIIO
 
 *Por ASG Academy*
 
@@ -132,3 +132,10 @@ Todas as fontes foram verificadas em 29 de dezembro de 2026.
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 A ASG Academy é um recurso de treinamento independente. Não é afiliada à NVIDIA nem é endossada ou patrocinada por ela.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Mais da ASG Academy</h2>
+  <ul>
+    <li>Comece o ano com o nosso texto: <a href="/articles/new-year-2027/pt-br/">Feliz Ano Novo: que tal começar 2027 com uma aula?</a>.</li>
+  </ul>
+</aside>

@@ -1,14 +1,14 @@
 <!--
 Language: id
 Suggested slug: kursus-nvidia-ai-infrastructure-operations-fundamentals-gratis-1-februari-2027-nca-aiio
-SEO title: Kursus NVIDIA AI Infrastructure and Operations Fundamentals Gratis Mulai 1 Februari 2027: Apa yang Berubah untuk NCA-AIIO
-Meta description: Mulai 1 Februari 2027, kursus NVIDIA AI Infrastructure and Operations Fundamentals menjadi gratis, sementara ujian NCA-AIIO tetap berbayar $125. Isi kursus, untuk siapa kursus ini cocok, menunggu Februari atau membayar sekarang, dan cara bersiap dengan materi resmi.
+SEO title: Kursus NVIDIA AI Infrastructure and Operations Fundamentals: Perubahan Akses Mulai 1 Februari 2027: Apa yang Berubah untuk NCA-AIIO
+Meta description: Mulai 1 Februari 2027, akses ke kursus NVIDIA AI Infrastructure and Operations Fundamentals berubah, sementara ujian NCA-AIIO tetap berbayar $125. Isi kursus, untuk siapa kursus ini cocok, menunggu Februari atau membayar sekarang, dan cara bersiap dengan materi resmi.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# Kursus NVIDIA AI Infrastructure and Operations Fundamentals Menjadi Gratis Mulai 1 Februari 2027: Apa Artinya untuk NCA-AIIO
+# Kursus NVIDIA AI Infrastructure and Operations Fundamentals: Perubahan Akses Mulai 1 Februari 2027: Apa Artinya untuk NCA-AIIO
 
 *Oleh ASG Academy*
 
@@ -132,3 +132,10 @@ Semua sumber diperiksa pada 29 Desember 2026.
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 ASG Academy adalah sumber pelatihan independen. ASG Academy tidak berafiliasi dengan NVIDIA, serta tidak didukung atau disponsori oleh NVIDIA.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Lainnya dari ASG Academy</h2>
+  <ul>
+    <li>Mulai tahun ini dengan tulisan kami: <a href="/articles/new-year-2027/id/">Selamat Tahun Baru 2027, mari mulai dengan belajar</a>.</li>
+  </ul>
+</aside>

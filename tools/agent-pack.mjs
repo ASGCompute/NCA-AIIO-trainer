@@ -6,7 +6,7 @@
 //   llms.txt                            entry point for agents (llmstxt.org)
 // Usage: node tools/agent-pack.mjs [--check] [--out DIR]
 // --check validates every course in every language and writes nothing (exit 1 on a problem).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, APP_URL, LANGS, LETTERS, listCourses, buildPack, packMarkdown } from '../mcp/content.mjs';
 
@@ -102,9 +102,89 @@ const llms = [
   `- [New Year 2027 Arabic](${APP_URL}articles/new-year-2027/ar/)`,
   `- [New Year 2027 Indonesian](${APP_URL}articles/new-year-2027/id/)`,
   '',
+  '## Reference pages',
+  '',
+  'Short, sourced explanations of AI infrastructure terms, in English.',
+  '',
+  `- [AI infrastructure reference hub](${APP_URL}reference/): index of all reference pages, comparisons and the rack power calculator`,
+  `- [Rear door heat exchangers (RDHx)](${APP_URL}reference/rear-door-heat-exchanger/): what an RDHx is, passive vs active, typical 20 to 80 kW rack range`,
+  `- [GPUDirect RDMA](${APP_URL}reference/gpudirect-rdma/): direct NIC access to GPU memory, requirements, comparison with NVLink and GPUDirect Storage`,
+  `- [Rack power and CDU calculator](${APP_URL}reference/rack-power-calculator/): IT load, facility load, N+1 capacity, CDU count and liquid flow`,
+  `- [120 kW GPU rack power and CDU sizing](${APP_URL}reference/rack-power-120kw-cdu/)`,
+  `- [Liquid cooling vs air cooling](${APP_URL}reference/liquid-cooling-vs-air-cooling/)`,
+  `- [Direct-to-chip cooling](${APP_URL}reference/direct-to-chip-cooling/)`,
+  `- [CDU coolant distribution unit](${APP_URL}reference/cdu/)`,
+  `- [NVLink vs InfiniBand vs RoCEv2](${APP_URL}reference/nvlink-vs-infiniband-vs-rocev2/)`,
+  `- [NCCL AllReduce](${APP_URL}reference/nccl-allreduce/)`,
+  `- [H100 vs H200](${APP_URL}reference/h100-vs-h200/)`,
+  `- [Slurm vs Kubernetes for GPU clusters](${APP_URL}reference/slurm-vs-kubernetes-gpu/)`,
+  `- [NCA-AIIO exam topics mapped to infrastructure terms](${APP_URL}reference/nca-aiio/)`,
+  `- [Glossary](${APP_URL}reference/glossary/)`,
+  '',
+  '## About',
+  '',
+  `- [About ASG Academy](${APP_URL}about/): independent education platform by ASG Compute; author Aidar Sabirov, Founder & CEO, ASG Compute`,
+  `- [Team training](${APP_URL}teams/): programs for data center operators, GPU teams, universities and workforce programs`,
+  '',
   '## Optional',
   '',
   `- [App](${APP_URL}app/): the learner's own progress lives in the app; Profile → AI tutor copies it for you.`,
+  '',
+].join('\n');
+
+// llms-full.txt: full text of key pages in one Markdown file for AI assistants.
+// Built from the same sources as the pages (tools/reference/content/*.md, articles/src/en.md).
+function stripFrontMatter(md) { return md.replace(/^<!--\n[\s\S]*?\n-->\n*/, ''); }
+function dropHtmlBlocks(md) { return md.replace(/\n<aside class="more-articles"[\s\S]*?<\/aside>\n/, '\n').replace(/<\/?div[^>]*>\n?/g, ''); }
+function dropHeadingIds(md) { return md.replace(/ \{#[a-z0-9-]+\}/g, ''); }
+const refBody = (f) => dropHeadingIds(readFileSync(join(ROOT, 'tools', 'reference', 'content', f), 'utf8')).replace(/^# .*$/m, '').trim();
+const articleEn = dropHeadingIds(dropHtmlBlocks(stripFrontMatter(readFileSync(join(ROOT, 'articles', 'src', 'en.md'), 'utf8')))).trim().replace(/^# /, '### ');
+const courseRows = index.courses.map(c => '| ' + c.name + ' | ' + c.code + ' | ' + (c.counts && c.counts.topics != null ? c.counts.topics : '') + ' | ' + c.status + ' |');
+const llmsFull = [
+  '# ASG Academy: full text for AI assistants',
+  '',
+  '> Independent education platform for AI infrastructure and GPU data centers, by ASG Compute. Author: Aidar Sabirov, Founder & CEO, ASG Compute. Courses and articles are available in English, Russian, Spanish, Vietnamese, Brazilian Portuguese, Arabic and Indonesian. ASG Academy is independent and is not affiliated with, endorsed by, or sponsored by NVIDIA or AMD.',
+  '',
+  '## About',
+  '',
+  'ASG Academy is authored and published by ASG Compute. It offers short lessons, flashcards, spaced repetition and practice exams for AI infrastructure topics and certification preparation, including ASG Compute Foundations, AI Infrastructure and Operations (NCA-AIIO preparation), AI Model and Application Development (NCA-AMAD preparation), ROCm Certified Associate preparation, Data Center Design and Construction, AI Factory Design and Build, and ASG Agentic Foundations.',
+  '',
+  `Source: ${APP_URL} and ${APP_URL}about/`,
+  '',
+  '## Courses',
+  '',
+  '| Course | Code | Modules | Status |',
+  '|---|---|---|---|',
+  ...courseRows,
+  '',
+  `Source: ${APP_URL}ai/packs/index.json and the home page. Course packs for AI tutors: ${APP_URL}ai/`,
+  '',
+  '## Rear door heat exchangers (RDHx)',
+  '',
+  'By Aidar Sabirov, Founder & CEO, ASG Compute. Last updated: January 1, 2027.',
+  '',
+  refBody('rear-door-heat-exchanger.md'),
+  '',
+  `Source: ${APP_URL}reference/rear-door-heat-exchanger/`,
+  '',
+  '## GPUDirect RDMA',
+  '',
+  'By Aidar Sabirov, Founder & CEO, ASG Compute. Last updated: January 1, 2027.',
+  '',
+  refBody('gpudirect-rdma.md'),
+  '',
+  `Source: ${APP_URL}reference/gpudirect-rdma/`,
+  '',
+  '## GPU cluster architecture, rack physics and certification preparation',
+  '',
+  articleEn,
+  '',
+  `Source: ${APP_URL}articles/en/`,
+  '',
+  '## Articles in other languages',
+  '',
+  ...['ru', 'es', 'vi', 'pt-br', 'ar', 'id'].map(l => `- ${l}: ${APP_URL}articles/${l}/ , ${APP_URL}articles/wave-2/${l}/ , ${APP_URL}articles/wave-3/${l}/ , ${APP_URL}articles/new-year-2027/${l}/`),
+  `- en: ${APP_URL}articles/wave-2/en/ , ${APP_URL}articles/wave-3/en/ , ${APP_URL}articles/new-year-2027/en/`,
   '',
 ].join('\n');
 
@@ -112,6 +192,7 @@ if (!check) {
   mkdirSync(join(out, 'ai', 'packs'), { recursive: true });
   writeFileSync(join(out, 'ai', 'packs', 'index.json'), JSON.stringify(index, null, 1));
   writeFileSync(join(out, 'llms.txt'), llms);
+  writeFileSync(join(out, 'llms-full.txt'), llmsFull);
 }
 const total = index.courses.reduce((s, c) => s + Object.keys(c.packs).length, 0);
 if (problems.length) { console.error(problems.map(p => '✗ ' + p).join('\n')); process.exit(1); }

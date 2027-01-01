@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"B200 vs B300","description":"Compare NVIDIA B200 and B300 GPUs: 180 GB vs 288 GB HBM3e, HGX memory totals, NVLink 5, and ConnectX generation.","url":"https://learn.asgcompute.com/reference/b200-vs-b300/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/b200-vs-b300/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"B200 vs B300","item":"https://learn.asgcompute.com/reference/b200-vs-b300/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is B300 a new NVLink generation?","acceptedAnswer":{"@type":"Answer","text":"No. HGX B300 still uses NVLink 5 at 1.8 TB/s per GPU. NVLink 6 arrives with Rubin."}},{"@type":"Question","name":"Does B300 keep 8 GPUs per HGX node?","acceptedAnswer":{"@type":"Answer","text":"Yes. HGX B300 is an 8-GPU baseboard, same node shape as HGX B200."}},{"@type":"Question","name":"What should inventory track?","acceptedAnswer":{"@type":"Answer","text":"Device memory, NIC firmware, and CUDA builds. Mixing B200 and B300 in one Slurm partition without labels will strand jobs."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"B200 vs B300","description":"Compare NVIDIA B200 and B300 GPUs: 180 GB vs 288 GB HBM3e, HGX memory totals, NVLink 5, and ConnectX generation.","url":"https://learn.asgcompute.com/reference/b200-vs-b300/","dateModified":"2026-12-27","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/b200-vs-b300/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"B200 vs B300","item":"https://learn.asgcompute.com/reference/b200-vs-b300/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is B300 a new NVLink generation?","acceptedAnswer":{"@type":"Answer","text":"No. HGX B300 still uses NVLink 5 at 1.8 TB/s per GPU. NVLink 6 arrives with Rubin."}},{"@type":"Question","name":"Does B300 keep 8 GPUs per HGX node?","acceptedAnswer":{"@type":"Answer","text":"Yes. HGX B300 is an 8-GPU baseboard, same node shape as HGX B200."}},{"@type":"Question","name":"What should inventory track?","acceptedAnswer":{"@type":"Answer","text":"Device memory, NIC firmware, and CUDA builds. Mixing B200 and B300 in one Slurm partition without labels will strand jobs."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,6 +75,7 @@
     <p class="kicker">Comparison</p>
     <h1>B200 vs B300</h1>
     <p class="lead">B300 is Blackwell Ultra. Memory per GPU rises from 180 GB to 288 GB, while NVLink 5 stays at 1.8 TB/s. The node network moves toward ConnectX-8.</p>
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2026-12-27">December 27, 2026</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body">
@@ -99,6 +100,7 @@
       <a href="/reference/b300-vs-vera-rubin/">B300 vs Vera Rubin</a>
       <a href="/reference/connectx-nics/">ConnectX NICs and SuperNICs</a>
       <a href="/reference/hbm3e/">HBM3e</a>
+      
     </div>
   </aside>
   </div>

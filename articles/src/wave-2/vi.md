@@ -131,3 +131,10 @@ Nền tảng cũng có lộ trình chứng chỉ hạ tầng AI của AMD, để
 Các đội ngũ trung tâm dữ liệu và trường đại học muốn đào tạo cả nhóm có thể viết thư tới [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
 ASG Academy là tài nguyên đào tạo độc lập. ASG Academy không liên kết với NVIDIA hay AMD, cũng không được hai bên chứng thực hay tài trợ.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Thêm từ ASG Academy</h2>
+  <ul>
+    <li>Bắt đầu năm mới với bài viết của chúng tôi: <a href="/articles/new-year-2027/vi/">Chúc mừng năm mới 2027: bắt đầu năm bằng một bài học</a>.</li>
+  </ul>
+</aside>

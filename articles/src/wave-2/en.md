@@ -1,8 +1,8 @@
 <!--
 Language: en
 Suggested slug: ai-infrastructure-engineer-shortage-2027-nvidia-nca-aiio-amd-certification
-SEO title: Why AI Infrastructure Engineers Will Be the Data Center Bottleneck in 2027
-Meta description: GPU clusters are getting denser and harder to run, and the supply of engineers who can operate them is not keeping up. Why talent becomes the main data center bottleneck in 2027, and why the market needs certification standards such as NVIDIA NCA-AIIO and AMD AI infrastructure tracks.
+SEO title: AI Infrastructure Engineer Shortage: Data Centers in 2027
+Meta description: Why the shortage of AI infrastructure engineers is set to become the main data center bottleneck in 2027, and how standards like NCA-AIIO help.
 Tags: ai, datacenter, gpu, career
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
@@ -129,3 +129,12 @@ It also has an AMD AI infrastructure certification track, so engineers working w
 Data center teams and universities that want to train a group can write to [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
 ASG Academy is an independent training resource. It is not affiliated with, endorsed by, or sponsored by NVIDIA or AMD.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">More from ASG Academy</h2>
+  <ul>
+    <li>Start the year with our note: <a href="/articles/new-year-2027/en/">Happy New Year: start 2027 by learning something new</a>.</li>
+    <li>Cooling dense GPU racks: <a href="/reference/rear-door-heat-exchanger/">rear door heat exchangers (RDHx)</a>.</li>
+    <li>Cluster networking: <a href="/reference/gpudirect-rdma/">GPUDirect RDMA explained</a>.</li>
+  </ul>
+</aside>

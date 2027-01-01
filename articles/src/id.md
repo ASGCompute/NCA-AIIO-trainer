@@ -110,3 +110,10 @@ Rak enterprise standar dirancang untuk sekitar 8 kW dan memakai pendinginan udar
 ### Apa yang dicakup ujian NVIDIA NCA-AIIO?
 
 Tiga domain: dasar AI (38%), infrastruktur (40%), dan operasi (22%). Ujian latihan ASG Academy mengikuti bobot yang sama, 50 soal dalam 60 menit. ASG Academy juga menyediakan jalur sertifikasi infrastruktur AI AMD.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Lainnya dari ASG Academy</h2>
+  <ul>
+    <li>Mulai tahun ini dengan tulisan kami: <a href="/articles/new-year-2027/id/">Selamat Tahun Baru 2027, mari mulai dengan belajar</a>.</li>
+  </ul>
+</aside>

@@ -92,7 +92,7 @@ const urls = [
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE.origin}${u}</loc><lastmod>${u.startsWith('/articles/new-year-2027/') ? '2027-01-01' : SITE.updated}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE.origin}${u}</loc><lastmod>${u.startsWith('/articles/new-year-2027/') ? '2027-01-01' : u.startsWith('/articles/wave-3/') ? '2026-12-30' : SITE.updated}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemap);

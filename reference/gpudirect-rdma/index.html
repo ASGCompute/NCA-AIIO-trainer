@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPUDirect RDMA: NIC access to GPU memory | ASG Academy</title>
-<meta name="description" content="GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.">
+<title>GPUDirect RDMA Explained: NIC Access to GPU Memory | ASG Academy</title>
+<meta name="description" content="What GPUDirect RDMA is, how a NIC reads and writes GPU memory over PCIe without host memory, requirements, and how it differs from NVLink and GDS.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/reference/gpudirect-rdma/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="GPUDirect RDMA: NIC access to GPU memory | ASG Academy">
-<meta property="og:description" content="GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.">
+<meta property="og:title" content="GPUDirect RDMA Explained: NIC Access to GPU Memory | ASG Academy">
+<meta property="og:description" content="What GPUDirect RDMA is, how a NIC reads and writes GPU memory over PCIe without host memory, requirements, and how it differs from NVLink and GDS.">
 <meta property="og:url" content="https://learn.asgcompute.com/reference/gpudirect-rdma/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GPUDirect RDMA: NIC access to GPU memory | ASG Academy">
-<meta name="twitter:description" content="GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.">
+<meta name="twitter:title" content="GPUDirect RDMA Explained: NIC Access to GPU Memory | ASG Academy">
+<meta name="twitter:description" content="What GPUDirect RDMA is, how a NIC reads and writes GPU memory over PCIe without host memory, requirements, and how it differs from NVLink and GDS.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts.css">
@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"GPUDirect RDMA","description":"GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.","url":"https://learn.asgcompute.com/reference/gpudirect-rdma/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/gpudirect-rdma/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"GPUDirect RDMA","item":"https://learn.asgcompute.com/reference/gpudirect-rdma/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is GPUDirect the same as NVLink?","acceptedAnswer":{"@type":"Answer","text":"No. GPUDirect RDMA is a NIC to GPU memory path. NVLink is GPU to GPU."}},{"@type":"Question","name":"Does ROCm have a similar idea?","acceptedAnswer":{"@type":"Answer","text":"AMD platforms also use peer DMA from NICs to GPU memory. The Linux and driver names differ from NVIDIA GPUDirect."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"GPUDirect RDMA","description":"What GPUDirect RDMA is, how a NIC reads and writes GPU memory over PCIe without host memory, requirements, and how it differs from NVLink and GDS.","url":"https://learn.asgcompute.com/reference/gpudirect-rdma/","dateModified":"2027-01-01","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/gpudirect-rdma/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"GPUDirect RDMA","item":"https://learn.asgcompute.com/reference/gpudirect-rdma/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is GPU Direct RDMA?","acceptedAnswer":{"@type":"Answer","text":"GPU Direct RDMA, written GPUDirect RDMA, is an NVIDIA technology that lets a network adapter or another PCIe peer device read and write GPU memory directly, without a bounce buffer in host memory."}},{"@type":"Question","name":"Is GPUDirect the same as NVLink?","acceptedAnswer":{"@type":"Answer","text":"No. GPUDirect RDMA is a path between a peer device such as a NIC and GPU memory over PCI Express. NVLink connects GPUs to each other inside a node or an NVL rack domain."}},{"@type":"Question","name":"What is the difference between GPUDirect RDMA and GPUDirect Storage?","acceptedAnswer":{"@type":"Answer","text":"GPUDirect RDMA is the direct path between a GPU and a peer device such as a network adapter. GPUDirect Storage uses direct DMA between storage and GPU memory, and for remote storage it runs over an RDMA-capable network."}},{"@type":"Question","name":"Do I need nvidia-peermem for GPUDirect RDMA?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. GPU memory can be registered through DMA-BUF or through the legacy nvidia-peermem module. NVIDIA recommends DMA-BUF when it is supported; it needs an open kernel module driver, CUDA 11.7 or later in the workload, and Linux kernel 5.12 or later."}},{"@type":"Question","name":"Why does PCIe topology matter for GPUDirect RDMA?","acceptedAnswer":{"@type":"Answer","text":"The GPU and the peer device must share the same upstream PCI Express root complex. A NIC on a different root complex adds latency and can prevent the direct path from being used."}},{"@type":"Question","name":"Does ROCm have a similar idea?","acceptedAnswer":{"@type":"Answer","text":"AMD platforms also use peer DMA from NICs to GPU memory. The Linux and driver names differ from NVIDIA GPUDirect."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -74,15 +74,45 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/glossary/">Glossary</a><span>/</span><span>GPUDirect RDMA</span></nav>
     <p class="kicker">Glossary</p>
     <h1>GPUDirect RDMA</h1>
-    <p class="lead">GPUDirect RDMA is the path that lets InfiniBand or RoCE adapters DMA directly to GPU memory. Host DRAM stays out of the data plane.</p>
+    
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2027-01-01">January 1, 2027</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body">
-      
-      <h2>What has to line up</h2><p>The GPU, NIC, PCIe topology, and driver must all support peer memory. A NIC hanging off the wrong CPU root complex adds latency and can disable the fast path.</p><p>Rail-optimized designs place each GPU near its own NIC so GPUDirect RDMA stays local.</p>
-      <h2>Questions engineers ask</h2>
-  <div class="faq"><details><summary>Is GPUDirect the same as NVLink?</summary><p>No. GPUDirect RDMA is a NIC to GPU memory path. NVLink is GPU to GPU.</p></details><details><summary>Does ROCm have a similar idea?</summary><p>AMD platforms also use peer DMA from NICs to GPU memory. The Linux and driver names differ from NVIDIA GPUDirect.</p></details></div>
-      <h2>Sources</h2><ul><li><a href="https://www.nvidia.com/en-us/networking/quantum2/" rel="noopener noreferrer">NVIDIA Quantum-2 InfiniBand</a></li></ul>
+      <p class="short-answer"><strong>Short answer:</strong> GPUDirect RDMA, often searched as &quot;GPU Direct RDMA&quot;, lets a network adapter or another PCIe device read and write GPU memory directly over PCI Express. Data does not pass through a bounce buffer in host memory or through the CPU, which lowers latency and CPU load for multi-node GPU communication and for storage paths that feed GPUs.</p>
+      <h2 id="what-is-gpudirect-rdma">What is GPUDirect RDMA?</h2>
+      <p>GPUDirect RDMA is a technology introduced with Kepler-class GPUs and CUDA 5.0. It creates a direct path for data exchange between the GPU and a third-party peer device using standard PCI Express features. Typical peer devices are network interfaces, storage adapters and video acquisition devices (<a href="https://docs.nvidia.com/cuda/gpudirect-rdma" rel="noopener noreferrer">NVIDIA GPUDirect RDMA documentation, release 13.5</a>). The network peers can be NVIDIA ConnectX SmartNICs or BlueField DPUs (<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html" rel="noopener noreferrer">NVIDIA GPU Operator documentation</a>).</p>
+      <p>RDMA (remote direct memory access) lets one machine's adapter read or write another machine's memory without the remote CPU on every transfer. GPUDirect RDMA makes that memory GPU memory.</p>
+      <h2 id="how-gpudirect-rdma-works">How GPUDirect RDMA works</h2>
+      <p>Without GPUDirect RDMA, data arriving from the network for a GPU is typically placed in host memory first and then copied to the GPU, which uses host memory bandwidth and CPU time.</p>
+      <p>With GPUDirect RDMA:</p>
+      <ol><li>The application or communication library registers a region of GPU memory with the RDMA device.</li><li>The NVIDIA kernel driver provides the address mapping that lets the peer device reach that GPU memory through PCI Express BAR regions (<a href="https://docs.nvidia.com/cuda/gpudirect-rdma" rel="noopener noreferrer">NVIDIA GPUDirect RDMA documentation</a>).</li><li>The network adapter moves data directly between the network and GPU memory over PCIe.</li></ol>
+      <p>Registration can use DMA-BUF in the Linux kernel or the legacy <code>nvidia-peermem</code> kernel module. NVIDIA recommends DMA-BUF when it is supported. NCCL supports DMA-BUF and uses it by default when the kernel, GPU driver and network driver support it (<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html" rel="noopener noreferrer">NVIDIA GPU Operator documentation</a>).</p>
+      <h2 id="requirements-and-limits">Requirements and limits</h2>
+      <p>The GPU and the peer device must share the same upstream PCI Express root complex; some limits depend on the platform and may be lifted in newer products. GPUDirect RDMA also relies on physical addresses looking the same to the different PCI devices, so it does not work with IOMMUs that translate addresses in any way other than 1:1; the IOMMU must be disabled or set to pass-through (<a href="https://docs.nvidia.com/cuda/gpudirect-rdma" rel="noopener noreferrer">NVIDIA GPUDirect RDMA documentation</a>).</p>
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Requirement</th><th>DMA-BUF</th><th>Legacy nvidia-peermem</th></tr></thead><tbody><tr><th>GPU driver</th><td>Open kernel module driver</td><td>Any supported driver</td></tr><tr><th>CUDA in the workload</th><td>CUDA 11.7 or later</td><td>A CUDA version supported by the driver and workload</td></tr><tr><th>GPU</th><td>Turing data center, Quadro RTX and RTX GPUs or newer</td><td>All data center, Quadro RTX and RTX GPUs or newer</td></tr><tr><th>Network drivers</th><td>MLNX_OFED or DOCA-OFED optional</td><td>MLNX_OFED or DOCA-OFED required</td></tr><tr><th>Linux kernel</th><td>5.12 or later</td><td>No minimum version</td></tr></tbody></table></div>
+      <p>Source: <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html" rel="noopener noreferrer">NVIDIA GPU Operator documentation</a>.</p>
+      <p>Topology matters as much as software. A NIC attached through the wrong CPU root complex adds latency and can disable the fast path, which is why rail-optimized designs place each GPU close to its own NIC.</p>
+      <h2 id="why-gpudirect-rdma-matters-in-a-gpu-cluster">Why GPUDirect RDMA matters in a GPU cluster</h2>
+      <ul><li><strong>Multi-node training.</strong> Distributed training exchanges gradients on every step. When traffic crosses nodes over InfiniBand or RoCEv2, GPUDirect RDMA lets the NIC move that data straight to and from GPU memory.</li><li><strong>Lower CPU load.</strong> Avoiding the bounce buffer reduces CPU utilization and host memory traffic.</li><li><strong>Storage feeding GPUs.</strong> GPUDirect Storage (GDS) provides a direct data path between local or remote storage, such as NVMe, NVMe over Fabrics or NFS, and GPU memory (<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html" rel="noopener noreferrer">NVIDIA GPU Operator documentation</a>).</li></ul>
+      <h2 id="gpudirect-rdma-vs-nvlink-vs-gpudirect-storage">GPUDirect RDMA vs NVLink vs GPUDirect Storage</h2>
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Technology</th><th>What it connects</th><th>Path</th></tr></thead><tbody><tr><th>GPUDirect RDMA</th><td>A GPU and a PCIe peer device, such as a NIC</td><td>PCI Express</td></tr><tr><th>NVLink</th><td>GPUs with each other, inside a node or an NVL rack domain</td><td>NVLink links and NVSwitch</td></tr><tr><th>GPUDirect Storage</th><td>Storage and GPU memory</td><td>Direct DMA; remote storage over an RDMA-capable network</td></tr></tbody></table></div>
+      <h2 id="faq">FAQ</h2>
+      <h3>What is GPU Direct RDMA?</h3>
+      <p>GPU Direct RDMA, written GPUDirect RDMA, is an NVIDIA technology that lets a network adapter or another PCIe peer device read and write GPU memory directly, without a bounce buffer in host memory.</p>
+      <h3>Is GPUDirect the same as NVLink?</h3>
+      <p>No. GPUDirect RDMA is a path between a peer device such as a NIC and GPU memory over PCI Express. NVLink connects GPUs to each other inside a node or an NVL rack domain.</p>
+      <h3>What is the difference between GPUDirect RDMA and GPUDirect Storage?</h3>
+      <p>GPUDirect RDMA is the direct path between a GPU and a peer device such as a network adapter. GPUDirect Storage uses direct DMA between storage and GPU memory, and for remote storage it runs over an RDMA-capable network.</p>
+      <h3>Do I need nvidia-peermem for GPUDirect RDMA?</h3>
+      <p>Not necessarily. GPU memory can be registered through DMA-BUF or through the legacy <code>nvidia-peermem</code> module. NVIDIA recommends DMA-BUF when it is supported; it needs an open kernel module driver, CUDA 11.7 or later in the workload, and Linux kernel 5.12 or later.</p>
+      <h3>Why does PCIe topology matter for GPUDirect RDMA?</h3>
+      <p>The GPU and the peer device must share the same upstream PCI Express root complex. A NIC on a different root complex adds latency and can prevent the direct path from being used.</p>
+      <h3>Does ROCm have a similar idea?</h3>
+      <p>AMD platforms also use peer DMA from NICs to GPU memory. The Linux and driver names differ from NVIDIA GPUDirect.</p>
+      <h2 id="sources">Sources</h2>
+      <ul><li>NVIDIA, GPUDirect RDMA documentation, release 13.5: <a href="https://docs.nvidia.com/cuda/gpudirect-rdma" rel="noopener noreferrer">https://docs.nvidia.com/cuda/gpudirect-rdma</a></li><li>NVIDIA GPU Operator documentation, &quot;GPUDirect RDMA and GPUDirect Storage&quot;: <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html" rel="noopener noreferrer">https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html</a></li></ul>
+      <p>Opened on 2027-01-01. Figures are planning references from public vendor documentation. Confirm driver, firmware and platform support for your systems.</p>
       <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
     </article>
     <aside class="side">
@@ -96,6 +126,9 @@
       <a href="/reference/nvlink-vs-infiniband-vs-rocev2/">NVLink vs IB vs RoCE</a>
       <a href="/reference/connectx-nics/">ConnectX NICs and SuperNICs</a>
       <a href="/reference/bluefield-3/">BlueField-3 DPU</a>
+      <a href="/reference/rail-optimized-fabric/">Rail-optimized fabric</a>
+      <a href="/reference/nca-aiio/">NVIDIA NCA-AIIO exam map</a>
+      <a href="/articles/en/">GPU cluster architecture and networks</a>
     </div>
   </aside>
   </div>

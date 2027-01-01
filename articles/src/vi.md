@@ -1,8 +1,8 @@
 <!--
 Language: vi
 Target platforms: Viblo, DEV.to, Medium
-SEO title: Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD
-Meta description: Cụm GPU được ghép thế nào: NVLink, InfiniBand và RoCEv2, bước nhảy từ tủ rack 8 kW làm mát bằng gió lên tủ DGX H100 khoảng 40 kW và tủ GB200 NVL72 từ 120 kW làm mát bằng chất lỏng, cùng kế hoạch ôn NVIDIA NCA-AIIO và hướng chứng chỉ hạ tầng AI của AMD.
+SEO title: Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO
+Meta description: Cụm GPU hoạt động thế nào: NVLink, InfiniBand, RoCEv2, tủ DGX H100 khoảng 40 kW, tủ GB200 NVL72 từ 120 kW, cùng kế hoạch ôn thi NVIDIA NCA-AIIO.
 Tags: gpu, datacenter, nvidia, vietnamese
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
@@ -110,3 +110,10 @@ Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm m
 ### Kỳ thi NVIDIA NCA-AIIO kiểm tra những gì?
 
 Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Đề thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Thêm từ ASG Academy</h2>
+  <ul>
+    <li>Bắt đầu năm mới với bài viết của chúng tôi: <a href="/articles/new-year-2027/vi/">Chúc mừng năm mới 2027: bắt đầu năm bằng một bài học</a>.</li>
+  </ul>
+</aside>

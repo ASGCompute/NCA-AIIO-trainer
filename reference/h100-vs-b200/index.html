@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H100 vs B200","description":"H100 vs B200 comparison covering HBM, NVLink 4 vs NVLink 5, TDP, FP8 vs FP4, and what changes in an 8-GPU HGX node.","url":"https://learn.asgcompute.com/reference/h100-vs-b200/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h100-vs-b200/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H100 vs B200","item":"https://learn.asgcompute.com/reference/h100-vs-b200/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I mix H100 and B200 in one NVLink domain?","acceptedAnswer":{"@type":"Answer","text":"No. NVLink domains stay inside a matching baseboard or NVL rack. Scale-out across generations happens on InfiniBand or Ethernet, not NVLink."}},{"@type":"Question","name":"Is B200 always liquid cooled?","acceptedAnswer":{"@type":"Answer","text":"HGX B200 servers exist in air-cooled designs. GB200 NVL72 is the liquid-cooled rack-scale product. Do not mix those two SKUs in one cooling plan."}},{"@type":"Question","name":"What exam fact matters most?","acceptedAnswer":{"@type":"Answer","text":"H100 uses NVLink 4 at 900 GB/s. Blackwell NVLink 5 is 1.8 TB/s per GPU. DGX and HGX nodes still ship as 8 GPUs."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H100 vs B200","description":"H100 vs B200 comparison covering HBM, NVLink 4 vs NVLink 5, TDP, FP8 vs FP4, and what changes in an 8-GPU HGX node.","url":"https://learn.asgcompute.com/reference/h100-vs-b200/","dateModified":"2026-12-27","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h100-vs-b200/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H100 vs B200","item":"https://learn.asgcompute.com/reference/h100-vs-b200/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I mix H100 and B200 in one NVLink domain?","acceptedAnswer":{"@type":"Answer","text":"No. NVLink domains stay inside a matching baseboard or NVL rack. Scale-out across generations happens on InfiniBand or Ethernet, not NVLink."}},{"@type":"Question","name":"Is B200 always liquid cooled?","acceptedAnswer":{"@type":"Answer","text":"HGX B200 servers exist in air-cooled designs. GB200 NVL72 is the liquid-cooled rack-scale product. Do not mix those two SKUs in one cooling plan."}},{"@type":"Question","name":"What exam fact matters most?","acceptedAnswer":{"@type":"Answer","text":"H100 uses NVLink 4 at 900 GB/s. Blackwell NVLink 5 is 1.8 TB/s per GPU. DGX and HGX nodes still ship as 8 GPUs."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,6 +75,7 @@
     <p class="kicker">Comparison</p>
     <h1>H100 vs B200</h1>
     <p class="lead">B200 is a Blackwell SXM GPU with more HBM, NVLink 5, and FP4 Tensor Cores. Moving from H100 is a platform change, not a memory refresh.</p>
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2026-12-27">December 27, 2026</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body">
@@ -99,6 +100,7 @@
       <a href="/reference/b200-vs-gb200-nvl72/">B200 vs GB200 NVL72</a>
       <a href="/reference/fp8-vs-fp4/">FP8 vs FP4</a>
       <a href="/reference/nvlink-5/">NVLink 5</a>
+      
     </div>
   </aside>
   </div>

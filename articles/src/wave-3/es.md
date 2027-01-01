@@ -1,14 +1,14 @@
 <!--
 Language: es
 Suggested slug: curso-nvidia-ai-infrastructure-operations-fundamentals-gratis-1-febrero-2027-nca-aiio
-SEO title: El curso NVIDIA AI Infrastructure and Operations Fundamentals será gratis desde el 1 de febrero de 2027: qué cambia para NCA-AIIO
-Meta description: Desde el 1 de febrero de 2027, el curso NVIDIA AI Infrastructure and Operations Fundamentals será gratis, pero el examen NCA-AIIO seguirá costando $125. Qué incluye el curso, a quién le sirve, si conviene esperar o pagar ahora y cómo prepararse con materiales oficiales.
+SEO title: El curso NVIDIA AI Infrastructure and Operations Fundamentals: cambios de acceso desde el 1 de febrero de 2027: qué cambia para NCA-AIIO
+Meta description: Desde el 1 de febrero de 2027 cambian las condiciones de acceso al curso NVIDIA AI Infrastructure and Operations Fundamentals, pero el examen NCA-AIIO seguirá costando $125. Qué incluye el curso, a quién le sirve, si conviene esperar o pagar ahora y cómo prepararse con materiales oficiales.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# El curso NVIDIA AI Infrastructure and Operations Fundamentals será gratis desde el 1 de febrero de 2027: qué significa para NCA-AIIO
+# El curso NVIDIA AI Infrastructure and Operations Fundamentals: cambios de acceso desde el 1 de febrero de 2027: qué significa para NCA-AIIO
 
 *Por ASG Academy*
 
@@ -132,3 +132,10 @@ Todas las fuentes se revisaron el 29 de diciembre de 2026.
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 ASG Academy es un recurso de formación independiente. No está afiliado a NVIDIA ni cuenta con su respaldo o patrocinio.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Más de ASG Academy</h2>
+  <ul>
+    <li>Empieza el año con nuestra nota: <a href="/articles/new-year-2027/es/">Feliz año nuevo: empieza 2027 aprendiendo algo nuevo</a>.</li>
+  </ul>
+</aside>

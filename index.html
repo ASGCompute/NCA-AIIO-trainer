@@ -6,13 +6,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ASG Academy: Learn AI infrastructure and data centers</title>
-<meta name="description" content="Explore GPU clusters, cooling and AI models. Try a free lesson or plan team training.">
+<meta name="description" content="Explore GPU clusters, cooling and AI models. Try a lesson in your language or plan team training.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ASG Academy">
 <meta property="og:title" content="ASG Academy: Learn AI infrastructure and data centers">
-<meta property="og:description" content="Explore GPU clusters, cooling and AI models. Try a free lesson or plan team training.">
+<meta property="og:description" content="Explore GPU clusters, cooling and AI models. Try a lesson in your language or plan team training.">
 <meta property="og:url" content="https://learn.asgcompute.com/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="ASG Academy: AI infrastructure and data center learning">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ASG Academy: Learn AI infrastructure and data centers">
-<meta name="twitter:description" content="Explore GPU clusters, cooling and AI models. Try a free lesson or plan team training.">
+<meta name="twitter:description" content="Explore GPU clusters, cooling and AI models. Try a lesson in your language or plan team training.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
@@ -75,47 +75,59 @@
 {
   "@context": "https://schema.org",
   "@graph": [
-      {
+    {
       "@type": "Organization",
       "@id": "https://asgcompute.com/#organization",
       "name": "ASG Compute",
-      "url": "https://asgcompute.com"
-},
-      {
+      "url": "https://asgcompute.com",
+      "founder": {
+        "@id": "https://learn.asgcompute.com/about/#aidar-sabirov"
+      }
+    },
+    {
       "@type": "WebPage",
       "@id": "https://learn.asgcompute.com/#webpage",
       "url": "https://learn.asgcompute.com/",
       "name": "ASG Academy",
       "isPartOf": {
-            "@id": "https://learn.asgcompute.com/#website"
+        "@id": "https://learn.asgcompute.com/#website"
       },
       "author": {
-            "@id": "https://asgcompute.com/#organization"
+        "@id": "https://asgcompute.com/#organization"
       },
       "publisher": {
-            "@id": "https://asgcompute.com/#organization"
+        "@id": "https://asgcompute.com/#organization"
       }
-},
+    },
     {
       "@type": "EducationalOrganization",
       "@id": "https://learn.asgcompute.com/#org",
       "name": "ASG Academy",
       "url": "https://learn.asgcompute.com/",
       "logo": "https://learn.asgcompute.com/icons/icon-512.png",
-      "parentOrganization": { "@type": "Organization", "name": "ASG Compute Inc.", "url": "https://asgcompute.com/" },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "ASG Compute Inc.",
+        "url": "https://asgcompute.com/"
+      },
       "sameAs": [
         "https://t.me/asg_academy_bot",
         "https://x.com/asgcompute",
         "https://www.linkedin.com/company/asgcompute",
         "https://github.com/ASGCompute"
-      ]
+      ],
+      "founder": {
+        "@id": "https://learn.asgcompute.com/about/#aidar-sabirov"
+      }
     },
     {
       "@type": "WebSite",
       "@id": "https://learn.asgcompute.com/#website",
       "name": "ASG Academy",
       "url": "https://learn.asgcompute.com/",
-      "publisher": { "@id": "https://asgcompute.com/#organization" }
+      "publisher": {
+        "@id": "https://asgcompute.com/#organization"
+      }
     },
     {
       "@type": "Course",
@@ -123,8 +135,23 @@
       "url": "https://learn.asgcompute.com/app/?course=asgf",
       "name": "ASG Compute Foundations",
       "description": "Foundations of AI compute, accelerators, cluster networks, data center power and cooling, and AI factory practice.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
-      "teaches": "AI infrastructure and data centers"
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
+      "teaches": "AI infrastructure and data centers",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
     {
       "@type": "Course",
@@ -132,8 +159,23 @@
       "url": "https://learn.asgcompute.com/app/?course=agentic",
       "name": "ASG Agentic Foundations",
       "description": "AI agents, MCP, Agent Cloud, and machine payment flows for partner and staff onboarding.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
-      "teaches": "Agentic AI infrastructure"
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
+      "teaches": "Agentic AI infrastructure",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
     {
       "@type": "Course",
@@ -141,9 +183,24 @@
       "url": "https://learn.asgcompute.com/app/?course=aiio",
       "name": "NCA-AIIO: AI Infrastructure and Operations",
       "description": "Preparation for NVIDIA AI Infrastructure and Operations, covering GPU software stacks, DGX systems, networking, and operations.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
       "educationalLevel": "Associate",
-      "teaches": "AI infrastructure and operations"
+      "teaches": "AI infrastructure and operations",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
     {
       "@type": "Course",
@@ -151,9 +208,24 @@
       "url": "https://learn.asgcompute.com/app/?course=amad",
       "name": "NCA-AMAD: AI Model and Application Development",
       "description": "Preparation for NVIDIA AI Model and Application Development, covering agents, inference, fine-tuning, and physical AI.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
       "educationalLevel": "Associate",
-      "teaches": "AI model and application development"
+      "teaches": "AI model and application development",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
     {
       "@type": "Course",
@@ -161,19 +233,48 @@
       "url": "https://learn.asgcompute.com/app/?course=rocm",
       "name": "ROCm Certified Associate",
       "description": "Preparation for AMD ROCm Certified Associate, covering the ROCm stack, Instinct architecture, HIP, and profiling.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
       "educationalLevel": "Associate",
-      "teaches": "AMD ROCm GPU computing"
+      "teaches": "AMD ROCm GPU computing",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
-
     {
       "@type": "Course",
       "identifier": "dcb",
       "url": "https://learn.asgcompute.com/app/?course=dcb",
       "name": "Data Center Design and Construction",
       "description": "Independent course on data center site, power, cooling, cabling, commissioning, and operations.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
-      "teaches": "Data center design and construction"
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
+      "teaches": "Data center design and construction",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
     },
     {
       "@type": "Course",
@@ -181,8 +282,33 @@
       "url": "https://learn.asgcompute.com/app/?course=dcai",
       "name": "AI Factory Design and Build",
       "description": "Independent course on GPU rack density, liquid cooling, AI hall layout, and factory operations.",
-      "provider": { "@id": "https://learn.asgcompute.com/#org" },
-      "teaches": "AI factory design and operations"
+      "provider": {
+        "@id": "https://learn.asgcompute.com/#org"
+      },
+      "teaches": "AI factory design and operations",
+      "inLanguage": [
+        "en",
+        "ru",
+        "es",
+        "vi",
+        "pt-BR",
+        "ar",
+        "id"
+      ],
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://learn.asgcompute.com/about/#aidar-sabirov",
+      "name": "Aidar Sabirov",
+      "jobTitle": "Founder & CEO, ASG Compute",
+      "worksFor": {
+        "@id": "https://asgcompute.com/#organization"
+      },
+      "url": "https://learn.asgcompute.com/about/"
     }
   ]
 }
@@ -255,7 +381,7 @@
 <section id="partnerships" class="block shade"><div class="wrap"><h2>Partner with ASG Academy</h2><div class="duo">
 <div><h3>Universities and research institutes</h3><p>Plan a semester project with a lab brief and grading criteria.</p><a href="/assets/teaching-lab.md" download>Instructor guide (English)</a></div>
 <div><h3>Technology partners</h3><p>Propose a lab based on your public documentation and review the results with our team.</p><a href="mailto:academy@asgcompute.com?subject=Technical%20lab">Contact us</a></div></div></div></section>
-<section class="wrap block" id="guides"><h2>Engineering resources</h2><div class="act"><a href="/reference/rack-power-120kw-cdu/">Rack power and cooling</a><a href="/reference/nvlink-vs-infiniband-vs-rocev2/">NVLink, InfiniBand, RoCEv2</a><a href="/ai/">Academy AI</a></div></section>
+<section class="wrap block" id="guides"><h2>Engineering resources</h2><div class="act"><a href="/reference/rack-power-120kw-cdu/">Rack power and cooling</a><a href="/reference/nvlink-vs-infiniband-vs-rocev2/">NVLink, InfiniBand, RoCEv2</a><a href="/ai/">Academy AI</a><a href="/articles/new-year-2027/en/">Happy New Year: start 2027 by learning something new</a><span class="lang-links" aria-label="New Year note in other languages"><a href="/articles/new-year-2027/ru/" lang="ru" hreflang="ru">Русский</a> <a href="/articles/new-year-2027/es/" lang="es" hreflang="es">Español</a> <a href="/articles/new-year-2027/vi/" lang="vi" hreflang="vi">Tiếng Việt</a> <a href="/articles/new-year-2027/pt-br/" lang="pt-BR" hreflang="pt-BR">Português</a> <a href="/articles/new-year-2027/ar/" lang="ar" hreflang="ar">العربية</a> <a href="/articles/new-year-2027/id/" lang="id" hreflang="id">Bahasa Indonesia</a></span></div></section>
 </main>
 <script defer src="/assets/hero/rack.js"></script>
 
