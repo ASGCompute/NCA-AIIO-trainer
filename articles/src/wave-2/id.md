@@ -131,3 +131,10 @@ ASG Academy juga memiliki jalur sertifikasi infrastruktur AI AMD, sehingga insin
 Tim pusat data dan universitas yang ingin melatih satu kelompok dapat menulis ke [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
 ASG Academy adalah sumber pelatihan independen. ASG Academy tidak berafiliasi dengan NVIDIA atau AMD, serta tidak didukung atau disponsori oleh keduanya.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Lainnya dari ASG Academy</h2>
+  <ul>
+    <li>Mulai tahun ini dengan tulisan kami: <a href="/articles/new-year-2027/id/">Selamat Tahun Baru 2027, mari mulai dengan belajar</a>.</li>
+  </ul>
+</aside>

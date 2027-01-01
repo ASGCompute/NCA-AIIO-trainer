@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy</title>
+<title>NVIDIA H100 vs H200: Memory, Bandwidth, Cluster Impact | ASG Academy</title>
 <meta name="description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/reference/h100-vs-h200/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy">
+<meta property="og:title" content="NVIDIA H100 vs H200: Memory, Bandwidth, Cluster Impact | ASG Academy">
 <meta property="og:description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
 <meta property="og:url" content="https://learn.asgcompute.com/reference/h100-vs-h200/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy">
+<meta name="twitter:title" content="NVIDIA H100 vs H200: Memory, Bandwidth, Cluster Impact | ASG Academy">
 <meta name="twitter:description" content="Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H100 vs H200","description":"Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.","url":"https://learn.asgcompute.com/reference/h100-vs-h200/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h100-vs-h200/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H100 vs H200","item":"https://learn.asgcompute.com/reference/h100-vs-h200/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is H200 a new architecture?","acceptedAnswer":{"@type":"Answer","text":"No. H200 is Hopper with HBM3e. Compute generation stays Hopper. The jump is memory capacity and bandwidth."}},{"@type":"Question","name":"Does H200 need a new NVLink fabric?","acceptedAnswer":{"@type":"Answer","text":"No. H200 SXM uses NVLink 4 at 900 GB/s, the same generation as H100 SXM."}},{"@type":"Question","name":"Does the higher memory change rack power?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA lists H200 SXM TDP up to 700 W, matching H100 SXM. Confirm the OEM server power supply and inlet temperature for the exact chassis."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"H100 vs H200","description":"Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.","url":"https://learn.asgcompute.com/reference/h100-vs-h200/","dateModified":"2026-12-27","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/h100-vs-h200/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"H100 vs H200","item":"https://learn.asgcompute.com/reference/h100-vs-h200/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is H200 a new architecture?","acceptedAnswer":{"@type":"Answer","text":"No. H200 is Hopper with HBM3e. Compute generation stays Hopper. The jump is memory capacity and bandwidth."}},{"@type":"Question","name":"Does H200 need a new NVLink fabric?","acceptedAnswer":{"@type":"Answer","text":"No. H200 SXM uses NVLink 4 at 900 GB/s, the same generation as H100 SXM."}},{"@type":"Question","name":"Does the higher memory change rack power?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA lists H200 SXM TDP up to 700 W, matching H100 SXM. Confirm the OEM server power supply and inlet temperature for the exact chassis."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,6 +75,7 @@
     <p class="kicker">Comparison</p>
     <h1>H100 vs H200</h1>
     <p class="lead">H200 keeps the Hopper compute die and NVLink 4 fabric of H100, then raises memory capacity and bandwidth. That is why inference and long-context jobs often move first.</p>
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2026-12-27">December 27, 2026</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body">
@@ -99,6 +100,7 @@
       <a href="/reference/hbm3e/">HBM3e</a>
       <a href="/reference/nvlink-5/">NVLink 5</a>
       <a href="/reference/mig-vs-mps/">MIG vs MPS</a>
+      
     </div>
   </aside>
   </div>

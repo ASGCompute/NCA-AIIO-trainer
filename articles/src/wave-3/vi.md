@@ -1,14 +1,14 @@
 <!--
 Language: vi
 Suggested slug: khoa-hoc-nvidia-ai-infrastructure-operations-fundamentals-mien-phi-tu-1-2-2027-nca-aiio
-SEO title: Khóa học NVIDIA AI Infrastructure and Operations Fundamentals sẽ miễn phí từ ngày 1 tháng 2 năm 2027: điều gì thay đổi với NCA-AIIO
-Meta description: Từ ngày 1 tháng 2 năm 2027, khóa học NVIDIA AI Infrastructure and Operations Fundamentals sẽ miễn phí, còn kỳ thi NCA-AIIO vẫn có phí $125. Khóa học gồm những gì, phù hợp với ai, nên chờ đến tháng 2 hay trả phí ngay, và cách chuẩn bị bằng tài liệu chính thức.
+SEO title: Khóa học NVIDIA AI Infrastructure and Operations Fundamentals: thay đổi quyền truy cập từ ngày 1 tháng 2 năm 2027: điều gì thay đổi với NCA-AIIO
+Meta description: Từ ngày 1 tháng 2 năm 2027, điều kiện truy cập khóa học NVIDIA AI Infrastructure and Operations Fundamentals thay đổi, còn kỳ thi NCA-AIIO vẫn có phí $125. Khóa học gồm những gì, phù hợp với ai, nên chờ đến tháng 2 hay trả phí ngay, và cách chuẩn bị bằng tài liệu chính thức.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# Khóa học NVIDIA AI Infrastructure and Operations Fundamentals sẽ miễn phí từ ngày 1 tháng 2 năm 2027: điều này có ý nghĩa gì với NCA-AIIO
+# Khóa học NVIDIA AI Infrastructure and Operations Fundamentals: thay đổi quyền truy cập từ ngày 1 tháng 2 năm 2027: điều này có ý nghĩa gì với NCA-AIIO
 
 *Tác giả: ASG Academy*
 
@@ -132,3 +132,10 @@ Tất cả các nguồn được kiểm tra ngày 29 tháng 12 năm 2026.
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 ASG Academy là nguồn tài nguyên đào tạo độc lập, không liên kết với NVIDIA, không được NVIDIA chứng thực hay tài trợ.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Thêm từ ASG Academy</h2>
+  <ul>
+    <li>Bắt đầu năm mới với bài viết của chúng tôi: <a href="/articles/new-year-2027/vi/">Chúc mừng năm mới 2027: bắt đầu năm bằng một bài học</a>.</li>
+  </ul>
+</aside>

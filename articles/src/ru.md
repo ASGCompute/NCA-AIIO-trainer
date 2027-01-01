@@ -110,3 +110,10 @@ NVLink соединяет GPU внутри узла или внутри стое
 ### Что проверяет экзамен NVIDIA NCA-AIIO?
 
 Три домена: основы AI (38%), инфраструктура (40%) и эксплуатация (22%). Пробные экзамены ASG Academy повторяют эти веса: 50 вопросов за 60 минут. В ASG Academy есть и трек подготовки к сертификации AMD по AI-инфраструктуре.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Ещё от ASG Academy</h2>
+  <ul>
+    <li>Начните год с нашей заметки: <a href="/articles/new-year-2027/ru/">С Новым 2027 годом! Начните его с учёбы</a>.</li>
+  </ul>
+</aside>

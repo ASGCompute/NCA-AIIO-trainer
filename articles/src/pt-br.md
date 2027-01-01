@@ -1,8 +1,8 @@
 <!--
 Language: pt-BR
 Target platforms: TabNews, DEV.to, Medium
-SEO title: Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD
-Meta description: Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.
+SEO title: Cluster GPU, racks de 120 kW e preparação para NCA-AIIO
+Meta description: Como funciona um cluster GPU: NVLink, InfiniBand e RoCEv2, racks DGX H100 de 40 kW e GB200 NVL72 de 120+ kW, e um plano de estudo para a NCA-AIIO.
 Tags: gpu, datacenter, nvidia, infraestrutura
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
@@ -110,3 +110,10 @@ Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração
 ### O que o exame NVIDIA NCA-AIIO cobre?
 
 Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os exames de prática da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Mais da ASG Academy</h2>
+  <ul>
+    <li>Comece o ano com o nosso texto: <a href="/articles/new-year-2027/pt-br/">Feliz Ano Novo: que tal começar 2027 com uma aula?</a>.</li>
+  </ul>
+</aside>

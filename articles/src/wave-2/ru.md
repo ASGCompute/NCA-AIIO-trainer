@@ -1,8 +1,8 @@
 <!--
 Language: ru
 Suggested slug: deficit-inzhenerov-ii-infrastruktury-2027-nvidia-nca-aiio-amd
-SEO title: Почему дефицит инженеров по ИИ-инфраструктуре станет главным узким местом дата-центров в 2027 году
-Meta description: GPU-кластеры становятся плотнее и сложнее в эксплуатации, а инженеров, способных их обслуживать, не хватает. Почему кадры станут главным ограничением дата-центров в 2027 году и зачем рынку стандарты сертификации NVIDIA NCA-AIIO и треки AMD.
+SEO title: Дефицит инженеров ИИ-инфраструктуры: дата-центры в 2027
+Meta description: Почему нехватка инженеров по ИИ-инфраструктуре станет главным ограничением дата-центров в 2027 году и как готовиться к NCA-AIIO и трекам AMD.
 Tags: ai, datacenter, gpu, career
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
@@ -131,3 +131,10 @@ Byline: ASG Academy
 Команды дата-центров и университеты, которые хотят обучить группу, могут написать на [academy@asgcompute.com](mailto:academy@asgcompute.com).
 
 ASG Academy это независимый образовательный ресурс. Он не аффилирован с NVIDIA или AMD, не одобрен и не спонсируется ими.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Ещё от ASG Academy</h2>
+  <ul>
+    <li>Начните год с нашей заметки: <a href="/articles/new-year-2027/ru/">С Новым 2027 годом! Начните его с учёбы</a>.</li>
+  </ul>
+</aside>

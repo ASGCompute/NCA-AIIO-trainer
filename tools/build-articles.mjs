@@ -67,6 +67,12 @@ function parseMarkdown(body) {
     const line = lines[i];
     if (!line.trim()) { i += 1; continue; }
     if (/^<\/?div\b/i.test(line.trim())) { i += 1; continue; }
+    if (/^<(aside|\/aside|ul|\/ul|li|h2)\b/i.test(line.trim()) || /^\s+<li\b/i.test(line)) {
+      const html = [];
+      while (i < lines.length && lines[i].trim() && !/^<\/?div\b/i.test(lines[i].trim())) { html.push(lines[i]); i += 1; }
+      blocks.push({ type: 'html', html: html.join('\n') });
+      continue;
+    }
     if (line.startsWith('# ')) { blocks.push({ type: 'h1', text: line.slice(2).trim() }); i += 1; continue; }
     if (line.startsWith('## ')) { blocks.push({ type: 'h2', text: line.slice(3).trim() }); i += 1; continue; }
     if (line.startsWith('### ')) { blocks.push({ type: 'h3', text: line.slice(4).trim() }); i += 1; continue; }
@@ -126,11 +132,18 @@ function parseMarkdown(body) {
   return blocks;
 }
 
+function heading(tag, text) {
+  const m = text.match(/^(.*?)\s*\{#([a-z0-9-]+)\}$/);
+  if (m) return '<' + tag + ' id="' + esc(m[2]) + '">' + inline(m[1]) + '</' + tag + '>';
+  return '<' + tag + '>' + inline(text) + '</' + tag + '>';
+}
+
 function renderBlocks(blocks) {
   return blocks.map((b) => {
+    if (b.type === 'html') return b.html;
     if (b.type === 'h1') return `<h1>${inline(b.text)}</h1>`;
-    if (b.type === 'h2') return `<h2>${inline(b.text)}</h2>`;
-    if (b.type === 'h3') return `<h3>${inline(b.text)}</h3>`;
+    if (b.type === 'h2') return heading('h2', b.text);
+    if (b.type === 'h3') return heading('h3', b.text);
     if (b.type === 'p') return `<p>${inline(b.text)}</p>`;
     if (b.type === 'ol') return `<ol>${b.items.map((it) => `<li>${inline(it)}</li>`).join('')}</ol>`;
     if (b.type === 'ul') return `<ul>${b.items.map((it) => `<li>${inline(it)}</li>`).join('')}</ul>`;
@@ -485,8 +498,8 @@ for (const ed of wave3) writeEdition(ed, 3);
 const newYear = loadEditions(join(SRC, NY), NY);
 for (const ed of newYear) writeEdition(ed, NY);
 
-const hubTitle = 'ASG Academy Articles | GPU clusters, rack physics, and certification prep';
-const hubDesc = 'ASG Academy articles on GPU cluster architecture, 120 kW rack physics, certification prep, the AI infrastructure engineer shortage, and NVIDIA course access, in seven languages.';
+const hubTitle = 'ASG Academy Articles: GPU Clusters and Certification Prep';
+const hubDesc = 'Articles on GPU cluster architecture, 120 kW rack physics, the AI infrastructure engineer shortage and certification prep, in seven languages.';
 const hubParts = [...editions.map((ed) => ({ ed, wave: 1 })), ...wave2.map((ed) => ({ ed, wave: 2 })), ...wave3.map((ed) => ({ ed, wave: 3 })), ...newYear.map((ed) => ({ ed, wave: NY }))];
 const hubJson = `<script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org',

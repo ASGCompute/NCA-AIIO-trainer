@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rear-door heat exchangers for GPU racks | ASG Academy</title>
-<meta name="description" content="A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.">
+<title>Rear Door Heat Exchangers (RDHx) for GPU Racks Explained | ASG Academy</title>
+<meta name="description" content="What a rear door heat exchanger is, how passive and active RDHx units cool rack exhaust, typical 20 to 80 kW rack range, and when to use one.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/reference/rear-door-heat-exchanger/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="Rear-door heat exchangers for GPU racks | ASG Academy">
-<meta property="og:description" content="A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.">
+<meta property="og:title" content="Rear Door Heat Exchangers (RDHx) for GPU Racks Explained | ASG Academy">
+<meta property="og:description" content="What a rear door heat exchanger is, how passive and active RDHx units cool rack exhaust, typical 20 to 80 kW rack range, and when to use one.">
 <meta property="og:url" content="https://learn.asgcompute.com/reference/rear-door-heat-exchanger/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rear-door heat exchangers for GPU racks | ASG Academy">
-<meta name="twitter:description" content="A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.">
+<meta name="twitter:title" content="Rear Door Heat Exchangers (RDHx) for GPU Racks Explained | ASG Academy">
+<meta name="twitter:description" content="What a rear door heat exchanger is, how passive and active RDHx units cool rack exhaust, typical 20 to 80 kW rack range, and when to use one.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts.css">
@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Rear-door heat exchangers","description":"A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.","url":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"Rear-door heat exchangers","item":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does RDHx replace CRAH units?","acceptedAnswer":{"@type":"Answer","text":"It can take most of the rack heat, but the hall still needs air movement and humidity control."}},{"@type":"Question","name":"Is RDHx a CDU?","acceptedAnswer":{"@type":"Answer","text":"No. A CDU serves a liquid loop to cold plates. An RDHx is an air-to-water coil on the rack door."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Rear door heat exchangers (RDHx)","description":"What a rear door heat exchanger is, how passive and active RDHx units cool rack exhaust, typical 20 to 80 kW rack range, and when to use one.","url":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/","dateModified":"2027-01-01","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://learn.asgcompute.com/reference/glossary/"},{"@type":"ListItem","position":4,"name":"Rear door heat exchangers (RDHx)","item":"https://learn.asgcompute.com/reference/rear-door-heat-exchanger/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a rear door heat exchanger in a data center?","acceptedAnswer":{"@type":"Answer","text":"It is a water-cooled coil that replaces the rear door of a server rack. It removes heat from the servers' exhaust air before the air returns to the room, so air-cooled servers can run in denser racks."}},{"@type":"Question","name":"What is the difference between passive and active rear door heat exchangers?","acceptedAnswer":{"@type":"Answer","text":"A passive RDHx has no fans and relies on the server fans to push air through the coil. An active RDHx adds its own fans, which helps overcome the coil's airflow resistance and can support higher cooling capacity."}},{"@type":"Question","name":"How many kW can a rear door heat exchanger cool?","acceptedAnswer":{"@type":"Answer","text":"Vendors typically quote about 20 to 80 kW per rack for water-based RDHx units. Actual capacity depends on server airflow, exhaust air temperature, water supply temperature and flow, and the coil design."}},{"@type":"Question","name":"Does a rear door heat exchanger replace room cooling units?","acceptedAnswer":{"@type":"Answer","text":"Not always. It can remove most of the rack heat, but the hall still needs air movement and humidity control, and room units may compensate when the air leaving the door is warmer than the target inlet temperature."}},{"@type":"Question","name":"Is a rear door heat exchanger the same as a CDU?","acceptedAnswer":{"@type":"Answer","text":"No. A CDU serves a liquid loop that feeds cold plates. An RDHx is an air-to-water coil on the rack door, and the servers behind it stay air-cooled."}},{"@type":"Question","name":"Can a rear door heat exchanger work with direct-to-chip cooling?","acceptedAnswer":{"@type":"Answer","text":"Yes. Direct-to-chip cooling removes heat from CPUs and GPUs, and an RDHx can capture residual heat from other components, often 20% to 30% of rack heat."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -71,21 +71,50 @@
 </header>
 <main id="main" class="wrap">
   <div class="ref-hero">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/glossary/">Glossary</a><span>/</span><span>Rear-door heat exchangers</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/reference/">Reference</a><span>/</span><a href="/reference/glossary/">Glossary</a><span>/</span><span>Rear door heat exchangers (RDHx)</span></nav>
     <p class="kicker">Glossary</p>
-    <h1>Rear-door heat exchangers</h1>
-    <p class="lead">A rear-door heat exchanger, RDHx, sits on the back of the rack and pulls heat out of exhaust air with a water coil.</p>
+    <h1>Rear door heat exchangers (RDHx)</h1>
+    
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2027-01-01">January 1, 2027</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body"><figure class="field-photo" data-no-i18n dir="ltr">
     <img src="/assets/editorial/2.jpg" alt="CERN, 2010" width="1280" height="853" loading="lazy" decoding="async">
     <figcaption><a href="https://commons.wikimedia.org/wiki/File:Cern_datacenter.jpg">CERN, 2010</a> · Hugovanmeijeren · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
   </figure>
-      
-      <h2>When RDHx is enough</h2><p>RDHx helps retrofit halls that cannot yet plumb cold plates to every GPU. It still needs facility water and leak awareness.</p><p>At 120 kW class density, most new GPU racks skip straight to direct-to-chip. RDHx remains useful for mixed rows and network racks.</p>
-      <h2>Questions engineers ask</h2>
-  <div class="faq"><details><summary>Does RDHx replace CRAH units?</summary><p>It can take most of the rack heat, but the hall still needs air movement and humidity control.</p></details><details><summary>Is RDHx a CDU?</summary><p>No. A CDU serves a liquid loop to cold plates. An RDHx is an air-to-water coil on the rack door.</p></details></div>
-      
+      <p class="short-answer"><strong>Short answer:</strong> A rear door heat exchanger (RDHx) is a water-cooled coil that replaces the back door of a server rack. Hot exhaust air from the servers passes through the coil, gives up its heat to the water, and returns to the room cooler. RDHx units let air-cooled servers run in denser racks, typically about 20 to 80 kW.</p>
+      <h2 id="what-is-a-rear-door-heat-exchanger">What is a rear door heat exchanger?</h2>
+      <p>A rear door heat exchanger is an air-to-liquid cooling device mounted on the back of a rack. Servers still move air from front to back with their own fans, so the IT hardware does not change. The difference is where the heat goes: instead of leaving the rack as hot air that the room must cool, most of it passes to water inside the door and leaves through pipes (<a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">Schneider Electric blog, December 10, 2026</a>).</p>
+      <h2 id="how-a-rear-door-heat-exchanger-works">How a rear door heat exchanger works</h2>
+      <ol><li>Servers draw room air in at the front and push heated air out at the back.</li><li>The exhaust air passes through the coil in the rear door, and water in the coil absorbs the heat.</li><li>The cooled air leaves the door and returns to the room.</li><li>The warmed water returns to the facility cooling system, such as a chiller plant or a heat exchanger connected to a cooling tower.</li></ol>
+      <p>There are two designs (<a href="https://www.vertiv.com/en-ca/insights/articles/educational-articles/how-rear-door-heat-exchangers-rdhx-support-high-density-rack-cooling/" rel="noopener noreferrer">Vertiv</a>):</p>
+      <ul><li><strong>Passive RDHx.</strong> The door has no fans and relies on the server fans, so the rack and door must be well sealed and the server fans must be able to push air through the coil.</li><li><strong>Active RDHx.</strong> The door adds its own fans, which can change speed with the rack load. The extra fans help overcome the coil's airflow resistance and can support higher cooling capacity (<a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">Schneider Electric blog, December 10, 2026</a>).</li></ul>
+      <h2 id="typical-numbers-for-rear-door-heat-exchangers">Typical numbers for rear door heat exchangers</h2>
+      <div class="table-wrap"><table class="spec-table"><thead><tr><th>Item</th><th>Typical value</th><th>Source</th></tr></thead><tbody><tr><th>Rack density where conventional air cooling starts to reach its practical limits</th><td>Around 20 kW</td><td><a href="https://www.vertiv.com/en-ca/insights/articles/educational-articles/how-rear-door-heat-exchangers-rdhx-support-high-density-rack-cooling/" rel="noopener noreferrer">Vertiv</a></td></tr><tr><th>Rack density range supported by RDHx</th><td>About 20 to 80 kW</td><td><a href="https://www.vertiv.com/en-ca/insights/articles/educational-articles/how-rear-door-heat-exchangers-rdhx-support-high-density-rack-cooling/" rel="noopener noreferrer">Vertiv</a>; <a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">Schneider Electric blog, 2026-12-10</a></td></tr><tr><th>Residual rack heat not removed by direct-to-chip cooling</th><td>20% to 30%</td><td><a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">Schneider Electric blog, 2026-12-10</a></td></tr><tr><th>Coolant flow per door</th><td>4 to over 15 gallons per minute</td><td><a href="https://datacenters.lbl.gov/sites/default/files/rdhx-doe-femp.pdf" rel="noopener noreferrer">LBNL / US DOE FEMP case study, June 2010</a></td></tr><tr><th>Drop in exhaust air temperature across the door</th><td>10°F to 35°F (5.5°C to 19.4°C)</td><td><a href="https://datacenters.lbl.gov/sites/default/files/rdhx-doe-femp.pdf" rel="noopener noreferrer">LBNL / US DOE FEMP case study, June 2010</a></td></tr><tr><th>Rack with four NVIDIA DGX H100 systems</th><td>About 40.8 kW</td><td><a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html" rel="noopener noreferrer">NVIDIA DGX SuperPOD data center design guide</a></td></tr></tbody></table></div>
+      <p>The LBNL figures are from 2010, with lower rack densities than today's GPU racks; use them to understand behavior, not to size a GPU deployment.</p>
+      <h2 id="when-to-use-a-rear-door-heat-exchanger">When to use a rear door heat exchanger</h2>
+      <ul><li><strong>Retrofits.</strong> RDHx units can be fitted to many standard racks, which suits existing halls that cannot yet pipe liquid to every server. Check aisle spacing for the extra rack depth, door clearance, hose routing and extra weight on a raised floor (<a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">Schneider Electric blog, 2026-12-10</a>).</li><li><strong>Air-cooled racks of roughly 20 to 80 kW</strong>, such as a rack with four DGX H100 systems at about 40.8 kW.</li><li><strong>Together with direct-to-chip cooling.</strong> Cold plates cool CPUs and GPUs only; an RDHx can capture residual heat from storage, power supplies and networking, which helps keep the rack room-neutral, a common requirement in colocation and hyperscale sites (same source).</li></ul>
+      <p>RDHx is usually not the main cooling method for the densest liquid-cooled racks, such as a GB200 NVL72 rack at about 120 kW (<a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html" rel="noopener noreferrer">NVIDIA DGX GB rack scale systems user guide</a>).</p>
+      <h2 id="rear-door-heat-exchanger-vs-cdu-vs-direct-to-chip">Rear door heat exchanger vs CDU vs direct-to-chip</h2>
+      <ul><li>A <strong>rear door heat exchanger</strong> cools air leaving the rack; the servers stay air-cooled.</li><li><strong>Direct-to-chip cooling</strong> puts cold plates on the chips and moves heat through liquid.</li><li>A <strong>coolant distribution unit (CDU)</strong> separates facility water from the loop that feeds cold plates and controls its flow, temperature and pressure.</li></ul>
+      <h2 id="operations-notes">Operations notes</h2>
+      <p>Passive doors have no moving parts, but the coil needs occasional cleaning on the air side and proper water treatment. Because discharge temperature depends on server workload, water flow or temperature should be adjustable (<a href="https://datacenters.lbl.gov/sites/default/files/rdhx-doe-femp.pdf" rel="noopener noreferrer">LBNL / US DOE FEMP case study, June 2010</a>). Water in the hall also calls for leak detection.</p>
+      <h2 id="faq">FAQ</h2>
+      <h3>What is a rear door heat exchanger in a data center?</h3>
+      <p>It is a water-cooled coil that replaces the rear door of a server rack. It removes heat from the servers' exhaust air before the air returns to the room, so air-cooled servers can run in denser racks.</p>
+      <h3>What is the difference between passive and active rear door heat exchangers?</h3>
+      <p>A passive RDHx has no fans and relies on the server fans to push air through the coil. An active RDHx adds its own fans, which helps overcome the coil's airflow resistance and can support higher cooling capacity.</p>
+      <h3>How many kW can a rear door heat exchanger cool?</h3>
+      <p>Vendors typically quote about 20 to 80 kW per rack for water-based RDHx units. Actual capacity depends on server airflow, exhaust air temperature, water supply temperature and flow, and the coil design.</p>
+      <h3>Does a rear door heat exchanger replace room cooling units?</h3>
+      <p>Not always. It can remove most of the rack heat, but the hall still needs air movement and humidity control, and room units may compensate when the air leaving the door is warmer than the target inlet temperature.</p>
+      <h3>Is a rear door heat exchanger the same as a CDU?</h3>
+      <p>No. A CDU serves a liquid loop that feeds cold plates. An RDHx is an air-to-water coil on the rack door, and the servers behind it stay air-cooled.</p>
+      <h3>Can a rear door heat exchanger work with direct-to-chip cooling?</h3>
+      <p>Yes. Direct-to-chip cooling removes heat from CPUs and GPUs, and an RDHx can capture residual heat from other components, often 20% to 30% of rack heat.</p>
+      <h2 id="sources">Sources</h2>
+      <ul><li>Schneider Electric blog, &quot;Rear-door heat exchangers explained&quot;, December 10, 2026: <a href="https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/" rel="noopener noreferrer">https://blog.se.com/datacenter/2026/12/10/rear-door-heat-exchangers-explained-cooling-capacity-applications-considerations/</a></li><li>Vertiv, &quot;How rear door heat exchangers (RDHx) support high-density rack cooling&quot;: <a href="https://www.vertiv.com/en-ca/insights/articles/educational-articles/how-rear-door-heat-exchangers-rdhx-support-high-density-rack-cooling/" rel="noopener noreferrer">https://www.vertiv.com/en-ca/insights/articles/educational-articles/how-rear-door-heat-exchangers-rdhx-support-high-density-rack-cooling/</a></li><li>Lawrence Berkeley National Laboratory for the US DOE FEMP, &quot;Data Center Rack Cooling with Rear-door Heat Exchanger&quot;, June 2010: <a href="https://datacenters.lbl.gov/sites/default/files/rdhx-doe-femp.pdf" rel="noopener noreferrer">https://datacenters.lbl.gov/sites/default/files/rdhx-doe-femp.pdf</a></li><li>NVIDIA DGX SuperPOD Data Center Design Guide (DGX H100): <a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html" rel="noopener noreferrer">https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html</a></li><li>NVIDIA DGX GB Rack Scale Systems User Guide: <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html" rel="noopener noreferrer">https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html</a></li></ul>
+      <p>All sources opened on 2027-01-01. Figures are planning references from public vendor and government pages. Confirm the specific product and facility design before sizing a hall.</p>
       <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
     </article>
     <aside class="side">
@@ -98,7 +127,10 @@
       <a href="/reference/liquid-cooling-vs-air-cooling/">Liquid vs air cooling</a>
       <a href="/reference/direct-to-chip-cooling/">Direct-to-chip cooling</a>
       <a href="/reference/cdu/">CDU coolant distribution unit</a>
+      <a href="/reference/rack-power-120kw-cdu/">120 kW rack power and CDU sizing</a>
       <a href="/reference/rack-power-calculator/">Rack power calculator</a>
+      <a href="/articles/en/">GPU cluster architecture and rack physics, from 8 kW to 120+ kW</a>
+      <a href="/app/?course=dcai">AI Factory Design and Build course</a>
     </div>
   </aside>
   </div>

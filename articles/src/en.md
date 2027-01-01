@@ -1,8 +1,8 @@
 <!--
 Language: en
 Target platforms: DEV.to, Hashnode, Medium, Substack
-SEO title: GPU Cluster Architecture, 120 kW Rack Physics, and NVIDIA NCA-AIIO and AMD Certification Prep
-Meta description: How a GPU cluster fits together: NVLink, InfiniBand and RoCEv2, the jump from 8 kW air-cooled racks to 40 kW DGX H100 racks and 120+ kW liquid-cooled GB200 NVL72 racks, and a study plan for NVIDIA NCA-AIIO and AMD AI infrastructure certifications.
+SEO title: GPU Cluster Architecture, H100 Rack Power and NCA-AIIO Prep
+Meta description: How a GPU cluster fits together, how to calculate power for an H100 cluster, 8 kW to 120+ kW racks, and a study plan for NVIDIA NCA-AIIO.
 Tags: ai, datacenter, gpu, networking
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
@@ -32,7 +32,7 @@ That is why the work sits between data center facilities, systems administration
 
 **NVLink** is the high-speed link between GPUs inside a node, and in NVL systems across the GPUs of a rack-scale domain. In a GB200 NVL72, NVLink connects all 72 GPUs in the rack, so they can exchange data as one large domain.
 
-**InfiniBand** and **RoCEv2 Ethernet** carry traffic between nodes and between racks. Both support RDMA, remote direct memory access, which lets one machine write into another machine's memory without passing through the CPU on every transfer. That matters for collective operations such as all-reduce, where every GPU shares its gradients with the others on every step.
+**InfiniBand** and **RoCEv2 Ethernet** carry traffic between nodes and between racks. Both support RDMA, remote direct memory access, which lets one machine write into another machine's memory without passing through the CPU on every transfer. Across nodes, RDMA lets adapters move data directly, and [GPUDirect RDMA](/reference/gpudirect-rdma/) extends this to GPU memory. That matters for collective operations such as all-reduce, where every GPU shares its gradients with the others on every step.
 
 The practical consequence is simple. A training job runs at the speed of its slowest link. If one cable, port, or switch path is degraded, the GPUs behind it finish their part late, and every other GPU waits at the synchronization point. Hundreds of healthy GPUs can sit idle because of one bad link.
 
@@ -52,7 +52,7 @@ Power density is the number that changes everything else in the room. Here is th
 
 ### Cooling
 
-Air cooling works at 8 kW and can still work near 40 kW if the hall was designed for it. At 120+ kW per rack, air stops being practical. In direct-to-chip liquid cooling, cold plates sit on the chips and carry heat through a coolant distribution unit (CDU) to the building water loop. That adds new tasks: watching flow and temperature, checking for leaks, and maintaining the CDU.
+Air cooling works at 8 kW and can still work near 40 kW if the hall was designed for it. At 120+ kW per rack, air stops being practical. In direct-to-chip liquid cooling, cold plates sit on the chips and carry heat through a coolant distribution unit (CDU) to the building water loop. That adds new tasks: watching flow and temperature, checking for leaks, and maintaining the CDU. At higher densities, a [rear door heat exchanger](/reference/rear-door-heat-exchanger/) can cool rack exhaust with facility water.
 
 ### Weight and the delivery path
 
@@ -61,6 +61,27 @@ One DGX H100 weighs about 130 kg. A GB200 NVL72 rack weighs about 1.4 metric ton
 ### A calculation worth doing by hand
 
 A hall designed for 8 kW per rack plans to put four DGX H100 systems in one rack. Four times 10.2 kW is 40.8 kW, about five times the rack design. The fix is fewer systems per rack, or an upgrade of power distribution and cooling. Doing this math quickly, before hardware arrives, is a basic skill for the role.
+
+### How to calculate power requirements for an H100 cluster {#h100-cluster-power}
+
+**Short answer:** Multiply the number of DGX H100 systems by 10.2 kW, the maximum system power in the NVIDIA DGX H100/H200 user guide. Then add the network, storage and management equipment, check how many systems fit in each rack against the rack power limit, and add the facility overhead for cooling and power distribution.
+
+1. **Count the compute systems.** A DGX H100 system has 8 H100 GPUs and draws up to 10.2 kW. For example, 32 systems (one scalable unit, 256 GPUs) need 32 x 10.2 = 326.4 kW for the servers alone.
+2. **Check the rack limit.** NVIDIA deploys DGX H100 systems at up to four per rack, which is 40.8 kW per rack. At two per rack it is 20.4 kW, at one per rack 10.2 kW. Fewer systems per rack means more racks and more floor space.
+3. **Add network, storage and management.** Each scalable unit also needs two management racks for InfiniBand leaf and spine switches, management servers and storage. In NVIDIA's table for a 127-node DGX SuperPOD, the DGX H100 servers account for about 90% of peak power, and the compute fabric switches are the next largest item.
+4. **Plan for peak, not idle.** NVIDIA notes that DGX H100 systems operate at or near peak utilization continuously when running AI workloads, so size power and cooling for the maximum.
+5. **Add facility overhead.** Cooling and power distribution add load on top of the IT load. The overhead depends on the facility design, so use the site's own efficiency figures rather than a generic factor.
+6. **Check cooling airflow or liquid capacity.** For air cooling, NVIDIA gives a general minimum of 157 cubic feet per minute (4.445 cubic meters per minute) per kW, which varies with climate and altitude.
+
+| DGX H100 systems per rack | Racks for 32 systems | Server rack power, 32 systems | Power per rack |
+|---|---|---|---|
+| 1 | 32 | 326.4 kW | 10.2 kW |
+| 2 | 16 | 326.4 kW | 20.4 kW |
+| 4 | 8 | 326.4 kW | 40.8 kW |
+
+You can try your own rack layout in the [rack power and CDU calculator](/reference/rack-power-calculator/). For cooling options at these densities, see [rear door heat exchangers](/reference/rear-door-heat-exchanger/) and [direct-to-chip cooling](/reference/direct-to-chip-cooling/).
+
+Sources: [NVIDIA DGX H100/H200 User Guide](https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html); [NVIDIA DGX SuperPOD Data Center Design Guide (DGX H100)](https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html). Checked January 1, 2027.
 
 > "When a training run is slower than it should be, I don't start with the GPUs. I check the fabric for a weak link, and I check whether the rack is hitting its power or cooling limit. Most of the time the answer is in one of those two places."
 >
@@ -110,3 +131,12 @@ A standard enterprise rack is designed for about 8 kW and uses air cooling. A ra
 ### What does the NVIDIA NCA-AIIO exam cover?
 
 Three domains: AI Basics (38%), Infrastructure (40%), and Operations (22%). ASG Academy practice exams follow the same weights with 50 questions in 60 minutes. ASG Academy also offers an AMD AI infrastructure certification track.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">More from ASG Academy</h2>
+  <ul>
+    <li>Start the year with our note: <a href="/articles/new-year-2027/en/">Happy New Year: start 2027 by learning something new</a>.</li>
+    <li>Cooling dense GPU racks: <a href="/reference/rear-door-heat-exchanger/">rear door heat exchangers (RDHx)</a>.</li>
+    <li>Cluster networking: <a href="/reference/gpudirect-rdma/">GPUDirect RDMA explained</a>.</li>
+  </ul>
+</aside>

@@ -16,7 +16,7 @@ export const glossary = [
   g({
     slug: 'nvlink-5',
     title: 'NVLink 5',
-    seoTitle: 'NVLink 5 bandwidth and Blackwell scale-up | ASG Academy',
+    seoTitle: 'NVLink 5 Bandwidth and Blackwell Scale-Up Explained | ASG Academy',
     description: 'NVLink 5 gives Blackwell GPUs 1.8 TB/s of GPU-to-GPU bandwidth and feeds NVSwitch domains in HGX and NVL72 systems.',
     lede: 'NVLink 5 is the fifth-generation NVIDIA scale-up link. On Blackwell it carries 1.8 TB/s per GPU, double NVLink 4 on Hopper.',
     related: ['nvswitch', 'nvlink-vs-infiniband-vs-rocev2', 'b200-vs-gb200-nvl72', 'gb200-nvl72'],
@@ -119,10 +119,14 @@ export const glossary = [
   g({
     slug: 'gpudirect-rdma',
     title: 'GPUDirect RDMA',
-    seoTitle: 'GPUDirect RDMA: NIC access to GPU memory | ASG Academy',
-    description: 'GPUDirect RDMA lets a NIC read and write GPU memory without a bounce buffer in host DRAM, which matters for NCCL and storage paths.',
+    seoTitle: 'GPUDirect RDMA Explained: NIC Access to GPU Memory | ASG Academy',
+    description: 'What GPUDirect RDMA is, how a NIC reads and writes GPU memory over PCIe without host memory, requirements, and how it differs from NVLink and GDS.',
+    bodyFile: 'gpudirect-rdma.md',
+    updated: '2027-01-01',
+    updatedLabel: 'January 1, 2027',
     lede: 'GPUDirect RDMA is the path that lets InfiniBand or RoCE adapters DMA directly to GPU memory. Host DRAM stays out of the data plane.',
-    related: ['nccl-allreduce', 'nvlink-vs-infiniband-vs-rocev2', 'connectx-nics', 'bluefield-3'],
+    related: ['nccl-allreduce', 'nvlink-vs-infiniband-vs-rocev2', 'connectx-nics', 'bluefield-3', 'rail-optimized-fabric', 'nca-aiio'],
+    relatedLinks: [{ href: '/articles/en/', label: 'GPU cluster architecture and networks' }],
     sections: [
       { h: 'What has to line up', p: [
         'The GPU, NIC, PCIe topology, and driver must all support peer memory. A NIC hanging off the wrong CPU root complex adds latency and can disable the fast path.',
@@ -130,7 +134,11 @@ export const glossary = [
       ] },
     ],
     faqs: [
-      { q: 'Is GPUDirect the same as NVLink?', a: 'No. GPUDirect RDMA is a NIC to GPU memory path. NVLink is GPU to GPU.' },
+      { q: 'What is GPU Direct RDMA?', a: 'GPU Direct RDMA, written GPUDirect RDMA, is an NVIDIA technology that lets a network adapter or another PCIe peer device read and write GPU memory directly, without a bounce buffer in host memory.' },
+      { q: 'Is GPUDirect the same as NVLink?', a: 'No. GPUDirect RDMA is a path between a peer device such as a NIC and GPU memory over PCI Express. NVLink connects GPUs to each other inside a node or an NVL rack domain.' },
+      { q: 'What is the difference between GPUDirect RDMA and GPUDirect Storage?', a: 'GPUDirect RDMA is the direct path between a GPU and a peer device such as a network adapter. GPUDirect Storage uses direct DMA between storage and GPU memory, and for remote storage it runs over an RDMA-capable network.' },
+      { q: 'Do I need nvidia-peermem for GPUDirect RDMA?', a: 'Not necessarily. GPU memory can be registered through DMA-BUF or through the legacy nvidia-peermem module. NVIDIA recommends DMA-BUF when it is supported; it needs an open kernel module driver, CUDA 11.7 or later in the workload, and Linux kernel 5.12 or later.' },
+      { q: 'Why does PCIe topology matter for GPUDirect RDMA?', a: 'The GPU and the peer device must share the same upstream PCI Express root complex. A NIC on a different root complex adds latency and can prevent the direct path from being used.' },
       { q: 'Does ROCm have a similar idea?', a: 'AMD platforms also use peer DMA from NICs to GPU memory. The Linux and driver names differ from NVIDIA GPUDirect.' },
     ],
     sources: [S.ndr],
@@ -184,7 +192,7 @@ export const glossary = [
     slug: 'base-command-manager',
     title: 'Base Command Manager',
     seoTitle: 'NVIDIA Base Command Manager for DGX clusters | ASG Academy',
-    description: 'Base Command Manager provisions DGX and GPU nodes, manages images, and runs cluster lifecycle tasks under NVIDIA AI enterprise stacks.',
+    description: 'What NVIDIA Base Command Manager does in a DGX cluster: provisioning GPU nodes, managing images, and running cluster lifecycle tasks.',
     lede: 'Base Command Manager, often called BCM, is NVIDIA cluster management software for provisioning OS images, firmware, and node groups on DGX and certified systems.',
     related: ['mission-control', 'slurm-vs-kubernetes-gpu', 'dcgm', 'cuda-stack'],
     sections: [
@@ -404,7 +412,7 @@ export const glossary = [
   g({
     slug: 'rail-optimized-fabric',
     title: 'Rail-optimized fabric',
-    seoTitle: 'Rail-optimized GPU cluster fabrics | ASG Academy',
+    seoTitle: 'Rail-Optimized GPU Cluster Fabrics Explained | ASG Academy',
     description: 'Rail-optimized designs give each GPU a matching NIC and leaf path so NCCL traffic stays balanced across the cluster.',
     lede: 'A rail is the set of NICs with the same index on every node. Rail-optimized fabrics keep GPU 0 traffic on rail 0, GPU 1 on rail 1, and so on.',
     related: ['leaf-spine', 'gpudirect-rdma', 'nccl-allreduce', 'nvlink-vs-infiniband-vs-rocev2'],
@@ -460,11 +468,15 @@ export const glossary = [
 
   g({
     slug: 'rear-door-heat-exchanger',
-    title: 'Rear-door heat exchangers',
-    seoTitle: 'Rear-door heat exchangers for GPU racks | ASG Academy',
-    description: 'A rear-door heat exchanger cools rack exhaust with facility water and can raise air-cooled GPU density without cold plates.',
+    title: 'Rear door heat exchangers (RDHx)',
+    seoTitle: 'Rear Door Heat Exchangers (RDHx) for GPU Racks Explained | ASG Academy',
+    description: 'What a rear door heat exchanger is, how passive and active RDHx units cool rack exhaust, typical 20 to 80 kW rack range, and when to use one.',
+    bodyFile: 'rear-door-heat-exchanger.md',
+    updated: '2027-01-01',
+    updatedLabel: 'January 1, 2027',
     lede: 'A rear-door heat exchanger, RDHx, sits on the back of the rack and pulls heat out of exhaust air with a water coil.',
-    related: ['liquid-cooling-vs-air-cooling', 'direct-to-chip-cooling', 'cdu', 'rack-power-calculator'],
+    related: ['liquid-cooling-vs-air-cooling', 'direct-to-chip-cooling', 'cdu', 'rack-power-120kw-cdu', 'rack-power-calculator'],
+    relatedLinks: [{ href: '/articles/en/', label: 'GPU cluster architecture and rack physics, from 8 kW to 120+ kW' }, { href: '/app/?course=dcai', label: 'AI Factory Design and Build course' }],
     sections: [
       { h: 'When RDHx is enough', p: [
         'RDHx helps retrofit halls that cannot yet plumb cold plates to every GPU. It still needs facility water and leak awareness.',
@@ -472,8 +484,12 @@ export const glossary = [
       ] },
     ],
     faqs: [
-      { q: 'Does RDHx replace CRAH units?', a: 'It can take most of the rack heat, but the hall still needs air movement and humidity control.' },
-      { q: 'Is RDHx a CDU?', a: 'No. A CDU serves a liquid loop to cold plates. An RDHx is an air-to-water coil on the rack door.' },
+      { q: 'What is a rear door heat exchanger in a data center?', a: 'It is a water-cooled coil that replaces the rear door of a server rack. It removes heat from the servers\' exhaust air before the air returns to the room, so air-cooled servers can run in denser racks.' },
+      { q: 'What is the difference between passive and active rear door heat exchangers?', a: 'A passive RDHx has no fans and relies on the server fans to push air through the coil. An active RDHx adds its own fans, which helps overcome the coil\'s airflow resistance and can support higher cooling capacity.' },
+      { q: 'How many kW can a rear door heat exchanger cool?', a: 'Vendors typically quote about 20 to 80 kW per rack for water-based RDHx units. Actual capacity depends on server airflow, exhaust air temperature, water supply temperature and flow, and the coil design.' },
+      { q: 'Does a rear door heat exchanger replace room cooling units?', a: 'Not always. It can remove most of the rack heat, but the hall still needs air movement and humidity control, and room units may compensate when the air leaving the door is warmer than the target inlet temperature.' },
+      { q: 'Is a rear door heat exchanger the same as a CDU?', a: 'No. A CDU serves a liquid loop that feeds cold plates. An RDHx is an air-to-water coil on the rack door, and the servers behind it stay air-cooled.' },
+      { q: 'Can a rear door heat exchanger work with direct-to-chip cooling?', a: 'Yes. Direct-to-chip cooling removes heat from CPUs and GPUs, and an RDHx can capture residual heat from other components, often 20% to 30% of rack heat.' },
     ],
   }),
 
@@ -518,7 +534,7 @@ export const glossary = [
   g({
     slug: 'mission-control',
     title: 'NVIDIA Mission Control',
-    seoTitle: 'NVIDIA Mission Control for DGX and NVL operations | ASG Academy',
+    seoTitle: 'NVIDIA Mission Control for DGX and NVL Operations | ASG Academy',
     description: 'Mission Control is NVIDIA operations software for DGX and rack-scale systems, covering cluster health, automation, and lifecycle tasks.',
     lede: 'Mission Control is the NVIDIA operations layer named on current DGX B200, GB200, and GB300 pages. It sits above node bring-up and beside telemetry.',
     related: ['base-command-manager', 'dcgm', 'slurm-vs-kubernetes-gpu', 'gb200-nvl72'],
@@ -556,8 +572,8 @@ export const glossary = [
   g({
     slug: 'rocm',
     title: 'ROCm',
-    seoTitle: 'AMD ROCm software stack for Instinct GPUs | ASG Academy',
-    description: 'ROCm is the AMD GPU compute stack: drivers, HIP, RCCL, and libraries used on Instinct MI300X and MI325X platforms.',
+    seoTitle: 'AMD ROCm Software Stack for Instinct GPUs Explained | ASG Academy',
+    description: 'ROCm is the AMD GPU compute stack: drivers, HIP, RCCL, and libraries used on Instinct MI300X and MI325X platforms. Versions and components explained.',
     lede: 'ROCm is to Instinct what CUDA is to NVIDIA data center GPUs. HIP is the programming path many PyTorch builds use on AMD.',
     related: ['infinity-fabric', 'h200-vs-mi300x', 'b200-vs-mi325x', 'cuda-stack', 'mi300x-vs-mi325x'],
     sections: [
@@ -709,7 +725,7 @@ export const glossary = [
   g({
     slug: 'gb200-nvl72',
     title: 'GB200 NVL72',
-    seoTitle: 'NVIDIA GB200 NVL72 rack architecture | ASG Academy',
+    seoTitle: 'NVIDIA GB200 NVL72 Rack Architecture Explained | ASG Academy',
     description: 'GB200 NVL72 packs 36 Grace CPUs and 72 Blackwell GPUs into one liquid-cooled NVLink domain with 130 TB/s of GPU fabric.',
     lede: 'GB200 NVL72 is a rack-scale computer: 72 Blackwell GPUs, 36 Grace CPUs, NVLink 5 switches, and liquid cooling.',
     related: ['b200-vs-gb200-nvl72', 'gb200-nvl72-vs-gb300-nvl72', 'nvswitch', 'grace-cpu', 'rack-power-120kw-cdu'],

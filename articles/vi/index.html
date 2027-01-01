@@ -5,8 +5,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD | ASG Academy</title>
-<meta name="description" content="Cụm GPU được ghép thế nào: NVLink, InfiniBand và RoCEv2, bước nhảy từ tủ rack 8 kW làm mát bằng gió lên tủ DGX H100 khoảng 40 kW và tủ GB200 NVL72 từ 120 kW làm mát bằng chất lỏng, cùng kế hoạch ôn NVIDIA NCA-AIIO và hướng chứng chỉ hạ tầng AI của AMD.">
+<title>Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO | ASG Academy</title>
+<meta name="description" content="Cụm GPU hoạt động thế nào: NVLink, InfiniBand, RoCEv2, tủ DGX H100 khoảng 40 kW, tủ GB200 NVL72 từ 120 kW, cùng kế hoạch ôn thi NVIDIA NCA-AIIO.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/articles/vi/">
 <link rel="alternate" hreflang="en" href="https://learn.asgcompute.com/articles/en/">
@@ -19,16 +19,16 @@
 <link rel="alternate" hreflang="x-default" href="https://learn.asgcompute.com/articles/en/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD | ASG Academy">
-<meta property="og:description" content="Cụm GPU được ghép thế nào: NVLink, InfiniBand và RoCEv2, bước nhảy từ tủ rack 8 kW làm mát bằng gió lên tủ DGX H100 khoảng 40 kW và tủ GB200 NVL72 từ 120 kW làm mát bằng chất lỏng, cùng kế hoạch ôn NVIDIA NCA-AIIO và hướng chứng chỉ hạ tầng AI của AMD.">
+<meta property="og:title" content="Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO | ASG Academy">
+<meta property="og:description" content="Cụm GPU hoạt động thế nào: NVLink, InfiniBand, RoCEv2, tủ DGX H100 khoảng 40 kW, tủ GB200 NVL72 từ 120 kW, cùng kế hoạch ôn thi NVIDIA NCA-AIIO.">
 <meta property="og:url" content="https://learn.asgcompute.com/articles/vi/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD | ASG Academy">
-<meta name="twitter:description" content="Cụm GPU được ghép thế nào: NVLink, InfiniBand và RoCEv2, bước nhảy từ tủ rack 8 kW làm mát bằng gió lên tủ DGX H100 khoảng 40 kW và tủ GB200 NVL72 từ 120 kW làm mát bằng chất lỏng, cùng kế hoạch ôn NVIDIA NCA-AIIO và hướng chứng chỉ hạ tầng AI của AMD.">
+<meta name="twitter:title" content="Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO | ASG Academy">
+<meta name="twitter:description" content="Cụm GPU hoạt động thế nào: NVLink, InfiniBand, RoCEv2, tủ DGX H100 khoảng 40 kW, tủ GB200 NVL72 từ 120 kW, cùng kế hoạch ôn thi NVIDIA NCA-AIIO.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts.css">
@@ -47,7 +47,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD","description":"Cụm GPU được ghép thế nào: NVLink, InfiniBand và RoCEv2, bước nhảy từ tủ rack 8 kW làm mát bằng gió lên tủ DGX H100 khoảng 40 kW và tủ GB200 NVL72 từ 120 kW làm mát bằng chất lỏng, cùng kế hoạch ôn NVIDIA NCA-AIIO và hướng chứng chỉ hạ tầng AI của AMD.","inLanguage":"vi","url":"https://learn.asgcompute.com/articles/vi/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/vi/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"Kiến trúc cụm GPU, vật lý tủ rack 120 kW và lộ trình ôn NVIDIA NCA-AIIO cùng chứng chỉ AMD","item":"https://learn.asgcompute.com/articles/vi/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"NVLink khác InfiniBand ở điểm nào?","acceptedAnswer":{"@type":"Answer","text":"NVLink nối GPU trong một node hoặc trên miền rack NVL, như cả 72 GPU trong GB200 NVL72. InfiniBand, giống Ethernet RoCEv2, nối các node và các tủ. Cả hai hỗ trợ RDMA."}},{"@type":"Question","name":"Vì sao job huấn luyện chạy theo tốc độ của liên kết chậm nhất?","acceptedAnswer":{"@type":"Answer","text":"Huấn luyện phân tán là đồng bộ. Các GPU trao đổi gradient và chờ nhau. Nếu một liên kết chậm hoặc mất gói, GPU phía sau tới muộn và phần còn lại của cụm phải chờ."}},{"@type":"Question","name":"Tủ GB200 NVL72 dùng bao nhiêu điện so với tủ thông thường?","acceptedAnswer":{"@type":"Answer","text":"Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm mát bằng gió. Tủ với bốn DGX H100 lên tới khoảng 40 kW. Tủ GB200 NVL72 tiêu thụ khoảng 120+ kW, làm mát bằng chất lỏng và nặng khoảng 1,4 tấn."}},{"@type":"Question","name":"Kỳ thi NVIDIA NCA-AIIO kiểm tra những gì?","acceptedAnswer":{"@type":"Answer","text":"Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Đề thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO","description":"Cụm GPU hoạt động thế nào: NVLink, InfiniBand, RoCEv2, tủ DGX H100 khoảng 40 kW, tủ GB200 NVL72 từ 120 kW, cùng kế hoạch ôn thi NVIDIA NCA-AIIO.","inLanguage":"vi","url":"https://learn.asgcompute.com/articles/vi/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/vi/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"Kiến trúc cụm GPU, tủ rack 120 kW và ôn thi NVIDIA NCA-AIIO","item":"https://learn.asgcompute.com/articles/vi/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"NVLink khác InfiniBand ở điểm nào?","acceptedAnswer":{"@type":"Answer","text":"NVLink nối GPU trong một node hoặc trên miền rack NVL, như cả 72 GPU trong GB200 NVL72. InfiniBand, giống Ethernet RoCEv2, nối các node và các tủ. Cả hai hỗ trợ RDMA."}},{"@type":"Question","name":"Vì sao job huấn luyện chạy theo tốc độ của liên kết chậm nhất?","acceptedAnswer":{"@type":"Answer","text":"Huấn luyện phân tán là đồng bộ. Các GPU trao đổi gradient và chờ nhau. Nếu một liên kết chậm hoặc mất gói, GPU phía sau tới muộn và phần còn lại của cụm phải chờ."}},{"@type":"Question","name":"Tủ GB200 NVL72 dùng bao nhiêu điện so với tủ thông thường?","acceptedAnswer":{"@type":"Answer","text":"Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm mát bằng gió. Tủ với bốn DGX H100 lên tới khoảng 40 kW. Tủ GB200 NVL72 tiêu thụ khoảng 120+ kW, làm mát bằng chất lỏng và nặng khoảng 1,4 tấn."}},{"@type":"Question","name":"Kỳ thi NVIDIA NCA-AIIO kiểm tra những gì?","acceptedAnswer":{"@type":"Answer","text":"Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Đề thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,12 @@
 <p>Tủ rack doanh nghiệp thông thường thiết kế cho khoảng 8 kW, làm mát bằng gió. Tủ với bốn DGX H100 lên tới khoảng 40 kW. Tủ GB200 NVL72 tiêu thụ khoảng 120+ kW, làm mát bằng chất lỏng và nặng khoảng 1,4 tấn.</p>
 <h3>Kỳ thi NVIDIA NCA-AIIO kiểm tra những gì?</h3>
 <p>Ba miền: nền tảng AI (38%), hạ tầng (40%) và vận hành (22%). Đề thi thử của ASG Academy giữ các tỷ trọng này, 50 câu trong 60 phút. ASG Academy cũng có hướng ôn chứng chỉ hạ tầng AI của AMD.</p>
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Thêm từ ASG Academy</h2>
+  <ul>
+    <li>Bắt đầu năm mới với bài viết của chúng tôi: <a href="/articles/new-year-2027/vi/">Chúc mừng năm mới 2027: bắt đầu năm bằng một bài học</a>.</li>
+  </ul>
+</aside>
         </div>
       </div>
     </section>

@@ -1,7 +1,76 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SITE, bySlug } from './catalog.mjs';
 import {referencePhoto} from '../editorial.mjs';
 
 const ORIGIN = SITE.origin;
+
+// Expanded reference pages: Markdown body from tools/reference/content/<bodyFile>.
+const CONTENT = join(dirname(fileURLToPath(import.meta.url)), 'content');
+const AUTHOR = { '@type': 'Person', '@id': 'https://learn.asgcompute.com/about/#aidar-sabirov', name: 'Aidar Sabirov', jobTitle: 'Founder & CEO, ASG Compute', url: 'https://learn.asgcompute.com/about/' };
+
+function mdInline(text) {
+  let s = esc(text);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    const ext = /^https?:/.test(href) && !href.startsWith(ORIGIN);
+    return '<a href="' + href + '"' + (ext ? ' rel="noopener noreferrer"' : '') + '>' + label + '</a>';
+  });
+  s = s.replace(/(^|[\s(])(https:\/\/[^\s<]+[^\s<.,)])/g, (_, pre, url) => pre + '<a href="' + url + '" rel="noopener noreferrer">' + url + '</a>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return s;
+}
+
+function slugId(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i += 1; continue; }
+    if (line.startsWith('# ')) { i += 1; continue; }
+    if (line.startsWith('## ')) { const h = line.slice(3).trim(); out.push('<h2 id="' + slugId(h) + '">' + mdInline(h) + '</h2>'); i += 1; continue; }
+    if (line.startsWith('### ')) { const h = line.slice(4).trim(); out.push('<h3>' + mdInline(h) + '</h3>'); i += 1; continue; }
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) { rows.push(lines[i]); i += 1; }
+      const cells = rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r)).map((r) => r.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
+      const [head, ...rest] = cells;
+      out.push('<div class="table-wrap"><table class="spec-table"><thead><tr>' + head.map((c) => '<th>' + mdInline(c) + '</th>').join('') + '</tr></thead><tbody>'
+        + rest.map((r) => '<tr>' + r.map((c, j) => (j === 0 ? '<th>' : '<td>') + mdInline(c) + (j === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</tbody></table></div>');
+      continue;
+    }
+    if (/^\d+\.\s/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s/.test(lines[i])) { items.push(lines[i].replace(/^\d+\.\s/, '')); i += 1; }
+      out.push('<ol>' + items.map((it) => '<li>' + mdInline(it) + '</li>').join('') + '</ol>');
+      continue;
+    }
+    if (/^[-*]\s/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s/.test(lines[i])) { items.push(lines[i].replace(/^[-*]\s/, '')); i += 1; }
+      out.push('<ul>' + items.map((it) => '<li>' + mdInline(it) + '</li>').join('') + '</ul>');
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3} |\||\d+\.\s|[-*]\s)/.test(lines[i])) { para.push(lines[i].trim()); i += 1; }
+    const text = para.join(' ');
+    out.push('<p' + (/^\*\*Short answer:\*\*/.test(text) ? ' class="short-answer"' : '') + '>' + mdInline(text) + '</p>');
+  }
+  return out.join('\n      ');
+}
+
+function authorLine(page) {
+  const label = page.updatedLabel || 'December 27, 2026';
+  const iso = page.updated || SITE.updated;
+  return '<p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="' + esc(iso) + '">' + esc(label) + '</time></p>';
+}
+
 
 export function esc(s) {
   return String(s ?? '')
@@ -134,8 +203,9 @@ function jsonLd(page, trail) {
       headline: page.title,
       description: page.description,
       url,
-      dateModified: SITE.updated,
-      author: { '@type': 'Organization', name: 'ASG Academy', url: ORIGIN + '/' },
+      dateModified: page.updated || SITE.updated,
+      inLanguage: 'en',
+      author: AUTHOR,
       publisher: { '@type': 'Organization', name: 'ASG Academy', url: ORIGIN + '/' },
       mainEntityOfPage: url,
     },
@@ -205,6 +275,7 @@ function related(page) {
     <div class="side-card">
       <h2>Related pages</h2>
       ${items.map((p) => `<a href="${esc(p.path)}">${esc(p.navTitle || p.title)}</a>`).join('\n      ')}
+      ${(page.relatedLinks || []).map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('\n      ')}
     </div>
   </aside>`;
 }
@@ -250,14 +321,15 @@ ${nav()}
     ${crumbs(trail)}
     <p class="kicker">${esc(page.kicker)}</p>
     <h1>${esc(page.title)}</h1>
-    <p class="lead">${esc(page.lede)}</p>
+    ${page.bodyFile ? '' : `<p class="lead">${esc(page.lede)}</p>`}
+    ${authorLine(page)}
   </div>
   <div class="ref-layout">
     <article class="ref-body">${referencePhoto(page.path)}
-      ${table(page.table)}
+      ${page.bodyFile ? renderMarkdown(readFileSync(join(CONTENT, page.bodyFile), 'utf8')) : `${table(page.table)}
       ${sections(page)}
       ${faqs(page)}
-      ${sources(page)}
+      ${sources(page)}`}
       <p class="ref-note">Figures are planning references taken from public vendor pages. Confirm the SKU, firmware, and facility design before you buy hardware or size a hall.</p>
     </article>
     ${related(page)}
@@ -283,6 +355,7 @@ ${nav()}
     <p class="kicker">Reference</p>
     <h1>${esc(page.title)}</h1>
     <p class="lead">${esc(page.lede)}</p>
+    ${authorLine(page)}
   </div>
   <section class="section" style="padding-top:12px">
     <div class="section-head"><p class="kicker">Tools</p><h2>Start with a comparison or the rack calculator.</h2></div>
@@ -317,6 +390,7 @@ ${nav()}
     <p class="kicker">${esc(page.kicker)}</p>
     <h1>${esc(page.title)}</h1>
     <p class="lead">${esc(page.lede)}</p>
+    ${authorLine(page)}
   </div>
   <div class="card-grid" style="padding-bottom:36px">
     ${list.map((p) => `<a class="hub-card" href="${esc(p.path)}"><p class="kicker">${esc(p.kicker)}</p><h3>${esc(p.navTitle || p.title)}</h3><p>${esc(p.description)}</p><span>Open page</span></a>`).join('\n')}
@@ -342,6 +416,7 @@ ${nav()}
     <p class="kicker">Calculator</p>
     <h1>${esc(page.title)}</h1>
     <p class="lead">${esc(page.lede)}</p>
+    ${authorLine(page)}
   </div>
   <div class="calc">
     <form data-rack-calc>

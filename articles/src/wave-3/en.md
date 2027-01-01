@@ -1,14 +1,14 @@
 <!--
 Language: en
 Suggested slug: nvidia-ai-infrastructure-operations-fundamentals-course-free-february-2027-nca-aiio
-SEO title: NVIDIA AI Infrastructure and Operations Fundamentals Course Becomes Free on February 1, 2027: What Changes for NCA-AIIO
-Meta description: NVIDIA's AI Infrastructure and Operations Fundamentals course becomes free on February 1, 2027, while the NCA-AIIO exam stays $125. What is in the course, who it suits, whether to wait or pay now, and how to prepare with official materials.
+SEO title: NVIDIA Course Access Changes Feb 1, 2027: NCA-AIIO Impact
+Meta description: What changes for NVIDIA's AI Infrastructure and Operations Fundamentals course on February 1, 2027, what stays paid, and how to prepare for NCA-AIIO.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# NVIDIA's AI Infrastructure and Operations Fundamentals Course Becomes Free on February 1, 2027: What It Means for NCA-AIIO
+# NVIDIA's AI Infrastructure and Operations Fundamentals Course: Access Changes on February 1, 2027 and What They Mean for NCA-AIIO
 
 *By ASG Academy*
 
@@ -132,3 +132,12 @@ All sources checked on December 29, 2026.
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 ASG Academy is an independent training resource. It is not affiliated with, endorsed by, or sponsored by NVIDIA.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">More from ASG Academy</h2>
+  <ul>
+    <li>Start the year with our note: <a href="/articles/new-year-2027/en/">Happy New Year: start 2027 by learning something new</a>.</li>
+    <li>Cooling dense GPU racks: <a href="/reference/rear-door-heat-exchanger/">rear door heat exchangers (RDHx)</a>.</li>
+    <li>Cluster networking: <a href="/reference/gpudirect-rdma/">GPUDirect RDMA explained</a>.</li>
+  </ul>
+</aside>

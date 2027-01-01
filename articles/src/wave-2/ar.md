@@ -135,4 +135,11 @@ Byline: ASG Academy
 
 ASG Academy مورد تدريبي مستقل. وهي غير تابعة لـ NVIDIA أو AMD، وغير معتمدة أو مدعومة منهما.
 
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">المزيد من ASG Academy</h2>
+  <ul>
+    <li>ابدؤوا العام مع مقالتنا: <a href="/articles/new-year-2027/ar/">مع بداية عام 2027: ابدؤوا العام بتعلّم شيء جديد</a>.</li>
+  </ul>
+</aside>
+
 </div>

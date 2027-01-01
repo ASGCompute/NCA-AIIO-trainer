@@ -13,8 +13,8 @@ export const hub = {
   kicker: 'Reference',
   title: 'AI infrastructure reference hub',
   navTitle: 'Reference hub',
-  seoTitle: 'AI infrastructure reference hub | ASG Academy',
-  description: 'Comparisons, glossary pages, and a rack power calculator for GPU data centers, NCA-AIIO study, and AMD Instinct clusters.',
+  seoTitle: 'AI Infrastructure Reference: GPU, Network, Cooling Glossary | ASG Academy',
+  description: 'Reference pages and comparisons for GPU data centers: H100, H200, B200, NVLink, InfiniBand, GPUDirect RDMA, cooling, PUE, and a rack power calculator.',
   lede: 'Structured notes for people who size racks, pick accelerators, and keep training clusters online. Each page links to the interactive trainer when you want diagrams and exam practice.',
   faqs: [
     { q: 'Who is this reference hub for?', a: 'GPU data center engineers, career switchers, NCA-AIIO learners, and AMD Instinct operators who need short technical pages beside the interactive trainer.' },

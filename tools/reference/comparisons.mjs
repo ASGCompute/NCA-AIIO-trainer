@@ -25,7 +25,7 @@ export const comparisons = [
     slug: 'h100-vs-h200',
     title: 'H100 vs H200',
     navTitle: 'H100 vs H200',
-    seoTitle: 'NVIDIA H100 vs H200: memory, bandwidth, and cluster impact | ASG Academy',
+    seoTitle: 'NVIDIA H100 vs H200: Memory, Bandwidth, Cluster Impact | ASG Academy',
     description: 'Compare NVIDIA H100 and H200 SXM GPUs: 80 GB HBM3 vs 141 GB HBM3e, 3.35 vs 4.8 TB/s, same 700 W class TDP and NVLink 4.',
     lede: 'H200 keeps the Hopper compute die and NVLink 4 fabric of H100, then raises memory capacity and bandwidth. That is why inference and long-context jobs often move first.',
     related: ['h100-vs-b200', 'h200-vs-mi300x', 'hbm3e', 'nvlink-5', 'mig-vs-mps'],

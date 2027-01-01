@@ -110,3 +110,10 @@ Un rack empresarial estándar está diseñado para unos 8 kW y usa refrigeració
 ### ¿Qué cubre el examen NVIDIA NCA-AIIO?
 
 Tres dominios: fundamentos de IA (38%), infraestructura (40%) y operaciones (22%). Los exámenes de práctica de ASG Academy siguen esos pesos, con 50 preguntas en 60 minutos. ASG Academy también ofrece un track de certificación de infraestructura de IA de AMD.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Más de ASG Academy</h2>
+  <ul>
+    <li>Empieza el año con nuestra nota: <a href="/articles/new-year-2027/es/">Feliz año nuevo: empieza 2027 aprendiendo algo nuevo</a>.</li>
+  </ul>
+</aside>

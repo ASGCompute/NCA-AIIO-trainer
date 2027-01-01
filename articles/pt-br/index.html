@@ -5,8 +5,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy</title>
-<meta name="description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<title>Cluster GPU, racks de 120 kW e preparação para NCA-AIIO | ASG Academy</title>
+<meta name="description" content="Como funciona um cluster GPU: NVLink, InfiniBand e RoCEv2, racks DGX H100 de 40 kW e GB200 NVL72 de 120+ kW, e um plano de estudo para a NCA-AIIO.">
 <meta name="theme-color" content="#0A0B0E">
 <link rel="canonical" href="https://learn.asgcompute.com/articles/pt-br/">
 <link rel="alternate" hreflang="en" href="https://learn.asgcompute.com/articles/en/">
@@ -19,16 +19,16 @@
 <link rel="alternate" hreflang="x-default" href="https://learn.asgcompute.com/articles/en/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ASG Academy">
-<meta property="og:title" content="Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy">
-<meta property="og:description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<meta property="og:title" content="Cluster GPU, racks de 120 kW e preparação para NCA-AIIO | ASG Academy">
+<meta property="og:description" content="Como funciona um cluster GPU: NVLink, InfiniBand e RoCEv2, racks DGX H100 de 40 kW e GB200 NVL72 de 120+ kW, e um plano de estudo para a NCA-AIIO.">
 <meta property="og:url" content="https://learn.asgcompute.com/articles/pt-br/">
 <meta property="og:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD | ASG Academy">
-<meta name="twitter:description" content="Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.">
+<meta name="twitter:title" content="Cluster GPU, racks de 120 kW e preparação para NCA-AIIO | ASG Academy">
+<meta name="twitter:description" content="Como funciona um cluster GPU: NVLink, InfiniBand e RoCEv2, racks DGX H100 de 40 kW e GB200 NVL72 de 120+ kW, e um plano de estudo para a NCA-AIIO.">
 <meta name="twitter:image" content="https://learn.asgcompute.com/icons/og-v3.png">
 <link rel="icon" href="/icons/icon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts.css">
@@ -47,7 +47,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD","description":"Como um cluster GPU se encaixa: NVLink, InfiniBand e RoCEv2, a passagem de racks de 8 kW refrigerados a ar para racks DGX H100 de cerca de 40 kW e racks GB200 NVL72 de 120+ kW com refrigeração líquida, e um plano de estudo para NVIDIA NCA-AIIO e a trilha de infraestrutura de IA da AMD.","inLanguage":"pt-BR","url":"https://learn.asgcompute.com/articles/pt-br/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/pt-br/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"Arquitetura de cluster GPU, física de racks de 120 kW e preparação para NVIDIA NCA-AIIO e certificações AMD","item":"https://learn.asgcompute.com/articles/pt-br/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual é a diferença entre NVLink e InfiniBand?","acceptedAnswer":{"@type":"Answer","text":"O NVLink conecta GPUs dentro de um nó ou de um domínio NVL, como as 72 GPUs de um GB200 NVL72. O InfiniBand, como o Ethernet com RoCEv2, conecta nós e racks. Os dois suportam RDMA."}},{"@type":"Question","name":"Por que um job de treinamento anda na velocidade do enlace mais lento?","acceptedAnswer":{"@type":"Answer","text":"O treinamento distribuído é síncrono. As GPUs trocam gradientes e esperam umas pelas outras. Se um enlace está lento ou perde pacotes, as GPUs atrás dele chegam atrasadas e o resto espera."}},{"@type":"Question","name":"Quanta potência um rack GB200 NVL72 usa em comparação com um rack padrão?","acceptedAnswer":{"@type":"Answer","text":"Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração a ar. Um rack com quatro DGX H100 chega a cerca de 40 kW. Um rack GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada métrica."}},{"@type":"Question","name":"O que o exame NVIDIA NCA-AIIO cobre?","acceptedAnswer":{"@type":"Answer","text":"Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os exames de prática da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Cluster GPU, racks de 120 kW e preparação para NCA-AIIO","description":"Como funciona um cluster GPU: NVLink, InfiniBand e RoCEv2, racks DGX H100 de 40 kW e GB200 NVL72 de 120+ kW, e um plano de estudo para a NCA-AIIO.","inLanguage":"pt-BR","url":"https://learn.asgcompute.com/articles/pt-br/","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Aidar Sabirov","jobTitle":"Founder & CEO of ASG Compute"},"publisher":{"@type":"Organization","name":"ASG Compute","url":"https://asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/articles/pt-br/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Articles","item":"https://learn.asgcompute.com/articles/"},{"@type":"ListItem","position":3,"name":"Cluster GPU, racks de 120 kW e preparação para NCA-AIIO","item":"https://learn.asgcompute.com/articles/pt-br/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual é a diferença entre NVLink e InfiniBand?","acceptedAnswer":{"@type":"Answer","text":"O NVLink conecta GPUs dentro de um nó ou de um domínio NVL, como as 72 GPUs de um GB200 NVL72. O InfiniBand, como o Ethernet com RoCEv2, conecta nós e racks. Os dois suportam RDMA."}},{"@type":"Question","name":"Por que um job de treinamento anda na velocidade do enlace mais lento?","acceptedAnswer":{"@type":"Answer","text":"O treinamento distribuído é síncrono. As GPUs trocam gradientes e esperam umas pelas outras. Se um enlace está lento ou perde pacotes, as GPUs atrás dele chegam atrasadas e o resto espera."}},{"@type":"Question","name":"Quanta potência um rack GB200 NVL72 usa em comparação com um rack padrão?","acceptedAnswer":{"@type":"Answer","text":"Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração a ar. Um rack com quatro DGX H100 chega a cerca de 40 kW. Um rack GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada métrica."}},{"@type":"Question","name":"O que o exame NVIDIA NCA-AIIO cobre?","acceptedAnswer":{"@type":"Answer","text":"Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os exames de prática da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,12 @@
 <p>Um rack corporativo padrão é projetado para cerca de 8 kW e usa refrigeração a ar. Um rack com quatro DGX H100 chega a cerca de 40 kW. Um rack GB200 NVL72 consome cerca de 120+ kW, usa refrigeração líquida e pesa cerca de 1,4 tonelada métrica.</p>
 <h3>O que o exame NVIDIA NCA-AIIO cobre?</h3>
 <p>Três domínios: fundamentos de IA (38%), infraestrutura (40%) e operações (22%). Os exames de prática da ASG Academy seguem esses pesos, com 50 questões em 60 minutos. A ASG Academy também oferece uma trilha de certificação de infraestrutura de IA da AMD.</p>
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Mais da ASG Academy</h2>
+  <ul>
+    <li>Comece o ano com o nosso texto: <a href="/articles/new-year-2027/pt-br/">Feliz Ano Novo: que tal começar 2027 com uma aula?</a>.</li>
+  </ul>
+</aside>
         </div>
       </div>
     </section>

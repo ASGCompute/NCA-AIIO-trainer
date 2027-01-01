@@ -38,7 +38,7 @@
     }
   })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"NVLink vs InfiniBand vs RoCEv2","description":"When to use NVLink, InfiniBand NDR or XDR, and RoCEv2 or Spectrum-X. Scale-up vs scale-out, RDMA, and congestion control.","url":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/","dateModified":"2026-12-27","author":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"NVLink vs IB vs RoCE","item":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can RoCE replace NVLink?","acceptedAnswer":{"@type":"Answer","text":"No. RoCE is a scale-out RDMA path. NVLink is the scale-up GPU fabric."}},{"@type":"Question","name":"Is Spectrum-X the same as generic RoCE?","acceptedAnswer":{"@type":"Answer","text":"Spectrum-X uses Ethernet and RoCE, plus NVIDIA switches, SuperNICs, and congestion control tuned for AI."}},{"@type":"Question","name":"What does NCA-AIIO expect?","acceptedAnswer":{"@type":"Answer","text":"Know that training clusters use NVLink inside the node and InfiniBand or Ethernet between nodes, and that NCCL can run over those paths."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"NVLink vs InfiniBand vs RoCEv2","description":"When to use NVLink, InfiniBand NDR or XDR, and RoCEv2 or Spectrum-X. Scale-up vs scale-out, RDMA, and congestion control.","url":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/","dateModified":"2026-12-27","inLanguage":"en","author":{"@type":"Person","@id":"https://learn.asgcompute.com/about/#aidar-sabirov","name":"Aidar Sabirov","jobTitle":"Founder & CEO, ASG Compute","url":"https://learn.asgcompute.com/about/"},"publisher":{"@type":"Organization","name":"ASG Academy","url":"https://learn.asgcompute.com/"},"mainEntityOfPage":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://learn.asgcompute.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://learn.asgcompute.com/reference/"},{"@type":"ListItem","position":3,"name":"Comparisons","item":"https://learn.asgcompute.com/reference/compare/"},{"@type":"ListItem","position":4,"name":"NVLink vs IB vs RoCE","item":"https://learn.asgcompute.com/reference/nvlink-vs-infiniband-vs-rocev2/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can RoCE replace NVLink?","acceptedAnswer":{"@type":"Answer","text":"No. RoCE is a scale-out RDMA path. NVLink is the scale-up GPU fabric."}},{"@type":"Question","name":"Is Spectrum-X the same as generic RoCE?","acceptedAnswer":{"@type":"Answer","text":"Spectrum-X uses Ethernet and RoCE, plus NVIDIA switches, SuperNICs, and congestion control tuned for AI."}},{"@type":"Question","name":"What does NCA-AIIO expect?","acceptedAnswer":{"@type":"Answer","text":"Know that training clusters use NVLink inside the node and InfiniBand or Ethernet between nodes, and that NCCL can run over those paths."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,6 +75,7 @@
     <p class="kicker">Comparison</p>
     <h1>NVLink vs InfiniBand vs RoCEv2</h1>
     <p class="lead">NVLink is the scale-up fabric inside a node or NVL rack. InfiniBand and RoCEv2 carry scale-out traffic between nodes. They are not substitutes.</p>
+    <p class="ref-author">By <a href="/about/" rel="author">Aidar Sabirov</a>, Founder &amp; CEO, ASG Compute · Last updated: <time datetime="2026-12-27">December 27, 2026</time></p>
   </div>
   <div class="ref-layout">
     <article class="ref-body">
@@ -100,6 +101,7 @@
       <a href="/reference/spectrum-x/">Spectrum-X</a>
       <a href="/reference/gpudirect-rdma/">GPUDirect RDMA</a>
       <a href="/reference/rail-optimized-fabric/">Rail-optimized fabric</a>
+      
     </div>
   </aside>
   </div>

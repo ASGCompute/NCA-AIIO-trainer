@@ -1,14 +1,14 @@
 <!--
 Language: ru
 Suggested slug: kurs-nvidia-ai-infrastructure-operations-fundamentals-besplatno-s-1-fevralya-2027-nca-aiio
-SEO title: Курс NVIDIA AI Infrastructure and Operations Fundamentals станет бесплатным с 1 февраля 2027 года: что меняется для NCA-AIIO
-Meta description: С 1 февраля 2027 года курс NVIDIA AI Infrastructure and Operations Fundamentals станет бесплатным, а экзамен NCA-AIIO останется платным, $125. Что входит в курс, кому он подходит, ждать февраля или платить сейчас и как готовиться по официальным материалам.
+SEO title: Курс NVIDIA AI Infrastructure and Operations Fundamentals: изменения доступа с 1 февраля 2027 года: что меняется для NCA-AIIO
+Meta description: С 1 февраля 2027 года меняются условия доступа к курсу NVIDIA AI Infrastructure and Operations Fundamentals, а экзамен NCA-AIIO останется платным, $125. Что входит в курс, кому он подходит, ждать февраля или платить сейчас и как готовиться по официальным материалам.
 Tags: ai, datacenter, nvidia, certification
 Canonical URL: https://learn.asgcompute.com
 Byline: ASG Academy
 -->
 
-# Курс NVIDIA AI Infrastructure and Operations Fundamentals станет бесплатным с 1 февраля 2027 года: что это значит для NCA-AIIO
+# Курс NVIDIA AI Infrastructure and Operations Fundamentals: изменения доступа с 1 февраля 2027 года: что это значит для NCA-AIIO
 
 *Автор: ASG Academy*
 
@@ -132,3 +132,10 @@ NVIDIA указывает такую целевую аудиторию: ИТ-с�
 - [NVIDIA-Certified Associate: AI Infrastructure and Operations (NCA-AIIO)](https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/)
 
 ASG Academy является независимым образовательным ресурсом. Он не аффилирован с NVIDIA, не одобрен и не спонсируется NVIDIA.
+
+<aside class="more-articles" aria-labelledby="more-articles">
+  <h2 id="more-articles">Ещё от ASG Academy</h2>
+  <ul>
+    <li>Начните год с нашей заметки: <a href="/articles/new-year-2027/ru/">С Новым 2027 годом! Начните его с учёбы</a>.</li>
+  </ul>
+</aside>
